@@ -36,6 +36,20 @@ Nguon su that duy nhat cua bang tren la `canhtay_arm/dong_hoc_v2.py` (copy nguye
 (`giai_dong_hoc_nguoc` trong `dong_hoc_v2.py`) vi vay chi rang buoc VI TRI dau but
 (`mask=[1,1,1,0,0,0]`): J1, J3, J4 quyet dinh vi tri, J5 khong anh huong (but nam tren truc J5).
 
+## Khung cơ khí (theo ảnh robot thật)
+
+Hình dạng lấy từ 5 ảnh chụp cánh tay: servo LD-25MG (hộp đen 40×20×40.5 mm, horn bạc, bạc đạn mặt sau),
+bracket kim loại đen (đa năng ở khớp 1, U dài ở khớp 2→3→4, U đứng xuống khớp 5), cột nhôm 20×20 + tấm mica đế,
+servo 6 gắn lật (thân treo dưới, trục lên) và gripper 2 ngón kẹp bút bi xanh — ngòi bút = gốc `tool0`.
+
+- Toàn bộ kích thước nằm trong `<xacro:property>` ở `urdf/canhtay_khung.xacro` (`sv_*` servo, `tam_*` bracket,
+  `nua_khe`, `cot_canh`, `mica_day`, `ngon_*`, `but_*`). Cây khớp (`<joint>`) KHÔNG phụ thuộc file này.
+- Mỗi link có visual + collision + quán tính hộp; link trung gian DH (`link_2`, `link_3`, `link_7`) không có hình.
+- Test: `test/test_khung.py` kiểm `check_urdf`, `gz sdf -p`, mọi link có collision, tâm các khối tại q = 0
+  (bảng `TAM_MONG_DOI`), không khối nào dưới mặt bàn, gripper mở đúng chiều. Đổi kích thước servo thì cập nhật bảng đó.
+- World Gazebo: `worlds/ban_ve.sdf` — mặt bàn trắng 1.2×0.8, mặt trên tại z = 0 (mặt phẳng vẽ số 6), sàn ở z = −0.75.
+  `gazebo.launch.py` dùng world này; chạy server-only: đổi `gz_args` thành `-r -s <world>`.
+
 ## Cai dat
 
 ```bash
@@ -91,7 +105,7 @@ ros2 control list_controllers      # joint_state_broadcaster, arm_controller, gr
 ros2 topic pub --once /arm_controller/joint_trajectory trajectory_msgs/msg/JointTrajectory \
   "{joint_names: [joint_1, joint_2, joint_3, joint_4, joint_5], points: [{positions: [0.5, 0.0, 0.5, 0.8, 0.0], time_from_start: {sec: 2}}]}"
 ```
-Neu khong co GPU/GUI, doi `gz_args` trong `gazebo.launch.py` thanh `'-r -s empty.sdf'` (server-only)
+Neu khong co GPU/GUI, doi `gz_args` trong `gazebo.launch.py` thanh f`'-r -s {world_file}'` (server-only)
 va xem qua RViz voi `use_sim_time` bat.
 
 **3. Dong hoc thuan (FK) - doi chieu voi TF:**

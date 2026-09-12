@@ -174,3 +174,23 @@ def test_gripper_mo_ra_khi_joint_6_tang():
     assert abs(x_dong[0] - (-0.007)) < 1e-6
     assert x_mo[0] < -0.025                                      # tam ngon dich ra xa hon 1.8 cm
     assert abs(x_mo[2] - x_dong[2]) < 1e-6                       # khong doi do cao (quay quanh Z)
+
+
+def test_world_ban_ve_hop_le_va_duoc_cai():
+    world = os.path.join(get_package_share_directory('canhtay_arm'), 'worlds', 'ban_ve.sdf')
+    assert os.path.exists(world), 'setup.py chua cai worlds/*.sdf'
+    out = subprocess.run(['gz', 'sdf', '-k', world], capture_output=True, text=True)
+    assert out.returncode == 0 and 'Valid' in out.stdout, out.stdout + out.stderr
+    root = ET_xml.parse(world).getroot()
+    assert root.find('world').get('name') == 'ban_ve'
+    mat_ban = root.find("world/model[@name='ban_ve']/link[@name='mat_ban']")
+    assert mat_ban is not None
+    kich = [float(v) for v in mat_ban.find('visual/geometry/box/size').text.split()]
+    z_link = float(mat_ban.find('pose').text.split()[2])
+    assert abs(z_link + kich[2] / 2) < 1e-9          # mat tren cua ban dung tai z = 0
+
+
+def test_gazebo_launch_dung_world_ban_ve():
+    launch_file = os.path.join(get_package_share_directory('canhtay_arm'), 'launch', 'gazebo.launch.py')
+    assert 'ban_ve.sdf' in open(launch_file).read()
+    assert 'empty.sdf' not in open(launch_file).read()
