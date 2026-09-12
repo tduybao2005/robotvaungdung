@@ -1,0 +1,89 @@
+<?xml version="1.0"?>
+<!--
+  Khung co khi cua canh tay, dung theo anh chup robot that:
+  servo LD-25MG (hop den 40x20x40.5 mm), bracket kim loai den, cot nhom dinh hinh 20x20 (bac),
+  tam mica de, gripper 2 ngon + but bi xanh.
+  File nay CHI chua property + macro hinh hoc (visual + collision + quan tinh).
+  KHONG dinh nghia link/joint - cay khop van nam trong canhtay.urdf.xacro (sinh tu bang DH).
+  Don vi: met. Sua kich thuoc o day -> doi toan bo khung.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- Servo LD-25MG: dai 40 x rong 20 x cao 40.5 mm; truc ra cach mep 10 mm theo chieu dai -->
+  <xacro:property name="sv_dai"  value="0.040"/>
+  <xacro:property name="sv_rong" value="0.020"/>
+  <xacro:property name="sv_cao"  value="0.0405"/>
+  <xacro:property name="sv_lech" value="0.010"/>
+  <xacro:property name="horn_r"  value="0.010"/>
+  <xacro:property name="horn_h"  value="0.002"/>
+  <xacro:property name="bac_dan_r" value="0.008"/>
+  <!-- Bracket tam kim loai den -->
+  <xacro:property name="tam_day"  value="0.002"/>
+  <xacro:property name="tam_rong" value="0.030"/>
+  <xacro:property name="nua_khe"  value="0.0225"/>   <!-- nua khoang cach giua 2 ma cua U bracket -->
+  <!-- De: cot nhom 20x20 + tam mica -->
+  <xacro:property name="cot_canh" value="0.020"/>
+  <xacro:property name="mica_day" value="0.005"/>
+  <!-- Gripper + but -->
+  <xacro:property name="ngon_dai"  value="0.055"/>
+  <xacro:property name="ngon_cach" value="0.007"/>
+  <xacro:property name="but_r"     value="0.004"/>
+  <xacro:property name="but_dai"   value="0.134"/>
+  <xacro:property name="ngoi_dai"  value="0.006"/>
+
+  <material name="den"><color rgba="0.12 0.12 0.12 1"/></material>
+  <material name="bac"><color rgba="0.80 0.80 0.82 1"/></material>
+  <material name="mica"><color rgba="0.85 0.92 1.0 0.5"/></material>
+  <material name="but_xanh"><color rgba="0.15 0.35 0.9 1"/></material>
+
+  <!-- Quan tinh hinh hop dac kich thuoc x y z, khoi luong m, tam tai xyz -->
+  <xacro:macro name="qt_hop" params="m x y z xyz:='0 0 0'">
+    <inertial>
+      <origin xyz="${xyz}" rpy="0 0 0"/>
+      <mass value="${m}"/>
+      <inertia ixx="${m/12*(y*y+z*z)}" iyy="${m/12*(x*x+z*z)}" izz="${m/12*(x*x+y*y)}" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- Hop: visual + collision. ten = ten visual (test tim theo ten) -->
+  <xacro:macro name="hop" params="ten x y z xyz rpy:='0 0 0' mau:=den">
+    <visual name="${ten}"><origin xyz="${xyz}" rpy="${rpy}"/><geometry><box size="${x} ${y} ${z}"/></geometry><material name="${mau}"/></visual>
+    <collision><origin xyz="${xyz}" rpy="${rpy}"/><geometry><box size="${x} ${y} ${z}"/></geometry></collision>
+  </xacro:macro>
+
+  <!-- Hinh tru: visual + collision, truc tru = z cua origin -->
+  <xacro:macro name="tru" params="ten r h xyz rpy:='0 0 0' mau:=bac">
+    <visual name="${ten}"><origin xyz="${xyz}" rpy="${rpy}"/><geometry><cylinder radius="${r}" length="${h}"/></geometry><material name="${mau}"/></visual>
+    <collision><origin xyz="${xyz}" rpy="${rpy}"/><geometry><cylinder radius="${r}" length="${h}"/></geometry></collision>
+  </xacro:macro>
+
+  <!--
+    Than servo (phan tinh, gan vao link CHA cua khop). Frame servo: truc ra = +z, chieu dai 40 = x,
+    chieu rong 20 = y. xyz = TAM than servo trong link, rpy = huong frame servo trong link.
+    Nguoi goi tu tinh xyz tam than = goc_servo + R(rpy).(-sv_lech, 0, z_than):
+      z_than = -sv_cao/2 khi mat truc ra nam tai goc (khop 1, 5, 6)
+      z_than = 0        khi than dat giua truc (khop 2, 3, 4)
+  -->
+  <xacro:macro name="than_servo" params="ten xyz rpy">
+    <xacro:hop ten="${ten}" x="${sv_dai}" y="${sv_rong}" z="${sv_cao}" xyz="${xyz}" rpy="${rpy}" mau="den"/>
+  </xacro:macro>
+
+  <!-- Horn (dia truc ra, quay cung link CON). xyz = tam horn, rpy: truc z = truc khop -->
+  <xacro:macro name="horn" params="ten xyz rpy:='0 0 0'">
+    <xacro:tru ten="${ten}" r="${horn_r}" h="${horn_h}" xyz="${xyz}" rpy="${rpy}" mau="bac"/>
+  </xacro:macro>
+
+  <!-- Bac dan phia doi dien horn (chi de nhin) -->
+  <xacro:macro name="bac_dan" params="ten xyz rpy:='0 0 0'">
+    <xacro:tru ten="${ten}" r="${bac_dan_r}" h="${horn_h}" xyz="${xyz}" rpy="${rpy}" mau="bac"/>
+  </xacro:macro>
+
+  <!--
+    U bracket dai noi 2 khop co truc song song z (khop 2->3, 3->4): 2 ma song song mat xy tai z = +-nua_khe,
+    day U tai y = -y_day. Chay tu x = 0 (khop cha) toi x = -dai (khop con), du ra 0.02 moi dau.
+  -->
+  <xacro:macro name="u_dai" params="ten dai y_day:=0.016">
+    <xacro:hop ten="${ten}_ma_duong" x="${dai+0.04}" y="${tam_rong}" z="${tam_day}" xyz="${-dai/2} 0 ${nua_khe}"/>
+    <xacro:hop ten="${ten}_ma_am"    x="${dai+0.04}" y="${tam_rong}" z="${tam_day}" xyz="${-dai/2} 0 ${-nua_khe}"/>
+    <xacro:hop ten="${ten}_day"      x="${dai+0.04}" y="${tam_day}"  z="${2*nua_khe+tam_day}" xyz="${-dai/2} ${-y_day} 0"/>
+  </xacro:macro>
+</robot>

@@ -1,0 +1,151 @@
+"""
+Kiem tra khung co khi (visual/collision) cua canh tay - khong dung toi dong hoc.
+Chay: canhtay/venv/bin/python -m pytest src/canhtay_arm/test/test_khung.py -v
+"""
+import os
+import subprocess
+import xml.etree.ElementTree as ET_xml
+
+import numpy as np
+import pytest
+from ament_index_python.packages import get_package_share_directory
+
+XACRO_FILE = os.path.join(get_package_share_directory('canhtay_arm'), 'urdf', 'canhtay.urdf.xacro')
+
+# link phai co hinh (visual + collision + khoi luong). link_2, link_3, link_7 la frame DH trung gian, khong hinh.
+LINK_CO_HINH = ['base_link', 'link_1', 'link_4', 'link_5', 'link_6', 'link_8']
+
+# tam cac khoi tai q = 0, toa do the gioi (xem bang trong plan / comment dau canhtay.urdf.xacro)
+TAM_MONG_DOI = {
+    ('base_link', 'than_servo_1'): (-0.010, 0.0, 0.17975),
+    ('base_link', 'cot_nhom'):     (0.0, 0.0, 0.08125),
+    ('link_1', 'than_servo_2'):    (0.0, 0.0, 0.290),
+    ('link_4', 'horn_2'):          (0.02125, 0.0, 0.300),
+    ('link_4', 'than_servo_3'):    (0.0, -0.190, 0.300),
+    ('link_5', 'than_servo_4'):    (0.0, -0.390, 0.300),
+    ('link_6', 'u_6_day'):         (0.0, -0.400, 0.189),
+    ('link_8', 'than_servo_5'):    (0.0, -0.37975, 0.210),
+}
+
+
+def _urdf_root(use_gazebo='false'):
+    urdf = subprocess.check_output(['xacro', XACRO_FILE, f'use_gazebo:={use_gazebo}']).decode()
+    return ET_xml.fromstring(urdf)
+
+
+def _rpy2R(r, p, y):
+    cr, sr, cp, sp, cy, sy = np.cos(r), np.sin(r), np.cos(p), np.sin(p), np.cos(y), np.sin(y)
+    Rx = np.array([[1, 0, 0], [0, cr, -sr], [0, sr, cr]])
+    Ry = np.array([[cp, 0, sp], [0, 1, 0], [-sp, 0, cp]])
+    Rz = np.array([[cy, -sy, 0], [sy, cy, 0], [0, 0, 1]])
+    return Rz @ Ry @ Rx
+
+
+def _T_origin(el):
+    """Ma tran 4x4 tu the <origin> con cua el (joint hoac visual). Khong co origin -> don vi."""
+    T = np.eye(4)
+    o = el.find('origin')
+    if o is not None:
+        xyz = [float(v) for v in (o.get('xyz') or '0 0 0').split()]
+        rpy = [float(v) for v in (o.get('rpy') or '0 0 0').split()]
+        T[:3, :3] = _rpy2R(*rpy)
+        T[:3, 3] = xyz
+    return T
+
+
+def _pose_link(root, q5, q6=0.0):
+    """Tu the the gioi cua moi link. q5 = goc joint_1..joint_5, q6 = goc joint_6. Joint cha luon xuat hien truoc con trong file."""
+    goc = {f'joint_{i + 1}': q5[i] for i in range(5)}
+    goc['joint_6'] = q6
+    pose = {'world': np.eye(4)}
+    for j in root.findall('joint'):
+        T = pose[j.find('parent').get('link')] @ _T_origin(j)
+        if j.get('type') == 'revolute':
+            ax = np.array([float(v) for v in j.find('axis').get('xyz').split()])
+            th = goc[j.get('name')]
+            # Rodrigues quanh truc ax
+            K = np.array([[0, -ax[2], ax[1]], [ax[2], 0, -ax[0]], [-ax[1], ax[0], 0]])
+            R = np.eye(3) + np.sin(th) * K + (1 - np.cos(th)) * K @ K
+            Tq = np.eye(4)
+            Tq[:3, :3] = R
+            T = T @ Tq
+        pose[j.find('child').get('link')] = T
+    return pose
+
+
+def _tam_visual(root, q5, q6=0.0):
+    """{(link, ten_visual): (tam, lo, hi)} - tam va hop bao (theo truc the gioi) cua tung visual."""
+    pose = _pose_link(root, q5, q6)
+    kq = {}
+    for l in root.findall('link'):
+        for v in l.findall('visual'):
+            Tv = pose[l.get('name')] @ _T_origin(v)
+            g = v.find('geometry')[0]
+            if g.tag == 'box':
+                nua = np.array([float(s) for s in g.get('size').split()]) / 2
+            elif g.tag == 'cylinder':
+                r, h = float(g.get('radius')), float(g.get('length'))
+                nua = np.array([r, r, h / 2])
+            else:
+                nua = np.zeros(3)
+            ext = np.abs(Tv[:3, :3]) @ nua
+            kq[(l.get('name'), v.get('name'))] = (Tv[:3, 3], Tv[:3, 3] - ext, Tv[:3, 3] + ext)
+    return kq
+
+
+def test_check_urdf_hop_le(tmp_path):
+    f = tmp_path / 'canhtay.urdf'
+    f.write_text(subprocess.check_output(['xacro', XACRO_FILE]).decode())
+    out = subprocess.run(['check_urdf', str(f)], capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr
+    assert 'Successfully Parsed XML' in out.stdout
+
+
+def test_gz_sdf_chuyen_doi_duoc(tmp_path):
+    f = tmp_path / 'canhtay.urdf'
+    f.write_text(subprocess.check_output(['xacro', XACRO_FILE]).decode())
+    out = subprocess.run(['gz', 'sdf', '-p', str(f)], capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr
+    assert "<model name='canhtay'>" in out.stdout
+
+
+def test_xacro_use_gazebo_true_chay_duoc():
+    root = _urdf_root('true')
+    assert root.find('ros2_control') is not None
+
+
+@pytest.mark.parametrize('link', LINK_CO_HINH)
+def test_link_co_visual_collision_khoi_luong(link):
+    root = _urdf_root()
+    l = root.find(f"link[@name='{link}']")
+    assert l is not None
+    assert len(l.findall('visual')) >= 1, f'{link} khong co visual'
+    assert len(l.findall('collision')) >= 1, f'{link} khong co collision'
+    assert float(l.find('inertial/mass').get('value')) > 0
+    for v in l.findall('visual'):
+        assert v.get('name'), f'{link}: visual chua dat ten'
+
+
+def test_khong_co_khoi_nao_duoi_mat_ban():
+    root = _urdf_root()
+    for (link, ten), (tam, lo, hi) in _tam_visual(root, np.zeros(5)).items():
+        assert lo[2] >= -1e-6, f'{link}/{ten} chui duoi mat ban: z_min = {lo[2]}'
+
+
+def test_vi_tri_khoi_tai_home():
+    root = _urdf_root()
+    tam = _tam_visual(root, np.zeros(5))
+    for khoa, p in TAM_MONG_DOI.items():
+        assert khoa in tam, f'thieu visual {khoa}'
+        assert np.allclose(tam[khoa][0], p, atol=1e-3), (khoa, tam[khoa][0], p)
+
+
+def test_joint_khong_doi_so_voi_bang_dh():
+    """Cay khop van 12 joint, joint_6 van truc -x tai goc tool0 (Task khung khong duoc dong vao joint)."""
+    root = _urdf_root()
+    ten = [j.get('name') for j in root.findall('joint')]
+    assert ten == ['world_fixed', 'joint_1', 'fix_2', 'fix_3', 'joint_2', 'joint_3', 'joint_4',
+                   'fix_7', 'fix_8', 'joint_5', 'fix_10', 'joint_6']
+    j6 = root.find("joint[@name='joint_6']")
+    assert j6.find('axis').get('xyz').split() == ['-1', '0', '0']
+    assert [float(v) for v in j6.find('origin').get('xyz').split()] == [0, 0, 0]
