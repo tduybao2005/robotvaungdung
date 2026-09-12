@@ -63,6 +63,26 @@ def test_ik_quay_ve_dung_diem():
         assert np.linalg.norm(robot.fkine(ds_q[0]).t - p) < 1e-4
 
 
+def test_so_6_nam_trong_tam_voi():
+    from quy_dao_so_6 import diem_so_6, noi_suy, tao_kich_ban
+    P = diem_so_6()
+    assert P.shape == (7, 3) and np.allclose(P[:, 2], 0)
+    duong = noi_suy(P, buoc=0.01)
+    assert len(duong) > 50
+    robot = build_robot(khoa_khop_2=True)
+    ds_q, ha_but, duong_ve = tao_kich_ban(robot, buoc=0.01, n_chuyen=10)
+    assert ds_q.shape[1] == 5 and len(ds_q) == len(ha_but)
+    assert ha_but.sum() == len(duong_ve)
+    assert np.allclose(ds_q[:, 1], 0)                        # khop 2 luon = 0
+    # dau but thuc te (FK) trung duong ve tai cac buoc ha but
+    vet = np.array([fk(q)[:3, 3] for q, h in zip(ds_q, ha_but) if h])
+    assert np.abs(vet - duong_ve).max() < 1e-4
+    # nghiem nam trong gioi han khop
+    for j in (0, 2, 3, 4):
+        lo, hi = GIOI_HAN[j]
+        assert ds_q[ha_but, j].min() >= lo - 1e-6 and ds_q[ha_but, j].max() <= hi + 1e-6
+
+
 if __name__ == '__main__':
     for ten, ham in list(globals().items()):
         if ten.startswith('test_') and callable(ham):
