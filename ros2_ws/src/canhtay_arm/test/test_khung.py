@@ -13,9 +13,9 @@ from ament_index_python.packages import get_package_share_directory
 XACRO_FILE = os.path.join(get_package_share_directory('canhtay_arm'), 'urdf', 'canhtay.urdf.xacro')
 
 # link phai co hinh (visual + collision + khoi luong). link_2/3/7/8 la frame DH trung gian, khong hinh.
-LINK_CO_HINH = ['base_link', 'link_1', 'link_4', 'link_5', 'link_6', 'link_9', 'tool0', 'finger_link',
-                'ct_servo_1', 'ct_servo_2', 'ct_servo_3', 'ct_servo_4', 'ct_servo_5',
-                'ct_u_1_canh_1', 'ct_u_1_canh_3', 'ct_u_4_canh_1', 'ct_u_5_canh_2', 'ct_u_6_canh_1']
+LINK_CO_HINH = ['base_link', 'link_1', 'link_4', 'link_5', 'link_6', 'link_9', 'tool0', 'finger_link', 'finger_link_2',
+                'ct_servo_1', 'ct_servo_2', 'ct_servo_3', 'ct_servo_4', 'ct_servo_5', 'ct_servo_6',
+                'ct_u_1_canh_1', 'ct_u_1_canh_3', 'ct_u_4_canh_1', 'ct_u_5_canh_2', 'ct_u_6_canh_1', 'ct_u_9_canh_1']
 
 # tam cac khoi tai q = 0, toa do the gioi (bang trong plan khung chi tiet)
 TAM_MONG_DOI = {
@@ -31,10 +31,13 @@ TAM_MONG_DOI = {
     ('ct_servo_4', 'than'):     (0.0, -0.390, 0.300),
     ('ct_u_6_canh_2', 'tam'):   (-0.0205, -0.400, 0.244),
     ('ct_servo_5', 'than'):     (0.0, -0.37975, 0.210),
-    # phan co tay/gripper cu (Task 2 thay)
-    ('link_9', 'than_servo_6'): (0.0, -0.590, 0.16775),
-    ('tool0', 'ngoi_but'):      (0.0, -0.597, 0.200),
-    ('finger_link', 'ngon_dong'): (-0.007, -0.5675, 0.200),
+    ('ct_servo_6', 'than'):      (0.013, -0.540, 0.16475),
+    ('ct_servo_6', 'boss'):      (0.013, -0.550, 0.1865),
+    ('ct_u_9_canh_1', 'tam'):    (0.012, -0.461, 0.186),
+    ('tool0', 'de_kim'):         (0.0, -0.551, 0.195),
+    ('tool0', 'ngoi_but'):       (0.0, -0.597, 0.200),
+    ('finger_link', 'dot_ngon'): (0.0065, -0.5855, 0.200),
+    ('finger_link_2', 'dot_ngon'): (-0.0065, -0.5855, 0.200),
 }
 
 
@@ -72,7 +75,11 @@ def _pose_link(root, q5, q6=0.0):
         T = pose[j.find('parent').get('link')] @ _T_origin(j)
         if j.get('type') == 'revolute':
             ax = np.array([float(v) for v in j.find('axis').get('xyz').split()])
-            th = goc[j.get('name')]
+            m = j.find('mimic')
+            if m is not None:      # joint mimic: goc = multiplier * goc_khop_goc + offset
+                th = float(m.get('multiplier', '1')) * goc[m.get('joint')] + float(m.get('offset', '0'))
+            else:
+                th = goc[j.get('name')]
             # Rodrigues quanh truc ax
             K = np.array([[0, -ax[2], ax[1]], [ax[2], 0, -ax[0]], [-ax[1], ax[0], 0]])
             R = np.eye(3) + np.sin(th) * K + (1 - np.cos(th)) * K @ K
@@ -151,7 +158,7 @@ def test_vi_tri_khoi_tai_home():
 
 
 CHUOI_DH = ['world_fixed', 'joint_1', 'fix_2', 'fix_3', 'joint_2', 'joint_3', 'joint_4',
-            'fix_7', 'fix_8', 'joint_5', 'fix_10', 'joint_6']
+            'fix_7', 'fix_8', 'joint_5', 'fix_10', 'joint_6', 'joint_6_guong']
 
 
 def test_joint_khong_doi_so_voi_bang_dh():
@@ -166,24 +173,41 @@ def test_joint_khong_doi_so_voi_bang_dh():
             assert j.find('child').get('link') == j.get('name')[:-4]     # ct_x_fix -> link ct_x
 
 
-def test_ngoi_but_la_diem_thap_nhat_cua_dung_cu_khi_chuc_xuong():
-    """Dau ngoi but trung goc tool0 (dau dung cu cua bang DH), ngoi nho qua dau ngon 5 mm."""
+def test_joint_6_tren_truc_servo_6_va_ngoi_but_tai_tool0():
     root = _urdf_root()
+    j6 = root.find("joint[@name='joint_6']")
+    assert [float(v) for v in j6.find('origin').get('xyz').split()] == [0.0, 0.013, -0.05]
+    assert j6.find('axis').get('xyz').split() == ['-1', '0', '0']
+    pose = _pose_link(root, np.zeros(5))
     tam = _tam_visual(root, np.zeros(5))
-    ngoi_tam, ngoi_lo, ngoi_hi = tam[('tool0', 'ngoi_but')]
-    assert np.allclose(ngoi_lo[1], -0.600, atol=1e-6)          # dau ngoi = y -0.6 = goc tool0
-    ngon_tam, ngon_lo, ngon_hi = tam[('tool0', 'ngon_co_dinh')]
-    assert ngon_lo[1] > ngoi_lo[1] + 0.004                       # ngon ket thuc truoc dau ngoi
+    # ban le kim (goc finger_link) nam tren truc servo 6 (tam boss) - cung x, y the gioi
+    assert np.allclose(pose['finger_link'][:2, 3], tam[('ct_servo_6', 'boss')][0][:2], atol=1e-6)
+    # dau ngoi but van la goc tool0 = (0, -0.6, 0.2); dau ngon ket thuc truoc ngoi 4 mm
+    assert np.allclose(tam[('tool0', 'ngoi_but')][1][1], -0.600, atol=1e-6)
+    assert tam[('finger_link', 'dot_ngon')][1][1] > -0.600 + 0.003
 
 
-def test_gripper_mo_ra_khi_joint_6_tang():
-    """Quay joint_6 = 57 do: ngon dong xoay quanh truc Z the gioi, ra xa ngon co dinh (huong -X)."""
+def test_gripper_2_ngon_mo_doi_xung():
     root = _urdf_root()
-    x_dong = _tam_visual(root, np.zeros(5), q6=0.0)[('finger_link', 'ngon_dong')][0]
-    x_mo = _tam_visual(root, np.zeros(5), q6=np.radians(57))[('finger_link', 'ngon_dong')][0]
-    assert abs(x_dong[0] - (-0.007)) < 1e-6
-    assert x_mo[0] < -0.025                                      # tam ngon dich ra xa hon 1.8 cm
-    assert abs(x_mo[2] - x_dong[2]) < 1e-6                       # khong doi do cao (quay quanh Z)
+    dong = _tam_visual(root, np.zeros(5), q6=0.0)
+    mo = _tam_visual(root, np.zeros(5), q6=np.radians(57))
+    a0, b0 = dong[('finger_link', 'dot_ngon')][0], dong[('finger_link_2', 'dot_ngon')][0]
+    a1, b1 = mo[('finger_link', 'dot_ngon')][0], mo[('finger_link_2', 'dot_ngon')][0]
+    assert abs(a0[0] - 0.0065) < 1e-6 and abs(b0[0] + 0.0065) < 1e-6      # dong: 2 dot ngon ke sat but (r 4 mm)
+    assert a1[0] > 0.035 and b1[0] < -0.035                                # mo 57 do: xoe ra >= 3.5 cm moi ben
+    assert abs(a1[0] + b1[0]) < 1e-6 and abs(a1[1] - b1[1]) < 1e-6        # doi xung qua mat phang x = 0
+    assert abs(a1[2] - a0[2]) < 1e-6                                       # quay quanh truc Z, khong doi do cao
+
+
+def test_mimic_joint_khai_bao_dung():
+    root = _urdf_root('true')
+    jg = root.find("joint[@name='joint_6_guong']")
+    m = jg.find('mimic')
+    assert m.get('joint') == 'joint_6' and float(m.get('multiplier')) == -1.0
+    # trong ros2_control: mimic joint chi co state interface (ros2_control cam command interface)
+    rc = root.find("ros2_control/joint[@name='joint_6_guong']")
+    assert rc is not None and rc.find('command_interface') is None
+    assert {s.get('name') for s in rc.findall('state_interface')} == {'position', 'velocity'}
 
 
 def test_world_ban_ve_hop_le_va_duoc_cai():
@@ -217,7 +241,7 @@ def test_u_bracket_chi_co_2_canh_khong_co_day():
 
 def test_servo_co_tai_boss_oc():
     root = _urdf_root()
-    for i in range(1, 6):
+    for i in range(1, 7):
         l = root.find(f"link[@name='ct_servo_{i}']")
         assert l is not None, f'thieu ct_servo_{i}'
         ten = {v.get('name') for v in l.findall('visual')}

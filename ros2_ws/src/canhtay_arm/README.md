@@ -36,19 +36,18 @@ Nguon su that duy nhat cua bang tren la `canhtay_arm/dong_hoc_v2.py` (copy nguye
 (`giai_dong_hoc_nguoc` trong `dong_hoc_v2.py`) vi vay chi rang buoc VI TRI dau but
 (`mask=[1,1,1,0,0,0]`): J1, J3, J4 quyet dinh vi tri, J5 khong anh huong (but nam tren truc J5).
 
-## Khung cơ khí (theo ảnh robot thật)
+## Khung cơ khí chi tiết (theo ảnh robot thật + kit 6DOF nhôm đen)
 
-Hình dạng lấy từ 5 ảnh chụp cánh tay: servo LD-25MG (hộp đen 40×20×40.5 mm, horn bạc, bạc đạn mặt sau),
-bracket kim loại đen (đa năng ở khớp 1, U dài ở khớp 2→3→4, U đứng xuống khớp 5), cột nhôm 20×20 + tấm mica đế,
-servo 6 gắn lật (thân treo dưới, trục lên) và gripper 2 ngón kẹp bút bi xanh — ngòi bút = gốc `tool0`.
-
-- Toàn bộ kích thước nằm trong `<xacro:property>` ở `urdf/canhtay_khung.xacro` (`sv_*` servo, `tam_*` bracket,
-  `nua_khe`, `cot_canh`, `mica_day`, `ngon_*`, `but_*`). Cây khớp (`<joint>`) KHÔNG phụ thuộc file này.
-- Mỗi link có visual + collision + quán tính hộp; link trung gian DH (`link_2`, `link_3`, `link_7`) không có hình.
-- Test: `test/test_khung.py` kiểm `check_urdf`, `gz sdf -p`, mọi link có collision, tâm các khối tại q = 0
-  (bảng `TAM_MONG_DOI`), không khối nào dưới mặt bàn, gripper mở đúng chiều. Đổi kích thước servo thì cập nhật bảng đó.
-- World Gazebo: `worlds/ban_ve.sdf` — mặt bàn trắng 1.2×0.8, mặt trên tại z = 0 (mặt phẳng vẽ số 6), sàn ở z = −0.75.
-  `gazebo.launch.py` dùng world này; chạy server-only: đổi `gz_args` thành `-r -s <world>`.
+- **Servo LD-25MG**: thân đen 40×20×40.5, 2 tai bắt vít, boss trục ra, ốc bạc (macro `servo` → link phụ `ct_servo_N`).
+- **Bracket nhôm đen 2 mm**: cánh đầu bo tròn + ốc (macro `canh` → `ct_<tên>`); U bracket khớp 2→3, 3→4, 4→5 **chỉ 2 cánh**
+  (không đáy), cánh link_5 ôm ngoài link_4, link_6 nằm trong link_5 để không trùng mặt. Không dùng trục trắng như kit.
+- **Khớp 1→2**: horn 1 → một tấm nhôm ngang → 2 cánh đứng ôm servo 2.
+- **Đế**: tấm vuông đen 12×12 cm (thuộc robot) + U bracket ôm servo 1, đặt trên tấm mica; cột nhôm đỡ mica bên dưới.
+- **Gripper kìm 2 ngón** nằm ngang trên horn servo 6 (servo gắn lật, trục hướng lên): tấm đế, 2 bánh răng, chốt, ngón 2 đốt.
+  Bản lề `joint_6` tại `tool0 + (0, +0.013, −0.05)` (lùi 5 cm về cổ tay, lệch +X) — `tool0` vẫn là đầu ngòi bút, DH/FK/IK không đổi.
+  Ngón 2 là `joint_6_guong` **mimic** `joint_6` (×−1): trong `<ros2_control>` chỉ khai state interface; gz_ros2_control tự điều khiển.
+- Mọi kích thước là `<xacro:property>` ở đầu `urdf/canhtay_khung.xacro`. Link phụ `ct_*` nối bằng joint fixed `ct_*_fix`,
+  Gazebo gộp vào link cha; `test/test_khung.py` (35 test) kiểm `check_urdf`, `gz sdf`, collision, tâm khối tại q = 0, kìm mở đối xứng.
 
 ## Cai dat
 

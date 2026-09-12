@@ -47,9 +47,6 @@
   <xacro:property name="but_r"    value="0.004"/>
   <xacro:property name="but_dai"  value="0.134"/>
   <xacro:property name="ngoi_dai" value="0.006"/>
-  <!-- TAM THOI cho phan co tay/gripper cu (Task 2 xoa 2 dong nay) -->
-  <xacro:property name="ngon_dai"  value="0.055"/>
-  <xacro:property name="ngon_cach" value="0.007"/>
 
   <material name="den"><color rgba="0.12 0.12 0.12 1"/></material>
   <material name="den_nham"><color rgba="0.20 0.20 0.20 1"/></material>
@@ -114,11 +111,6 @@
       <xacro:oc ten="oc_2" xyz="${-sv_lech + sv_dai/2 + tai_dai/2} 0 ${-tai_z + tai_day/2 + oc_h/2}"/>
       <xacro:qt_hop m="${m}" x="${sv_dai}" y="${sv_rong}" z="${sv_cao}" xyz="${-sv_lech} 0 ${-sv_cao/2}"/>
     </link>
-  </xacro:macro>
-
-  <!-- TAM THOI (Task 2 xoa): than servo don gian dat truc tiep trong link cha, dung cho servo 6 cu -->
-  <xacro:macro name="than_servo" params="ten xyz rpy">
-    <xacro:hop ten="${ten}" x="${sv_dai}" y="${sv_rong}" z="${sv_cao}" xyz="${xyz}" rpy="${rpy}" mau="den"/>
   </xacro:macro>
 
   <!--
