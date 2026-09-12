@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <ros2_control name="GazeboSimSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <xacro:macro name="khop_ctrl" params="name">
+      <joint name="${name}">
+        <command_interface name="position"/>
+        <state_interface name="position"><param name="initial_value">0.0</param></state_interface>
+        <state_interface name="velocity"/>
+      </joint>
+    </xacro:macro>
+    <xacro:khop_ctrl name="joint_1"/>
+    <xacro:khop_ctrl name="joint_2"/>
+    <xacro:khop_ctrl name="joint_3"/>
+    <xacro:khop_ctrl name="joint_4"/>
+    <xacro:khop_ctrl name="joint_5"/>
+    <xacro:khop_ctrl name="joint_6"/>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(find canhtay_arm)/config/controllers.yaml</parameters>
+    </plugin>
+  </gazebo>
+</robot>

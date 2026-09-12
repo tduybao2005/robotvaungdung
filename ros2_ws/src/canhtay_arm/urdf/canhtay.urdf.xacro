@@ -1,0 +1,138 @@
+<?xml version="1.0"?>
+<!--
+  Canh tay 6 khop v2 - URDF sinh 1-1 tu 10 hang Modified DH (DH.jpg / dong_hoc_v2.py).
+  Moi hang DH = 1 joint URDF (hang co khop -> revolute, hang co dinh -> fixed).
+  Frame link_i (i=1..9) va tool0 (hang 10) TRUNG voi frame i tren DHViz.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="canhtay">
+  <xacro:arg name="use_gazebo" default="false"/>
+
+  <xacro:property name="PI2" value="${pi/2}"/>
+  <xacro:property name="D2R" value="${pi/180}"/>
+  <xacro:property name="r_link" value="0.015"/>
+  <xacro:property name="r_khop" value="0.025"/>
+  <xacro:property name="finger_len" value="0.06"/>   <!-- ngon gripper chi de nhin, tool0 van la dau dung cu -->
+
+  <material name="xam"><color rgba="0.6 0.6 0.6 1"/></material>
+  <material name="xanh"><color rgba="0.1 0.6 0.2 1"/></material>
+  <material name="cam"><color rgba="1.0 0.55 0.0 1"/></material>
+
+  <xacro:macro name="quan_tinh" params="m:=0.1">
+    <inertial>
+      <mass value="${m}"/>
+      <inertia ixx="1e-4" iyy="1e-4" izz="1e-4" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- Thanh link: hinh tru tu goc link toi diem cach len (co dau) doc theo truc axis (x|y|z) cua link -->
+  <xacro:macro name="thanh" params="axis len">
+    <xacro:if value="${axis == 'z'}">
+      <visual><origin xyz="0 0 ${len/2}" rpy="0 0 0"/>
+        <geometry><cylinder radius="${r_link}" length="${fabs(len)}"/></geometry><material name="xam"/></visual>
+    </xacro:if>
+    <xacro:if value="${axis == 'x'}">
+      <visual><origin xyz="${len/2} 0 0" rpy="0 ${PI2} 0"/>
+        <geometry><cylinder radius="${r_link}" length="${fabs(len)}"/></geometry><material name="xam"/></visual>
+    </xacro:if>
+    <xacro:if value="${axis == 'y'}">
+      <visual><origin xyz="0 ${len/2} 0" rpy="${PI2} 0 0"/>
+        <geometry><cylinder radius="${r_link}" length="${fabs(len)}"/></geometry><material name="xam"/></visual>
+    </xacro:if>
+  </xacro:macro>
+
+  <xacro:macro name="cau_khop" params="mau:=xanh">
+    <visual><geometry><sphere radius="${r_khop}"/></geometry><material name="${mau}"/></visual>
+  </xacro:macro>
+
+  <!--
+    1 hang Modified DH -> 1 joint.  T = Rx(alpha).Tx(a).Rz(theta).Tz(d) = [Rx(alpha).Tx(a).Tz(d).Rz(theta)]
+      => origin xyz = (a, -d.sin(alpha), d.cos(alpha)),  rpy = (alpha, 0, theta)
+    LUU Y: URDF rpy = Rz(yaw).Ry(0).Rx(roll) chi bang Rx(alpha).Rz(theta) khi alpha va theta
+    KHONG dong thoi khac 0 - dung voi ca 10 hang cua bang DH.jpg (test_urdf_trung_bang_dh kiem tra).
+  -->
+  <xacro:macro name="hang_dh" params="name type parent child alpha a d theta lower:=0 upper:=0">
+    <joint name="${name}" type="${type}">
+      <parent link="${parent}"/>
+      <child link="${child}"/>
+      <origin xyz="${a} ${-d*sin(alpha)} ${d*cos(alpha)}" rpy="${alpha} 0 ${theta}"/>
+      <xacro:if value="${type == 'revolute'}">
+        <axis xyz="0 0 1"/>
+        <limit lower="${lower}" upper="${upper}" effort="5" velocity="2"/>
+      </xacro:if>
+    </joint>
+  </xacro:macro>
+
+  <!-- ===== Base ===== -->
+  <link name="world"/>
+  <joint name="world_fixed" type="fixed"><parent link="world"/><child link="base_link"/></joint>
+
+  <link name="base_link">
+    <visual><origin xyz="0 0 0.01"/><geometry><box size="0.12 0.12 0.02"/></geometry><material name="xam"/></visual>
+    <xacro:thanh axis="z" len="0.2"/>
+    <xacro:quan_tinh m="1.0"/>
+  </link>
+
+  <!-- hang 1: KHOP 1 -->
+  <xacro:hang_dh name="joint_1" type="revolute" parent="base_link" child="link_1"
+                 alpha="0" a="0" d="0.2" theta="0" lower="${-80*D2R}" upper="${90*D2R}"/>
+  <link name="link_1"><xacro:cau_khop/><xacro:thanh axis="z" len="0.1"/><xacro:quan_tinh/></link>
+
+  <!-- hang 2, 3: co dinh -->
+  <xacro:hang_dh name="fix_2" type="fixed" parent="link_1" child="link_2" alpha="0" a="0" d="0.1" theta="0"/>
+  <link name="link_2"><xacro:quan_tinh/></link>
+  <xacro:hang_dh name="fix_3" type="fixed" parent="link_2" child="link_3" alpha="0" a="0" d="0" theta="${PI2}"/>
+  <link name="link_3"><xacro:quan_tinh/></link>
+
+  <!-- hang 4: KHOP 2 (khoa cung nhu robot that) -->
+  <xacro:hang_dh name="joint_2" type="revolute" parent="link_3" child="link_4"
+                 alpha="${PI2}" a="0" d="0" theta="0" lower="0" upper="0.001"/>
+  <link name="link_4"><xacro:cau_khop/><xacro:thanh axis="x" len="-0.2"/><xacro:quan_tinh/></link>
+
+  <!-- hang 5: KHOP 3 -->
+  <xacro:hang_dh name="joint_3" type="revolute" parent="link_4" child="link_5"
+                 alpha="0" a="-0.2" d="0" theta="0" lower="${-38*D2R}" upper="${136*D2R}"/>
+  <link name="link_5"><xacro:cau_khop/><xacro:thanh axis="x" len="-0.2"/><xacro:quan_tinh/></link>
+
+  <!-- hang 6: KHOP 4 -->
+  <xacro:hang_dh name="joint_4" type="revolute" parent="link_5" child="link_6"
+                 alpha="0" a="-0.2" d="0" theta="0" lower="${-87*D2R}" upper="${82*D2R}"/>
+  <link name="link_6"><xacro:cau_khop/><xacro:quan_tinh/></link>
+
+  <!-- hang 7, 8: co dinh -->
+  <xacro:hang_dh name="fix_7" type="fixed" parent="link_6" child="link_7" alpha="0" a="0" d="0" theta="${-PI2}"/>
+  <link name="link_7"><xacro:thanh axis="x" len="0.1"/><xacro:quan_tinh/></link>
+  <xacro:hang_dh name="fix_8" type="fixed" parent="link_7" child="link_8" alpha="0" a="0.1" d="0" theta="0"/>
+  <link name="link_8"><xacro:quan_tinh/></link>
+
+  <!-- hang 9: KHOP 5 (roll) -->
+  <xacro:hang_dh name="joint_5" type="revolute" parent="link_8" child="link_9"
+                 alpha="${PI2}" a="0" d="0" theta="0" lower="${-90*D2R}" upper="${90*D2R}"/>
+  <link name="link_9"><xacro:cau_khop/><xacro:thanh axis="z" len="0.2"/><xacro:quan_tinh/></link>
+
+  <!-- hang 10: dau dung cu (tool0) = vi tri khop 6 + gripper -->
+  <xacro:hang_dh name="fix_10" type="fixed" parent="link_9" child="tool0" alpha="0" a="0" d="0.2" theta="0"/>
+  <link name="tool0">
+    <xacro:cau_khop mau="cam"/>
+    <!-- ngon co dinh, lech +y (= +X the gioi khi q=0), keo dai theo +z dung cu -->
+    <visual><origin xyz="0 0.015 ${finger_len/2}"/><geometry><box size="0.01 0.01 ${finger_len}"/></geometry><material name="cam"/></visual>
+    <xacro:quan_tinh/>
+  </link>
+
+  <!-- KHOP 6: dong/mo gripper. Truc quay = -x cua tool0 = +Z the gioi khi q = 0 (giong truc z khop 1).
+       Khong nam tren chuoi tool0 nen khong doi pose dung cu. -->
+  <joint name="joint_6" type="revolute">
+    <parent link="tool0"/>
+    <child link="finger_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="0" upper="${57*D2R}" effort="5" velocity="2"/>
+  </joint>
+  <link name="finger_link">
+    <visual><origin xyz="0 -0.015 ${finger_len/2}"/><geometry><box size="0.01 0.01 ${finger_len}"/></geometry><material name="cam"/></visual>
+    <xacro:quan_tinh m="0.02"/>
+  </link>
+
+  <xacro:if value="$(arg use_gazebo)">
+    <xacro:include filename="$(find canhtay_arm)/urdf/canhtay.ros2_control.xacro"/>
+  </xacro:if>
+</robot>
