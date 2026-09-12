@@ -36,6 +36,9 @@ def test_kich_ban_so_6_trong_gioi_han():
         assert ds_q[ha_but, j].min() >= lo - 1e-6 and ds_q[ha_but, j].max() <= hi + 1e-6
 
 
+CHUOI_DH = ('joint_1', 'fix_2', 'fix_3', 'joint_2', 'joint_3', 'joint_4', 'fix_7', 'fix_8', 'joint_5', 'fix_10')
+
+
 def _urdf_tool_pose(q5):
     """Dung URDF (qua xacro) roi nhan chuoi joint bang tay -> pose tool0. Dung de chung minh URDF == bang DH."""
     from canhtay_arm.dong_hoc_v2 import mdh
@@ -46,7 +49,7 @@ def _urdf_tool_pose(q5):
     T = np.eye(4)
     for j in root.findall('joint'):
         ten = j.get('name')
-        if ten == 'world_fixed' or ten == 'joint_6':
+        if ten not in CHUOI_DH:          # bo world_fixed, joint_6, joint_6_guong va cac joint fixed chi tiet ct_*
             continue
         o = j.find('origin')
         xyz = [float(v) for v in o.get('xyz').split()]
