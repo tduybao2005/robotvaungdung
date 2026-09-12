@@ -17,44 +17,10 @@
 
   <xacro:property name="PI2" value="${pi/2}"/>
   <xacro:property name="D2R" value="${pi/180}"/>
-  <xacro:property name="r_link" value="0.015"/>
-  <xacro:property name="r_khop" value="0.025"/>
-  <xacro:property name="finger_len" value="0.06"/>   <!-- ngon gripper chi de nhin, tool0 van la dau dung cu -->
-
-  <material name="xam"><color rgba="0.6 0.6 0.6 1"/></material>
-  <material name="xanh"><color rgba="0.1 0.6 0.2 1"/></material>
-  <material name="cam"><color rgba="1.0 0.55 0.0 1"/></material>
-
-  <xacro:macro name="quan_tinh" params="m:=0.1">
-    <inertial>
-      <mass value="${m}"/>
-      <inertia ixx="1e-4" iyy="1e-4" izz="1e-4" ixy="0" ixz="0" iyz="0"/>
-    </inertial>
-  </xacro:macro>
 
   <!-- Quan tinh nho cho link trung gian (hang DH co dinh, khong co hinh) -->
   <xacro:macro name="qt_nho">
     <inertial><mass value="0.01"/><inertia ixx="1e-6" iyy="1e-6" izz="1e-6" ixy="0" ixz="0" iyz="0"/></inertial>
-  </xacro:macro>
-
-  <!-- Thanh link: hinh tru tu goc link toi diem cach len (co dau) doc theo truc axis (x|y|z) cua link -->
-  <xacro:macro name="thanh" params="axis len">
-    <xacro:if value="${axis == 'z'}">
-      <visual><origin xyz="0 0 ${len/2}" rpy="0 0 0"/>
-        <geometry><cylinder radius="${r_link}" length="${fabs(len)}"/></geometry><material name="xam"/></visual>
-    </xacro:if>
-    <xacro:if value="${axis == 'x'}">
-      <visual><origin xyz="${len/2} 0 0" rpy="0 ${PI2} 0"/>
-        <geometry><cylinder radius="${r_link}" length="${fabs(len)}"/></geometry><material name="xam"/></visual>
-    </xacro:if>
-    <xacro:if value="${axis == 'y'}">
-      <visual><origin xyz="0 ${len/2} 0" rpy="${PI2} 0 0"/>
-        <geometry><cylinder radius="${r_link}" length="${fabs(len)}"/></geometry><material name="xam"/></visual>
-    </xacro:if>
-  </xacro:macro>
-
-  <xacro:macro name="cau_khop" params="mau:=xanh">
-    <visual><geometry><sphere radius="${r_khop}"/></geometry><material name="${mau}"/></visual>
   </xacro:macro>
 
   <!--
@@ -152,22 +118,32 @@
     <xacro:qt_hop m="0.06" x="${sv_dai}" y="${sv_cao}" z="${sv_rong}" xyz="${-sv_lech} ${sv_cao/2} 0"/>
   </link>
 
-  <!-- hang 9: KHOP 5 (roll) -->
+  <!-- hang 9: KHOP 5 (roll). link_9 = horn 5 + than co tay + than servo 6 (gan lat, truc ra huong len) -->
   <xacro:hang_dh name="joint_5" type="revolute" parent="link_8" child="link_9"
                  alpha="${PI2}" a="0" d="0" theta="0" lower="${-90*D2R}" upper="${90*D2R}"/>
-  <link name="link_9"><xacro:cau_khop/><xacro:thanh axis="z" len="0.2"/><xacro:quan_tinh/></link>
+  <link name="link_9">
+    <xacro:horn ten="horn_5" xyz="0 0 ${horn_h/2}"/>
+    <!-- than co tay: hop den chay tu horn 5 toi than servo 6, nam ngay duoi but (x = -Z the gioi) -->
+    <xacro:hop ten="co_tay" x="0.016" y="${tam_rong}" z="0.168" xyz="0.012 0 0.086"/>
+    <!-- ke giu servo 6: tam dung ap vao mat sau than servo 6 -->
+    <xacro:hop ten="ke_servo_6" x="0.040" y="${tam_rong}" z="${tam_day}" xyz="0.028 0 0.171"/>
+    <!-- servo 6: goc tai (0.012,0,0.2); rpy (0,-pi/2,0): x_servo -> +z link (= -Y the gioi), z_servo -> -x link (= +Z the gioi) -->
+    <xacro:than_servo ten="than_servo_6" xyz="${0.012 + sv_cao/2} 0 ${0.2 - sv_lech}" rpy="0 ${-PI2} 0"/>
+    <xacro:qt_hop m="0.10" x="0.05" y="0.03" z="0.2" xyz="0.01 0 0.1"/>
+  </link>
 
-  <!-- hang 10: dau dung cu (tool0) = vi tri khop 6 + gripper -->
+  <!-- hang 10: dau dung cu (tool0) = dau ngoi but = vi tri khop 6. tool0 mang: de gripper, ngon co dinh, but, ngoi -->
   <xacro:hang_dh name="fix_10" type="fixed" parent="link_9" child="tool0" alpha="0" a="0" d="0.2" theta="0"/>
   <link name="tool0">
-    <xacro:cau_khop mau="cam"/>
-    <!-- ngon co dinh, lech +y (= +X the gioi khi q=0), keo dai theo +z dung cu -->
-    <visual><origin xyz="0 0.015 ${finger_len/2}"/><geometry><box size="0.01 0.01 ${finger_len}"/></geometry><material name="cam"/></visual>
-    <xacro:quan_tinh/>
+    <xacro:hop ten="de_gripper" x="0.008" y="0.030" z="0.010" xyz="0.008 0 0"/>
+    <xacro:hop ten="ngon_co_dinh" x="0.006" y="0.004" z="${ngon_dai}" xyz="0 ${ngon_cach} ${-0.005 - ngon_dai/2}"/>
+    <xacro:tru ten="but" r="${but_r}" h="${but_dai}" xyz="0 0 ${-ngoi_dai - but_dai/2}" mau="but_xanh"/>
+    <xacro:tru ten="ngoi_but" r="0.0015" h="${ngoi_dai}" xyz="0 0 ${-ngoi_dai/2}" mau="den"/>
+    <xacro:qt_hop m="0.03" x="0.02" y="0.03" z="0.06" xyz="0 0 -0.03"/>
   </link>
 
   <!-- KHOP 6: dong/mo gripper. Truc quay = -x cua tool0 = +Z the gioi khi q = 0 (giong truc z khop 1).
-       Khong nam tren chuoi tool0 nen khong doi pose dung cu. -->
+       Khong nam tren chuoi tool0 nen khong doi pose dung cu. finger_link mang horn 6 + ngon dong. -->
   <joint name="joint_6" type="revolute">
     <parent link="tool0"/>
     <child link="finger_link"/>
@@ -176,8 +152,9 @@
     <limit lower="0" upper="${57*D2R}" effort="5" velocity="2"/>
   </joint>
   <link name="finger_link">
-    <visual><origin xyz="0 -0.015 ${finger_len/2}"/><geometry><box size="0.01 0.01 ${finger_len}"/></geometry><material name="cam"/></visual>
-    <xacro:quan_tinh m="0.02"/>
+    <xacro:horn ten="horn_6" xyz="${0.012 - horn_h/2} 0 0" rpy="0 ${-PI2} 0"/>
+    <xacro:hop ten="ngon_dong" x="0.006" y="0.004" z="${ngon_dai}" xyz="0 ${-ngon_cach} ${-0.005 - ngon_dai/2}"/>
+    <xacro:qt_hop m="0.01" x="0.006" y="0.004" z="${ngon_dai}" xyz="0 ${-ngon_cach} ${-0.005 - ngon_dai/2}"/>
   </link>
 
   <xacro:if value="$(arg use_gazebo)">

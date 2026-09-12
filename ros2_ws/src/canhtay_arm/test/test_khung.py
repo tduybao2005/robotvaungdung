@@ -13,7 +13,7 @@ from ament_index_python.packages import get_package_share_directory
 XACRO_FILE = os.path.join(get_package_share_directory('canhtay_arm'), 'urdf', 'canhtay.urdf.xacro')
 
 # link phai co hinh (visual + collision + khoi luong). link_2, link_3, link_7 la frame DH trung gian, khong hinh.
-LINK_CO_HINH = ['base_link', 'link_1', 'link_4', 'link_5', 'link_6', 'link_8']
+LINK_CO_HINH = ['base_link', 'link_1', 'link_4', 'link_5', 'link_6', 'link_8', 'link_9', 'tool0', 'finger_link']
 
 # tam cac khoi tai q = 0, toa do the gioi (xem bang trong plan / comment dau canhtay.urdf.xacro)
 TAM_MONG_DOI = {
@@ -25,6 +25,11 @@ TAM_MONG_DOI = {
     ('link_5', 'than_servo_4'):    (0.0, -0.390, 0.300),
     ('link_6', 'u_6_day'):         (0.0, -0.400, 0.189),
     ('link_8', 'than_servo_5'):    (0.0, -0.37975, 0.210),
+    ('link_9', 'than_servo_6'):    (0.0, -0.590, 0.16775),
+    ('link_9', 'co_tay'):          (0.0, -0.486, 0.188),
+    ('tool0', 'but'):              (0.0, -0.527, 0.200),
+    ('tool0', 'ngoi_but'):         (0.0, -0.597, 0.200),
+    ('finger_link', 'ngon_dong'):  (-0.007, -0.5675, 0.200),
 }
 
 
@@ -149,3 +154,23 @@ def test_joint_khong_doi_so_voi_bang_dh():
     j6 = root.find("joint[@name='joint_6']")
     assert j6.find('axis').get('xyz').split() == ['-1', '0', '0']
     assert [float(v) for v in j6.find('origin').get('xyz').split()] == [0, 0, 0]
+
+
+def test_ngoi_but_la_diem_thap_nhat_cua_dung_cu_khi_chuc_xuong():
+    """Dau ngoi but trung goc tool0 (dau dung cu cua bang DH), ngoi nho qua dau ngon 5 mm."""
+    root = _urdf_root()
+    tam = _tam_visual(root, np.zeros(5))
+    ngoi_tam, ngoi_lo, ngoi_hi = tam[('tool0', 'ngoi_but')]
+    assert np.allclose(ngoi_lo[1], -0.600, atol=1e-6)          # dau ngoi = y -0.6 = goc tool0
+    ngon_tam, ngon_lo, ngon_hi = tam[('tool0', 'ngon_co_dinh')]
+    assert ngon_lo[1] > ngoi_lo[1] + 0.004                       # ngon ket thuc truoc dau ngoi
+
+
+def test_gripper_mo_ra_khi_joint_6_tang():
+    """Quay joint_6 = 57 do: ngon dong xoay quanh truc Z the gioi, ra xa ngon co dinh (huong -X)."""
+    root = _urdf_root()
+    x_dong = _tam_visual(root, np.zeros(5), q6=0.0)[('finger_link', 'ngon_dong')][0]
+    x_mo = _tam_visual(root, np.zeros(5), q6=np.radians(57))[('finger_link', 'ngon_dong')][0]
+    assert abs(x_dong[0] - (-0.007)) < 1e-6
+    assert x_mo[0] < -0.025                                      # tam ngon dich ra xa hon 1.8 cm
+    assert abs(x_mo[2] - x_dong[2]) < 1e-6                       # khong doi do cao (quay quanh Z)
