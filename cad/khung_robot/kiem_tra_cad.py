@@ -14,6 +14,7 @@ import Part
 import thong_so as ts
 import chi_tiet as ct
 import lap_rap
+import xuat
 
 
 def gan(a, b, tol=1e-6):
@@ -187,10 +188,37 @@ def test_lap_rap_khong_chi_tiet_nao_duoi_mat_ban():
     doc, ob = _tai_lieu_lap_rap()
     for o in doc.Objects:
         if o.TypeId == 'Part::Feature':
+            # o.Shape da mang Placement cuc bo -> thay bang Placement toan cuc (khong transformShape them lan nua)
             bb = o.Shape.copy()
-            bb.transformShape(o.getGlobalPlacement().toMatrix())
+            bb.Placement = o.getGlobalPlacement()
             assert bb.BoundBox.ZMin >= -1e-6, (o.Name, bb.BoundBox.ZMin)
     App.closeDocument(doc.Name)
+
+
+def test_xuat_step_va_stl():
+    import shutil
+    goc = os.path.join(os.getcwd(), 'cad', 'xuat', '_test')
+    shutil.rmtree(goc, ignore_errors=True)
+    xuat.xuat_step(os.path.join(goc, 'step'))
+    for ten in ('servo', 'horn', 'canh_200', 'banh_rang', 'ngon_kim_1', 'but', 'de_vuong'):
+        f = os.path.join(goc, 'step', ten + '.step')
+        assert os.path.exists(f) and os.path.getsize(f) > 1000, f
+    s = Part.Shape()
+    s.read(os.path.join(goc, 'step', 'servo.step'))
+    assert s.isValid() and 33000 < s.Volume < 33600
+    doc, ob = _tai_lieu_lap_rap()
+    xuat.xuat_stl_link(doc, ob, os.path.join(goc, 'stl'))
+    import Mesh
+    for link in ('base_link', 'link_4', 'finger_link', 'tool0'):
+        f = os.path.join(goc, 'stl', link + '.stl')
+        assert os.path.exists(f), f
+        m = Mesh.Mesh(f)
+        assert m.CountFacets > 100, (link, m.CountFacets)
+    m4 = Mesh.Mesh(os.path.join(goc, 'stl', 'link_4.stl'))
+    bb = m4.BoundBox                    # frame link_4: canh chay x 0..-200 (+-15), z +-24.5
+    assert bb.XMin < -210 and bb.XMax > 10 and abs(bb.ZMax - ts.NUA_KHE_4 - 1) < 0.5
+    App.closeDocument(doc.Name)
+    shutil.rmtree(goc, ignore_errors=True)
 
 
 def chay_tat_ca():
