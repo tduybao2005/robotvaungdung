@@ -13,6 +13,7 @@ import FreeCAD as App
 import Part
 import thong_so as ts
 import chi_tiet as ct
+import lap_rap
 
 
 def gan(a, b, tol=1e-6):
@@ -133,6 +134,63 @@ def test_but_va_de_kim():
     assert gan(b.BoundBox.XMax, 4)
     d = ct.de_kim()
     assert gan(d.BoundBox.ZLength, 2) and gan(d.BoundBox.YLength, 56) and so_lo(d, 2.0) >= 2
+
+
+def _tai_lieu_lap_rap():
+    doc = App.newDocument('kiem_tra_lap_rap')
+    ob = lap_rap.dung_tai_lieu(doc)
+    doc.recompute()
+    return doc, ob
+
+
+def test_lap_rap_vi_tri_khop_tai_home():
+    doc, ob = _tai_lieu_lap_rap()
+    g = lambda ten: ob[ten].getGlobalPlacement()
+    assert gan_v(g('link_1').Base, (0, 0, 200))
+    assert gan_v(g('link_4').Base, (0, 0, 300))
+    assert gan_v(g('link_5').Base, (0, -200, 300))
+    assert gan_v(g('link_6').Base, (0, -400, 300))
+    assert gan_v(g('link_9').Base, (0, -400, 200))
+    assert gan_v(g('tool0').Base, (0, -600, 200))
+    assert gan_v(g('finger_link').Base, (13, -550, 200))
+    assert gan_v(g('finger_link_2').Base, (-13, -550, 200))
+    # truc z cua link_4 = X the gioi (truc khop 2); z cua link_9 = -Y (truc khop 5); z cua finger_link = +Z
+    assert gan_v(g('link_4').Rotation.multVec(App.Vector(0, 0, 1)), (1, 0, 0))
+    assert gan_v(g('link_9').Rotation.multVec(App.Vector(0, 0, 1)), (0, -1, 0))
+    assert gan_v(g('finger_link').Rotation.multVec(App.Vector(0, 0, 1)), (0, 0, 1))
+    # mat truc ra cac servo dung vi tri (trung ct_servo_* trong URDF, x1000)
+    assert gan_v(g('servo_1').Base, (0, 0, 200))
+    assert gan_v(g('servo_2').Base, (20.25, 0, 300))
+    assert gan_v(g('servo_3').Base, (20.25, -200, 300))
+    assert gan_v(g('servo_5').Base, (0, -400, 200))
+    assert gan_v(g('servo_6').Base, (13, -550, 185))
+    App.closeDocument(doc.Name)
+
+
+def test_lap_rap_goc_khop_qua_spreadsheet():
+    doc, ob = _tai_lieu_lap_rap()
+    sheet = doc.getObject('goc_khop')
+    sheet.set('q1', '90')
+    sheet.set('q6', '57')
+    doc.recompute()
+    assert gan_v(ob['tool0'].getGlobalPlacement().Base, (600, 0, 200), 1e-6)     # Rz(90): (0,-600) -> (600,0)
+    r1 = ob['finger_link'].Placement.Rotation
+    r2 = ob['finger_link_2'].Placement.Rotation
+    assert gan(abs(r1.Angle), math.radians(57), 1e-9) and gan(abs(r2.Angle), math.radians(57), 1e-9)
+    # ngon 1 quay +57 quanh z_F (x_F -> phia +y), ngon 2 quay -57 (x_F -> phia -y): mo doi xung
+    assert r1.multVec(App.Vector(1, 0, 0)).y > 0.8 and r2.multVec(App.Vector(1, 0, 0)).y < -0.8
+    sheet.set('q1', '0'); sheet.set('q6', '0'); doc.recompute()
+    App.closeDocument(doc.Name)
+
+
+def test_lap_rap_khong_chi_tiet_nao_duoi_mat_ban():
+    doc, ob = _tai_lieu_lap_rap()
+    for o in doc.Objects:
+        if o.TypeId == 'Part::Feature':
+            bb = o.Shape.copy()
+            bb.transformShape(o.getGlobalPlacement().toMatrix())
+            assert bb.BoundBox.ZMin >= -1e-6, (o.Name, bb.BoundBox.ZMin)
+    App.closeDocument(doc.Name)
 
 
 def chay_tat_ca():
