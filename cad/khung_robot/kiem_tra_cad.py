@@ -88,6 +88,53 @@ def test_tam():
     assert so_lo(t, ts.LO_R) >= 2
 
 
+def test_de():
+    c = ct.cot_nhom()
+    assert c.isValid() and gan(c.BoundBox.ZMin, 0) and gan(c.BoundBox.ZMax, ts.Z_MICA)
+    assert c.Volume < 20 * 20 * ts.Z_MICA * 0.85              # 4 ranh T da cat bot >15 %
+    d = ct.de_vuong()
+    assert gan(d.BoundBox.XLength, 120) and gan(d.BoundBox.ZLength, 3) and so_lo(d, ts.LO_R) >= 8
+    m = ct.mica()
+    assert gan(m.BoundBox.ZMin, ts.Z_MICA) and gan(m.BoundBox.ZMax, ts.Z_DE) and gan(m.BoundBox.YMin, -50)
+    assert so_lo(ct.u_1_day(), ts.LO_R) >= 4
+    k = ct.tam_kep(9.5)
+    assert gan(k.BoundBox.ZLength, 9.5) and so_lo(k, ts.LO_R) >= 2
+
+
+def test_banh_rang_va_chot():
+    g = ct.banh_rang()
+    assert g.isValid() and len(g.Solids) == 1
+    assert gan(g.BoundBox.ZMin, 0) and gan(g.BoundBox.ZMax, 4)
+    assert 14.4 < g.BoundBox.XMax < 14.6 and so_lo(g, 2.0) >= 1
+    # rang: the tich giua dia chan (r11.5) va dia dinh (r14.5)
+    assert math.pi * 11.5**2 * 4 * 0.97 < g.Volume < math.pi * 14.5**2 * 4
+    g2 = ct.banh_rang(pha_deg=11.25)
+    assert gan(g2.Volume, g.Volume, 1e-3)
+    c = ct.chot()
+    assert gan(c.BoundBox.ZMin, -4) and gan(c.BoundBox.ZMax, 10)
+
+
+def test_ngon_kim():
+    n1, n2 = ct.ngon_kim(1), ct.ngon_kim(-1)
+    for n in (n1, n2):
+        assert n.isValid() and len(n.Solids) == 1
+        assert gan(n.BoundBox.ZMin, -3) and gan(n.BoundBox.ZMax, 3)
+        assert gan(n.BoundBox.XMin, -3) and 45.5 < n.BoundBox.XMax < 46.5     # goc bo r3 toi dau ngon x=46
+        assert so_lo(n, 2.0) >= 1                                                # lo chot
+    # ngon 1 (phia=+1) nam phia -y, ngon 2 phia +y; doi xung qua y=0
+    assert n1.BoundBox.YMin < -8 and n1.BoundBox.YMax < 3.1
+    assert n2.BoundBox.YMax > 8 and n2.BoundBox.YMin > -3.1
+    assert gan(n1.Volume, n2.Volume, 1e-3)
+
+
+def test_but_va_de_kim():
+    b = ct.but()
+    assert b.isValid() and gan(b.BoundBox.ZMax, 0) and gan(b.BoundBox.ZMin, -140)
+    assert gan(b.BoundBox.XMax, 4)
+    d = ct.de_kim()
+    assert gan(d.BoundBox.ZLength, 2) and gan(d.BoundBox.YLength, 56) and so_lo(d, 2.0) >= 2
+
+
 def chay_tat_ca():
     ok = True
     for ten, ham in sorted(globals().items()):
