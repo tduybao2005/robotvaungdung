@@ -871,7 +871,7 @@ git commit -m "CAD v4: lap rap link_6 (tam treo + servo 5 duoi servo 4), coi dem
 - Consumes: mọi thay đổi của Task 1–5.
 - Produces: `.FCStd` v4 + tài liệu khớp thực tế.
 
-- [ ] **Step 1: Dựng lại file FreeCAD và xuất STEP/STL**
+- [x] **Step 1: Dựng lại file FreeCAD và xuất STEP/STL**
 
 ```bash
 cd /home/ncd/learnspaces/robot
@@ -880,15 +880,15 @@ KHUNG_MAIN=1 freecad.cmd cad/khung_robot/xuat.py 2>&1 | tail -5
 ```
 Expected: `DA LUU …/cad/khung_robot.FCStd - so object: <N>`; thư mục `cad/xuat/step` có `treo_5.step`, `coi.step`, **không** có `but.step`/`cup_5.step`; `cad/xuat/stl` có 13 link.
 
-- [ ] **Step 2: Cập nhật `ros2_ws/src/canhtay_arm/README.md`**
+- [x] **Step 2: Cập nhật `ros2_ws/src/canhtay_arm/README.md`**
 
 Sửa bảng DH (hàng 8 → `+0.025` "khop 5 THAP hon khop 4 25 mm"; hàng 10 → `0.14175` "tool0 = tam ma kep, khong con but"), dòng toạ độ home → `J5 (0, -0.4, 0.1905)`, `tool0 (0, -0.54175, 0.1905)`, và mục mô tả khung: 2 chữ U cùng bản 30/cùng dài + cối đệm, servo 5 treo dưới servo 4 bằng tấm treo, bỏ bút.
 
-- [ ] **Step 3: Cập nhật `cad/README.md`**
+- [x] **Step 3: Cập nhật `cad/README.md`**
 
 Thay mục "## Khung v3 (theo robot thật)" bằng "## Khung v4", ghi lại: `A7 = 25`, `X_MAT_SERVO_5 = 31.25`, `D10 = 141.75`, `KIM_LUI = 80`, home mới (`link_8/9 (0,−400,190.5)`, `tool0 (0,−541.75,190.5)`), mô tả `treo_5`, `coi`, `u_cup` bản 30 đối xứng, và **bỏ bút** (mục "Xuất file": bỏ `but` + `cup_5`, thêm `treo_5` + `coi` ⇒ vẫn 24 chi tiết STEP, 13 link STL).
 
-- [ ] **Step 4: Chạy toàn bộ kiểm tra**
+- [x] **Step 4: Chạy toàn bộ kiểm tra**
 
 ```bash
 cd /home/ncd/learnspaces/robot && canhtay/venv/bin/python canhtay/kiem_tra_v2.py
@@ -898,7 +898,7 @@ source install/setup.bash && ../canhtay/venv/bin/python -m pytest src/canhtay_ar
 ```
 Expected: kiểm tra động học thuần đạt; CAD in `TAT CA TEST DAT.`; pytest ROS **toàn bộ PASS**.
 
-- [ ] **Step 5: Xem bằng mắt (RViz + Gazebo)**
+- [ ] **Step 5: Xem bằng mắt (RViz + Gazebo)** — *người dùng tự chạy (cần GUI)*
 
 ```bash
 source /opt/ros/jazzy/setup.bash && cd /home/ncd/learnspaces/robot/ros2_ws && source install/setup.bash
@@ -907,7 +907,7 @@ ros2 launch canhtay_arm display.launch.py      # kiem: servo 5 nam ngay duoi ser
 và (tuỳ chọn) `ros2 launch canhtay_arm gazebo.launch.py` rồi `ros2 run canhtay_arm draw_six --ros-args -p use_sim_time:=true` để xem quỹ đạo số 6 mới (tâm (0, −0.39)).
 Mở CAD kiểm mắt: `freecad cad/khung_robot.FCStd` (bật hiển thị `base_link` bằng phím Space nếu không thấy gì).
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 cd /home/ncd/learnspaces/robot

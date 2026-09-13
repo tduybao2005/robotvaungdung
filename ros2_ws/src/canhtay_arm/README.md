@@ -15,16 +15,16 @@ nguoc (IK) de ve so 6 tren mat ban.
 | 5 | 0 | -0.2 | 0 | q3 | KHOP 3 (khuyu) |
 | 6 | 0 | -0.2 | 0 | q4 | KHOP 4 (co tay pitch) |
 | 7 | 0 | 0 | 0 | -90 do | co dinh |
-| 8 | 0 | -0.002 | 0 | 0 | co dinh - khop 5 cao hon khop 4 mot tam 2 mm (x7 = -Z) |
+| 8 | 0 | +0.025 | 0 | 0 | co dinh - khop 5 THAP hon khop 4 25 mm (x7 = -Z; servo 5 treo ngay duoi servo 4) |
 | 9 | +90 do | 0 | 0 | q5 | KHOP 5 (co tay roll, truc doc dung cu) |
-| 10 | 0 | 0 | 0.2 | 0 | KHOP 6 + gripper (dau dung cu, tool0) |
+| 10 | 0 | 0 | 0.14175 | 0 | KHOP 6 + gripper: tool0 = TAM MA KEP (da bo but) |
 
 Nguon su that duy nhat cua bang tren la `canhtay_arm/dong_hoc_v2.py` (copy nguyen van tu
 `canhtay/dong_hoc_v2.py` trong repo). URDF (`urdf/canhtay.urdf.xacro`) sinh 1-1 tu 10 hang nay
 (moi hang DH = 1 joint URDF), nen TF trong ROS trung khit voi ket qua numpy/roboticstoolbox
 (kiem chung boi `test/test_dong_hoc_v2.py::test_urdf_trung_bang_dh`).
-Khop 1-2 va 4-5 gan nhu sat nhau (servo 2, 5 nam ngang trong cup bracket) - xem muc Khung co khi v3.
-Tai q = 0: J2 (0, 0, 0.2155), J3 (0, -0.2, 0.2155), J4 (0, -0.4, 0.2155), J5 (0, -0.4, 0.2175), tool0 (0, -0.6, 0.2175).
+Khop 1-2 sat nhau (servo 2 nam ngang trong cup); servo 5 treo NGAY DUOI servo 4 - xem muc Khung co khi v4.
+Tai q = 0: J2 (0, 0, 0.2155), J3 (0, -0.2, 0.2155), J4 (0, -0.4, 0.2155), J5 (0, -0.4, 0.1905), tool0 (0, -0.54175, 0.1905).
 
 ## Ten frame / joint
 
@@ -37,21 +37,24 @@ Tai q = 0: J2 (0, 0, 0.2155), J3 (0, -0.2, 0.2155), J4 (0, -0.4, 0.2155), J5 (0,
 **Luu y quan trong:** `joint_2` (khop vai) khoa cung = 0 nhu robot that (gioi han URDF
 `lower=0 upper=0.001` de tranh canh bao khoang gioi han bang 0 o mot so cong cu). IK
 (`giai_dong_hoc_nguoc` trong `dong_hoc_v2.py`) vi vay chi rang buoc VI TRI dau but
-(`mask=[1,1,1,0,0,0]`): J1, J3, J4 quyet dinh vi tri, J5 khong anh huong (but nam tren truc J5).
+(`mask=[1,1,1,0,0,0]`): J1, J3, J4 quyet dinh vi tri, J5 khong anh huong (tool0 nam tren truc J5).
 
-## Khung cơ khí chi tiết v3 (theo ảnh robot thật + kit 6DOF nhôm đen)
+## Khung cơ khí chi tiết v4 (theo ảnh robot thật + kit 6DOF nhôm đen)
 
 - **Servo LD-25MG**: thân đen 40×20×40.5, 2 tai bắt vít, boss trục ra, ốc bạc (macro `servo` → link phụ `ct_servo_N`).
 - **Khớp 1→2 (link_1)**: horn 1 → tấm ngang → **cup bracket** ôm servo 2 **nằm ngang** (thân dọc Y, trục ra dọc X): tấm lưng áp mặt sau
   servo, tấm nắp nằm trên 2 tai (đỉnh servo ló qua nắp). Khớp 2 cách khớp 1 đúng `d2 = 0.0155` (horn 3.5 + tấm 2 + nửa thân 10).
-- **Khớp 2→3, 3→4 (link_4, link_5)**: **H-bracket** = U rộng (2 cánh tại X = ±24.75 ôm horn/bạc đạn khớp cha, đáy tại giữa link)
-  + U cup (nắp X = 16.5 trên tai servo con, lưng X = −21.25 áp mặt sau servo con, đáy tại giữa link); 2 đáy áp nhau, 4 ốc (macro `khung_h`).
+- **Khớp 2→3, 3→4 (link_4, link_5)**: **H-bracket = 2 chữ U BẰNG NHAU** (cùng bản 30, cùng dài 98, cùng đầu bo tròn): U rộng
+  (2 cánh tại X = ±24.75 ôm horn/bạc đạn khớp cha) + U cúp **đối xứng** (nắp X = +21.25, lưng X = −21.25 ôm servo con);
+  2 đáy áp nhau, 4 ốc; nắp cao hơn tai servo con 4.75 mm → kê **2 cối đệm** r3 dưới 2 ốc bắt tai (macro `khung_h`).
 - **Bạc đạn trắng** (r8, dày 3) lộ ra NGOÀI cánh U rộng phía đối diện horn ở khớp 2/3/4 (+ đầu ốc), như ảnh robot thật.
-- **Khớp 4→5 (link_6)**: U rộng ngắn ôm servo 4 + **cup servo 5** (tấm ngang đỡ dưới thân, nắp đứng trên tai); servo 5 nằm ngang
-  (thân dọc X, trục ra −Y), cao hơn servo 4 đúng 1 tấm → `a7 = −0.002`. Bỏ hết thanh nối dài giữa 1–2 và 4–5.
-- **link_9**: chỉ horn 5 (mặt trục servo 5 tại 0.0625 m dọc dụng cụ). Đế kìm có tai gập bắt 4 ốc thẳng vào horn 5.
-- **Gripper theo kit** (frame **G**: gốc = tâm giữa 2 bánh răng = `tool0 + (kim_cao, 0, −kim_lui)` = `tool0 + (0.009, 0, −0.107)`;
-  `x_G` = hướng đầu bút (= z_tool = −Y), `y_G` = y_tool (= +X), `z_G` = −x_tool (= +Z); điểm G (xg, yg, zg) → tool0 (0.009 − zg, yg, −0.107 + xg)):
+- **Khớp 4→5 (link_6)**: U rộng ngắn ôm servo 4 + **tấm treo servo 5** (tấm 2 mm bắt vào mặt trước đáy U, thân servo lọt qua cửa sổ);
+  servo 5 nằm ngang (thân dọc X, trục ra −Y) **treo NGAY DƯỚI servo 4**: đỉnh thân servo 5 (Z = 0.2005) ngang mép dưới cánh U
+  → `a7 = +0.025`; mặt trục chỉ nhô tới `x_mat_servo_5 = 0.03125` (= 50 % của 0.0625 cũ). Bỏ hết thanh nối dài giữa 1–2 và 4–5.
+- **link_9**: chỉ horn 5 (mặt trục servo 5 tại 0.03125 m dọc dụng cụ). Đế kìm có tai gập bắt 4 ốc thẳng vào horn 5.
+- **Gripper theo kit** (frame **G**: gốc = tâm giữa 2 bánh răng = `tool0 + (kim_cao, 0, −kim_lui)` = `tool0 + (0.009, 0, −0.080)`;
+  `x_G` = hướng ra má kẹp (= z_tool = −Y), `y_G` = y_tool (= +X), `z_G` = −x_tool (= +Z); điểm G (xg, yg, zg) → tool0 (0.009 − zg, yg, −0.080 + xg)).
+  **Đã bỏ cây bút**: `tool0` nằm đúng **trung điểm 2 má kẹp** khi q6 = 0 (`ma_dx = kim_lui − p1x`):
   đế phẳng x −25..45, y ±32 (mm) + tai gập + chân đỡ; **servo 6 treo dưới đế**, trục lên xuyên bánh răng 1; mỗi ngón = **bánh răng liền
   tay quay** (dài 30, góc home 25°) + **thanh theo** (pivot B2 = B1 + (−6, ±15), song song tay quay) + **thanh ngón mang má kẹp** (dài 58,
   nghiêng 18° vào trong) ⇒ **hình bình hành**, má kẹp luôn song song trục bút; đóng: mặt trong má cách tâm bút 4 mm (áp bút r4);
