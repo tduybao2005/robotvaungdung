@@ -9,13 +9,13 @@ nguoc (IK) de ve so 6 tren mat ban.
 | i | alpha(i-1) | a(i-1) |  d_i | theta_i | Y nghia |
 |---|---|---|---|---|---|
 | 1 | 0 | 0 | 0.2 | q1 | KHOP 1 (base) |
-| 2 | 0 | 0 | 0.1 | 0 | co dinh - nang len 0.1 |
+| 2 | 0 | 0 | 0.0155 | 0 | co dinh - horn 1 + tam ngang + nua than servo 2 nam ngang |
 | 3 | 0 | 0 | 0 | +90 do | co dinh - xoay Rz(90) |
 | 4 | +90 do | 0 | 0 | q2 | KHOP 2 (vai) - **KHOA CUNG = 0** nhu robot that |
 | 5 | 0 | -0.2 | 0 | q3 | KHOP 3 (khuyu) |
 | 6 | 0 | -0.2 | 0 | q4 | KHOP 4 (co tay pitch) |
 | 7 | 0 | 0 | 0 | -90 do | co dinh |
-| 8 | 0 | 0.1 | 0 | 0 | co dinh - ha xuong 0.1 |
+| 8 | 0 | -0.002 | 0 | 0 | co dinh - khop 5 cao hon khop 4 mot tam 2 mm (x7 = -Z) |
 | 9 | +90 do | 0 | 0 | q5 | KHOP 5 (co tay roll, truc doc dung cu) |
 | 10 | 0 | 0 | 0.2 | 0 | KHOP 6 + gripper (dau dung cu, tool0) |
 
@@ -23,6 +23,8 @@ Nguon su that duy nhat cua bang tren la `canhtay_arm/dong_hoc_v2.py` (copy nguye
 `canhtay/dong_hoc_v2.py` trong repo). URDF (`urdf/canhtay.urdf.xacro`) sinh 1-1 tu 10 hang nay
 (moi hang DH = 1 joint URDF), nen TF trong ROS trung khit voi ket qua numpy/roboticstoolbox
 (kiem chung boi `test/test_dong_hoc_v2.py::test_urdf_trung_bang_dh`).
+Khop 1-2 va 4-5 gan nhu sat nhau (servo 2, 5 nam ngang trong cup bracket) - xem muc Khung co khi v3.
+Tai q = 0: J2 (0, 0, 0.2155), J3 (0, -0.2, 0.2155), J4 (0, -0.4, 0.2155), J5 (0, -0.4, 0.2175), tool0 (0, -0.6, 0.2175).
 
 ## Ten frame / joint
 
@@ -94,7 +96,7 @@ ros2 launch canhtay_arm display.launch.py
 ```
 Fixed Frame `base_link`, Add RobotModel (`/robot_description`) + TF. Keo slider trong
 `joint_state_publisher_gui` de kiem tra tung khop; `joint_2` gan nhu khong nhuc nhich (khoa).
-Kiem tra so: `ros2 run tf2_ros tf2_echo base_link tool0` -> `[0, -0.6, 0.2]` khi moi slider = 0.
+Kiem tra so: `ros2 run tf2_ros tf2_echo base_link tool0` -> `[0, -0.6, 0.2175]` khi moi slider = 0.
 
 **2. Gazebo + ros2_control:**
 ```bash
@@ -117,7 +119,7 @@ sai lech FK numpy vs TF tu `robot_state_publisher`.
 **4. Dong hoc nguoc (IK) toi 1 diem:**
 ```bash
 ros2 run canhtay_arm ik_node --ros-args -p use_sim_time:=true
-ros2 topic pub --once /target_point geometry_msgs/msg/PointStamped "{point: {x: 0.0, y: -0.35, z: 0.0}}"
+ros2 topic pub --once /target_point geometry_msgs/msg/PointStamped "{point: {x: 0.0, y: -0.45, z: 0.0}}"
 ```
 
 **5. Ve so 6 tu dong:**
@@ -126,6 +128,8 @@ ros2 run canhtay_arm draw_six --ros-args -p use_sim_time:=true
 ```
 Giai IK toan bo quy dao (HOME -> ha but ve so 6 -> nhac but -> HOME), gui 1 JointTrajectory,
 publish duong tham chieu `/so_6_tham_chieu` (mau cam) de so voi `/tool_trace` (mau xanh, tu fk_node).
+So 6 (`quy_dao_so_6.py`): tam (0, -0.46), rong 0.12, cao 0.12 tren mat ban z = 0 - voi DH v3 (J3 cao 0.2155,
+khop 2 khoa) vung voi toi tren mat ban trong gioi han khop chi con vanh r = 0.39..0.538 m nen hinh nho hon truoc.
 
 ## Cach chinh bang DH / gioi han khop
 

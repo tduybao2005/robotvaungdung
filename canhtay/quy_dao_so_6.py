@@ -1,6 +1,8 @@
 """
 Quy dao ve so 6 kieu LED 7 doan (net lien: TR -> TL -> ML -> BL -> BR -> MR -> ML)
 tren mat phang z = 0, dat trong tam voi cua canh tay v2 (tay nam ngang doc -Y).
+DH v3 (J3 cao 0.2155): trong gioi han khop, vung voi toi tren mat ban chi con vanh
+r = 0.39..0.538 -> hinh 6 thu nho 0.12 x 0.12, tam (0, -0.46).
 """
 import numpy as np
 from roboticstoolbox import jtraj
@@ -8,7 +10,7 @@ from roboticstoolbox import jtraj
 from dong_hoc_v2 import giai_dong_hoc_nguoc, q_day_du
 
 
-def diem_so_6(tam=(0.0, -0.33), w=0.14, h=0.20, z=0.0):
+def diem_so_6(tam=(0.0, -0.46), w=0.12, h=0.12, z=0.0):
     """7 diem goc cua so 6. tam = (x, y) tam hinh; w ngang theo X; h cao theo Y."""
     x0, y0 = tam[0] - w / 2, tam[1] - h / 2
     BL = (x0,     y0)

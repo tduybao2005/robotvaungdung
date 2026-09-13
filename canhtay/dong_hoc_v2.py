@@ -6,18 +6,19 @@ Quy uoc MODIFIED DH (Craig):   i-1_T_i = Rx(alpha_{i-1}) . Tx(a_{i-1}) . Rz(thet
  i | alpha  |  a   |  d  | theta | Y nghia
 ---+--------+------+-----+-------+------------------------------------------------
  1 |   0    |  0   | 0.2 |  q1   | KHOP 1 (base), truc z huong len
- 2 |   0    |  0   | 0.1 |  0    | co dinh - nang len 0.1
+ 2 |   0    |  0   |0.0155| 0    | co dinh - horn 1 (3.5) + tam ngang (2) + nua than servo 2 nam ngang (10)
  3 |   0    |  0   |  0  |  90   | co dinh - xoay Rz(90) chuan bi cho khop 2
  4 |  90    |  0   |  0  |  q2   | KHOP 2 (vai), truc z = +X the gioi  (ROBOT THAT: KHOA CUNG = 0)
  5 |   0    | -0.2 |  0  |  q3   | KHOP 3 (khuyu)
  6 |   0    | -0.2 |  0  |  q4   | KHOP 4 (co tay pitch)
  7 |   0    |  0   |  0  | -90   | co dinh
- 8 |   0    | 0.1  |  0  |  0    | co dinh - ha xuong 0.1
+ 8 |   0    |-0.002|  0  |  0    | co dinh - khop 5 cao hon khop 4 mot tam 2 mm (x7 = -Z)
  9 |  90    |  0   |  0  |  q5   | KHOP 5 (co tay roll), truc z doc theo dung cu
 10 |   0    |  0   | 0.2 |  0    | KHOP 6 + gripper: dau dung cu (khop 6 chi dong/mo ngon, khong doi pose)
 
-Tai q = 0:  J1 (0,0,0.2)  J2 (0,0,0.3)  J3 (0,-0.2,0.3)  J4 (0,-0.4,0.3)  J5 (0,-0.4,0.2)
-            dau gripper (0,-0.6,0.2), truc z dung cu = (0,-1,0)  -> tay nam ngang doc theo -Y.
+Tai q = 0:  J1 (0,0,0.2)  J2 (0,0,0.2155)  J3 (0,-0.2,0.2155)  J4 (0,-0.4,0.2155)  J5 (0,-0.4,0.2175)
+            dau gripper (0,-0.6,0.2175), truc z dung cu = (0,-1,0)  -> tay nam ngang doc theo -Y.
+Khop 1-2 va 4-5 gan nhu sat nhau (servo 2, 5 nam ngang trong cup bracket) -> d2, a7 nho.
 """
 import numpy as np
 from roboticstoolbox import ET, ETS, ERobot
@@ -29,13 +30,13 @@ D2R = np.pi / 180
 # (alpha_{i-1}, a_{i-1}, d_i, theta_offset_i, chi_so_khop)   chi_so_khop = None -> hang co dinh
 DH_ROWS = [
     (0,    0,    0.2,  0,    0),     # hang 1  - KHOP 1
-    (0,    0,    0.1,  0,    None),  # hang 2  - co dinh
+    (0,    0,    0.0155, 0,  None),  # hang 2  - co dinh: horn 1 (3.5) + tam ngang (2) + nua than servo 2 nam ngang (10)
     (0,    0,    0,    PI2,  None),  # hang 3  - co dinh Rz(90)
     (PI2,  0,    0,    0,    1),     # hang 4  - KHOP 2
     (0,   -0.2,  0,    0,    2),     # hang 5  - KHOP 3
     (0,   -0.2,  0,    0,    3),     # hang 6  - KHOP 4
     (0,    0,    0,   -PI2,  None),  # hang 7  - co dinh Rz(-90)
-    (0,    0.1,  0,    0,    None),  # hang 8  - co dinh Tx(0.1)
+    (0,   -0.002, 0,    0,   None),  # hang 8  - co dinh: khop 5 cao hon khop 4 mot tam 2 mm (x7 = -Z)
     (PI2,  0,    0,    0,    4),     # hang 9  - KHOP 5
     (0,    0,    0.2,  0,    None),  # hang 10 - KHOP 6 + gripper
 ]
@@ -131,12 +132,13 @@ def giai_dong_hoc_nguoc(robot, duong_ve, q_bat_dau=None, mask=(1, 1, 1, 0, 0, 0)
 
     joint_limits=True: ikine_LM chi nhan nghiem nam trong qlim da khai o build_robot.
     q0 = nghiem diem truoc -> nghiem lien tuc, hoi tu nhanh.
+    tol=1e-10 (ham gia 0.5*e'e): tol mac dinh 1e-6 chi cho sai so vi tri ~1e-3 m.
     """
     q = np.zeros(robot.n) if q_bat_dau is None else np.array(q_bat_dau, dtype=float)
     ds_q = []
     for i, p in enumerate(duong_ve):
         pose = SE3(float(p[0]), float(p[1]), float(p[2]))
-        sol = robot.ikine_LM(pose, q0=q, mask=list(mask), joint_limits=True, slimit=30)
+        sol = robot.ikine_LM(pose, q0=q, mask=list(mask), joint_limits=True, slimit=30, tol=1e-10)
         if not sol.success:
             raise RuntimeError(f'Khong giai duoc dong hoc nguoc tai diem {i}: {p} ({sol.reason})')
         q = sol.q
