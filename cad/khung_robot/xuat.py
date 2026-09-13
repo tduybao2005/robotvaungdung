@@ -27,12 +27,12 @@ def cac_chi_tiet():
     return {
         'servo': ct.servo(), 'horn': ct.horn(), 'bac_dan': ct.bac_dan(), 'oc': ct.oc(), 'chot': ct.chot(), 'tru_do': ct.tru_do(),
         'canh_u1': ct.canh(ts.SV_CAO - 13, 26, bo_dau=False, lo_giua=False),
-        'u_rong_200': ct.u_rong(200), 'u_cup_200': ct.u_cup(200), 'u_6a': ct.u_6a(),
-        'cup_2': ct.cup_2(), 'cup_5': ct.cup_5(),
+        'u_rong_200': ct.u_rong(200), 'u_cup_200': ct.u_cup(200), 'u_6a': ct.u_6a(), 'coi': ct.coi(),
+        'cup_2': ct.cup_2(), 'treo_5': ct.treo_5(),
         'de_vuong': ct.de_vuong(), 'cot_nhom': ct.cot_nhom(), 'mica': ct.mica(), 'u_1_day': ct.u_1_day(),
         'de_kim': ct.de_kim(), 'banh_rang_tay_1': ct.banh_rang_tay(1), 'banh_rang_tay_2': ct.banh_rang_tay(-1, 11.25),
         'thanh_theo_1': ct.thanh_theo(1), 'thanh_theo_2': ct.thanh_theo(-1),
-        'ngon_thanh_1': ct.ngon_thanh(1), 'ngon_thanh_2': ct.ngon_thanh(-1), 'but': ct.but(),
+        'ngon_thanh_1': ct.ngon_thanh(1), 'ngon_thanh_2': ct.ngon_thanh(-1),
     }
 
 

@@ -190,10 +190,10 @@ def test_lap_rap_vi_tri_khop_tai_home():
     doc, ob = _tai_lieu_lap_rap()
     g = lambda ten: ob[ten].getGlobalPlacement()
     for ten, p in (('link_1', (0, 0, 200)), ('link_4', (0, 0, 215.5)), ('link_5', (0, -200, 215.5)), ('link_6', (0, -400, 215.5)),
-                   ('link_8', (0, -400, 217.5)), ('link_9', (0, -400, 217.5)), ('tool0', (0, -600, 217.5)),
-                   ('finger_link', (13, -493, 208.5)), ('finger_link_2', (-13, -493, 208.5)),
-                   ('thanh_link_1', (28, -487, 208.5)), ('thanh_link_2', (-28, -487, 208.5)),
-                   ('ngon_link_1', (25.679, -520.189, 208.5)), ('ngon_link_2', (-25.679, -520.189, 208.5))):
+                   ('link_8', (0, -400, 190.5)), ('link_9', (0, -400, 190.5)), ('tool0', (0, -541.75, 190.5)),
+                   ('finger_link', (13, -461.75, 181.5)), ('finger_link_2', (-13, -461.75, 181.5)),
+                   ('thanh_link_1', (28, -455.75, 181.5)), ('thanh_link_2', (-28, -455.75, 181.5)),
+                   ('ngon_link_1', (25.679, -488.939, 181.5)), ('ngon_link_2', (-25.679, -488.939, 181.5))):
         assert gan_v(g(ten).Base, p, 1e-3), (ten, g(ten).Base, p)
     # truc z cua link_4 = X the gioi (truc khop 2); z cua link_9 = -Y (truc khop 5); z cua finger_link = +Z
     assert gan_v(g('link_4').Rotation.multVec(App.Vector(0, 0, 1)), (1, 0, 0))
@@ -201,7 +201,7 @@ def test_lap_rap_vi_tri_khop_tai_home():
     assert gan_v(g('finger_link').Rotation.multVec(App.Vector(0, 0, 1)), (0, 0, 1))
     # mat truc ra cac servo dung vi tri (trung ct_servo_* trong URDF, x1000)
     for ten, p in (('servo_1', (0, 0, 200)), ('servo_2', (20.25, 0, 215.5)), ('servo_3', (20.25, -200, 215.5)),
-                   ('servo_4', (20.25, -400, 215.5)), ('servo_5', (0, -462.5, 217.5)), ('servo_6', (13, -493, 203))):
+                   ('servo_4', (20.25, -400, 215.5)), ('servo_5', (0, -431.25, 190.5)), ('servo_6', (13, -461.75, 176.0))):
         assert gan_v(g(ten).Base, p, 1e-6), (ten, g(ten).Base)
     # servo 2 nam ngang: truc ra +X, chieu dai -Y; servo 5: truc ra -Y, chieu dai +X; servo 6: truc len
     assert gan_v(g('servo_2').Rotation.multVec(App.Vector(0, 0, 1)), (1, 0, 0)) and gan_v(g('servo_2').Rotation.multVec(App.Vector(1, 0, 0)), (0, -1, 0))
@@ -211,6 +211,11 @@ def test_lap_rap_vi_tri_khop_tai_home():
     for ten in ('bac_dan_2', 'bac_dan_3', 'bac_dan_4'):
         s = ob[ten].Shape.copy(); s.Placement = ob[ten].getGlobalPlacement()
         assert s.BoundBox.XMax <= -25.75 + 1e-6, (ten, s.BoundBox.XMax)
+    # servo 5 nam NGAY DUOI servo 4: dinh than servo 5 (Z = 200.5) <= day than servo 4 (Z = 205.5), chong nhau theo Y
+    s5 = ob['servo_5'].Shape.copy(); s5.Placement = ob['servo_5'].getGlobalPlacement()
+    s4 = ob['servo_4'].Shape.copy(); s4.Placement = ob['servo_4'].getGlobalPlacement()
+    assert s5.BoundBox.ZMax <= s4.BoundBox.ZMin + 1e-6, (s5.BoundBox.ZMax, s4.BoundBox.ZMin)
+    assert min(s5.BoundBox.YMax, s4.BoundBox.YMax) - max(s5.BoundBox.YMin, s4.BoundBox.YMin) > 15
     App.closeDocument(doc.Name)
 
 
@@ -218,7 +223,7 @@ def test_lap_rap_goc_khop_qua_spreadsheet():
     doc, ob = _tai_lieu_lap_rap()
     sheet = doc.getObject('goc_khop')
     sheet.set('q1', '90'); sheet.set('q6', '57'); doc.recompute()
-    assert gan_v(ob['tool0'].getGlobalPlacement().Base, (600, 0, 217.5), 1e-6)     # Rz(90): (0,-600) -> (600,0)
+    assert gan_v(ob['tool0'].getGlobalPlacement().Base, (541.75, 0, 190.5), 1e-6)  # Rz(90): (0,-541.75) -> (541.75,0)
     # thanh ngon giu nguyen huong so voi khung_kim (frame G, con cua tool0; ngon_link dung frame G chu khong phai tool0
     # nhu URDF) -> hinh binh hanh: quay finger +q6 roi ngon -q6 = khong doi huong
     R1 = ob['khung_kim'].getGlobalPlacement().Rotation
@@ -227,7 +232,7 @@ def test_lap_rap_goc_khop_qua_spreadsheet():
         assert abs((R1.inverted() * Rn).Angle) < 1e-9, ten
     # P1' = B1 + 30(cos82, sin82) trong G; sau q1=90: G x -> +X the gioi, y -> +Y
     p = ob['ngon_link_1'].getGlobalPlacement().Base
-    assert gan_v(p, (600 - 107 + 4.175, 42.708, 208.5), 1e-3), p
+    assert gan_v(p, (541.75 - 80 + 4.175, 42.708, 181.5), 1e-3), p
     # dau xa thanh theo trung chot P2 tren thanh ngon
     p2_theo = ob['thanh_link_1'].getGlobalPlacement().multVec(App.Vector(ts.P1X, ts.P1Y, 0))
     p2_ngon = ob['ngon_link_1'].getGlobalPlacement().multVec(App.Vector(ts.THEO_DX, ts.THEO_DY, 0))
@@ -252,8 +257,8 @@ def test_xuat_step_va_stl():
     goc = os.path.join(os.getcwd(), 'cad', 'xuat', '_test')
     shutil.rmtree(goc, ignore_errors=True)
     xuat.xuat_step(os.path.join(goc, 'step'))
-    for ten in ('servo', 'horn', 'bac_dan', 'u_rong_200', 'u_cup_200', 'cup_2', 'cup_5', 'de_kim', 'banh_rang_tay_1',
-                'thanh_theo_1', 'ngon_thanh_1', 'but'):
+    for ten in ('servo', 'horn', 'bac_dan', 'u_rong_200', 'u_cup_200', 'cup_2', 'treo_5', 'coi', 'de_kim',
+                'banh_rang_tay_1', 'thanh_theo_1', 'ngon_thanh_1'):
         f = os.path.join(goc, 'step', ten + '.step')
         assert os.path.exists(f) and os.path.getsize(f) > 1000, f
     s = Part.Shape()
@@ -270,7 +275,7 @@ def test_xuat_step_va_stl():
     assert not os.path.exists(os.path.join(goc, 'stl', 'link_8.stl'))       # link rong -> khong xuat
     m4 = Mesh.Mesh(os.path.join(goc, 'stl', 'link_4.stl'))
     bb = m4.BoundBox                    # frame link_4: H-bracket x 15..-218 (nap), canh U rong z +-25.75
-    assert bb.XMin < -217 and bb.XMax > 14 and abs(bb.ZMax - 25.75) < 0.5
+    assert bb.XMin < -214 and bb.XMax > 14 and abs(bb.ZMax - 25.75) < 0.5
     App.closeDocument(doc.Name)
     shutil.rmtree(goc, ignore_errors=True)
 

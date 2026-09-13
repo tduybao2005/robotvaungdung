@@ -738,7 +738,7 @@ git commit -m "CAD v4: thong so moi (a7 = 25, x_mat_servo_5 = 31.25, d10 = 141.7
 - Consumes: `ct.treo_5()`, `ct.coi()`, `ct.u_cup()` mới, `ts.D10`, `ts.KIM_LUI`, `ts.A7`, `ts.X_MAT_SERVO_5`, `ts.X_TREO_5`, `ts.U_NAP_X`, `ts.COI_CAO`.
 - Produces: cây lắp ráp v4 (`ob['tool0']` tại (0, −541.75, 190.5)); `cac_chi_tiet()` có khoá `'treo_5'`, `'coi'`, không còn `'but'`, `'cup_5'`.
 
-- [ ] **Step 1: Viết test cho fail trước**
+- [x] **Step 1: Viết test cho fail trước**
 
 Trong `kiem_tra_cad.py`:
 
@@ -790,12 +790,12 @@ và kiểm bounding box `link_4` (U cúp giờ chỉ tới −215):
     assert bb.XMin < -214 and bb.XMax > 14 and abs(bb.ZMax - 25.75) < 0.5
 ```
 
-- [ ] **Step 2: Chạy để chắc chắn fail**
+- [x] **Step 2: Chạy để chắc chắn fail**
 
 Run: `cd /home/ncd/learnspaces/robot && freecad.cmd cad/khung_robot/kiem_tra_cad.py 2>&1 | grep -E "OK|FAIL|TAT CA|Traceback"`
 Expected: FAIL ở 3 test lắp ráp/xuất ở trên.
 
-- [ ] **Step 3: Sửa `_h_bracket` trong `lap_rap.py` (2 cối + ốc tai lên cao)**
+- [x] **Step 3: Sửa `_h_bracket` trong `lap_rap.py` (2 cối + ốc tai lên cao)**
 
 ```python
     # coi() dung tu z = 0 len COI_CAO -> dat tai MAT TREN TAI servo con (z = NAP_X - TAM_DAY/2 = 15.5),
@@ -807,7 +807,7 @@ Expected: FAIL ở 3 test lắp ráp/xuất ở trên.
     chi_tiet_vao(doc, link, f'oc_tai_{so}_2', ct.oc(), (-214, 0, ts.U_NAP_X + 1), mau='bac')
 ```
 
-- [ ] **Step 4: Sửa khối link_6 trong `dung_tai_lieu`**
+- [x] **Step 4: Sửa khối link_6 trong `dung_tai_lieu`**
 
 ```python
     # ---------- khop 4 -> link_6: horn 4 + bac dan + U rong ngan + tam treo + servo 5 treo NGAY DUOI servo 4 ----------
@@ -826,7 +826,7 @@ Expected: FAIL ở 3 test lắp ráp/xuất ở trên.
     ob['servo_5'] = chi_tiet_vao(doc, l6, 'servo_5', ct.servo(), (-ts.X_MAT_SERVO_5, -ts.A7, 0), (0, -PI2, 0))
 ```
 
-- [ ] **Step 5: Sửa tool0 + `_gripper` (bỏ bút)**
+- [x] **Step 5: Sửa tool0 + `_gripper` (bỏ bút)**
 
 ```python
     t0 = container(doc, l9, 'tool0', ts.dat((0, 0, ts.D10)))
@@ -834,7 +834,7 @@ Expected: FAIL ở 3 test lắp ráp/xuất ở trên.
 
 Trong `_gripper`: xoá dòng `chi_tiet_vao(doc, t0, 'but', ct.but(), mau='xanh')`, sửa docstring thành "tool0 (= tâm má kẹp): (frame G) đế kìm, servo 6 treo, trụ đỡ, ốc tai; …". Thay `-27` trong vòng ốc tai kìm bằng `-ts.KIM_TAI`.
 
-- [ ] **Step 6: Sửa `xuat.py`**
+- [x] **Step 6: Sửa `xuat.py`**
 
 ```python
         'u_rong_200': ct.u_rong(200), 'u_cup_200': ct.u_cup(200), 'u_6a': ct.u_6a(), 'coi': ct.coi(),
@@ -845,12 +845,12 @@ Trong `_gripper`: xoá dòng `chi_tiet_vao(doc, t0, 'but', ct.but(), mau='xanh')
 
 (bỏ `'but': ct.but()` và `'cup_5': ct.cup_5()`.)
 
-- [ ] **Step 7: Chạy lại toàn bộ test CAD**
+- [x] **Step 7: Chạy lại toàn bộ test CAD**
 
 Run: `cd /home/ncd/learnspaces/robot && freecad.cmd cad/khung_robot/kiem_tra_cad.py 2>&1 | grep -E "OK|FAIL|TAT CA|Traceback"`
 Expected: in `TAT CA TEST DAT.`, mã thoát 0 (`echo $?` → 0).
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 cd /home/ncd/learnspaces/robot

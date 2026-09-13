@@ -1,5 +1,5 @@
 """
-Lap rap khung robot v3 theo chuoi DH bang cay App::Part long nhau.
+Lap rap khung robot v4 theo chuoi DH bang cay App::Part long nhau.
   khop_i_goc : container offset co dinh cua hang DH (Rx(alpha).Tx(a).Tz(d))  [giong <origin> cua joint URDF]
   link_i     : container quay Rz(q_i), goc lay tu Spreadsheet goc_khop (alias q1..q6, don vi do)
 Chi tiet ben trong link dat bang (xyz mm, rpy rad) TRUNG voi canhtay.urdf.xacro (x1000), tru gripper dung frame G
@@ -101,16 +101,21 @@ def dung_tai_lieu(doc):
     _, l5 = khop_quay(doc, l4, 'khop_3_goc', 'link_5', (-200, 0, 0), (0, 0, 0), 'q3')
     ob['link_5'] = l5
     _h_bracket(doc, l5, ob, 5, 'servo_4')
-    # ---------- khop 4 -> link_6: horn 4 + bac dan + U rong ngan + cup servo 5 + servo 5 nam ngang ----------
+    # ---------- khop 4 -> link_6: horn 4 + bac dan + U rong ngan + tam treo + servo 5 treo NGAY DUOI servo 4 ----------
     _, l6 = khop_quay(doc, l5, 'khop_4_goc', 'link_6', (-200, 0, 0), (0, 0, 0), 'q4')
     ob['link_6'] = l6
     chi_tiet_vao(doc, l6, 'horn_4', ct.horn(), (0, 0, ts.SV_CAO / 2), mau='bac')
     _bac_dan_vao(doc, l6, ob, 4)
     chi_tiet_vao(doc, l6, 'u_6a', ct.u_6a())
-    chi_tiet_vao(doc, l6, 'cup_5', ct.cup_5())
-    chi_tiet_vao(doc, l6, 'oc_tai_5a', ct.oc(), (-ts.X_NAP_5 - 1, -ts.A7, -34), (0, -PI2, 0), mau='bac')
-    chi_tiet_vao(doc, l6, 'oc_tai_5b', ct.oc(), (-ts.X_NAP_5 - 1, -ts.A7, 14), (0, -PI2, 0), mau='bac')
-    # servo 5: rpy (0,-pi/2,0) -> z_servo = -x link (truc ra = -Y), x_servo = +z link (chieu dai = X, than X -30..10)
+    chi_tiet_vao(doc, l6, 'treo_5', ct.treo_5())
+    x_treo = -ts.X_TREO_5 - ts.TAM_DAY / 2                      # -24: mat truoc tam treo
+    for i, (y, z) in enumerate(((8, 8), (8, -8), (-8, 8), (-8, -8)), 1):
+        chi_tiet_vao(doc, l6, f'oc_treo_{i}', ct.oc(), (x_treo, y, z), (0, -PI2, 0), mau='bac')
+    x_oc_tai = x_treo - ts.TAI_DAY                              # -26.5: mat truoc tai servo 5
+    chi_tiet_vao(doc, l6, 'oc_tai_5a', ct.oc(), (x_oc_tai, -ts.A7, -34), (0, -PI2, 0), mau='bac')
+    chi_tiet_vao(doc, l6, 'oc_tai_5b', ct.oc(), (x_oc_tai, -ts.A7, 14), (0, -PI2, 0), mau='bac')
+    # servo 5: rpy (0,-pi/2,0) -> z_servo = -x link (truc ra = -Y), x_servo = +z link (chieu dai = X, than X -30..10);
+    # treo duoi servo 4, tai servo ap mat truoc tam treo
     ob['servo_5'] = chi_tiet_vao(doc, l6, 'servo_5', ct.servo(), (-ts.X_MAT_SERVO_5, -ts.A7, 0), (0, -PI2, 0))
     # ---------- fix_7, fix_8 (a7), khop 5 -> link_9 (horn 5), tool0 ----------
     f7 = container(doc, l6, 'fix_7', ts.dat((0, 0, 0), (0, 0, -PI2)))
@@ -119,7 +124,7 @@ def dung_tai_lieu(doc):
     _, l9 = khop_quay(doc, l8, 'khop_5_goc', 'link_9', (0, 0, 0), (PI2, 0, 0), 'q5')
     ob['link_9'] = l9
     chi_tiet_vao(doc, l9, 'horn_5', ct.horn(), (0, 0, ts.Z_HORN_5), mau='bac')
-    t0 = container(doc, l9, 'tool0', ts.dat((0, 0, 200)))
+    t0 = container(doc, l9, 'tool0', ts.dat((0, 0, ts.D10)))
     ob['tool0'] = t0
     _gripper(doc, t0, ob)
     return ob
@@ -133,29 +138,35 @@ def _bac_dan_vao(doc, link, ob, so):
 
 
 def _h_bracket(doc, link, ob, so, servo_ten):
-    """link_4 / link_5: horn + bac dan trang (ngoai canh) + U rong + U cup + 4 oc noi day + 2 oc tai + servo con tai x=-200."""
+    """link_4 / link_5: horn + bac dan trang (ngoai canh) + U rong + U cup (cung ban 30, cung dai)
+    + 4 oc noi day + 2 coi dem + 2 oc tai + servo con tai x=-200."""
     chi_tiet_vao(doc, link, f'horn_{so - 2}', ct.horn(), (0, 0, ts.SV_CAO / 2), mau='bac')
     _bac_dan_vao(doc, link, ob, so - 2)
     chi_tiet_vao(doc, link, f'u_{so}_rong', ct.u_rong(200))
     chi_tiet_vao(doc, link, f'u_{so}_cup', ct.u_cup(200))
     for i, (y, z) in enumerate(((8, 8), (-8, 8), (8, -8), (-8, -8)), 1):
         chi_tiet_vao(doc, link, f'oc_day_{so}_{i}', ct.oc(), (-102, y, z), (0, -PI2, 0), mau='bac')
-    chi_tiet_vao(doc, link, f'oc_tai_{so}_1', ct.oc(), (-166, 0, ts.NAP_X + 1), mau='bac')
-    chi_tiet_vao(doc, link, f'oc_tai_{so}_2', ct.oc(), (-214, 0, ts.NAP_X + 1), mau='bac')
+    # coi() dung tu z = 0 len COI_CAO -> dat tai MAT TREN TAI servo con (z = NAP_X - TAM_DAY/2 = 15.5),
+    # dinh coi cham MAT DUOI NAP (z = U_NAP_X - TAM_DAY/2 = 20.25)
+    z_coi = ts.NAP_X - ts.TAM_DAY / 2
+    for i, x in enumerate((-166, -214), 1):
+        chi_tiet_vao(doc, link, f'coi_{so}_{i}', ct.coi(), (x, 0, z_coi), mau='bac')
+    chi_tiet_vao(doc, link, f'oc_tai_{so}_1', ct.oc(), (-166, 0, ts.U_NAP_X + 1), mau='bac')
+    chi_tiet_vao(doc, link, f'oc_tai_{so}_2', ct.oc(), (-214, 0, ts.U_NAP_X + 1), mau='bac')
     ob[servo_ten] = chi_tiet_vao(doc, link, servo_ten, ct.servo(), (-200, 0, ts.SV_CAO / 2), (0, 0, math.pi))
 
 
 def _gripper(doc, t0, ob):
-    """tool0: but + (frame G) de kim, servo 6 treo, tru do, oc tai; 2 banh rang-tay quay (q6, -q6), 2 thanh theo, 2 thanh ngon (hinh binh hanh)."""
-    chi_tiet_vao(doc, t0, 'but', ct.but(), mau='xanh')
-    # frame G: goc (KIM_CAO, 0, -KIM_LUI) tool0, Ry(-90): x_G = z_tool (huong dau but), z_G = -x_tool (+Z the gioi)
+    """tool0 (= tam ma kep): (frame G) de kim, servo 6 treo, tru do, oc tai; 2 banh rang-tay quay (q6, -q6),
+    2 thanh theo, 2 thanh ngon (hinh binh hanh). Da BO BUT."""
+    # frame G: goc (KIM_CAO, 0, -KIM_LUI) tool0, Ry(-90): x_G = z_tool (huong ra ma kep), z_G = -x_tool (+Z the gioi)
     fk = container(doc, t0, 'khung_kim', ts.dat((ts.KIM_CAO, 0, -ts.KIM_LUI), (0, -PI2, 0)))
     ob['khung_kim'] = fk
     chi_tiet_vao(doc, fk, 'de_kim', ct.de_kim())
     ob['servo_6'] = chi_tiet_vao(doc, fk, 'servo_6', ct.servo(), (0, ts.KIM_CACH, -5.5), (0, 0, math.pi))
     chi_tiet_vao(doc, fk, 'tru_do_6', ct.tru_do(), (34, ts.KIM_CACH, 0), mau='bac')
     for i, (y, z) in enumerate(((8, ts.KIM_CAO), (-8, ts.KIM_CAO), (0, ts.KIM_CAO + 8), (0, ts.KIM_CAO - 8)), 1):
-        chi_tiet_vao(doc, fk, f'oc_tai_kim_{i}', ct.oc(), (-27, y, z), (0, -PI2, 0), mau='bac')
+        chi_tiet_vao(doc, fk, f'oc_tai_kim_{i}', ct.oc(), (-ts.KIM_TAI, y, z), (0, -PI2, 0), mau='bac')
     # (phia, finger, ngon, thanh, alias goc finger, alias goc ngon (= -goc finger), alias goc thanh (= goc finger), pha rang)
     for phia, ten_f, ten_n, ten_t, al_f, al_n, al_t, pha in (
             (1, 'finger_link', 'ngon_link_1', 'thanh_link_1', 'q6', 'q6_guong', 'q6', 0.0),
