@@ -207,6 +207,8 @@
        ngon_goc VAO trong, z_G 6..8; chot P2 tai (theo_dx, phia*theo_dy); MA KEP box tai (ma_dx, -phia*ma_dy, kim_cao), mat trong |y_G| = 4.01 -->
   <xacro:macro name="ngon_thanh" params="phia">
     <xacro:hop ten="thanh_ngon" x="${tam_day}" y="0.006" z="${ngon_dai}" xyz="-0.007 ${-phia*ngon_dai*sin(ngon_goc)/2} ${ngon_dai*cos(ngon_goc)/2}" rpy="${phia*ngon_goc} 0 0"/>
+    <!-- tai ngan noi P1 -> P2 (khau thu 4 cua hinh binh hanh, chi nhin), z_G 6..8 -->
+    <xacro:hop_nhin ten="tai_p2" x="${tam_day}" y="0.006" z="${sqrt(theo_dx*theo_dx + theo_dy*theo_dy)}" xyz="-0.007 ${phia*theo_dy/2} ${theo_dx/2}" rpy="${-phia*atan2(theo_dy, theo_dx)} 0 0"/>
     <xacro:tru_nhin ten="chot_p2" r="0.0015" h="0.010" xyz="-0.005 ${phia*theo_dy} ${theo_dx}" rpy="0 ${pi/2} 0" mau="bac"/>
     <xacro:hop ten="ma_kep" x="${ma_z}" y="${ma_y}" z="${ma_x}" xyz="${-kim_cao} ${-phia*ma_dy} ${ma_dx}"/>
   </xacro:macro>
