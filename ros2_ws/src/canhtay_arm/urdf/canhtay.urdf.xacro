@@ -23,7 +23,8 @@
   <xacro:property name="PI2" value="${pi/2}"/>
   <xacro:property name="D2R" value="${pi/180}"/>
   <xacro:property name="d2" value="0.0155"/>     <!-- hang 2: horn 1 + tam ngang + nua than servo 2 nam ngang -->
-  <xacro:property name="a7" value="-0.002"/>     <!-- hang 8: khop 5 cao hon khop 4 mot tam (x7 = -Z) -->
+  <xacro:property name="a7" value="0.025"/>      <!-- hang 8: khop 5 THAP hon khop 4 25 mm (x7 = -Z; servo 5 treo ngay duoi servo 4) -->
+  <xacro:property name="d10" value="${z_horn_5 + horn_h + kim_tai + kim_lui}"/>   <!-- 0.14175: hang 10, tool0 = tam ma kep -->
 
   <!--
     1 hang Modified DH -> 1 joint.  T = Rx(alpha).Tx(a).Rz(theta).Tz(d) = [Rx(alpha).Tx(a).Tz(d).Rz(theta)]
@@ -114,27 +115,31 @@
   <!-- hang 6: KHOP 4. link_6 = horn 4 + bac dan + U rong ngan om servo 4 + cup servo 5 + servo 5 nam ngang -->
   <xacro:hang_dh name="joint_4" type="revolute" parent="link_5" child="link_6"
                  alpha="0" a="-0.2" d="0" theta="0" lower="${-87*D2R}" upper="${82*D2R}"/>
-  <xacro:property name="x_nap_5" value="${x_mat_servo_5 - tai_z + tai_day/2 + tam_day/2}"/>   <!-- 0.05875: tam nap = giua tai va mat truc servo 5 -->
-  <xacro:property name="x_tn5_0" value="${u6_dai + tam_day}"/>                                  <!-- 0.022: mat sau than servo 5 (= mat -x day U rong) -->
+  <xacro:property name="x_treo_5" value="${u6_dai + 1.5*tam_day}"/>                  <!-- 0.023: tam tam treo servo 5 (x -0.024..-0.022) -->
+  <xacro:property name="treo_cao" value="${tam_rong/2 + a7 + sv_rong/2 + tam_day}"/> <!-- 0.052: cao tam treo (y -0.037..0.015) -->
   <link name="link_6">
     <xacro:horn ten="horn_4" xyz="0 0 ${sv_cao/2 + horn_h/2}"/>
     <xacro:bac_dan ten="bac_dan_4" xyz="0 0 ${-nua_khe_rong - tam_day/2 - bac_dan_h/2}"/>
     <xacro:oc ten="oc_bd_4" xyz="0 0 ${-nua_khe_rong - tam_day/2 - bac_dan_h - oc_h/2}"/>
     <!-- day U rong ngan ngay sau than servo 4 (than ket thuc tai x = -0.010): x -0.022..-0.020 -->
     <xacro:hop ten="u_6a_day" x="${tam_day}" y="${tam_rong}" z="${2*nua_khe_rong + tam_day}" xyz="${-u6_dai - tam_day/2} 0 0"/>
-    <!-- cup servo 5: tam ngang do duoi than (x -0.05975..-0.022, y -0.010..-0.008: servo 5 cao hon servo 4 mot tam)
-         + nap dung tren tai (x -0.05975..-0.05775, y -0.010..0.014); dinh servo 5 lo qua nap -->
-    <xacro:hop ten="tam_ngang_5" x="${x_nap_5 + tam_day/2 - x_tn5_0}" y="${tam_day}" z="${cup_dai}"
-               xyz="${-(x_nap_5 + tam_day/2 + x_tn5_0)/2} ${-sv_rong/2 - a7 - tam_day/2} -0.010"/>
-    <xacro:hop ten="cup_5_nap" x="${tam_day}" y="${cup_rong}" z="${cup_dai}" xyz="${-x_nap_5} ${-a7} -0.010"/>
-    <xacro:oc ten="oc_tai_5a" xyz="${-x_nap_5 - tam_day/2 - oc_h/2} ${-a7} -0.034" rpy="0 ${-PI2} 0"/>
-    <xacro:oc ten="oc_tai_5b" xyz="${-x_nap_5 - tam_day/2 - oc_h/2} ${-a7}  0.014" rpy="0 ${-PI2} 0"/>
-    <xacro:qt_hop m="0.05" x="0.06" y="0.03" z="0.06" xyz="-0.03 0 -0.01"/>
+    <!-- tam treo servo 5: tam 2 mm (x -0.024..-0.022, y -0.037..0.015, z -0.038..0.018) bat vao mat truoc
+         day u_6a; than servo 5 lo qua cua so -> servo 5 treo NGAY DUOI servo 4 -->
+    <xacro:hop ten="treo_5" x="${tam_day}" y="${treo_cao}" z="${cup_dai}"
+               xyz="${-x_treo_5} ${tam_rong/2 - treo_cao/2} ${-sv_lech}"/>
+    <xacro:oc ten="oc_tai_5a" xyz="${-x_treo_5 - tam_day/2 - tai_day - oc_h/2} ${-a7} -0.034" rpy="0 ${-PI2} 0"/>
+    <xacro:oc ten="oc_tai_5b" xyz="${-x_treo_5 - tam_day/2 - tai_day - oc_h/2} ${-a7}  0.014" rpy="0 ${-PI2} 0"/>
+    <xacro:oc ten="oc_treo_1" xyz="${-x_treo_5 - tam_day/2 - oc_h/2} ${ 0.008} ${ 0.008}" rpy="0 ${-PI2} 0"/>
+    <xacro:oc ten="oc_treo_2" xyz="${-x_treo_5 - tam_day/2 - oc_h/2} ${ 0.008} ${-0.008}" rpy="0 ${-PI2} 0"/>
+    <xacro:oc ten="oc_treo_3" xyz="${-x_treo_5 - tam_day/2 - oc_h/2} ${-0.008} ${ 0.008}" rpy="0 ${-PI2} 0"/>
+    <xacro:oc ten="oc_treo_4" xyz="${-x_treo_5 - tam_day/2 - oc_h/2} ${-0.008} ${-0.008}" rpy="0 ${-PI2} 0"/>
+    <xacro:qt_hop m="0.05" x="0.045" y="0.052" z="0.056" xyz="-0.012 -0.011 -0.010"/>
   </link>
   <xacro:canh ten="u_6a_canh_1" cha="link_6" xyz="0 0 ${ nua_khe_rong}" rpy="0 0 ${pi}" dai="${u6_dai}" bo_cuoi="0"/>
   <xacro:canh ten="u_6a_canh_2" cha="link_6" xyz="0 0 ${-nua_khe_rong}" rpy="${pi} 0 ${pi}" dai="${u6_dai}" bo_cuoi="0"/>
-  <!-- servo 5 NAM NGANG trong link_6: rpy (0,-pi/2,0) -> z_servo = -x link (truc ra = -Y), x_servo = +z link (chieu dai = X, than X -30..10),
-       y_servo = y link (rong 20 theo Z 207.5..227.5). Mat truc tai x = -0.0625, nang -a7 = 2 mm so voi truc khop 4. -->
+  <!-- servo 5 NAM NGANG, TREO NGAY DUOI servo 4: rpy (0,-pi/2,0) -> z_servo = -x link (truc ra = -Y), x_servo = +z link
+       (chieu dai = X, than X -30..10), y_servo = y link (rong 20 theo Z 180.5..200.5 - dinh than ngang mep duoi canh U rong).
+       Mat truc tai x = -0.03125 (= 50% cua 0.0625 cu), ha -a7 = 25 mm so voi truc khop 4. -->
   <xacro:servo ten="servo_5" cha="link_6" xyz="${-x_mat_servo_5} ${-a7} 0" rpy="0 ${-PI2} 0"/>
 
   <!-- hang 7, 8: co dinh (link_7, link_8 rong; goc link_8 = khop 5) -->
@@ -151,11 +156,9 @@
     <xacro:qt_nho/>
   </link>
 
-  <!-- hang 10: tool0 = dau ngoi but. Mang: but, de kim + tai gap (bat horn 5) + chan do tai servo 6, tru do, servo 6 treo duoi de -->
-  <xacro:hang_dh name="fix_10" type="fixed" parent="link_9" child="tool0" alpha="0" a="0" d="0.2" theta="0"/>
+  <!-- hang 10: tool0 = TAM MA KEP (bo but). Mang: de kim + tai gap (bat horn 5) + chan do tai servo 6, tru do, servo 6 treo duoi de -->
+  <xacro:hang_dh name="fix_10" type="fixed" parent="link_9" child="tool0" alpha="0" a="0" d="${d10}" theta="0"/>
   <link name="tool0">
-    <xacro:tru ten="but" r="${but_r}" h="${but_dai}" xyz="0 0 ${-ngoi_dai - but_dai/2}" mau="but_xanh"/>
-    <xacro:tru ten="ngoi_but" r="0.0015" h="${ngoi_dai}" xyz="0 0 ${-ngoi_dai/2}" mau="den"/>
     <!-- G: de x -25..45, y +-32, z -2..0 -> tool0 (kim_cao - zg, yg, -kim_lui + xg) -->
     <xacro:hop ten="de_kim"  x="${tam_day}" y="0.064" z="0.070" xyz="${kim_cao + 0.001} 0 ${-kim_lui + 0.010}"/>
     <!-- tai gap: G x -27..-25, y +-12, z -15..21 (mat sau ap horn 5); chan do tai servo 6: G x -27..-10, y 3..23, z -15..-13 -->

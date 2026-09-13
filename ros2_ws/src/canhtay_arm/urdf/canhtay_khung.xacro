@@ -36,7 +36,7 @@
   <xacro:property name="cup_rong" value="0.024"/>
   <xacro:property name="cup_dai"  value="${sv_dai + 2*tai_dai}"/>                            <!-- 0.056: phu ca 2 tai servo -->
   <xacro:property name="u6_dai" value="0.020"/>                                               <!-- U rong ngan cua link_6 -->
-  <xacro:property name="x_mat_servo_5" value="${u6_dai + tam_day + sv_cao}"/>                <!-- 0.0625 -->
+  <xacro:property name="x_mat_servo_5" value="${u6_dai + 2*tam_day + tai_z + tai_day/2}"/>   <!-- 0.03125 (= 50% cua 0.0625 cu): tai servo 5 ap mat truoc tam treo -->
   <xacro:property name="z_horn_5" value="${x_mat_servo_5}"/>
   <xacro:property name="oc_r"     value="0.002"/>
   <xacro:property name="oc_h"     value="0.001"/>
@@ -45,10 +45,12 @@
   <xacro:property name="mica_day" value="0.005"/>
   <xacro:property name="de_canh"  value="0.120"/>
   <xacro:property name="de_day"   value="0.003"/>
-  <!-- Gripper (frame G: goc = giua 2 banh rang, x_G = huong dau but = z_tool, y_G = y_tool, z_G = -x_tool = len).
-       Goc G = tool0 + (kim_cao, 0, -kim_lui). Diem G (xg, yg, zg) -> tool0 (kim_cao - zg, yg, -kim_lui + xg). -->
-  <xacro:property name="kim_lui"  value="0.107"/>   <!-- tam banh rang cach dau ngoi 10.7 cm (tai gap ap horn 5 tai Y = -0.466) -->
-  <xacro:property name="kim_cao"  value="0.009"/>   <!-- truc but cao 9 mm tren mat de kim -->
+  <!-- Gripper (frame G: goc = giua 2 banh rang, x_G = huong ra ma kep = z_tool, y_G = y_tool, z_G = -x_tool = len).
+       Goc G = tool0 + (kim_cao, 0, -kim_lui). Diem G (xg, yg, zg) -> tool0 (kim_cao - zg, yg, -kim_lui + xg).
+       BO BUT: tool0 = TAM MA KEP -> kim_lui = 0.080 va ma_dx = kim_lui - p1x. -->
+  <xacro:property name="kim_tai"  value="0.027"/>   <!-- tai gap de kim lui 27 mm sau goc G (ap mat horn 5) -->
+  <xacro:property name="kim_lui"  value="0.080"/>   <!-- tam 2 banh rang -> tool0 (tam ma kep) -->
+  <xacro:property name="kim_cao"  value="0.009"/>   <!-- truc kep cao 9 mm tren mat de kim -->
   <xacro:property name="kim_cach" value="0.013"/>   <!-- nua khoang cach 2 tam banh rang = ban kinh banh rang -->
   <xacro:property name="banh_rang_h" value="0.004"/>
   <xacro:property name="tay_dai"  value="0.030"/>   <!-- tay quay lien banh rang -->
@@ -59,21 +61,17 @@
   <xacro:property name="ngon_goc" value="${18*pi/180}"/>
   <xacro:property name="p1x" value="${tay_dai*cos(tay_goc)}"/>   <!-- 0.027189 -->
   <xacro:property name="p1y" value="${tay_dai*sin(tay_goc)}"/>   <!-- 0.012679 -->
-  <xacro:property name="ma_dx" value="${ngon_dai*cos(ngon_goc) - 0.00235}"/>   <!-- 0.052811: tam ma kep tu P1 -->
+  <xacro:property name="ma_dx" value="${kim_lui - p1x}"/>                      <!-- 0.0528108: tam ma kep tu P1 -> tool0 = trung diem 2 ma kep -->
   <xacro:property name="ma_dy" value="${ngon_dai*sin(ngon_goc)}"/>             <!-- 0.017923 -->
   <xacro:property name="ma_x"  value="0.012"/>
   <xacro:property name="ma_y"  value="0.0075"/>
   <xacro:property name="ma_z"  value="0.014"/>
-  <xacro:property name="but_r"    value="0.004"/>
-  <xacro:property name="but_dai"  value="0.120"/>
-  <xacro:property name="ngoi_dai" value="0.006"/>
 
   <material name="den"><color rgba="0.12 0.12 0.12 1"/></material>
   <material name="den_nham"><color rgba="0.20 0.20 0.20 1"/></material>
   <material name="bac"><color rgba="0.80 0.80 0.82 1"/></material>
   <material name="trang"><color rgba="0.92 0.92 0.92 1"/></material>
   <material name="mica"><color rgba="0.85 0.92 1.0 0.5"/></material>
-  <material name="but_xanh"><color rgba="0.15 0.35 0.9 1"/></material>
 
   <xacro:macro name="qt_hop" params="m x y z xyz:='0 0 0'">
     <inertial>

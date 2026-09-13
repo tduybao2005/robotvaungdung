@@ -288,7 +288,7 @@ git commit -m "DH v4: a7 = +0.025 (khop 5 duoi khop 4), d10 = 0.14175 (tool0 = t
 - Consumes: `a7 = 0.025`, `d10 = 0.14175` (Task 1).
 - Produces: property `x_treo_5 = 0.023`, `treo_cao = 0.052`, `kim_tai = 0.027`, `kim_lui = 0.080`, `ma_dx = ${kim_lui - p1x}`, `d10`; visual `('link_6','treo_5')`; **không còn** visual `tam_ngang_5`, `cup_5_nap`, `but`, `ngoi_but`.
 
-- [ ] **Step 1: Viết test mới cho fail trước**
+- [x] **Step 1: Viết test mới cho fail trước**
 
 Trong `ros2_ws/src/canhtay_arm/test/test_khung.py`:
 
@@ -343,7 +343,7 @@ def test_joint_6_tren_truc_servo_6_va_tool0_tai_tam_ma_kep():
     assert abs(tam[('link_6', 'treo_5')][1][1] - (-0.424)) < 1e-9
 ```
 
-- [ ] **Step 2: Chạy để chắc chắn fail**
+- [x] **Step 2: Chạy để chắc chắn fail**
 
 Run:
 ```bash
@@ -353,7 +353,7 @@ colcon build --symlink-install --packages-select canhtay_arm && source install/s
 ```
 Expected: FAIL ở `test_vi_tri_khoi_tai_home` (thiếu visual `treo_5`), `test_joint_6_…`, `test_gripper_…`, `test_servo_2_…`.
 
-- [ ] **Step 3: Sửa hằng số trong `canhtay_khung.xacro`**
+- [x] **Step 3: Sửa hằng số trong `canhtay_khung.xacro`**
 
 ```xml
   <!-- Gripper (frame G: goc = giua 2 banh rang, x_G = huong ra ma kep = z_tool, y_G = y_tool, z_G = -x_tool = len).
@@ -368,7 +368,7 @@ Expected: FAIL ở `test_vi_tri_khoi_tai_home` (thiếu visual `treo_5`), `test_
 
 Xoá 3 property `but_r`, `but_dai`, `ngoi_dai` và `<material name="but_xanh">`.
 
-- [ ] **Step 4: Sửa `canhtay.urdf.xacro` — a7, d10, link_6, tool0**
+- [x] **Step 4: Sửa `canhtay.urdf.xacro` — a7, d10, link_6, tool0**
 
 ```xml
   <xacro:property name="a7" value="0.025"/>      <!-- hang 8: khop 5 THAP hon khop 4 25 mm (x7 = -Z) -->
@@ -415,13 +415,13 @@ Hàng 10 dùng `d10`:
 
 `link tool0`: xoá 2 dòng `<xacro:tru ten="but" …>` và `<xacro:tru ten="ngoi_but" …>`; giữ nguyên phần còn lại.
 
-- [ ] **Step 5: Sửa `x_mat_servo_5` trong `canhtay_khung.xacro`**
+- [x] **Step 5: Sửa `x_mat_servo_5` trong `canhtay_khung.xacro`**
 
 ```xml
   <xacro:property name="x_mat_servo_5" value="${u6_dai + 2*tam_day + tai_z + tai_day/2}"/>  <!-- 0.03125 -->
 ```
 
-- [ ] **Step 6: Chạy lại test khung + động học**
+- [x] **Step 6: Chạy lại test khung + động học**
 
 Run:
 ```bash
@@ -431,7 +431,7 @@ colcon build --symlink-install --packages-select canhtay_arm && source install/s
 ```
 Expected: **toàn bộ PASS** — `test_dong_hoc_v2.py` 4/4 (kể cả `test_urdf_trung_bang_dh` vốn đỏ sau Task 1) và `test_khung.py` đầy đủ (2 dòng H-bracket trong `TAM_MONG_DOI` vẫn để giá trị cũ nên chưa fail).
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 cd /home/ncd/learnspaces/robot
