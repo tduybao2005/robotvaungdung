@@ -1,6 +1,8 @@
 # CAD khung cánh tay (FreeCAD)
 
-Cài: `sudo snap install freecad` (đã kiểm chứng với FreeCAD 1.1.1). Lệnh headless: `freecad.cmd`, GUI: `freecad`.
+Cài: `sudo snap install freecad --channel=latest/candidate` (FreeCAD 1.1.1, rev 2741). Lệnh headless: `freecad.cmd`, GUI: `freecad`.
+Lưu ý: bản `latest/stable` rev 2337 đóng gói lỗi (GUI báo PySide6 lệch Qt, nhiều workbench không nạp; `MeshPart` thiếu `libcurl.so.4`)
+→ nếu lỡ cài stable: `sudo snap refresh freecad --channel=latest/candidate`.
 
 Luôn chạy từ gốc repo (`cd /home/ncd/learnspaces/robot`):
 - Dựng + lưu `cad/khung_robot.FCStd`: `KHUNG_MAIN=1 freecad.cmd cad/khung_robot/lap_rap.py`
@@ -20,8 +22,8 @@ Hệ trục từng chi tiết trùng macro xacro; cây lắp ráp mô phỏng ch
 ## Xuất file
 `KHUNG_MAIN=1 freecad.cmd cad/khung_robot/xuat.py` → `cad/xuat/step/<chi tiết>.step` (23 chi tiết) và `cad/xuat/stl/<link>.stl`
 (10 link, mm, toạ độ trong frame của link đúng như URDF). Thư mục `cad/xuat/` không commit.
-STL được lưới hoá bằng `Part.Shape.exportStl(đường_dẫn, 0.05)` (độ lệch 0.05 mm) vì module `MeshPart` không import
-được trong snap FreeCAD 1.1.1 (thiếu `libcurl.so.4`).
+STL được lưới hoá bằng `Part.Shape.exportStl(đường_dẫn, 0.05)` (độ lệch 0.05 mm) — không phụ thuộc module `MeshPart`
+(module này không import được trên snap rev 2337; rev 2741 đã ổn nhưng vẫn giữ cách này cho chắc).
 Dùng STL trong URDF (việc sau này): `<mesh filename="…/base_link.stl" scale="0.001 0.001 0.001"/>` đặt trong link tương ứng
 (`tool0.stl` đã gồm đế kìm, toạ độ frame tool0); riêng `finger_link*.stl` dựng trong frame F (trục bản lề = z) nên
 khi gắn vào `finger_link` của URDF (trục bản lề = −x) cần `<origin rpy="0 -1.5708 0"/>`.

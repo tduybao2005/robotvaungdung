@@ -1,7 +1,7 @@
 """
 Xuat STEP tung chi tiet va STL tung link (mm, frame cua link) tu mo hinh lap rap.
 CHAY TU GOC REPO: KHUNG_MAIN=1 freecad.cmd cad/khung_robot/xuat.py  -> cad/xuat/step/*.step, cad/xuat/stl/*.stl
-STL xuat bang Part.Shape.exportStl (module MeshPart khong import duoc trong snap FreeCAD 1.1.1, thieu libcurl).
+STL xuat bang Part.Shape.exportStl (khong phu thuoc MeshPart - module nay hong tren snap rev 2337, thieu libcurl).
 """
 import os
 import sys
