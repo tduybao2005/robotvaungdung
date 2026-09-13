@@ -32,8 +32,8 @@ TAM_MONG_DOI = {
     ('link_4', 'bac_dan_2'):     (-0.02725, 0.0, 0.2155),
     ('ct_u_4a_canh_1', 'tam'):   (0.02475, -0.049, 0.2155),
     ('ct_khung_4', 'u_a_day'):   (0.0, -0.099, 0.2155),
-    ('ct_khung_4', 'u_b_day'):   (-0.002375, -0.101, 0.2155),
-    ('ct_u_4b_nap', 'tam'):      (0.0165, -0.160, 0.2155),
+    ('ct_khung_4', 'u_b_day'):   (0.0, -0.101, 0.2155),
+    ('ct_u_4b_nap', 'tam'):      (0.02125, -0.151, 0.2155),
     ('ct_u_4b_lung', 'tam'):     (-0.02125, -0.151, 0.2155),
     ('ct_servo_3', 'than'):      (0.0, -0.190, 0.2155),
     ('link_5', 'bac_dan_3'):     (-0.02725, -0.200, 0.2155),
@@ -286,6 +286,27 @@ def test_h_bracket_hai_u_bat_day_vao_nhau():
     assert not ({'ct_u_1_canh_3', 'ct_u_1_canh_4', 'ct_u_6_canh_1', 'ct_u_6_canh_2', 'ct_u_9_canh_1'} & ten_link)
     ten_visual = [v.get('name') for l in root.findall('link') for v in l.findall('visual')]
     assert not any(t.startswith('kep_servo_5') for t in ten_visual)
+
+
+def test_hai_chu_u_bang_nhau():
+    """U rong va U cup cua H-bracket: cung ban 30, cung chieu dai, cung dau bo tron, cup doi xung."""
+    root = _urdf_root()
+    tam = _tam_visual(root, np.zeros(5))
+    for so in (4, 5):
+        rong, nap, lung = (tam[(f'ct_u_{so}a_canh_1', 'tam')], tam[(f'ct_u_{so}b_nap', 'tam')],
+                           tam[(f'ct_u_{so}b_lung', 'tam')])
+        for u in (nap, lung):
+            assert np.allclose(u[2] - u[1], rong[2] - rong[1], atol=1e-9)     # cung ban 30 + cung dai
+        # cup doi xung quanh truc link: |z nap| == |z lung| == 0.02125
+        assert abs(nap[0][0] - 0.02125) < 1e-9 and abs(lung[0][0] + 0.02125) < 1e-9
+        # 2 tam cup deu co dau bo tron + oc o dau xa
+        for ten in (f'ct_u_{so}b_nap', f'ct_u_{so}b_lung'):
+            v = {x.get('name') for x in root.find(f"link[@name='{ten}']").findall('visual')}
+            assert {'tam', 'dau_2', 'oc_2'} <= v, (ten, v)
+        # canh U rong van om NGOAI nap cup (23.75 > 22.25)
+        assert rong[1][0] > nap[2][0] + 1e-9
+        # 2 coi dem duoi nap
+        assert {(f'ct_khung_{so}', 'coi_1'), (f'ct_khung_{so}', 'coi_2')} <= set(tam)
 
 
 def test_bac_dan_trang_lo_ngoai_canh():

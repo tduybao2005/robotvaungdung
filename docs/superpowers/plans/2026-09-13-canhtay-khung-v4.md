@@ -451,7 +451,7 @@ git commit -m "URDF v4: servo 5 treo ngay duoi servo 4 (a7 = +0.025, x_mat = 31.
 - Consumes: `tam_rong = 0.030`, `lung_x = -0.02125`, `nap_x = 0.0165`.
 - Produces: `u_nap_x = ${-lung_x}` (0.02125), `coi_cao = ${u_nap_x - nap_x}` (0.00475); visual mới `('ct_khung_N','coi_1'/'coi_2')`; `ct_u_Nb_nap` dài `${dai/2 - tam_day}` bản `${tam_rong}`, có đầu bo tròn.
 
-- [ ] **Step 1: Viết test cho fail trước**
+- [x] **Step 1: Viết test cho fail trước**
 
 Thêm vào `test_khung.py`:
 
@@ -486,12 +486,12 @@ def test_hai_chu_u_bang_nhau():
 
 (`test_canh_co_dau_bo_tron_va_oc` không phải sửa: `ct_u_4a_canh_1` vẫn `{'tam','dau_1','oc_1'}`.)
 
-- [ ] **Step 2: Chạy để chắc chắn fail**
+- [x] **Step 2: Chạy để chắc chắn fail**
 
 Run: `… -m pytest src/canhtay_arm/test/test_khung.py -k "hai_chu_u or vi_tri_khoi" -v`
 Expected: FAIL (`ct_u_4b_nap` hiện bản 0.024, dài 0.116, không có `dau_2`).
 
-- [ ] **Step 3: Thêm property và sửa macro `khung_h` trong `canhtay_khung.xacro`**
+- [x] **Step 3: Thêm property và sửa macro `khung_h` trong `canhtay_khung.xacro`**
 
 ```xml
   <xacro:property name="u_nap_x" value="${-lung_x}"/>            <!-- 0.02125: nap U cup DOI XUNG voi lung -->
@@ -520,7 +520,7 @@ Trong `link ct_khung_${so}`: đáy U cúp thành bản 30 đối xứng + ốc t
 
 Cập nhật comment đầu macro: "2 chữ U bản 30 cùng dài, U rộng ±24.75 ôm horn/bạc đạn, U cúp ±21.25 ôm servo con (nắp kê 4.75 trên tai bằng 2 cối)".
 
-- [ ] **Step 4: Chạy lại toàn bộ test khung**
+- [x] **Step 4: Chạy lại toàn bộ test khung**
 
 Run:
 ```bash
@@ -530,7 +530,7 @@ colcon build --symlink-install --packages-select canhtay_arm && source install/s
 ```
 Expected: **toàn bộ PASS** (kể cả `check_urdf`, `gz sdf`, `test_khong_co_khoi_nao_duoi_mat_ban`, `test_h_bracket_hai_u_bat_day_vao_nhau`).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 cd /home/ncd/learnspaces/robot
