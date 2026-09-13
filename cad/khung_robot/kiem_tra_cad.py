@@ -36,10 +36,12 @@ def so_lo(shape, r, tol=1e-3):
 
 def test_thong_so_trung_xacro():
     assert gan(ts.Z_DE, 154.5) and gan(ts.Z_MICA, 149.5)
-    assert gan(ts.D2, 15.5) and gan(ts.A7, -2)
-    assert gan(ts.NUA_KHE_RONG, 24.75) and gan(ts.NAP_X, 16.5) and gan(ts.LUNG_X, -21.25)
-    assert gan(ts.X_MAT_SERVO_5, 62.5) and gan(ts.X_NAP_5, 58.75)
-    assert gan(ts.P1X, 27.189, 1e-3) and gan(ts.MA_DX, 52.811, 1e-3)
+    assert gan(ts.D2, 15.5) and gan(ts.A7, 25)
+    assert gan(ts.NUA_KHE_RONG, 24.75) and gan(ts.NAP_X, 16.5) and gan(ts.LUNG_X, -21.25) and gan(ts.U_NAP_X, 21.25)
+    assert gan(ts.COI_CAO, 4.75)
+    assert gan(ts.X_MAT_SERVO_5, 31.25) and gan(ts.X_TREO_5, 23) and gan(ts.TREO_CAO, 52)
+    assert gan(ts.P1X, 27.189, 1e-3) and gan(ts.MA_DX, 52.8108, 1e-3)
+    assert gan(ts.KIM_LUI, 80) and gan(ts.KIM_TAI, 27) and gan(ts.D10, 141.75)
     # rot() dung quy uoc URDF: rpy=(0,-pi/2,0) dua z -> -x
     z_moi = ts.rot(0, -ts.PI2, 0).multVec(App.Vector(0, 0, 1))
     assert gan_v(z_moi, (-1, 0, 0))
@@ -115,26 +117,34 @@ def test_bac_dan_va_u_rong():
     c = ct.u_cup(200)
     assert c.isValid() and len(c.Solids) == 1
     bb = c.BoundBox
-    assert gan(bb.XMax, -100) and gan(bb.XMin, -218) and gan(bb.ZMax, 17.5) and gan(bb.ZMin, -22.25) and gan(bb.YMax, 12)
+    assert gan(bb.XMax, -100) and gan(bb.XMin, -215) and gan(bb.ZMax, 22.25) and gan(bb.ZMin, -22.25) and gan(bb.YMax, 15)
     assert so_lo(c, ts.LO_R) >= 2 + 4                      # 2 lo tai servo tren nap + 4 lo day
-    # cua so nap: khong co vat lieu tai (x=-190, y=0, z=16.5)
-    assert not c.isInside(App.Vector(-190, 0, 16.5), 1e-6, True)
-    assert c.isInside(App.Vector(-150, 0, 16.5), 1e-6, True)
+    # cua so nap: khong co vat lieu tai (x=-190, y=0, z=21.25), co vat lieu o ria (y=13)
+    assert not c.isInside(App.Vector(-190, 0, ts.U_NAP_X), 1e-6, True)
+    assert c.isInside(App.Vector(-190, 13, ts.U_NAP_X), 1e-6, True)
+    assert c.isInside(App.Vector(-150, 0, ts.U_NAP_X), 1e-6, True)
     u6 = ct.u_6a()
     assert gan(u6.BoundBox.XMin, -22) and gan(u6.BoundBox.XMax, 15)
+    # 4 lo bat tam treo tren day u_6a (x -22..-20): co vat lieu tai (y=0,z=0), khong co tai (y=8,z=8)
+    assert u6.isInside(App.Vector(-21, 0, 0), 1e-6, True)
+    assert not u6.isInside(App.Vector(-21, 8, 8), 1e-6, True)
 
 
-def test_cup_2_va_cup_5():
+def test_cup_2_va_treo_5():
     c2 = ct.cup_2()
     bb = c2.BoundBox
     assert gan(bb.XMin, -22.25) and gan(bb.XMax, 17.5) and gan(bb.YMin, -18) and gan(bb.YMax, 38) and gan(bb.ZMin, 3.5) and gan(bb.ZMax, 29.5)
     assert not c2.isInside(App.Vector(16.5, 10, 15.5), 1e-6, True)      # cua so nap (than servo lo qua)
     assert so_lo(c2, ts.LO_R) >= 2
-    c5 = ct.cup_5()
-    bb = c5.BoundBox
-    assert gan(bb.XMin, -59.75) and gan(bb.XMax, -22) and gan(bb.YMin, -10) and gan(bb.YMax, 14) and gan(bb.ZMin, -38) and gan(bb.ZMax, 18)
-    assert not c5.isInside(App.Vector(-58.75, 2, -10), 1e-6, True)      # cua so nap
-    assert so_lo(c5, ts.LO_R) >= 2
+    t5 = ct.treo_5()
+    assert t5.isValid() and len(t5.Solids) == 1
+    bb = t5.BoundBox
+    assert gan(bb.XMin, -24) and gan(bb.XMax, -22) and gan(bb.YMin, -37) and gan(bb.YMax, 15) and gan(bb.ZMin, -38) and gan(bb.ZMax, 18)
+    assert not t5.isInside(App.Vector(-23, -25, -10), 1e-6, True)       # cua so cho than servo 5
+    assert t5.isInside(App.Vector(-23, 0, 0), 1e-6, True)               # phan tren van dac
+    assert so_lo(t5, ts.LO_R) >= 2 + 4                                  # 2 lo tai servo + 4 lo bat day u_6a
+    c = ct.coi()
+    assert gan(c.BoundBox.ZLength, ts.COI_CAO) and so_lo(c, ts.LO_R) >= 1
 
 
 def test_banh_rang_tay_thanh_theo_ngon_thanh():
@@ -158,9 +168,7 @@ def test_banh_rang_tay_thanh_theo_ngon_thanh():
     assert abs(n2.BoundBox.YMax - (ts.MA_DY + ts.MA_Y / 2)) < 1e-6 and gan(n2.Volume, n.Volume, 1e-3)
 
 
-def test_but_de_kim_tru_do_chot():
-    b = ct.but()
-    assert gan(b.BoundBox.ZMax, 0) and gan(b.BoundBox.ZMin, -126) and gan(b.BoundBox.XMax, 4)
+def test_de_kim_tru_do_chot():
     d = ct.de_kim()
     assert d.isValid() and len(d.Solids) == 1
     bb = d.BoundBox

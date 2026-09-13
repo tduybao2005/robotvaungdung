@@ -1,7 +1,8 @@
 """
 Dung cac chi tiet co khi (Part.Shape, mm). He truc cuc bo TRUNG macro trong canhtay_khung.xacro.
 Moi lo la phep cut that; cac khoi tra ve da removeSplitter().
-Khung v3: U rong / U cup (H-bracket), cup servo 2 va 5, bac dan trang, gripper hinh binh hanh (frame G).
+Khung v4: U rong / U cup CUNG BAN 30 CUNG DAI (H-bracket), cup servo 2, tam treo servo 5,
+bac dan trang, gripper hinh binh hanh (frame G, tool0 = tam ma kep - da bo but).
 """
 import math
 import FreeCAD as App
@@ -156,24 +157,31 @@ def u_rong(dai):
 
 
 def u_cup(dai):
-    """U cup om servo con (frame link): nap x -dai/2-2..-dai-16 tai z=NAP_X (cua so 40x20 cho dinh servo, 2 lo tai),
-    lung x -dai/2-2..-dai tai z=LUNG_X (bo tron, lo bac dan), day x -dai/2-2..-dai/2 co 4 lo."""
+    """U cup om servo con (frame link) - CUNG BAN / CUNG DAI / CUNG DAU BO TRON voi u_rong:
+    nap tai z = U_NAP_X va lung tai z = LUNG_X, moi tam x -dai/2-2 -> -dai (dau bo tron r15 tai x = -dai),
+    day x -dai/2-2..-dai/2 co 4 lo. Nap cat cua so SV_DAI x (SV_RONG+1) cho dinh than + horn servo con lo qua,
+    2 lo bat tai servo (co coi dem COI_CAO ben duoi)."""
     x0 = -dai / 2 - ts.TAM_DAY
-    l_lung = dai / 2 - ts.TAM_DAY
-    nap = Part.makeBox(l_lung + 18, ts.CUP_RONG, ts.TAM_DAY, V(x0 - l_lung - 18, -ts.CUP_RONG / 2, ts.NAP_X - ts.TAM_DAY / 2))
-    nap = nap.cut(Part.makeBox(ts.SV_DAI, ts.SV_RONG, ts.TAM_DAY + 0.2, V(-dai - ts.SV_LECH, -ts.SV_RONG / 2, ts.NAP_X - ts.TAM_DAY / 2 - 0.1)))
-    nap = _cat_lo_z(nap, ts.LO_R, [(-dai + 34, 0), (-dai - 14, 0)], ts.NAP_X - 1, ts.NAP_X + 1)
-    lung = _canh_dat(l_lung, ts.CUP_RONG, False, True, ts.LUNG_X, True)
+    l = dai / 2 - ts.TAM_DAY
+    nap = _canh_dat(l, ts.TAM_RONG, False, True, ts.U_NAP_X, False)
+    nap.translate(V(x0, 0, 0))
+    nap = nap.cut(Part.makeBox(ts.SV_DAI, ts.SV_RONG + 1, ts.TAM_DAY + 0.2,
+                               V(-dai - ts.SV_LECH, -(ts.SV_RONG + 1) / 2, ts.U_NAP_X - ts.TAM_DAY / 2 - 0.1)))
+    nap = _cat_lo_z(nap, ts.LO_R, [(-dai + 34, 0), (-dai - 14, 0)], ts.U_NAP_X - 1, ts.U_NAP_X + 1)
+    lung = _canh_dat(l, ts.TAM_RONG, False, True, ts.LUNG_X, True)
     lung.translate(V(x0, 0, 0))
-    day = Part.makeBox(ts.TAM_DAY, ts.CUP_RONG, ts.NAP_X - ts.LUNG_X + ts.TAM_DAY, V(x0, -ts.CUP_RONG / 2, ts.LUNG_X - ts.TAM_DAY / 2))
+    day = Part.makeBox(ts.TAM_DAY, ts.TAM_RONG, ts.U_NAP_X - ts.LUNG_X + ts.TAM_DAY,
+                       V(x0, -ts.TAM_RONG / 2, ts.LUNG_X - ts.TAM_DAY / 2))
     day = _cat_lo_truc(day, ts.LO_R, [(x0 + 1, 8, 8), (x0 + 1, -8, 8), (x0 + 1, 8, -8), (x0 + 1, -8, -8)], V(1, 0, 0), ts.TAM_DAY)
     return nap.fuse(lung).fuse(day).removeSplitter()
 
 
 def u_6a():
-    """U rong ngan cua link_6: 2 canh x 0..-U6_DAI (bo tron tai x=0), day x -22..-20."""
+    """U rong ngan cua link_6: 2 canh x 0..-U6_DAI (bo tron tai x=0), day x -22..-20 co 4 lo bat tam treo servo 5."""
     s = _canh_dat(ts.U6_DAI, ts.TAM_RONG, True, False, ts.NUA_KHE_RONG, False).fuse(_canh_dat(ts.U6_DAI, ts.TAM_RONG, True, False, -ts.NUA_KHE_RONG, True))
     day = Part.makeBox(ts.TAM_DAY, ts.TAM_RONG, 2 * ts.NUA_KHE_RONG + ts.TAM_DAY, V(-ts.U6_DAI - ts.TAM_DAY, -ts.TAM_RONG / 2, -ts.NUA_KHE_RONG - ts.TAM_DAY / 2))
+    day = _cat_lo_truc(day, ts.LO_R, [(-ts.U6_DAI - 1, 8, 8), (-ts.U6_DAI - 1, -8, 8),
+                                      (-ts.U6_DAI - 1, 8, -8), (-ts.U6_DAI - 1, -8, -8)], V(1, 0, 0), ts.TAM_DAY)
     return s.fuse(day).removeSplitter()
 
 
@@ -190,18 +198,26 @@ def cup_2():
     return tam.fuse(lung).fuse(nap).removeSplitter()
 
 
-def cup_5():
-    """Cup servo 5 (frame link_6, servo nam ngang truc ra -x, than z -30..10, y -8..12): tam ngang x -59.75..-22 y -10..-8 z -38..18;
-    nap x -59.75..-57.75 y -10..14 co cua so (z -30..10, y -8..12) + 2 lo tai (z=-34, 14; y=2). (-A7 = 2 = do nang servo 5.)"""
-    x_nap = -ts.X_NAP_5
-    tam = Part.makeBox(-x_nap + ts.TAM_DAY / 2 - (ts.U6_DAI + ts.TAM_DAY), ts.TAM_DAY, ts.CUP_DAI, V(x_nap - ts.TAM_DAY / 2, -ts.SV_RONG / 2 - ts.A7 - ts.TAM_DAY, -38))
-    nap = Part.makeBox(ts.TAM_DAY, ts.CUP_RONG, ts.CUP_DAI, V(x_nap - ts.TAM_DAY / 2, -ts.SV_RONG / 2 - ts.A7 - ts.TAM_DAY, -38))
-    nap = nap.cut(Part.makeBox(ts.TAM_DAY + 0.2, ts.SV_RONG, ts.SV_DAI, V(x_nap - ts.TAM_DAY / 2 - 0.1, -ts.SV_RONG / 2 - ts.A7, -30)))
-    nap = _cat_lo_truc(nap, ts.LO_R, [(x_nap, -ts.A7, -34), (x_nap, -ts.A7, 14)], V(1, 0, 0), ts.TAM_DAY)
-    return tam.fuse(nap).removeSplitter()
+def treo_5():
+    """Tam treo servo 5 (frame link_6): tam 2 mm x -24..-22, y -37..15, z -38..18, bat vao mat truoc day u_6a.
+    Cua so SV_DAI x (SV_RONG+1) = 40 x 21 cho than servo 5 lo qua (servo treo NGAY DUOI servo 4);
+    2 lo bat tai servo tai (y = -A7, z = -34 / 14), 4 lo bat vao day u_6a tai (y, z) = (+-8, +-8)."""
+    x0 = -ts.X_TREO_5 - ts.TAM_DAY / 2
+    s = Part.makeBox(ts.TAM_DAY, ts.TREO_CAO, ts.CUP_DAI,
+                     V(x0, ts.TAM_RONG / 2 - ts.TREO_CAO, -ts.SV_LECH - ts.CUP_DAI / 2))
+    s = s.cut(Part.makeBox(ts.TAM_DAY + 0.2, ts.SV_RONG + 1, ts.SV_DAI,
+                           V(x0 - 0.1, -ts.A7 - (ts.SV_RONG + 1) / 2, -ts.SV_LECH - ts.SV_DAI / 2)))
+    lo = [(x0 + 1, -ts.A7, -34), (x0 + 1, -ts.A7, 14),
+          (x0 + 1, 8, 8), (x0 + 1, 8, -8), (x0 + 1, -8, 8), (x0 + 1, -8, -8)]
+    return _cat_lo_truc(s, ts.LO_R, lo, V(1, 0, 0), ts.TAM_DAY).removeSplitter()
 
 
-# ===== Gripper v3 (frame G: goc giua 2 banh rang, x = huong dau but, y = +X the gioi, z = len) =====
+def coi():
+    """Coi dem duoi nap U cup: tru r3 cao COI_CAO (z 0..4.75), lo r1.6."""
+    return _tru_z(3.0, ts.COI_CAO).cut(_tru_z(ts.LO_R, ts.COI_CAO + 0.2, (0, 0, -0.1))).removeSplitter()
+
+
+# ===== Gripper v4 (frame G: goc giua 2 banh rang, x = huong ra ma kep, y = +X the gioi, z = len) =====
 def _thanh_bo(dai, rong, day, lo_r=None):
     """Thanh dep dau bo tron: x 0..dai (tam 2 nua dia tai 0 va dai), y +-rong/2, z +-day/2; lo tai x=0 neu lo_r."""
     s = Part.makeBox(dai, rong, day, V(0, -rong / 2, -day / 2))
@@ -211,23 +227,17 @@ def _thanh_bo(dai, rong, day, lo_r=None):
     return s
 
 
-def but():
-    """But bi: than r4 tu z=-126 toi -6, ngoi con r1.5->0.4 tu z=-6 toi 0 (dau ngoi = goc)."""
-    than = _tru_z(ts.BUT_R, ts.BUT_DAI, (0, 0, -ts.NGOI_DAI - ts.BUT_DAI))
-    co = Part.makeCone(ts.BUT_R, 1.5, 2.0, V(0, 0, -ts.NGOI_DAI - 2.0), V(0, 0, 1))
-    ngoi = Part.makeCone(1.5, 0.4, ts.NGOI_DAI, V(0, 0, -ts.NGOI_DAI), V(0, 0, 1))
-    return than.fuse(co).fuse(ngoi).removeSplitter()
-
-
 def de_kim():
     """De kim + tai gap + chan (1 khoi, frame G): de x -25..45 y +-32 z -2..0 (lo r2 tai B1 (0,+-13), lo r1.5 tai B2 (-6,+-28));
     tai gap x -27..-25 y +-12 z -15..21 (4 lo horn 5 quanh (y 0, z 9) ban kinh 8); chan x -27..-10 y 3..23 z -15..-13 (lo tai servo 6 tai (-14, 13))."""
     de = Part.makeBox(70, 64, ts.TAM_DAY, V(-25, -32, -ts.TAM_DAY))
     de = _cat_lo_z(de, 2.0, [(0, ts.KIM_CACH), (0, -ts.KIM_CACH)], -2, 0)
     de = _cat_lo_z(de, 1.5, [(ts.THEO_DX, ts.KIM_CACH + ts.THEO_DY), (ts.THEO_DX, -(ts.KIM_CACH + ts.THEO_DY))], -2, 0)
-    tai = Part.makeBox(ts.TAM_DAY, 24, 36, V(-27, -12, -15))
-    tai = _cat_lo_truc(tai, ts.LO_R, [(-26, 8, ts.KIM_CAO), (-26, -8, ts.KIM_CAO), (-26, 0, ts.KIM_CAO + 8), (-26, 0, ts.KIM_CAO - 8)], V(1, 0, 0), ts.TAM_DAY)
-    chan = Part.makeBox(17, 20, ts.TAM_DAY, V(-27, 3, -15))
+    tai = Part.makeBox(ts.TAM_DAY, 24, 36, V(-ts.KIM_TAI, -12, -15))
+    tai = _cat_lo_truc(tai, ts.LO_R, [(-ts.KIM_TAI + 1, 8, ts.KIM_CAO), (-ts.KIM_TAI + 1, -8, ts.KIM_CAO),
+                                      (-ts.KIM_TAI + 1, 0, ts.KIM_CAO + 8), (-ts.KIM_TAI + 1, 0, ts.KIM_CAO - 8)],
+                       V(1, 0, 0), ts.TAM_DAY)
+    chan = Part.makeBox(17, 20, ts.TAM_DAY, V(-ts.KIM_TAI, 3, -15))
     chan = _cat_lo_z(chan, ts.LO_R, [(-14, ts.KIM_CACH)], -15, -13)
     return de.fuse(tai).fuse(chan).removeSplitter()
 

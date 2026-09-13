@@ -551,7 +551,7 @@ git commit -m "URDF v4: 2 chu U cua H-bracket cung ban 30, cung dai, cup doi xun
 - Consumes: hằng số hình học chung (`SV_*`, `TAM_*`, `TAI_*`, `U6_DAI`, `HORN_H`).
 - Produces: `ts.A7 = 25`, `ts.X_MAT_SERVO_5 = 31.25`, `ts.Z_HORN_5 = 31.25`, `ts.X_TREO_5 = 23`, `ts.TREO_CAO = 52`, `ts.U_NAP_X = 21.25`, `ts.COI_CAO = 4.75`, `ts.KIM_TAI = 27`, `ts.KIM_LUI = 80`, `ts.MA_DX = KIM_LUI − P1X`, `ts.D10 = 141.75`; hàm `ct.treo_5()`, `ct.coi()`; `ct.u_cup(dai)` bản 30 đối xứng; `ct.u_6a()` có 4 lỗ; **xoá** `ct.but()`, `ct.cup_5()`.
 
-- [ ] **Step 1: Viết test cho fail trước**
+- [x] **Step 1: Viết test cho fail trước**
 
 Trong `cad/khung_robot/kiem_tra_cad.py`:
 
@@ -605,12 +605,12 @@ def test_cup_2_va_treo_5():
 
 (d) `test_but_de_kim_tru_do_chot` — bỏ 2 dòng về `ct.but()`, đổi tên hàm thành `test_de_kim_tru_do_chot`.
 
-- [ ] **Step 2: Chạy để chắc chắn fail**
+- [x] **Step 2: Chạy để chắc chắn fail**
 
 Run: `cd /home/ncd/learnspaces/robot && freecad.cmd cad/khung_robot/kiem_tra_cad.py 2>&1 | grep -E "OK|FAIL|TAT CA"`
 Expected: FAIL ở `test_thong_so_trung_xacro`, `test_cup_2_va_treo_5` (thiếu `ts.U_NAP_X`, `ct.treo_5`, `ct.coi`), `test_bac_dan_va_u_rong`.
 
-- [ ] **Step 3: Sửa `cad/khung_robot/thong_so.py`**
+- [x] **Step 3: Sửa `cad/khung_robot/thong_so.py`**
 
 ```python
 # Khoang cach DH v4
@@ -645,7 +645,7 @@ D10 = Z_HORN_5 + HORN_H + KIM_TAI + KIM_LUI    # 141.75: hang 10 DH (khop 5 -> t
 
 Xoá: `X_NAP_5`, `BUT_R`, `BUT_DAI`, `NGOI_DAI`.
 
-- [ ] **Step 4: Sửa `cad/khung_robot/chi_tiet.py`**
+- [x] **Step 4: Sửa `cad/khung_robot/chi_tiet.py`**
 
 (a) `u_cup(dai)` — nắp dựng y hệt lưng (cùng `_canh_dat`), bản `TAM_RONG`, đáy đối xứng:
 
@@ -712,12 +712,12 @@ def coi():
 
 (e) Sửa docstring đầu file: "Khung v4: U rộng / U cúp **cùng bản 30 cùng dài**, tấm treo servo 5, gripper hình bình hành (frame G, tool0 = tâm má kẹp)".
 
-- [ ] **Step 5: Chạy lại test CAD**
+- [x] **Step 5: Chạy lại test CAD**
 
 Run: `cd /home/ncd/learnspaces/robot && freecad.cmd cad/khung_robot/kiem_tra_cad.py 2>&1 | grep -E "OK|FAIL|TAT CA|Traceback"`
 Expected: `test_thong_so_trung_xacro`, `test_cup_2_va_treo_5`, `test_bac_dan_va_u_rong`, `test_de_kim_tru_do_chot` PASS. Các test lắp ráp/xuất còn fail (Task 5).
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 cd /home/ncd/learnspaces/robot
