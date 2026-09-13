@@ -7,8 +7,11 @@ Lưu ý: bản `latest/stable` rev 2337 đóng gói lỗi (GUI báo PySide6 lệ
 Luôn chạy từ gốc repo (`cd /home/ncd/learnspaces/robot`):
 - Dựng + lưu `cad/khung_robot.FCStd`: `KHUNG_MAIN=1 freecad.cmd cad/khung_robot/lap_rap.py`
 - Xuất STEP/STL vào `cad/xuat/`: `KHUNG_MAIN=1 freecad.cmd cad/khung_robot/xuat.py`
-- Test: `freecad.cmd cad/khung_robot/kiem_tra_cad.py` (in `TAT CA TEST DAT.`, mã thoát 0)
-- Xem: `freecad cad/khung_robot.FCStd` → Spreadsheet `goc_khop`, sửa ô q1…q6 (độ) rồi Recompute (Ctrl+R) để xoay khớp.
+- Test: `freecad.cmd cad/khung_robot/kiem_tra_cad.py` (15 test, in `TAT CA TEST DAT.`, mã thoát 0)
+- Xem: `freecad cad/khung_robot.FCStd` → Spreadsheet `goc_khop`, sửa ô q1…q6 (độ) rồi Recompute (Ctrl+R) để xoay khớp
+  (vd. q3 = 40, q6 = 57: khuỷu gập, kìm mở song song; q1 = 90 → tool0 tại (600, 0, 217.5)). File lưu từ `freecad.cmd` không có
+  ViewObject: nếu mở GUI không thấy gì, bật hiển thị `base_link` (Space) hoặc dựng lại trong Python console:
+  `import os; os.chdir('/home/ncd/learnspaces/robot'); exec(open('cad/khung_robot/lap_rap.py').read()); main()`.
 
 Ghi chú môi trường snap:
 - Khi chạy `freecad.cmd <file.py>`, `__name__` của script là tên file (không phải `__main__`), nên `lap_rap.py`/`xuat.py`
@@ -19,14 +22,33 @@ Ghi chú môi trường snap:
 Kích thước (mm) trong `cad/khung_robot/thong_so.py`, trùng `ros2_ws/src/canhtay_arm/urdf/canhtay_khung.xacro` ×1000.
 Hệ trục từng chi tiết trùng macro xacro; cây lắp ráp mô phỏng chuỗi DH (container `khop_i_goc` = offset cố định, `link_i` = quay Rz(q_i)).
 
+## Khung v3 (theo robot thật)
+- **DH v3**: `D2 = 15.5` (horn 1 + tấm ngang + nửa thân servo 2 nằm ngang), `A7 = −2` (khớp 5 cao hơn khớp 4 một tấm); home:
+  link_4 (0, 0, 215.5), link_6 (0, −400, 215.5), link_8/9 (0, −400, 217.5), tool0 (0, −600, 217.5).
+- **link_1**: horn 1 + `cup_2()` (tấm ngang + lưng + nắp có cửa sổ và 2 lỗ tai) ôm servo 2 **nằm ngang** (rpy (−π/2, 0, −π/2): trục ra +X, thân dọc −Y).
+- **link_4, link_5 (H-bracket)**: `u_rong(200)` (2 cánh tại z = ±24.75 ôm horn/bạc đạn khớp cha, đáy tại x = −100..−98, 4 lỗ)
+  + `u_cup(200)` (nắp z = 16.5 dài 116 có cửa sổ + 2 lỗ tai, lưng z = −21.25 bo tròn, đáy x = −102..−100) — 2 đáy áp nhau, 4 ốc `oc_day_*`.
+- **Bạc đạn trắng** `bac_dan()` (r8, dày 3, màu `trang`) nằm NGOÀI cánh U rộng phía đối diện horn (z −28.75..−25.75) ở khớp 2/3/4, kèm ốc.
+- **link_6**: `u_6a()` (U rộng ngắn 20) + `cup_5()` (tấm ngang đỡ dưới thân, nắp đứng trên tai) + servo 5 nằm ngang
+  (rpy (0, −π/2, 0): trục ra −Y, thân dọc X, cao hơn servo 4 đúng 2 mm). **link_9**: chỉ horn 5 tại z = 62.5.
+- **Gripper hình bình hành** (frame **G** = container `khung_kim`: gốc = tâm giữa 2 bánh răng = `tool0 + (KIM_CAO, 0, −KIM_LUI)`
+  = tool0 + (9, 0, −107), x_G = hướng đầu bút, y_G = +X thế giới, z_G = lên; điểm G (xg, yg, zg) → tool0 (9 − zg, yg, −107 + xg)):
+  `de_kim()` (đế + tai gập bắt 4 ốc vào horn 5 + chân đỡ tai servo 6, 1 khối), servo 6 treo dưới đế (trục lên), `tru_do()`.
+  Mỗi ngón: `banh_rang_tay(phia)` (16 răng liền tay quay 30 mm, góc home 25°) trong `finger_link` (góc `q6` / `q6_guong`)
+  → `khop_ngon_N_goc` tại P1 → `ngon_link_N` (`ngon_thanh(phia)`: thanh 58 mm nghiêng 18° vào trong + tai nối P1–P2 + má kẹp có răng,
+  góc **= −góc finger** qua alias `q6_guong`/`q6`) ; `thanh_theo(phia)` trong `thanh_link_N` tại B2 = B1 + (−6, ±15) (góc = góc finger).
+  ⇒ má kẹp luôn song song trục bút; q6 = 57 mở tối đa (`kiem_tra_cad` kiểm P2 trùng từ 2 phía và hướng ngón không đổi).
+  Lưu ý: trong CAD `ngon_link`/`thanh_link` dựng trong frame G (trục bản lề = z), còn URDF dùng frame tool0 (trục bản lề = −x).
+
 ## Xuất file
-`KHUNG_MAIN=1 freecad.cmd cad/khung_robot/xuat.py` → `cad/xuat/step/<chi tiết>.step` (23 chi tiết) và `cad/xuat/stl/<link>.stl`
-(10 link, mm, toạ độ trong frame của link đúng như URDF). Thư mục `cad/xuat/` không commit.
+`KHUNG_MAIN=1 freecad.cmd cad/khung_robot/xuat.py` → `cad/xuat/step/<chi tiết>.step` (24 chi tiết) và `cad/xuat/stl/<link>.stl`
+(13 link, mm, toạ độ trong frame của link đúng như URDF; `link_8` rỗng nên không xuất). Thư mục `cad/xuat/` không commit.
 STL được lưới hoá bằng `Part.Shape.exportStl(đường_dẫn, 0.05)` (độ lệch 0.05 mm) — không phụ thuộc module `MeshPart`
 (module này không import được trên snap rev 2337; rev 2741 đã ổn nhưng vẫn giữ cách này cho chắc).
 Dùng STL trong URDF (việc sau này): `<mesh filename="…/base_link.stl" scale="0.001 0.001 0.001"/>` đặt trong link tương ứng
-(`tool0.stl` đã gồm đế kìm, toạ độ frame tool0); riêng `finger_link*.stl` dựng trong frame F (trục bản lề = z) nên
-khi gắn vào `finger_link` của URDF (trục bản lề = −x) cần `<origin rpy="0 -1.5708 0"/>`.
+(`tool0.stl` đã gồm bút, đế kìm, servo 6, toạ độ frame tool0); riêng `finger_link*.stl`, `ngon_link*.stl`, `thanh_link*.stl` dựng
+trong frame G (trục bản lề = z) nên khi gắn vào link tương ứng của URDF (trục bản lề = −x) cần `<origin rpy="0 -1.5708 0"/>`.
 
 Lưu ý khi viết code mới: `Part::Feature.Shape` đã mang sẵn `Placement` cục bộ của object; muốn đưa về toạ độ toàn cục
 hãy gán `shape.Placement = obj.getGlobalPlacement()` (không `transformShape` thêm lần nữa, sẽ bị nhân đôi).
+Mỗi lần chạy `lap_rap.py` FreeCAD sinh `cad/khung_robot.<thời gian>.FCBak` — đã ignore trong `.gitignore`.

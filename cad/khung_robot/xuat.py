@@ -11,27 +11,28 @@ import FreeCAD as App
 import Part
 import thong_so as ts
 import chi_tiet as ct
+# lap_rap.py cung dung guard KHUNG_MAIN -> tam bo bien moi truong khi import de khong dung lai/ghi de .FCStd
+_khung_main = os.environ.pop('KHUNG_MAIN', None)
 import lap_rap
+if _khung_main is not None:
+    os.environ['KHUNG_MAIN'] = _khung_main
 
-LINK_XUAT = ['base_link', 'link_1', 'link_4', 'link_5', 'link_6', 'link_8', 'link_9', 'tool0', 'finger_link', 'finger_link_2']
+LINK_XUAT = ['base_link', 'link_1', 'link_4', 'link_5', 'link_6', 'link_9', 'tool0', 'finger_link', 'finger_link_2',
+             'ngon_link_1', 'ngon_link_2', 'thanh_link_1', 'thanh_link_2']
 STL_DO_LECH = 0.05      # linear deflection (mm) khi luoi hoa
 
 
 def cac_chi_tiet():
     """{ten: Part.Shape} moi loai chi tiet dung trong lap rap."""
     return {
-        'servo': ct.servo(), 'horn': ct.horn(), 'bac_dan': ct.bac_dan(), 'oc': ct.oc(),
-        'canh_200': ct.canh(200), 'canh_112': ct.canh(112),
+        'servo': ct.servo(), 'horn': ct.horn(), 'bac_dan': ct.bac_dan(), 'oc': ct.oc(), 'chot': ct.chot(), 'tru_do': ct.tru_do(),
         'canh_u1': ct.canh(ts.SV_CAO - 13, 26, bo_dau=False, lo_giua=False),
-        'canh_u1_dung': ct.canh(110 - ts.HORN_H - ts.TAM_DAY - ts.TAM_RONG / 2, bo_dau=False),
-        'canh_co_tay': ct.canh(ts.Z_SERVO_6 - ts.SV_LECH - ts.SV_DAI / 2 - 2 * ts.TAM_DAY - ts.HORN_H, 20, bo_dau=False, bo_cuoi=False),
-        'tam_ngang_1': ct.tam(55, 30, lo_xy=((-20, 0), (20, 0))), 'tam_ngang_5': ct.tam(30, 30, lo_xy=((0, 0),)),
-        'ke_servo_6': ct.tam(40, 36, lo_xy=((0, 10), (0, -10))),
+        'u_rong_200': ct.u_rong(200), 'u_cup_200': ct.u_cup(200), 'u_6a': ct.u_6a(),
+        'cup_2': ct.cup_2(), 'cup_5': ct.cup_5(),
         'de_vuong': ct.de_vuong(), 'cot_nhom': ct.cot_nhom(), 'mica': ct.mica(), 'u_1_day': ct.u_1_day(),
-        'tam_kep': ct.tam_kep(ts.NUA_KHE_6 - ts.TAM_DAY / 2 - ts.SV_RONG / 2),
-        'banh_rang': ct.banh_rang(), 'chot': ct.chot(),
-        'ngon_kim_1': ct.ngon_kim(1), 'ngon_kim_2': ct.ngon_kim(-1),
-        'but': ct.but(), 'de_kim': ct.de_kim(),
+        'de_kim': ct.de_kim(), 'banh_rang_tay_1': ct.banh_rang_tay(1), 'banh_rang_tay_2': ct.banh_rang_tay(-1, 11.25),
+        'thanh_theo_1': ct.thanh_theo(1), 'thanh_theo_2': ct.thanh_theo(-1),
+        'ngon_thanh_1': ct.ngon_thanh(1), 'ngon_thanh_2': ct.ngon_thanh(-1), 'but': ct.but(),
     }
 
 

@@ -244,7 +244,8 @@ def test_xuat_step_va_stl():
     goc = os.path.join(os.getcwd(), 'cad', 'xuat', '_test')
     shutil.rmtree(goc, ignore_errors=True)
     xuat.xuat_step(os.path.join(goc, 'step'))
-    for ten in ('servo', 'horn', 'canh_200', 'banh_rang', 'ngon_kim_1', 'but', 'de_vuong'):
+    for ten in ('servo', 'horn', 'bac_dan', 'u_rong_200', 'u_cup_200', 'cup_2', 'cup_5', 'de_kim', 'banh_rang_tay_1',
+                'thanh_theo_1', 'ngon_thanh_1', 'but'):
         f = os.path.join(goc, 'step', ten + '.step')
         assert os.path.exists(f) and os.path.getsize(f) > 1000, f
     s = Part.Shape()
@@ -253,14 +254,15 @@ def test_xuat_step_va_stl():
     doc, ob = _tai_lieu_lap_rap()
     xuat.xuat_stl_link(doc, ob, os.path.join(goc, 'stl'))
     import Mesh
-    for link in ('base_link', 'link_4', 'finger_link', 'tool0'):
+    for link in ('base_link', 'link_1', 'link_4', 'link_6', 'tool0', 'finger_link', 'ngon_link_1', 'thanh_link_1'):
         f = os.path.join(goc, 'stl', link + '.stl')
         assert os.path.exists(f), f
         m = Mesh.Mesh(f)
         assert m.CountFacets > 100, (link, m.CountFacets)
+    assert not os.path.exists(os.path.join(goc, 'stl', 'link_8.stl'))       # link rong -> khong xuat
     m4 = Mesh.Mesh(os.path.join(goc, 'stl', 'link_4.stl'))
-    bb = m4.BoundBox                    # frame link_4: canh chay x 0..-200 (+-15), z +-24.5
-    assert bb.XMin < -210 and bb.XMax > 10 and abs(bb.ZMax - ts.NUA_KHE_4 - 1) < 0.5
+    bb = m4.BoundBox                    # frame link_4: H-bracket x 15..-218 (nap), canh U rong z +-25.75
+    assert bb.XMin < -217 and bb.XMax > 14 and abs(bb.ZMax - 25.75) < 0.5
     App.closeDocument(doc.Name)
     shutil.rmtree(goc, ignore_errors=True)
 

@@ -13,5 +13,6 @@ ros2_ws/install/
 ros2_ws/log/
 __pycache__/
 
-# File xuat CAD (STEP/STL) - khong commit
+# File xuat CAD (STEP/STL) va backup tu dong cua FreeCAD - khong commit
 cad/xuat/
+cad/*.FCBak
