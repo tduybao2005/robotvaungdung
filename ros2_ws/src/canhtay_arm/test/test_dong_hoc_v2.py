@@ -12,7 +12,7 @@ from canhtay_arm.quy_dao_so_6 import tao_kich_ban
 def test_fk_tai_home():
     frames = joint_frames(np.zeros(5))
     mong_doi = [(0, 0, 0.2), (0, 0, 0.2155), (0, -0.2, 0.2155),
-                (0, -0.4, 0.2155), (0, -0.4, 0.2175), (0, -0.6, 0.2175)]
+                (0, -0.4, 0.2155), (0, -0.4, 0.1905), (0, -0.54175, 0.1905)]
     for T, p in zip(frames, mong_doi):
         assert np.allclose(T[:3, 3], p, atol=1e-9)
     assert np.allclose(fk(np.zeros(5))[:3, 2], [0, -1, 0])

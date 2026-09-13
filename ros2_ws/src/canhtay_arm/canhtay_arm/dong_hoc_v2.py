@@ -12,13 +12,13 @@ Quy uoc MODIFIED DH (Craig):   i-1_T_i = Rx(alpha_{i-1}) . Tx(a_{i-1}) . Rz(thet
  5 |   0    | -0.2 |  0  |  q3   | KHOP 3 (khuyu)
  6 |   0    | -0.2 |  0  |  q4   | KHOP 4 (co tay pitch)
  7 |   0    |  0   |  0  | -90   | co dinh
- 8 |   0    |-0.002|  0  |  0    | co dinh - khop 5 cao hon khop 4 mot tam 2 mm (x7 = -Z)
+ 8 |   0    |+0.025|  0  |  0    | co dinh - khop 5 THAP hon khop 4 25 mm (x7 = -Z; servo 5 nam ngay duoi servo 4)
  9 |  90    |  0   |  0  |  q5   | KHOP 5 (co tay roll), truc z doc theo dung cu
-10 |   0    |  0   | 0.2 |  0    | KHOP 6 + gripper: dau dung cu (khop 6 chi dong/mo ngon, khong doi pose)
+10 |   0    |  0   |0.14175| 0   | KHOP 6 + gripper: tool0 = TAM MA KEP (bo but)
 
-Tai q = 0:  J1 (0,0,0.2)  J2 (0,0,0.2155)  J3 (0,-0.2,0.2155)  J4 (0,-0.4,0.2155)  J5 (0,-0.4,0.2175)
-            dau gripper (0,-0.6,0.2175), truc z dung cu = (0,-1,0)  -> tay nam ngang doc theo -Y.
-Khop 1-2 va 4-5 gan nhu sat nhau (servo 2, 5 nam ngang trong cup bracket) -> d2, a7 nho.
+Tai q = 0:  J1 (0,0,0.2)  J2 (0,0,0.2155)  J3 (0,-0.2,0.2155)  J4 (0,-0.4,0.2155)  J5 (0,-0.4,0.1905)
+            tool0 = tam ma kep (0,-0.54175,0.1905), truc z dung cu = (0,-1,0)  -> tay nam ngang doc theo -Y.
+Khop 1-2 sat nhau (servo 2 nam ngang trong cup) -> d2 nho; servo 5 treo NGAY DUOI servo 4 -> a7 = +0.025.
 """
 import numpy as np
 from roboticstoolbox import ET, ETS, ERobot
@@ -36,9 +36,9 @@ DH_ROWS = [
     (0,   -0.2,  0,    0,    2),     # hang 5  - KHOP 3
     (0,   -0.2,  0,    0,    3),     # hang 6  - KHOP 4
     (0,    0,    0,   -PI2,  None),  # hang 7  - co dinh Rz(-90)
-    (0,   -0.002, 0,    0,   None),  # hang 8  - co dinh: khop 5 cao hon khop 4 mot tam 2 mm (x7 = -Z)
+    (0,    0.025, 0,    0,   None),  # hang 8  - co dinh: khop 5 THAP hon khop 4 25 mm (x7 = -Z)
     (PI2,  0,    0,    0,    4),     # hang 9  - KHOP 5
-    (0,    0,    0.2,  0,    None),  # hang 10 - KHOP 6 + gripper
+    (0,    0,    0.14175, 0, None),  # hang 10 - KHOP 6 + gripper: tool0 = tam ma kep
 ]
 
 # Hang (1-based) co khop / gripper -> ve khung toa do tai do
