@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.join(os.getcwd(), 'cad', 'khung_robot'))
 import FreeCAD as App
 import Part
 import thong_so as ts
+import chi_tiet as ct
 
 
 def gan(a, b, tol=1e-6):
@@ -42,6 +43,49 @@ def test_thong_so_trung_xacro():
     R = ts.rot(math.pi, -ts.PI2, 0)
     assert gan_v(R.multVec(App.Vector(1, 0, 0)), (0, 0, 1))
     assert gan_v(R.multVec(App.Vector(0, 0, 1)), (1, 0, 0))
+
+
+def test_servo():
+    s = ct.servo()
+    assert s.isValid() and len(s.Solids) == 1
+    bb = s.BoundBox
+    assert gan(bb.XMin, -38) and gan(bb.XMax, 18)          # than -30..10, tai nho 8 moi dau
+    assert gan(bb.YMin, -10) and gan(bb.YMax, 10)
+    assert gan(bb.ZMin, -40.5) and gan(bb.ZMax, 3)         # boss cao 3 tren mat truc
+    assert 33000 < s.Volume < 33600                          # 32400 + tai 800 + boss ~339 - 2 lo
+    assert so_lo(s, ts.LO_R) >= 2                            # 2 lo tai
+
+
+def test_horn_va_bac_dan():
+    h = ct.horn()
+    assert h.isValid() and gan(h.BoundBox.ZMin, 0) and gan(h.BoundBox.ZMax, 3.5)
+    assert so_lo(h, ts.LO_TAM_R) >= 1 and so_lo(h, ts.LO_R) >= 4
+    assert 400 < h.Volume < 780                              # dia 1099 - lom 355 - lo
+    b = ct.bac_dan()
+    assert b.isValid() and gan(b.BoundBox.XMax, 8) and so_lo(b, 4.0) >= 1
+
+
+def test_oc():
+    o = ct.oc()
+    assert o.isValid() and gan(o.BoundBox.ZMax, 2) and gan(o.BoundBox.ZMin, -6)
+
+
+def test_canh_200():
+    c = ct.canh(200)
+    assert c.isValid() and len(c.Solids) == 1
+    bb = c.BoundBox
+    assert gan(bb.XMin, -15) and gan(bb.XMax, 215) and gan(bb.YMin, -15) and gan(bb.YMax, 15)
+    assert gan(bb.ZMin, -1) and gan(bb.ZMax, 1)
+    assert 12500 < c.Volume < 13500                          # 200*30*2 + pi*15^2*2 - lo
+    assert so_lo(c, ts.LO_TAM_R) >= 2 and so_lo(c, ts.LO_R) >= 8 + 17   # 2 cum horn + 17 lo giua
+    c2 = ct.canh(27.5, rong=26, bo_dau=False, lo_giua=False)  # canh U de servo 1
+    assert gan(c2.BoundBox.XMin, 0) and gan(c2.BoundBox.XMax, 27.5 + 13)
+
+
+def test_tam():
+    t = ct.tam(55, 30, lo_xy=((-20, 0), (20, 0)))
+    assert t.isValid() and gan(t.BoundBox.XLength, 55) and gan(t.BoundBox.ZLength, 2)
+    assert so_lo(t, ts.LO_R) >= 2
 
 
 def chay_tat_ca():
