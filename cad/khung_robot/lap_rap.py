@@ -85,7 +85,7 @@ def dung_tai_lieu(doc):
     # ---------- khop 1 -> link_1: horn 1 + cup servo 2 + servo 2 nam ngang ----------
     _, l1 = khop_quay(doc, base, 'khop_1_goc', 'link_1', (0, 0, 200), (0, 0, 0), 'q1')
     ob['link_1'] = l1
-    chi_tiet_vao(doc, l1, 'horn_1', ct.horn(), mau='bac')
+    chi_tiet_vao(doc, l1, 'horn_1', ct.horn(), mau='den')
     chi_tiet_vao(doc, l1, 'cup_2', ct.cup_2())
     chi_tiet_vao(doc, l1, 'oc_tai_2a', ct.oc(), (ts.NAP_X + 1, 34, ts.D2), (0, PI2, 0), mau='bac')
     chi_tiet_vao(doc, l1, 'oc_tai_2b', ct.oc(), (ts.NAP_X + 1, -14, ts.D2), (0, PI2, 0), mau='bac')
@@ -104,7 +104,7 @@ def dung_tai_lieu(doc):
     # ---------- khop 4 -> link_6: horn 4 + bac dan + U rong ngan + tam treo + servo 5 treo NGAY DUOI servo 4 ----------
     _, l6 = khop_quay(doc, l5, 'khop_4_goc', 'link_6', (-200, 0, 0), (0, 0, 0), 'q4')
     ob['link_6'] = l6
-    chi_tiet_vao(doc, l6, 'horn_4', ct.horn(), (0, 0, ts.SV_CAO / 2), mau='bac')
+    chi_tiet_vao(doc, l6, 'horn_4', ct.horn(), (0, 0, ts.SV_CAO / 2), mau='den')
     _bac_dan_vao(doc, l6, ob, 4)
     chi_tiet_vao(doc, l6, 'u_6a', ct.u_6a())
     chi_tiet_vao(doc, l6, 'treo_5', ct.treo_5())
@@ -123,7 +123,7 @@ def dung_tai_lieu(doc):
     ob['link_8'] = l8
     _, l9 = khop_quay(doc, l8, 'khop_5_goc', 'link_9', (0, 0, 0), (PI2, 0, 0), 'q5')
     ob['link_9'] = l9
-    chi_tiet_vao(doc, l9, 'horn_5', ct.horn(), (0, 0, ts.Z_HORN_5), mau='bac')
+    chi_tiet_vao(doc, l9, 'horn_5', ct.horn(), (0, 0, ts.Z_HORN_5), mau='den')
     t0 = container(doc, l9, 'tool0', ts.dat((0, 0, ts.D10)))
     ob['tool0'] = t0
     _gripper(doc, t0, ob)
@@ -140,7 +140,7 @@ def _bac_dan_vao(doc, link, ob, so):
 def _h_bracket(doc, link, ob, so, servo_ten):
     """link_4 / link_5: horn + bac dan trang (ngoai canh) + U rong + U cup (cung ban 30, cung dai)
     + 4 oc noi day + 2 coi dem + 2 oc tai + servo con tai x=-200."""
-    chi_tiet_vao(doc, link, f'horn_{so - 2}', ct.horn(), (0, 0, ts.SV_CAO / 2), mau='bac')
+    chi_tiet_vao(doc, link, f'horn_{so - 2}', ct.horn(), (0, 0, ts.SV_CAO / 2), mau='den')
     _bac_dan_vao(doc, link, ob, so - 2)
     chi_tiet_vao(doc, link, f'u_{so}_rong', ct.u_rong(200))
     chi_tiet_vao(doc, link, f'u_{so}_cup', ct.u_cup(200))
@@ -175,7 +175,7 @@ def _gripper(doc, t0, ob):
         _, fl = khop_quay(doc, fk, f'khop_6{"" if phia > 0 else "g"}_goc', ten_f, (0, phia * ts.KIM_CACH, 0), (0, 0, 0), al_f)
         ob[ten_f] = fl
         if phia > 0:
-            chi_tiet_vao(doc, fl, 'horn_6', ct.horn(), (0, 0, -5.5), mau='bac')
+            chi_tiet_vao(doc, fl, 'horn_6', ct.horn(), (0, 0, -5.5), mau='den')
         chi_tiet_vao(doc, fl, f'banh_rang_{so}', ct.banh_rang_tay(phia, pha), mau='den_nham')
         chi_tiet_vao(doc, fl, f'chot_p1_{so}', ct.chot(), (ts.P1X, phia * ts.P1Y, 0), mau='bac')
         _, nl = khop_quay(doc, fl, f'khop_ngon_{so}_goc', ten_n, (ts.P1X, phia * ts.P1Y, 0), (0, 0, 0), al_n)

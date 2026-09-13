@@ -373,3 +373,13 @@ def test_display_launch_co_rviz_config():
     assert 'rviz_default_plugins/RobotModel' in lop, lop
     rm = next(d for d in vm['Displays'] if d['Class'] == 'rviz_default_plugins/RobotModel')
     assert rm['Enabled'] is True and rm['Description Topic']['Value'] == '/robot_description'
+
+
+def test_horn_to_mau_den():
+    """6 horn to mau den nhu bracket (truoc day mau bac -> hien ra dom sang o moi khop trong RViz).
+    Bac dan van TRANG (test_bac_dan_trang_lo_ngoai_canh), dau oc van bac."""
+    root = _urdf_root()
+    for ten in ('horn_1', 'horn_2', 'horn_3', 'horn_4', 'horn_5', 'horn_6'):
+        v = root.find(f".//visual[@name='{ten}']")
+        assert v is not None, f'thieu visual {ten}'
+        assert v.find('material').get('name') == 'den', ten

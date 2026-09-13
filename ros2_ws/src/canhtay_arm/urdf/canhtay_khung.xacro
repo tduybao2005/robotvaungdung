@@ -107,9 +107,9 @@
     <xacro:tru_nhin ten="${ten}" r="${oc_r}" h="${oc_h}" xyz="${xyz}" rpy="${rpy}" mau="bac"/>
   </xacro:macro>
 
-  <!-- Horn (dia truc ra, gan link CON) va bac dan trang (mat doi dien, lo ngoai canh U rong) -->
+  <!-- Horn (dia truc ra, gan link CON; to DEN nhu bracket) va bac dan TRANG (mat doi dien, lo ngoai canh U rong) -->
   <xacro:macro name="horn" params="ten xyz rpy:='0 0 0'">
-    <xacro:tru ten="${ten}" r="${horn_r}" h="${horn_h}" xyz="${xyz}" rpy="${rpy}" mau="bac"/>
+    <xacro:tru ten="${ten}" r="${horn_r}" h="${horn_h}" xyz="${xyz}" rpy="${rpy}" mau="den"/>
   </xacro:macro>
   <xacro:macro name="bac_dan" params="ten xyz rpy:='0 0 0'">
     <xacro:tru_nhin ten="${ten}" r="${bac_dan_r}" h="${bac_dan_h}" xyz="${xyz}" rpy="${rpy}" mau="trang"/>
