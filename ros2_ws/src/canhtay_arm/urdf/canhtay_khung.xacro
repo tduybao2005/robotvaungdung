@@ -123,11 +123,26 @@
   </xacro:macro>
 
   <!-- Horn (dia truc ra, gan link CON) va bac dan trang (mat doi dien, lo ngoai canh U rong) -->
-  <xacro:macro name="horn" params="ten xyz rpy:='0 0 0'">
-    <xacro:tru ten="${ten}" r="${horn_r}" h="${horn_h}" xyz="${xyz}" rpy="${rpy}" mau="bac"/>
+  <!--
+    HORN va BAC DAN nam trong LINK PHU rieng (ct_${ten}) chu khong dat thang vao link cha:
+    RViz2 to MOI visual cua mot link bang material cua visual DAU TIEN cua link do (da kiem bang anh chup).
+    Neu de chung trong link cha thi ca cum bracket nhom (mau den) se bi to theo mau bac/trang cua horn.
+  -->
+  <xacro:macro name="horn" params="ten cha xyz rpy:='0 0 0'">
+    <joint name="ct_${ten}_fix" type="fixed"><parent link="${cha}"/><child link="ct_${ten}"/><origin xyz="${xyz}" rpy="${rpy}"/></joint>
+    <link name="ct_${ten}">
+      <xacro:tru ten="${ten}" r="${horn_r}" h="${horn_h}" xyz="0 0 0" mau="bac"/>
+      <xacro:qt_nho/>
+    </link>
   </xacro:macro>
-  <xacro:macro name="bac_dan" params="ten xyz rpy:='0 0 0'">
-    <xacro:tru_nhin ten="${ten}" r="${bac_dan_r}" h="${bac_dan_h}" xyz="${xyz}" rpy="${rpy}" mau="trang"/>
+  <!-- Bac dan trang + dau oc cua no (cung mot link: deu sang mau) -->
+  <xacro:macro name="bac_dan" params="ten cha xyz rpy:='0 0 0'">
+    <joint name="ct_${ten}_fix" type="fixed"><parent link="${cha}"/><child link="ct_${ten}"/><origin xyz="${xyz}" rpy="${rpy}"/></joint>
+    <link name="ct_${ten}">
+      <xacro:tru_nhin ten="${ten}" r="${bac_dan_r}" h="${bac_dan_h}" xyz="0 0 0" mau="trang"/>
+      <xacro:tru_nhin ten="oc_${ten}" r="${oc_r}" h="${oc_h}" xyz="0 0 ${-bac_dan_h/2 - oc_h/2}" mau="trang"/>
+      <xacro:qt_nho/>
+    </link>
   </xacro:macro>
 
   <!--

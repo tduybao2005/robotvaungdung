@@ -13,7 +13,8 @@ from ament_index_python.packages import get_package_share_directory
 XACRO_FILE = os.path.join(get_package_share_directory('canhtay_arm'), 'urdf', 'canhtay.urdf.xacro')
 
 # link phai co hinh (visual + collision + khoi luong). link_2/3/7/8 la frame DH trung gian, khong hinh.
-LINK_CO_HINH = ['base_link', 'link_1', 'link_4', 'link_5', 'link_6', 'link_9', 'tool0', 'finger_link', 'finger_link_2',
+LINK_CO_HINH = ['base_link', 'link_1', 'link_6', 'tool0', 'finger_link', 'finger_link_2',
+                'ct_cot_nhom', 'ct_mica', 'ct_horn_1', 'ct_horn_2', 'ct_horn_5',
                 'ct_servo_1', 'ct_servo_2', 'ct_servo_3', 'ct_servo_4', 'ct_servo_5', 'ct_servo_6',
                 'ct_u_1_canh_1', 'ct_u_4a_canh_1', 'ct_u_4b_nap', 'ct_u_4b_lung', 'ct_khung_4',
                 'ct_u_5a_canh_2', 'ct_khung_5', 'ct_u_6a_canh_1',
@@ -23,28 +24,28 @@ LINK_CO_HINH = ['base_link', 'link_1', 'link_4', 'link_5', 'link_6', 'link_9', '
 TAM_MONG_DOI = {
     ('ct_servo_1', 'than'):      (-0.010, 0.0, 0.17975),
     ('base_link', 'de_vuong'):   (0.0, 0.0, 0.156),
-    ('base_link', 'mica'):       (0.0, 0.03, 0.152),
+    ('ct_mica', 'mica'):       (0.0, 0.03, 0.152),
     ('link_1', 'tam_ngang_1'):   (-0.002375, 0.010, 0.2045),
     ('link_1', 'cup_2_lung'):    (-0.02125, 0.010, 0.2175),
     ('link_1', 'cup_2_nap'):     (0.0165, 0.010, 0.2175),
     ('ct_servo_2', 'than'):      (0.0, 0.010, 0.2155),
-    ('link_4', 'horn_2'):        (0.022, 0.0, 0.2155),
-    ('link_4', 'bac_dan_2'):     (-0.02725, 0.0, 0.2155),
+    ('ct_horn_2', 'horn_2'):        (0.022, 0.0, 0.2155),
+    ('ct_bac_dan_2', 'bac_dan_2'):     (-0.02725, 0.0, 0.2155),
     ('ct_u_4a_canh_1', 'tam'):   (0.02475, -0.049, 0.2155),
     ('ct_khung_4', 'u_a_day'):   (0.0, -0.099, 0.2155),
     ('ct_khung_4', 'u_b_day'):   (0.0, -0.101, 0.2155),
     ('ct_u_4b_nap', 'tam'):      (0.02125, -0.151, 0.2155),
     ('ct_u_4b_lung', 'tam'):     (-0.02125, -0.151, 0.2155),
     ('ct_servo_3', 'than'):      (0.0, -0.190, 0.2155),
-    ('link_5', 'bac_dan_3'):     (-0.02725, -0.200, 0.2155),
+    ('ct_bac_dan_3', 'bac_dan_3'):     (-0.02725, -0.200, 0.2155),
     ('ct_u_5a_canh_1', 'tam'):   (0.02475, -0.249, 0.2155),
     ('ct_servo_4', 'than'):      (0.0, -0.390, 0.2155),
-    ('link_6', 'bac_dan_4'):     (-0.02725, -0.400, 0.2155),
+    ('ct_bac_dan_4', 'bac_dan_4'):     (-0.02725, -0.400, 0.2155),
     ('ct_u_6a_canh_1', 'tam'):   (0.02475, -0.410, 0.2155),
     ('link_6', 'u_6a_day'):      (0.0, -0.421, 0.2155),
     ('link_6', 'treo_5'):        (-0.010, -0.423, 0.2045),
     ('ct_servo_5', 'than'):      (-0.010, -0.411, 0.1905),
-    ('link_9', 'horn_5'):        (0.0, -0.433, 0.1905),
+    ('ct_horn_5', 'horn_5'):        (0.0, -0.433, 0.1905),
     # gripper v4 (frame G: goc = tool0 + (9, 0, -80) mm, x_G = -Y, y_G = X, z_G = Z; diem G -> the gioi (yg, -461.75 - xg, 181.5 + zg))
     ('tool0', 'de_kim'):          (0.0, -0.47175, 0.1805),
     ('tool0', 'tai_kim'):         (0.0, -0.43575, 0.1845),
@@ -210,7 +211,7 @@ def test_joint_6_tren_truc_servo_6_va_tool0_tai_tam_ma_kep():
     # tai gap: mat +Y (x_G = -27) ap mat horn 5 tai Y = -0.43475, phu tron horn (Z 0.1805..0.2005)
     lo, hi = tam[('tool0', 'tai_kim')][1], tam[('tool0', 'tai_kim')][2]
     assert abs(hi[1] + 0.43475) < 1e-6 and lo[2] < 0.1805 and hi[2] > 0.2005
-    assert abs(tam[('link_9', 'horn_5')][1][1] - (-0.43475)) < 1e-6
+    assert abs(tam[('ct_horn_5', 'horn_5')][1][1] - (-0.43475)) < 1e-6
 
 
 def test_gripper_hinh_binh_hanh_ma_kep_song_song():
@@ -313,11 +314,12 @@ def test_bac_dan_trang_lo_ngoai_canh():
     """Bac dan khop 2/3/4: mau trang, nam ngoai canh U rong phia doi dien horn (X < -25.75), co dau oc."""
     root = _urdf_root()
     tam = _tam_visual(root, np.zeros(5))
-    for link, so in (('link_4', 2), ('link_5', 3), ('link_6', 4)):
+    for so in (2, 3, 4):
+        link = f'ct_bac_dan_{so}'
         v = root.find(f"link[@name='{link}']/visual[@name='bac_dan_{so}']")
         assert v.find('material').get('name') == 'trang'
         assert tam[(link, f'bac_dan_{so}')][2][0] <= -0.02575 + 1e-9      # mat trong bac dan = mat ngoai canh
-        assert (link, f'oc_bd_{so}') in tam
+        assert (link, f'oc_bac_dan_{so}') in tam
 
 
 def test_servo_2_trong_cup_va_servo_5_treo_duoi_servo_4():
@@ -391,3 +393,25 @@ def test_moi_visual_co_rgba_ghi_thang():
             assert c.get('rgba') == RGBA[m.get('name')], (l.get('name'), v.get('name'), m.get('name'))
             n += 1
     assert n > 150, n
+
+
+# Link chi chua chi tiet SANG MAU (moi link 1 mau duy nhat) - cac link con lai phai bat dau bang mau khung
+LINK_SANG_MAU = {'ct_cot_nhom', 'ct_mica'} | {f'ct_horn_{i}' for i in range(1, 7)} | {f'ct_bac_dan_{i}' for i in (2, 3, 4)}
+
+
+def test_visual_dau_tien_moi_link_la_mau_khung():
+    """RViz2 to MOI visual cua mot link bang material cua visual DAU TIEN cua link do (da kiem bang anh chup
+    RViz: 3 khoi den/trang/do trong 1 link deu ra mau cua khoi dau tien). Vi vay:
+      - link chi tiet sang mau (horn, bac dan, cot nhom, mica) phai co DUNG 1 mau;
+      - moi link con lai phai co visual dau tien mang mau khung (den / den_nham), neu khong ca cum
+        bracket nhom se bi to sang mau - dung loi 'khung nhom bi trang' o ban truoc."""
+    root = _urdf_root()
+    for l in root.findall('link'):
+        vs = l.findall('visual')
+        if not vs:
+            continue
+        mau = [v.find('material').get('name') for v in vs]
+        if l.get('name') in LINK_SANG_MAU:
+            assert len(set(mau)) == 1, (l.get('name'), sorted(set(mau)))
+        else:
+            assert mau[0] in ('den', 'den_nham'), (l.get('name'), vs[0].get('name'), mau[0])
