@@ -373,3 +373,21 @@ def test_display_launch_co_rviz_config():
     assert 'rviz_default_plugins/RobotModel' in lop, lop
     rm = next(d for d in vm['Displays'] if d['Class'] == 'rviz_default_plugins/RobotModel')
     assert rm['Enabled'] is True and rm['Description Topic']['Value'] == '/robot_description'
+
+
+def test_moi_visual_co_rgba_ghi_thang():
+    """urdfdom (RViz dung) chi tra ten -> mau cho visual DAU TIEN cua moi link; cac visual sau giu material
+    rong nen RViz to xam trang mac dinh. Vi vay MOI <visual> phai co <color rgba> ghi thang trong <material>."""
+    RGBA = {'den': '0.12 0.12 0.12 1', 'den_nham': '0.20 0.20 0.20 1', 'bac': '0.80 0.80 0.82 1',
+            'trang': '0.92 0.92 0.92 1', 'mica': '0.85 0.92 1.0 0.5'}
+    root = _urdf_root()
+    n = 0
+    for l in root.findall('link'):
+        for v in l.findall('visual'):
+            m = v.find('material')
+            assert m is not None, f'{l.get("name")}/{v.get("name")}: khong co material'
+            c = m.find('color')
+            assert c is not None, f'{l.get("name")}/{v.get("name")} ({m.get("name")}): thieu <color> inline'
+            assert c.get('rgba') == RGBA[m.get('name')], (l.get('name'), v.get('name'), m.get('name'))
+            n += 1
+    assert n > 150, n

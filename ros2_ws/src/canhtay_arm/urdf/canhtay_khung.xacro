@@ -75,6 +75,21 @@
   <material name="trang"><color rgba="0.92 0.92 0.92 1"/></material>
   <material name="mica"><color rgba="0.85 0.92 1.0 0.5"/></material>
 
+  <!--
+    RGBA phai ghi TRUC TIEP trong tung <visual>: urdfdom (RViz dung) chi tra ten -> mau cho visual DAU TIEN
+    cua moi link, cac visual sau giu material rong -> RViz to xam trang mac dinh.
+    Cac <material> cap robot o tren van giu de Gazebo / cong cu khac dung theo ten.
+  -->
+  <xacro:macro name="vat_lieu" params="mau">
+    <material name="${mau}">
+      <xacro:if value="${mau == 'den'}"><color rgba="0.12 0.12 0.12 1"/></xacro:if>
+      <xacro:if value="${mau == 'den_nham'}"><color rgba="0.20 0.20 0.20 1"/></xacro:if>
+      <xacro:if value="${mau == 'bac'}"><color rgba="0.80 0.80 0.82 1"/></xacro:if>
+      <xacro:if value="${mau == 'trang'}"><color rgba="0.92 0.92 0.92 1"/></xacro:if>
+      <xacro:if value="${mau == 'mica'}"><color rgba="0.85 0.92 1.0 0.5"/></xacro:if>
+    </material>
+  </xacro:macro>
+
   <xacro:macro name="qt_hop" params="m x y z xyz:='0 0 0'">
     <inertial>
       <origin xyz="${xyz}" rpy="0 0 0"/>
@@ -88,19 +103,19 @@
 
   <!-- Hop / tru: visual + collision -->
   <xacro:macro name="hop" params="ten x y z xyz rpy:='0 0 0' mau:=den">
-    <visual name="${ten}"><origin xyz="${xyz}" rpy="${rpy}"/><geometry><box size="${x} ${y} ${z}"/></geometry><material name="${mau}"/></visual>
+    <visual name="${ten}"><origin xyz="${xyz}" rpy="${rpy}"/><geometry><box size="${x} ${y} ${z}"/></geometry><xacro:vat_lieu mau="${mau}"/></visual>
     <collision><origin xyz="${xyz}" rpy="${rpy}"/><geometry><box size="${x} ${y} ${z}"/></geometry></collision>
   </xacro:macro>
   <xacro:macro name="tru" params="ten r h xyz rpy:='0 0 0' mau:=bac">
-    <visual name="${ten}"><origin xyz="${xyz}" rpy="${rpy}"/><geometry><cylinder radius="${r}" length="${h}"/></geometry><material name="${mau}"/></visual>
+    <visual name="${ten}"><origin xyz="${xyz}" rpy="${rpy}"/><geometry><cylinder radius="${r}" length="${h}"/></geometry><xacro:vat_lieu mau="${mau}"/></visual>
     <collision><origin xyz="${xyz}" rpy="${rpy}"/><geometry><cylinder radius="${r}" length="${h}"/></geometry></collision>
   </xacro:macro>
   <!-- Chi visual (chi tiet trang tri: oc, tai, boss, dau bo tron, banh rang) -->
   <xacro:macro name="hop_nhin" params="ten x y z xyz rpy:='0 0 0' mau:=den">
-    <visual name="${ten}"><origin xyz="${xyz}" rpy="${rpy}"/><geometry><box size="${x} ${y} ${z}"/></geometry><material name="${mau}"/></visual>
+    <visual name="${ten}"><origin xyz="${xyz}" rpy="${rpy}"/><geometry><box size="${x} ${y} ${z}"/></geometry><xacro:vat_lieu mau="${mau}"/></visual>
   </xacro:macro>
   <xacro:macro name="tru_nhin" params="ten r h xyz rpy:='0 0 0' mau:=bac">
-    <visual name="${ten}"><origin xyz="${xyz}" rpy="${rpy}"/><geometry><cylinder radius="${r}" length="${h}"/></geometry><material name="${mau}"/></visual>
+    <visual name="${ten}"><origin xyz="${xyz}" rpy="${rpy}"/><geometry><cylinder radius="${r}" length="${h}"/></geometry><xacro:vat_lieu mau="${mau}"/></visual>
   </xacro:macro>
   <!-- Dau oc bac: truc = z cua origin -->
   <xacro:macro name="oc" params="ten xyz rpy:='0 0 0'">
