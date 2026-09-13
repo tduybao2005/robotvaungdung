@@ -2,7 +2,8 @@
 <!--
   Khung co khi chi tiet cua canh tay (theo anh robot that + anh kit 6DOF nhom den):
   - servo LD-25MG: than den 40x20x40.5, 2 tai bat vit, boss truc ra, oc
-  - bracket nhom den: canh 2 mm, dau bo tron, co oc; U bracket CHI 2 canh (khong co day)
+  - bracket nhom den: canh 2 mm, dau bo tron, co oc; cup bracket om servo 2/5 nam ngang; H-bracket (U rong + U cup
+    bat day vao nhau) giua khop 2-3, 3-4; bac dan trang lo ngoai canh U rong o khop 2/3/4
   - de: tam vuong den (thuoc robot) dat tren tam mica (mat dat), duoi mica la cot nhom do
   - gripper kim 2 ngon: tam de, 2 banh rang, chot, ngon 2 dot; nam ngang tren horn servo 6 (truc huong len)
   Moi chi tiet co goc rieng (servo, canh) duoc dat trong LINK PHU noi bang joint fixed ten "ct_*_fix"
@@ -23,12 +24,19 @@
   <xacro:property name="horn_r"  value="0.010"/>
   <xacro:property name="horn_h"  value="0.0035"/>
   <xacro:property name="bac_dan_r" value="0.008"/>
+  <xacro:property name="bac_dan_h" value="0.003"/>
   <!-- Bracket nhom den -->
   <xacro:property name="tam_day"  value="0.002"/>
   <xacro:property name="tam_rong" value="0.030"/>
-  <xacro:property name="nua_khe_4" value="0.0225"/>  <!-- nua khoang cach 2 canh U bracket link_4 -->
-  <xacro:property name="nua_khe_5" value="${nua_khe_4 + tam_day}"/>   <!-- link_5 om ngoai link_4 -->
-  <xacro:property name="nua_khe_6" value="${nua_khe_4 - tam_day}"/>   <!-- link_6 nam trong link_5 -->
+  <!-- Cup bracket (bracket da nang om servo) va U rong (om horn + bac dan) -->
+  <xacro:property name="nua_khe_rong" value="${sv_cao/2 + horn_h + tam_day/2}"/>            <!-- 0.02475: canh U rong ap ngoai horn -->
+  <xacro:property name="nap_x"  value="${sv_cao/2 - tai_z + tai_day/2 + tam_day/2}"/>       <!-- 0.0165: nap nam tren tai servo -->
+  <xacro:property name="lung_x" value="${-sv_cao/2 - tam_day/2}"/>                            <!-- -0.02125: lung ap mat sau servo -->
+  <xacro:property name="cup_rong" value="0.024"/>
+  <xacro:property name="cup_dai"  value="${sv_dai + 2*tai_dai}"/>                            <!-- 0.056: phu ca 2 tai servo -->
+  <xacro:property name="u6_dai" value="0.020"/>                                               <!-- U rong ngan cua link_6 -->
+  <xacro:property name="x_mat_servo_5" value="${u6_dai + tam_day + sv_cao}"/>                <!-- 0.0625 -->
+  <xacro:property name="z_horn_5" value="${x_mat_servo_5}"/>
   <xacro:property name="oc_r"     value="0.002"/>
   <xacro:property name="oc_h"     value="0.001"/>
   <!-- De -->
@@ -51,6 +59,7 @@
   <material name="den"><color rgba="0.12 0.12 0.12 1"/></material>
   <material name="den_nham"><color rgba="0.20 0.20 0.20 1"/></material>
   <material name="bac"><color rgba="0.80 0.80 0.82 1"/></material>
+  <material name="trang"><color rgba="0.92 0.92 0.92 1"/></material>
   <material name="mica"><color rgba="0.85 0.92 1.0 0.5"/></material>
   <material name="but_xanh"><color rgba="0.15 0.35 0.9 1"/></material>
 
@@ -86,12 +95,12 @@
     <xacro:tru_nhin ten="${ten}" r="${oc_r}" h="${oc_h}" xyz="${xyz}" rpy="${rpy}" mau="bac"/>
   </xacro:macro>
 
-  <!-- Horn (dia truc ra, gan link CON) va bac dan (mat doi dien) -->
+  <!-- Horn (dia truc ra, gan link CON) va bac dan trang (mat doi dien, lo ngoai canh U rong) -->
   <xacro:macro name="horn" params="ten xyz rpy:='0 0 0'">
     <xacro:tru ten="${ten}" r="${horn_r}" h="${horn_h}" xyz="${xyz}" rpy="${rpy}" mau="bac"/>
   </xacro:macro>
   <xacro:macro name="bac_dan" params="ten xyz rpy:='0 0 0'">
-    <xacro:tru_nhin ten="${ten}" r="${bac_dan_r}" h="${horn_h}" xyz="${xyz}" rpy="${rpy}" mau="bac"/>
+    <xacro:tru_nhin ten="${ten}" r="${bac_dan_r}" h="${bac_dan_h}" xyz="${xyz}" rpy="${rpy}" mau="trang"/>
   </xacro:macro>
 
   <!--
@@ -132,6 +141,33 @@
       </xacro:if>
       <xacro:qt_hop m="${m}" x="${dai}" y="${rong}" z="${tam_day}" xyz="${dai/2} 0 0"/>
     </link>
+  </xacro:macro>
+
+  <!--
+    H-BRACKET giua 2 khop (link_4, link_5): U rong (2 canh tai z = +-nua_khe_rong om horn/bac dan khop cha, day tai
+    x = -dai/2+1) + U cup (nap tai z = nap_x tren tai servo con, lung tai z = lung_x ap mat sau servo con, day tai
+    x = -dai/2-1). 2 day ap nhau, 4 oc. Servo con dat tai x = -dai (mat truc z = +sv_cao/2), than lech ve khop cha.
+    canh voi rpy="0 0 pi": tam chay tu xyz ve -x; nap dai (dai/2 - 2) + 18 phu ca tai truoc cua servo con.
+  -->
+  <xacro:macro name="khung_h" params="so cha dai servo_ten">
+    <xacro:canh ten="u_${so}a_canh_1" cha="${cha}" xyz="0 0 ${ nua_khe_rong}" rpy="0 0 ${pi}" dai="${dai/2 - tam_day}" bo_cuoi="0"/>
+    <xacro:canh ten="u_${so}a_canh_2" cha="${cha}" xyz="0 0 ${-nua_khe_rong}" rpy="${pi} 0 ${pi}" dai="${dai/2 - tam_day}" bo_cuoi="0"/>
+    <xacro:canh ten="u_${so}b_nap"  cha="${cha}" xyz="${-dai/2 - tam_day} 0 ${nap_x}"  rpy="0 0 ${pi}"     dai="${dai/2 - tam_day + 0.018}" rong="${cup_rong}" bo_dau="0" bo_cuoi="0"/>
+    <xacro:canh ten="u_${so}b_lung" cha="${cha}" xyz="${-dai/2 - tam_day} 0 ${lung_x}" rpy="${pi} 0 ${pi}" dai="${dai/2 - tam_day}" rong="${cup_rong}" bo_dau="0"/>
+    <joint name="ct_khung_${so}_fix" type="fixed"><parent link="${cha}"/><child link="ct_khung_${so}"/><origin xyz="0 0 0" rpy="0 0 0"/></joint>
+    <link name="ct_khung_${so}">
+      <xacro:hop ten="u_a_day" x="${tam_day}" y="${tam_rong}" z="${2*nua_khe_rong + tam_day}" xyz="${-dai/2 + tam_day/2} 0 0"/>
+      <xacro:hop ten="u_b_day" x="${tam_day}" y="${cup_rong}" z="${nap_x - lung_x + tam_day}" xyz="${-dai/2 - tam_day/2} 0 ${(nap_x + lung_x)/2}"/>
+      <xacro:oc ten="oc_day_1" xyz="${-dai/2 - tam_day - oc_h/2} ${ 0.008} ${ 0.008}" rpy="0 ${-pi/2} 0"/>
+      <xacro:oc ten="oc_day_2" xyz="${-dai/2 - tam_day - oc_h/2} ${-0.008} ${ 0.008}" rpy="0 ${-pi/2} 0"/>
+      <xacro:oc ten="oc_day_3" xyz="${-dai/2 - tam_day - oc_h/2} ${ 0.008} ${-0.008}" rpy="0 ${-pi/2} 0"/>
+      <xacro:oc ten="oc_day_4" xyz="${-dai/2 - tam_day - oc_h/2} ${-0.008} ${-0.008}" rpy="0 ${-pi/2} 0"/>
+      <!-- oc bat tai servo con len nap (tai tai x = -dai+0.034 va -dai-0.014) -->
+      <xacro:oc ten="oc_tai_1" xyz="${-dai + 0.034} 0 ${nap_x + tam_day/2 + oc_h/2}"/>
+      <xacro:oc ten="oc_tai_2" xyz="${-dai - 0.014} 0 ${nap_x + tam_day/2 + oc_h/2}"/>
+      <xacro:qt_hop m="0.02" x="${dai}" y="${tam_rong}" z="${2*nua_khe_rong}" xyz="${-dai/2} 0 0"/>
+    </link>
+    <xacro:servo ten="${servo_ten}" cha="${cha}" xyz="${-dai} 0 ${sv_cao/2}" rpy="0 0 ${pi}"/>
   </xacro:macro>
 
   <!--
