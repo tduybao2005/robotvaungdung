@@ -356,3 +356,20 @@ def test_canh_co_dau_bo_tron_va_oc():
     # canh U rong cua link_5 va link_4 cung +-24.75 (deu om ngoai cup cua link cha)
     tam = _tam_visual(root, np.zeros(5))
     assert tam[('ct_u_5a_canh_1', 'tam')][0][0] == pytest.approx(tam[('ct_u_4a_canh_1', 'tam')][0][0])
+
+
+def test_display_launch_co_rviz_config():
+    """display.launch.py phai nap rviz config cua goi (Fixed Frame = world + display RobotModel),
+    khong thi rviz2 mo bang config mac dinh (Fixed Frame = map, chi co Grid) -> man hinh xam trong."""
+    import yaml
+    launch_file = os.path.join(get_package_share_directory('canhtay_arm'), 'launch', 'display.launch.py')
+    assert 'canhtay.rviz' in open(launch_file).read()
+    cfg_file = os.path.join(get_package_share_directory('canhtay_arm'), 'rviz', 'canhtay.rviz')
+    assert os.path.exists(cfg_file), 'setup.py chua cai rviz/*.rviz'
+    cfg = yaml.safe_load(open(cfg_file))
+    vm = cfg['Visualization Manager']
+    assert vm['Global Options']['Fixed Frame'] == 'world'
+    lop = [d['Class'] for d in vm['Displays']]
+    assert 'rviz_default_plugins/RobotModel' in lop, lop
+    rm = next(d for d in vm['Displays'] if d['Class'] == 'rviz_default_plugins/RobotModel')
+    assert rm['Enabled'] is True and rm['Description Topic']['Value'] == '/robot_description'

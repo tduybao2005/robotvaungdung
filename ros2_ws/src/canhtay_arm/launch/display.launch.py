@@ -9,10 +9,11 @@ def generate_launch_description():
     pkg = get_package_share_directory('canhtay_arm')
     xacro_file = os.path.join(pkg, 'urdf', 'canhtay.urdf.xacro')
     robot_description = xacro.process_file(xacro_file, mappings={'use_gazebo': 'false'}).toxml()
+    rviz_config = os.path.join(pkg, 'rviz', 'canhtay.rviz')   # Fixed Frame = world + display RobotModel
 
     return LaunchDescription([
         Node(package='robot_state_publisher', executable='robot_state_publisher',
              parameters=[{'robot_description': robot_description}], output='screen'),
         Node(package='joint_state_publisher_gui', executable='joint_state_publisher_gui', output='screen'),
-        Node(package='rviz2', executable='rviz2', output='screen'),
+        Node(package='rviz2', executable='rviz2', arguments=['-d', rviz_config], output='screen'),
     ])
