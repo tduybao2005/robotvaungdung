@@ -36,12 +36,14 @@ def so_lo(shape, r, tol=1e-3):
 
 def test_thong_so_trung_xacro():
     assert gan(ts.Z_DE, 154.5) and gan(ts.Z_MICA, 149.5)
-    assert gan(ts.NUA_KHE_5, 24.5) and gan(ts.NUA_KHE_6, 20.5)
-    assert gan(ts.Z_SERVO_6, 150.0)
+    assert gan(ts.D2, 15.5) and gan(ts.A7, -2)
+    assert gan(ts.NUA_KHE_RONG, 24.75) and gan(ts.NAP_X, 16.5) and gan(ts.LUNG_X, -21.25)
+    assert gan(ts.X_MAT_SERVO_5, 62.5) and gan(ts.X_NAP_5, 58.75)
+    assert gan(ts.P1X, 27.189, 1e-3) and gan(ts.MA_DX, 52.811, 1e-3)
     # rot() dung quy uoc URDF: rpy=(0,-pi/2,0) dua z -> -x
     z_moi = ts.rot(0, -ts.PI2, 0).multVec(App.Vector(0, 0, 1))
     assert gan_v(z_moi, (-1, 0, 0))
-    # dat() = placement URDF: (pi,-pi/2,0) dua x -> +z, z -> +x (servo 2)
+    # dat() = placement URDF: (pi,-pi/2,0) dua x -> +z, z -> +x
     R = ts.rot(math.pi, -ts.PI2, 0)
     assert gan_v(R.multVec(App.Vector(1, 0, 0)), (0, 0, 1))
     assert gan_v(R.multVec(App.Vector(0, 0, 1)), (1, 0, 0))
@@ -64,7 +66,7 @@ def test_horn_va_bac_dan():
     assert so_lo(h, ts.LO_TAM_R) >= 1 and so_lo(h, ts.LO_R) >= 4
     assert 400 < h.Volume < 780                              # dia 1099 - lom 355 - lo
     b = ct.bac_dan()
-    assert b.isValid() and gan(b.BoundBox.XMax, 8) and so_lo(b, 4.0) >= 1
+    assert b.isValid() and gan(b.BoundBox.XMax, 8) and gan(b.BoundBox.ZMax, ts.BAC_DAN_H) and so_lo(b, ts.LO_R) >= 1
 
 
 def test_oc():
@@ -99,42 +101,74 @@ def test_de():
     m = ct.mica()
     assert gan(m.BoundBox.ZMin, ts.Z_MICA) and gan(m.BoundBox.ZMax, ts.Z_DE) and gan(m.BoundBox.YMin, -50)
     assert so_lo(ct.u_1_day(), ts.LO_R) >= 4
-    k = ct.tam_kep(9.5)
-    assert gan(k.BoundBox.ZLength, 9.5) and so_lo(k, ts.LO_R) >= 2
 
 
-def test_banh_rang_va_chot():
-    g = ct.banh_rang()
-    assert g.isValid() and len(g.Solids) == 1
-    assert gan(g.BoundBox.ZMin, 0) and gan(g.BoundBox.ZMax, 4)
-    assert 14.4 < g.BoundBox.XMax < 14.6 and so_lo(g, 2.0) >= 1
-    # rang: the tich giua dia chan (r11.5) va dia dinh (r14.5)
-    assert math.pi * 11.5**2 * 4 * 0.97 < g.Volume < math.pi * 14.5**2 * 4
-    g2 = ct.banh_rang(pha_deg=11.25)
-    assert gan(g2.Volume, g.Volume, 1e-3)
-    c = ct.chot()
-    assert gan(c.BoundBox.ZMin, -4) and gan(c.BoundBox.ZMax, 10)
+def test_bac_dan_va_u_rong():
+    b = ct.bac_dan()
+    assert b.isValid() and gan(b.BoundBox.ZMin, 0) and gan(b.BoundBox.ZMax, ts.BAC_DAN_H) and so_lo(b, ts.LO_R) >= 1
+    u = ct.u_rong(200)
+    assert u.isValid() and len(u.Solids) == 1
+    bb = u.BoundBox
+    assert gan(bb.XMax, 15) and gan(bb.XMin, -100) and gan(bb.ZMax, 25.75) and gan(bb.ZMin, -25.75) and gan(bb.YMax, 15)
+    assert so_lo(u, ts.LO_TAM_R) >= 2                      # lo tam horn/bac dan tren 2 canh
+    assert 15000 < u.Volume < 19000                        # 2 canh 98x30x2 + 2 nua dia + day 2x30x51.5 - lo
+    c = ct.u_cup(200)
+    assert c.isValid() and len(c.Solids) == 1
+    bb = c.BoundBox
+    assert gan(bb.XMax, -100) and gan(bb.XMin, -218) and gan(bb.ZMax, 17.5) and gan(bb.ZMin, -22.25) and gan(bb.YMax, 12)
+    assert so_lo(c, ts.LO_R) >= 2 + 4                      # 2 lo tai servo tren nap + 4 lo day
+    # cua so nap: khong co vat lieu tai (x=-190, y=0, z=16.5)
+    assert not c.isInside(App.Vector(-190, 0, 16.5), 1e-6, True)
+    assert c.isInside(App.Vector(-150, 0, 16.5), 1e-6, True)
+    u6 = ct.u_6a()
+    assert gan(u6.BoundBox.XMin, -22) and gan(u6.BoundBox.XMax, 15)
 
 
-def test_ngon_kim():
-    n1, n2 = ct.ngon_kim(1), ct.ngon_kim(-1)
-    for n in (n1, n2):
-        assert n.isValid() and len(n.Solids) == 1
-        assert gan(n.BoundBox.ZMin, -3) and gan(n.BoundBox.ZMax, 3)
-        assert gan(n.BoundBox.XMin, -3) and 45.5 < n.BoundBox.XMax < 46.5     # goc bo r3 toi dau ngon x=46
-        assert so_lo(n, 2.0) >= 1                                                # lo chot
-    # ngon 1 (phia=+1) nam phia -y, ngon 2 phia +y; doi xung qua y=0
-    assert n1.BoundBox.YMin < -8 and n1.BoundBox.YMax < 3.1
-    assert n2.BoundBox.YMax > 8 and n2.BoundBox.YMin > -3.1
-    assert gan(n1.Volume, n2.Volume, 1e-3)
+def test_cup_2_va_cup_5():
+    c2 = ct.cup_2()
+    bb = c2.BoundBox
+    assert gan(bb.XMin, -22.25) and gan(bb.XMax, 17.5) and gan(bb.YMin, -18) and gan(bb.YMax, 38) and gan(bb.ZMin, 3.5) and gan(bb.ZMax, 29.5)
+    assert not c2.isInside(App.Vector(16.5, 10, 15.5), 1e-6, True)      # cua so nap (than servo lo qua)
+    assert so_lo(c2, ts.LO_R) >= 2
+    c5 = ct.cup_5()
+    bb = c5.BoundBox
+    assert gan(bb.XMin, -59.75) and gan(bb.XMax, -22) and gan(bb.YMin, -10) and gan(bb.YMax, 14) and gan(bb.ZMin, -38) and gan(bb.ZMax, 18)
+    assert not c5.isInside(App.Vector(-58.75, 2, -10), 1e-6, True)      # cua so nap
+    assert so_lo(c5, ts.LO_R) >= 2
 
 
-def test_but_va_de_kim():
+def test_banh_rang_tay_thanh_theo_ngon_thanh():
+    g = ct.banh_rang_tay(1)
+    assert g.isValid() and len(g.Solids) == 1 and gan(g.BoundBox.ZMin, 0) and gan(g.BoundBox.ZMax, 4)
+    assert so_lo(g, 2.0) >= 1 and so_lo(g, 1.5) >= 1            # lo tam + lo chot P1
+    # dau tay quay tai P1 = (27.189, 12.679): co vat lieu tai P1 + 2 mm huong tay
+    assert g.isInside(App.Vector(ts.P1X * 0.9, ts.P1Y * 0.9, 2), 1e-6, True)
+    assert gan(ct.banh_rang_tay(-1).Volume, g.Volume, 1e-3)
+    t = ct.thanh_theo(1)
+    assert gan(t.BoundBox.ZMin, 4) and gan(t.BoundBox.ZMax, 6) and so_lo(t, 1.5) >= 2
+    n = ct.ngon_thanh(1)
+    assert n.isValid() and len(n.Solids) == 1
+    bb = n.BoundBox
+    assert gan(bb.ZMin, 2) and gan(bb.ZMax, 16)                                       # ma kep z 2..16
+    assert abs(bb.XMax - (ts.MA_DX + ts.MA_X / 2)) < 1e-6                             # dau ma kep
+    assert abs(bb.YMin - (-ts.MA_DY - ts.MA_Y / 2)) < 1e-6                            # phia=+1: ngon o phia -y (vao trong)
+    assert so_lo(n, 1.5) >= 2                                                         # lo P1, P2
+    assert n.isInside(App.Vector(ts.THEO_DX / 2, ts.THEO_DY / 2, 7), 1e-6, True)      # tai noi P1 -> P2 co vat lieu
+    n2 = ct.ngon_thanh(-1)
+    assert abs(n2.BoundBox.YMax - (ts.MA_DY + ts.MA_Y / 2)) < 1e-6 and gan(n2.Volume, n.Volume, 1e-3)
+
+
+def test_but_de_kim_tru_do_chot():
     b = ct.but()
-    assert b.isValid() and gan(b.BoundBox.ZMax, 0) and gan(b.BoundBox.ZMin, -140)
-    assert gan(b.BoundBox.XMax, 4)
+    assert gan(b.BoundBox.ZMax, 0) and gan(b.BoundBox.ZMin, -126) and gan(b.BoundBox.XMax, 4)
     d = ct.de_kim()
-    assert gan(d.BoundBox.ZLength, 2) and gan(d.BoundBox.YLength, 56) and so_lo(d, 2.0) >= 2
+    assert d.isValid() and len(d.Solids) == 1
+    bb = d.BoundBox
+    assert gan(bb.XMin, -27) and gan(bb.XMax, 45) and gan(bb.YMin, -32) and gan(bb.YMax, 32) and gan(bb.ZMin, -15) and gan(bb.ZMax, 21)
+    assert so_lo(d, 2.0) >= 2 and so_lo(d, 1.5) >= 2 and so_lo(d, ts.LO_R) >= 4     # lo B1/B1', lo B2/B2', 4 lo horn 5 tren tai
+    assert gan(ct.tru_do().BoundBox.ZLength, 8.25)
+    c = ct.chot()
+    assert gan(c.BoundBox.ZLength, 10) and gan(c.BoundBox.XMax, 1.5)
 
 
 def _tai_lieu_lap_rap():
