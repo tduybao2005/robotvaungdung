@@ -28,7 +28,8 @@ Tai q = 0: J2 (0, 0, 0.2155), J3 (0, -0.2, 0.2155), J4 (0, -0.4, 0.2155), J5 (0,
 
 ## Ten frame / joint
 
-- Frame: `base_link` (goc) -> `link_1` .. `link_9` (ung dung hang DH 1..9) -> `tool0` (hang 10) -> `finger_link`.
+- Frame: `base_link` (goc) -> `link_1` .. `link_9` (ung dung hang DH 1..9) -> `tool0` (hang 10) -> `finger_link`, `finger_link_2`,
+  `ngon_link_1/2`, `thanh_link_1/2` (gripper).
 - Joint dieu khien duoc: `joint_1` .. `joint_5` (J1..J5 trong bang DH), `joint_6` (dong/mo gripper,
   KHONG nam tren chuoi toi `tool0` nen khong doi pose dung cu).
 - Joint co dinh: `world_fixed`, `fix_2`, `fix_3`, `fix_7`, `fix_8`, `fix_10`.
@@ -38,18 +39,31 @@ Tai q = 0: J2 (0, 0, 0.2155), J3 (0, -0.2, 0.2155), J4 (0, -0.4, 0.2155), J5 (0,
 (`giai_dong_hoc_nguoc` trong `dong_hoc_v2.py`) vi vay chi rang buoc VI TRI dau but
 (`mask=[1,1,1,0,0,0]`): J1, J3, J4 quyet dinh vi tri, J5 khong anh huong (but nam tren truc J5).
 
-## Khung cơ khí chi tiết (theo ảnh robot thật + kit 6DOF nhôm đen)
+## Khung cơ khí chi tiết v3 (theo ảnh robot thật + kit 6DOF nhôm đen)
 
 - **Servo LD-25MG**: thân đen 40×20×40.5, 2 tai bắt vít, boss trục ra, ốc bạc (macro `servo` → link phụ `ct_servo_N`).
-- **Bracket nhôm đen 2 mm**: cánh đầu bo tròn + ốc (macro `canh` → `ct_<tên>`); U bracket khớp 2→3, 3→4, 4→5 **chỉ 2 cánh**
-  (không đáy), cánh link_5 ôm ngoài link_4, link_6 nằm trong link_5 để không trùng mặt. Không dùng trục trắng như kit.
-- **Khớp 1→2**: horn 1 → một tấm nhôm ngang → 2 cánh đứng ôm servo 2.
+- **Khớp 1→2 (link_1)**: horn 1 → tấm ngang → **cup bracket** ôm servo 2 **nằm ngang** (thân dọc Y, trục ra dọc X): tấm lưng áp mặt sau
+  servo, tấm nắp nằm trên 2 tai (đỉnh servo ló qua nắp). Khớp 2 cách khớp 1 đúng `d2 = 0.0155` (horn 3.5 + tấm 2 + nửa thân 10).
+- **Khớp 2→3, 3→4 (link_4, link_5)**: **H-bracket** = U rộng (2 cánh tại X = ±24.75 ôm horn/bạc đạn khớp cha, đáy tại giữa link)
+  + U cup (nắp X = 16.5 trên tai servo con, lưng X = −21.25 áp mặt sau servo con, đáy tại giữa link); 2 đáy áp nhau, 4 ốc (macro `khung_h`).
+- **Bạc đạn trắng** (r8, dày 3) lộ ra NGOÀI cánh U rộng phía đối diện horn ở khớp 2/3/4 (+ đầu ốc), như ảnh robot thật.
+- **Khớp 4→5 (link_6)**: U rộng ngắn ôm servo 4 + **cup servo 5** (tấm ngang đỡ dưới thân, nắp đứng trên tai); servo 5 nằm ngang
+  (thân dọc X, trục ra −Y), cao hơn servo 4 đúng 1 tấm → `a7 = −0.002`. Bỏ hết thanh nối dài giữa 1–2 và 4–5.
+- **link_9**: chỉ horn 5 (mặt trục servo 5 tại 0.0625 m dọc dụng cụ). Đế kìm có tai gập bắt 4 ốc thẳng vào horn 5.
+- **Gripper theo kit** (frame **G**: gốc = tâm giữa 2 bánh răng = `tool0 + (kim_cao, 0, −kim_lui)` = `tool0 + (0.009, 0, −0.107)`;
+  `x_G` = hướng đầu bút (= z_tool = −Y), `y_G` = y_tool (= +X), `z_G` = −x_tool (= +Z); điểm G (xg, yg, zg) → tool0 (0.009 − zg, yg, −0.107 + xg)):
+  đế phẳng x −25..45, y ±32 (mm) + tai gập + chân đỡ; **servo 6 treo dưới đế**, trục lên xuyên bánh răng 1; mỗi ngón = **bánh răng liền
+  tay quay** (dài 30, góc home 25°) + **thanh theo** (pivot B2 = B1 + (−6, ±15), song song tay quay) + **thanh ngón mang má kẹp** (dài 58,
+  nghiêng 18° vào trong) ⇒ **hình bình hành**, má kẹp luôn song song trục bút; đóng: mặt trong má cách tâm bút 4 mm (áp bút r4);
+  mở 57°: má kẹp xoè ±24.8 mm. Bút dài 120 + ngòi 6, đầu ngòi = `tool0` (DH/FK/IK không đổi).
+  Joint: `joint_6` (tool0→finger_link tại B1, trục −x tool0 = +Z, 0..57°) và **5 mimic** của `joint_6`: `joint_6_guong` (×−1),
+  `joint_ngon_1` (finger_link→ngon_link_1 tại P1, ×−1), `joint_thanh_1` (tool0→thanh_link_1 tại B2, ×+1), `joint_ngon_2` (×+1),
+  `joint_thanh_2` (×−1). Trong `<ros2_control>` mimic joint chỉ khai state interface; gz_ros2_control tự điều khiển (servo vận tốc).
+  Khối lượng finger/ngón/thanh đặt 50/50/20 g (lớn hơn thực) vì với 5–10 g LCP của DART bị điều kiện xấu, cả `joint_6` đứng im.
 - **Đế**: tấm vuông đen 12×12 cm (thuộc robot) + U bracket ôm servo 1, đặt trên tấm mica; cột nhôm đỡ mica bên dưới.
-- **Gripper kìm 2 ngón** nằm ngang trên horn servo 6 (servo gắn lật, trục hướng lên): tấm đế, 2 bánh răng, chốt, ngón 2 đốt.
-  Bản lề `joint_6` tại `tool0 + (0, +0.013, −0.05)` (lùi 5 cm về cổ tay, lệch +X) — `tool0` vẫn là đầu ngòi bút, DH/FK/IK không đổi.
-  Ngón 2 là `joint_6_guong` **mimic** `joint_6` (×−1): trong `<ros2_control>` chỉ khai state interface; gz_ros2_control tự điều khiển.
-- Mọi kích thước là `<xacro:property>` ở đầu `urdf/canhtay_khung.xacro`. Link phụ `ct_*` nối bằng joint fixed `ct_*_fix`,
-  Gazebo gộp vào link cha; `test/test_khung.py` (35 test) kiểm `check_urdf`, `gz sdf`, collision, tâm khối tại q = 0, kìm mở đối xứng.
+- Mọi kích thước là `<xacro:property>` ở đầu `urdf/canhtay_khung.xacro` (mục "Bố trí đã tính" trong plan khung v3 ghi công thức).
+  Link phụ `ct_*` nối bằng joint fixed `ct_*_fix`, Gazebo gộp vào link cha; `test/test_khung.py` (43 test) kiểm `check_urdf`, `gz sdf`,
+  collision, tâm khối tại q = 0, H-bracket, bạc đạn lộ, servo 2/5 nằm ngang, kìm hình bình hành, 5 mimic.
 
 ## Cai dat
 
@@ -152,5 +166,8 @@ khop 2 khoa) vung voi toi tren mat ban trong gioi han khop chi con vanh r = 0.39
 - Chieu duong cua tung khop mo phong co the nguoc voi chieu xung servo that; anh xa xung <-> goc
   (tu `thongso.md`) khong nam trong pham vi goi nay.
 - Gioi han J5 (+-90 do) va J6 (0-57 do) la gia dinh, sua trong `GIOI_HAN` (dong_hoc_v2.py) va URDF.
-- Ngon gripper dai 0.06 m chi de nhin (`finger_len` trong xacro); `tool0` van la diem cach khop 5
+- Gripper (banh rang, tay quay, thanh theo, thanh ngon, ma kep) chi de nhin/mo phong dong mo; `tool0` van la diem cach khop 5
   dung 0.2 m nhu bang DH.
+- Kiem mimic trong Gazebo: `ros2 topic pub --once /gripper_controller/joint_trajectory trajectory_msgs/msg/JointTrajectory
+  "{joint_names: [joint_6], points: [{positions: [0.8], time_from_start: {sec: 2}}]}"` -> `/joint_states`: joint_6 0.8,
+  joint_6_guong -0.8, joint_ngon_1 -0.8, joint_thanh_1 0.8, joint_ngon_2 0.8, joint_thanh_2 -0.8.

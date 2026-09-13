@@ -17,12 +17,19 @@
     <xacro:khop_ctrl name="joint_4"/>
     <xacro:khop_ctrl name="joint_5"/>
     <xacro:khop_ctrl name="joint_6"/>
-    <!-- ngon 2: mimic joint_6 (khai bao <mimic> trong URDF). ros2_control 4.x: mimic joint CHI co state interface;
-         gz_ros2_control 1.2 tu dieu khien no bang JointVelocityCmd theo vi tri thuc cua joint_6. -->
-    <joint name="joint_6_guong">
-      <state_interface name="position"><param name="initial_value">0.0</param></state_interface>
-      <state_interface name="velocity"/>
-    </joint>
+    <!-- mimic joint_6 (khai bao <mimic> trong URDF): ngon 2, 2 thanh ngon, 2 thanh theo (hinh binh hanh). ros2_control 4.x:
+         mimic joint CHI co state interface; gz_ros2_control 1.2 tu dieu khien theo vi tri thuc cua joint_6. -->
+    <xacro:macro name="khop_mimic" params="name">
+      <joint name="${name}">
+        <state_interface name="position"><param name="initial_value">0.0</param></state_interface>
+        <state_interface name="velocity"/>
+      </joint>
+    </xacro:macro>
+    <xacro:khop_mimic name="joint_6_guong"/>
+    <xacro:khop_mimic name="joint_ngon_1"/>
+    <xacro:khop_mimic name="joint_thanh_1"/>
+    <xacro:khop_mimic name="joint_ngon_2"/>
+    <xacro:khop_mimic name="joint_thanh_2"/>
   </ros2_control>
 
   <gazebo>
