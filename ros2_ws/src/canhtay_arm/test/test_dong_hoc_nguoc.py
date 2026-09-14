@@ -80,3 +80,15 @@ def test_giai_quy_dao_bao_loi_kem_chi_so_diem():
     duong = np.array([[0.0, -0.39, 0.008], [0.0, -0.60, 0.008]])
     with pytest.raises(RuntimeError, match=r'diem 1'):
         dhn.giai_quy_dao(duong)
+
+
+def test_ve_hinh_duong_theo_ten():
+    from canhtay_arm.ve_hinh import duong_theo_ten
+    from canhtay_arm import quy_dao as qd
+    for ten, n in (('so_6', 55), ('thang', 40), ('tron', 60)):
+        d = duong_theo_ten(ten, qd.Z_VE)
+        assert d.shape == (n, 3), (ten, d.shape)
+        assert np.allclose(d[:, 2], qd.Z_VE)
+        assert all(dhn.voi_toi(p) for p in d), ten
+    with pytest.raises(ValueError):
+        duong_theo_ten('hinh_la', qd.Z_VE)

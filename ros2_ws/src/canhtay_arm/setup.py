@@ -28,7 +28,7 @@ setup(
         'console_scripts': [
             'fk_node = canhtay_arm.fk_node:main',
             'ik_node = canhtay_arm.ik_node:main',
-            'draw_six = canhtay_arm.draw_six:main',
+            've_hinh = canhtay_arm.ve_hinh:main',
         ],
     },
 )
