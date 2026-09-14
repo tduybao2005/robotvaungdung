@@ -1,8 +1,9 @@
 # canhtay_arm
 
 Goi ROS 2 (ament_python) mo phong canh tay 6 khop (base moi) theo bang Modified DH (DH.jpg),
-chay trong Gazebo (gz Harmonic) voi ros2_control, co node dong hoc thuan (FK) va dong hoc
-nguoc (IK) de ve so 6 tren mat ban.
+chay trong Gazebo (gz Harmonic) voi ros2_control. Dong hoc thuan (FK) va dong hoc nguoc (IK)
+deu la THUAT TOAN TU VIET thuan numpy - IK co NGHIEM DONG GIAI TICH, khong dung thu vien
+robot nao. Ba quy dao kiem chung tren mat ban: so 6, doan thang, duong tron - co do sai so.
 
 ## Bang DH (Modified DH / Craig): `i-1_T_i = Rx(alpha_{i-1}) . Tx(a_{i-1}) . Rz(theta_i) . Tz(d_i)`
 
@@ -21,10 +22,54 @@ nguoc (IK) de ve so 6 tren mat ban.
 
 Nguon su that duy nhat cua bang tren la `canhtay_arm/dong_hoc_v2.py` (copy nguyen van tu
 `canhtay/dong_hoc_v2.py` trong repo). URDF (`urdf/canhtay.urdf.xacro`) sinh 1-1 tu 10 hang nay
-(moi hang DH = 1 joint URDF), nen TF trong ROS trung khit voi ket qua numpy/roboticstoolbox
+(moi hang DH = 1 joint URDF), nen TF trong ROS trung khit voi ket qua tinh bang numpy
 (kiem chung boi `test/test_dong_hoc_v2.py::test_urdf_trung_bang_dh`).
 Khop 1-2 sat nhau (servo 2 nam ngang trong cup); servo 5 treo NGAY DUOI servo 4 - xem muc Khung co khi v4.
 Tai q = 0: J2 (0, 0, 0.2155), J3 (0, -0.2, 0.2155), J4 (0, -0.4, 0.2155), J5 (0, -0.4, 0.1905), tool0 (0, -0.54175, 0.1905).
+
+## Thuật toán động học
+
+**Động học thuận (FK)** — `dong_hoc_v2.py`: nhân lần lượt 10 ma trận Modified DH
+`T = Rx(α)·Tx(a)·Rz(θ)·Tz(d)`; `fk_all(q)` trả 10 ma trận tích luỹ, `fk(q)` là pose `tool0`.
+Đối chiếu độc lập với URDF bằng `test_urdf_trung_bang_dh` (dựng pose từ chính XML của URDF).
+
+**Động học ngược (IK)** — `dong_hoc_nguoc.py`: **nghiệm đóng giải tích**, thuần numpy,
+mọi hằng số **suy ra từ `DH_ROWS`** (không chép tay số nào). Ba nhận xét rút bài toán:
+
+1. `q1` quay quanh Z ⇒ chỉ **xoay mặt phẳng** chứa cả cánh tay.
+2. `q2` khoá + hàng 5–8 đều `α = 0` ⇒ phần còn lại là **chuỗi phẳng**. (Modified DH đặt
+   `Tx(a)` **trước** `Rz(θ)` nên `q3` quay đoạn **J3→J4**, còn J3 đứng yên vì `q2` khoá.)
+3. Trục của `q5` nằm **trong** mặt phẳng ⇒ `q5` **không đổi vị trí** `tool0` ⇒ IK chỉ ràng
+   buộc vị trí, `q5` tự do (xoay dụng cụ quanh trục của nó).
+
+⇒ Bài toán **2R phẳng** gốc tại J3: `L1 = 0.2` (J3→J4), `L2 = hypot(d10, a8) = 0.143938`
+(J4→tool0, lệch góc `PHI0 = −10.0022°`), gốc J3 tại `(0.2, 0)`, vai cao `S_Z = 0.2155`.
+
+```
+u    = (sin q1, -cos q1, 0)               huong "tien" cua tay trong mat phang
+q1   = atan2(px, -py)                     [+pi cho nhanh "sau"]
+ws   = p.u - 0.2 ,  wh = pz - 0.2155      vi tri tool0 so voi J3 trong mat phang
+cosd = (ws^2 + wh^2 - L1^2 - L2^2) / (2 L1 L2)     |cosd| > 1 -> ngoai tam voi
+d    = +-acos(cosd)                       2 nhanh khuyu
+a    = atan2(wh, ws) - atan2(L2 sin d, L1 + L2 cos d)
+q3   = -a ,  q4 = PHI0 - d                (chuan hoa ve (-pi, pi])
+```
+
+Tối đa **4 nghiệm** (2 mặt phẳng × 2 khuỷu). `ik_tat_ca()` liệt kê hết rồi lọc `GIOI_HAN`;
+`ik(p, q_hien_tai)` chọn nghiệm **gần tư thế hiện tại nhất** nên quỹ đạo liên tục (bắt buộc:
+nhánh khuỷu "trên" với tới `r = 0.368…0.468 m` còn nhánh "dưới" `0.313…0.468 m`, hình số 6
+chỉ giải được trọn vẹn bằng nhánh "dưới"). `ly_do_khong_voi(p)` cho biết vô nghiệm vì quá
+xa, quá gần hay vì vượt giới hạn khớp.
+
+Sai số `FK(IK(p)) − p` đo trên 2000 điểm ngẫu nhiên: **< 1e-9 m** (thực tế ~1e-16). Nhanh hơn
+`ikine_LM` cũ khoảng **350×** và **không bao giờ thất bại do hội tụ**. Gói vì thế **chỉ còn
+phụ thuộc numpy** — không cần `roboticstoolbox`/`spatialmath`, chạy thẳng bằng `ros2 run`.
+
+**Mặt phẳng vẽ `Z_VE = 0.015 m`** (không phải 0): `tool0` là **tâm má kẹp**, mép dưới má kẹp
+thấp hơn 7 mm. Đo thật trong Gazebo ở `z = 0.008`: tay bám hoàn hảo tới đúng lúc hạ xuống vẽ
+rồi **đứng cứng** (q4 ghim 80.4°), sai số vọt 289 mm. Ở `z = 0.015` má kẹp hở 8 mm → hết kẹt.
+Vùng với tới trên mặt phẳng cao hơn thì hẹp lại nên hình được thu nhỏ: **tròn r = 0.05**,
+**số 6 0.10 × 0.10** (cả 3 hình giải được hết, còn dư tới `z = 0.017`).
 
 ## Ten frame / joint
 
@@ -70,30 +115,15 @@ Tai q = 0: J2 (0, 0, 0.2155), J3 (0, -0.2, 0.2155), J4 (0, -0.4, 0.2155), J5 (0,
 
 ## Cai dat
 
-```bash
-# Can sudo - CHUA CAI trong moi truong nay, xem bao cao cuoi cung:
-sudo apt update && sudo apt install -y ros-jazzy-gz-ros2-control
-
-# Khong can sudo - cai roboticstoolbox cho python he thong (co the gap xung dot
-# matplotlib/mpl_toolkits voi ban apt cu; neu vay dung venv nhu ghi chu ben duoi):
-pip3 install --user --break-system-packages roboticstoolbox-python==1.3.1 spatialmath-python==1.1.16
-```
-
-Kiem tra: `ros2 pkg list | grep gz_ros2_control`; `python3 -c "import roboticstoolbox, rclpy"`.
-
-**Neu python he thong bi loi import roboticstoolbox** (vi du xung dot voi
-`python3-matplotlib` cua apt qua file `matplotlib-*-nspkg.pth`, khong sua duoc neu khong co
-quyen sudo de dong goi lai apt matplotlib): dung `canhtay/venv/bin/python` thay cho
-`ros2 run canhtay_arm ...` cho moi node Python cua goi nay (venv da co san ca `rclpy` lan
-`roboticstoolbox` sau khi `source /opt/ros/jazzy/setup.bash`):
+Gói **chỉ cần `numpy` + `rclpy`** (thuật toán FK/IK đều tự viết), nên `ros2 run canhtay_arm ...`
+chạy thẳng bằng python hệ thống — **không cần venv** như các phiên bản trước.
 
 ```bash
-source /opt/ros/jazzy/setup.bash
-source ros2_ws/install/setup.bash
-canhtay/venv/bin/python -m canhtay_arm.fk_node
-canhtay/venv/bin/python -m canhtay_arm.ik_node
-canhtay/venv/bin/python -m canhtay_arm.draw_six
+# Da cai san trong may nay; chi can neu dung sang may khac:
+sudo apt install -y ros-jazzy-gz-ros2-control ros-jazzy-ros-gz-sim ros-jazzy-ros-gz-bridge
 ```
+
+Kiểm tra: `ros2 pkg list | grep gz_ros2_control`; `python3 -c "import numpy, rclpy"`.
 
 ## Build
 
@@ -111,66 +141,95 @@ python3 -m pytest src/canhtay_arm/test -v      # hoac canhtay/venv/bin/python -m
 ```bash
 ros2 launch canhtay_arm display.launch.py
 ```
-Fixed Frame `base_link`, Add RobotModel (`/robot_description`) + TF. Keo slider trong
-`joint_state_publisher_gui` de kiem tra tung khop; `joint_2` gan nhu khong nhuc nhich (khoa).
-Kiem tra so: `ros2 run tf2_ros tf2_echo base_link tool0` -> `[0, -0.6, 0.2175]` khi moi slider = 0.
+Kéo slider trong `joint_state_publisher_gui` để kiểm tra từng khớp; `joint_2` gần như không
+nhúc nhích (khoá). Kiểm tra số: `ros2 run tf2_ros tf2_echo base_link tool0` → `[0, -0.54175, 0.1905]`
+khi mọi slider = 0.
 
 **2. Gazebo + ros2_control:**
 ```bash
-ros2 launch canhtay_arm gazebo.launch.py
+ros2 launch canhtay_arm gazebo.launch.py                 # co cua so Gazebo
+ros2 launch canhtay_arm gazebo.launch.py rviz:=true      # kem RViz (use_sim_time)
+ros2 launch canhtay_arm gazebo.launch.py headless:=true  # server-only, may khong GPU
 # terminal khac:
-ros2 control list_controllers      # joint_state_broadcaster, arm_controller, gripper_controller
-ros2 topic pub --once /arm_controller/joint_trajectory trajectory_msgs/msg/JointTrajectory \
-  "{joint_names: [joint_1, joint_2, joint_3, joint_4, joint_5], points: [{positions: [0.5, 0.0, 0.5, 0.8, 0.0], time_from_start: {sec: 2}}]}"
+ros2 control list_controllers     # joint_state_broadcaster, arm_controller, gripper_controller = active
 ```
-Neu khong co GPU/GUI, doi `gz_args` trong `gazebo.launch.py` thanh f`'-r -s {world_file}'` (server-only)
-va xem qua RViz voi `use_sim_time` bat.
 
 **3. Dong hoc thuan (FK) - doi chieu voi TF:**
 ```bash
 ros2 run canhtay_arm fk_node --ros-args -p use_sim_time:=true
 ```
-Publish `/tool_pose` (PoseStamped), `/tool_trace` (Marker vet but khi z < 0.02 m); log moi giay
-sai lech FK numpy vs TF tu `robot_state_publisher`.
+Publish `/tool_pose` (PoseStamped), `/tool_trace` (Marker vết bút khi z < 0.02 m); log mỗi giây
+sai lệch giữa FK numpy và TF của `robot_state_publisher` (~1e-6 m ⇒ URDF ≡ bảng DH).
 
 **4. Dong hoc nguoc (IK) toi 1 diem:**
 ```bash
 ros2 run canhtay_arm ik_node --ros-args -p use_sim_time:=true
-ros2 topic pub --once /target_point geometry_msgs/msg/PointStamped "{point: {x: 0.0, y: -0.45, z: 0.0}}"
+ros2 topic pub --once /target_point geometry_msgs/msg/PointStamped "{point: {x: 0.06, y: -0.42, z: 0.015}}"
 ```
+→ log `2 nghiem hop le, chon q (do) = [8.1 0. 17.6 48.9 -3.8]`. Điểm ngoài vùng, ví dụ
+`{x: 0.0, y: -0.60, z: 0.0}`, bị từ chối kèm lý do: `xa qua tam voi (can 0.454 m <= 0.344 m tinh tu J3)`
+và tay **đứng yên**.
 
-**5. Ve so 6 tu dong:**
+**5. Ve hinh + do sai so (3 quy dao):**
 ```bash
-ros2 run canhtay_arm draw_six --ros-args -p use_sim_time:=true
+ros2 run canhtay_arm ve_hinh --ros-args -p use_sim_time:=true -p hinh:=so_6   # so_6 | thang | tron
 ```
-Giai IK toan bo quy dao (HOME -> ha but ve so 6 -> nhac but -> HOME), gui 1 JointTrajectory,
-publish duong tham chieu `/so_6_tham_chieu` (mau cam) de so voi `/tool_trace` (mau xanh, tu fk_node).
-So 6 (`quy_dao_so_6.py`): tam (0, -0.46), rong 0.12, cao 0.12 tren mat ban z = 0 - voi DH v3 (J3 cao 0.2155,
-khop 2 khoa) vung voi toi tren mat ban trong gioi han khop chi con vanh r = 0.39..0.538 m nen hinh nho hon truoc.
+Node giải IK cả quỹ đạo (HOME → vẽ → HOME), gửi **một** `JointTrajectory`, publish đường tham
+chiếu `/quy_dao_tham_chieu` (màu cam) để so với `/tool_trace` (xanh, từ `fk_node`), rồi tự ghi
+`/joint_states` và in bảng sai số. Tham số: `hinh`, `dt` (0.08 s/bước), `z` (0.015), `n_chuyen`
+(40 bước đi/về), `do_sai_so`.
+
+### So lieu do duoc tren Gazebo
+
+`position_proportional_gain = 20`, `dt = 0.08`, `z = 0.015`, Gazebo Sim 8.15 + gz_ros2_control 1.2.20:
+
+| hình | hình học: max / RMS | bám trong cửa sổ vẽ (bù trễ): max / RMS | bám cả hành trình: max / RMS |
+|---|---|---|---|
+| `thang` (đoạn 0.18 m) | 16–17 mm / **5.4–5.6 mm** | 29–33 mm / 14–15 mm | 44–58 mm / 20–21 mm |
+| `tron` (r = 0.05 m) | 28–38 mm / **11–12 mm** | 35–38 mm / 17 mm | 42 mm / 18–20 mm |
+| `so_6` (0.10 × 0.10) | 25–34 mm / **8.6–9.7 mm** | 36–39 mm / 16 mm | 42–50 mm / 20 mm |
+
+- **Sai số hình học** = khoảng cách từ vết vẽ thực tế tới đường mẫu, **không phụ thuộc thời gian**
+  → đây là con số nói lên độ chính xác của hình vẽ.
+- **Sai số bám** = so FK(đo) với FK(lệnh) tại cùng thời điểm, sau khi quét tìm độ trễ tốt nhất
+  giữa lúc gửi quỹ đạo và lúc controller bắt đầu chạy (không bù trễ thì vài chục ms × vận tốc
+  khớp hiện ra như "sai số").
+- Cả hai đều là sai số của **bộ điều khiển + vật lý Gazebo**. Sai số của **thuật toán IK là ~1e-16 m**
+  (`test_fk_cua_ik_tra_ve_dung_diem`).
+- Phần dư ~11 mm là **dao động trạng thái tĩnh** của servo vận tốc trong `gz_ros2_control`
+  (đo được: tay dao động ±20 mm quanh điểm đích khi đứng yên). Đã quét `position_proportional_gain`
+  = 2 / 5 / 10 / 20 → đều ~11–12 mm; 100 và 200 **xấu hơn** (34 mm); chậm quỹ đạo lại (`dt = 0.16`)
+  cũng chỉ giảm 13.6 → 11.6 mm. Tức là không tinh chỉnh được bằng độ lợi.
 
 ## Cach chinh bang DH / gioi han khop
 
-1. Sua **duy nhat** `DH_ROWS` va/hoac `GIOI_HAN` trong `canhtay/dong_hoc_v2.py` (nguon su that).
-2. Chay lai `canhtay/venv/bin/python canhtay/kiem_tra_v2.py` -> phai in `TAT CA TEST DAT.`
-3. Copy sang goi ROS 2:
+1. Sửa **duy nhất** `DH_ROWS` và/hoặc `GIOI_HAN` trong `canhtay/dong_hoc_v2.py` (nguồn sự thật).
+   Các hằng số của thuật toán IK (`S_Z`, `S_J3`, `L1`, `L2`, `PHI0`) **tự suy ra** từ bảng này,
+   không phải sửa tay; `test_hang_so_suy_tu_bang_dh` bắt lỗi nếu chúng lệch khỏi FK thực tế.
+2. Chạy `canhtay/venv/bin/python canhtay/kiem_tra_v2.py` → phải in `TAT CA TEST DAT.`
+3. Đồng bộ **4 file** sang gói ROS 2 (chỉ khác đúng dòng `import`):
    ```bash
+   cd ~/learnspaces/robot
    cp canhtay/dong_hoc_v2.py ros2_ws/src/canhtay_arm/canhtay_arm/dong_hoc_v2.py
-   cp canhtay/quy_dao_so_6.py ros2_ws/src/canhtay_arm/canhtay_arm/quy_dao_so_6.py
-   sed -i 's/^from dong_hoc_v2 import/from canhtay_arm.dong_hoc_v2 import/' \
-       ros2_ws/src/canhtay_arm/canhtay_arm/quy_dao_so_6.py
+   for f in dong_hoc_nguoc.py quy_dao.py quy_dao_so_6.py; do
+     cp "canhtay/$f" "ros2_ws/src/canhtay_arm/canhtay_arm/$f"
+     sed -i -E 's/^from (dong_hoc_v2|dong_hoc_nguoc|quy_dao) import/from canhtay_arm.\1 import/' \
+         "ros2_ws/src/canhtay_arm/canhtay_arm/$f"
+   done
+   diff canhtay/dong_hoc_v2.py ros2_ws/src/canhtay_arm/canhtay_arm/dong_hoc_v2.py   # phai RONG
    ```
-4. Neu doi do dai/goc co dinh anh huong URDF, sua tuong ung trong `urdf/canhtay.urdf.xacro`
-   (macro `hang_dh` dung dung cong thuc `origin xyz=(a, -d*sin(alpha), d*cos(alpha)) rpy=(alpha,0,theta)`).
+4. Nếu đổi độ dài/góc cố định ảnh hưởng URDF, sửa tương ứng trong `urdf/canhtay.urdf.xacro`
+   (macro `hang_dh` dùng đúng công thức `origin xyz=(a, -d*sin(alpha), d*cos(alpha)) rpy=(alpha,0,theta)`).
 5. `colcon build --symlink-install --packages-select canhtay_arm && python3 -m pytest src/canhtay_arm/test -v`
-   (test `test_urdf_trung_bang_dh` se bat loi neu URDF va bang DH lech nhau).
+   (`test_urdf_trung_bang_dh` bắt lỗi nếu URDF và bảng DH lệch nhau).
 
 ## Gia dinh / ghi chu
 
 - Chieu duong cua tung khop mo phong co the nguoc voi chieu xung servo that; anh xa xung <-> goc
   (tu `thongso.md`) khong nam trong pham vi goi nay.
 - Gioi han J5 (+-90 do) va J6 (0-57 do) la gia dinh, sua trong `GIOI_HAN` (dong_hoc_v2.py) va URDF.
-- Gripper (banh rang, tay quay, thanh theo, thanh ngon, ma kep) chi de nhin/mo phong dong mo; `tool0` van la diem cach khop 5
-  dung 0.2 m nhu bang DH.
+- Gripper (banh rang, tay quay, thanh theo, thanh ngon, ma kep) chi de nhin/mo phong dong mo; `tool0` la TAM MA KEP,
+  cach khop 5 dung `d10 = 0.14175` m nhu bang DH (da bo cay but).
 - Kiem mimic trong Gazebo: `ros2 topic pub --once /gripper_controller/joint_trajectory trajectory_msgs/msg/JointTrajectory
   "{joint_names: [joint_6], points: [{positions: [0.8], time_from_start: {sec: 2}}]}"` -> `/joint_states`: joint_6 0.8,
   joint_6_guong -0.8, joint_ngon_1 -0.8, joint_thanh_1 0.8, joint_ngon_2 0.8, joint_thanh_2 -0.8.
