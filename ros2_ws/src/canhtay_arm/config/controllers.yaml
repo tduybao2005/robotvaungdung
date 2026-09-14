@@ -1,3 +1,11 @@
+# gz_ros2_control 1.2 dieu khien khop vi tri bang P-control ra VAN TOC:
+#   van toc = position_proportional_gain * (lenh - thuc)
+# Tham so nay nam tren node cua plugin (gz_ros_control), MAC DINH 0.1 -> bam cuc tre
+# (do duoc: sai so vi tri tool0 max 272.8 mm / RMS 210.6 mm tren doan thang 9.6 s).
+gz_ros_control:
+  ros__parameters:
+    position_proportional_gain: 20.0
+
 controller_manager:
   ros__parameters:
     update_rate: 100

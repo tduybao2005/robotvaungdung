@@ -2,15 +2,19 @@
 Quy dao Descartes de kiem chung dong hoc + noi suy khop. Thuan numpy (khong dung thu vien
 robot nao). Ba hinh: so 6 (quy_dao_so_6.py), doan thang, duong tron.
 
-Mat phang ve Z_VE = 0.008 m CHU KHONG PHAI 0: tool0 la TAM MA KEP, ma kep cao 14 mm nen
-mep duoi thap hon tool0 7 mm. Ve o z = 0 se lam ma kep dam 7 mm vao mat ban trong Gazebo
--> sinh luc va cham lam hong phep do sai so bam.
+Mat phang ve Z_VE = 0.015 m CHU KHONG PHAI 0: tool0 la TAM MA KEP, ma kep cao 14 mm nen
+mep duoi thap hon tool0 7 mm. Ve qua thap se lam ma kep DAM MAT BAN trong Gazebo: da do
+duoc o z = 0.008 (ho 1 mm) tay bam hoan hao toi luc ha xuong ve roi DUNG CUNG (q4 ghim
+80.4 do), sai so vot len 289 mm. z = 0.015 cho ma kep ho 8 mm -> khong con cham ban.
+
+Vung voi toi tren mat phang ngang rat mong nen len cao phai thu nho hinh: o z = 0.015 ca
+3 hinh (thang 0.18, tron r 0.05, so 6 0.10 x 0.10) deu giai duoc het, con du toi z = 0.017.
 """
 import numpy as np
 
 from dong_hoc_nguoc import giai_quy_dao
 
-Z_VE = 0.008          # do cao mat phang ve (m) - xem docstring
+Z_VE = 0.015          # do cao mat phang ve (m) - xem docstring
 
 
 def noi_suy(P, buoc=0.01):
@@ -40,22 +44,42 @@ def duong_thang(a=(-0.09, -0.36), b=(0.09, -0.36), z=Z_VE, n=40):
     return np.array([a + (b - a) * k / (n - 1) for k in range(n)])
 
 
-def duong_tron(tam=(0.0, -0.39), r=0.06, z=Z_VE, n=60):
-    """Duong tron tren mat phang ve (r = 0.330..0.450 m tinh tu truc khop 1)."""
+def duong_tron(tam=(0.0, -0.39), r=0.05, z=Z_VE, n=60):
+    """Duong tron tren mat phang ve (r = 0.340..0.440 m tinh tu truc khop 1)."""
     g = np.linspace(0.0, 2 * np.pi, n)
     return np.array([[tam[0] + r * np.sin(a), tam[1] + r * np.cos(a), z] for a in g])
 
 
-def tao_kich_ban(duong_ve, n_chuyen=40, q_home=None):
+def khoang_cach_toi_duong(P, duong):
     """
-    HOME -> (di chuyen) -> ve het duong -> (di chuyen) -> HOME.
+    Khoang cach tu moi diem P (M,3) toi DUONG GAP KHUC di qua duong (N,3) - tra ve (M,).
+    Dung do "sai so hinh hoc": net ve lech duong mau bao nhieu, KHONG phu thuoc thoi gian
+    (khac voi sai so bam, von bi anh huong boi tre khoi dong quy dao).
+    """
+    P = np.asarray(P, dtype=float)
+    A, B = np.asarray(duong, dtype=float)[:-1], np.asarray(duong, dtype=float)[1:]
+    AB = B - A                                             # (N-1, 3)
+    dai2 = np.einsum('ij,ij->i', AB, AB)
+    dai2 = np.where(dai2 > 0, dai2, 1.0)
+    AP = P[:, None, :] - A[None, :, :]                     # (M, N-1, 3)
+    t = np.clip(np.einsum('mij,ij->mi', AP, AB) / dai2, 0.0, 1.0)
+    gan = A[None, :, :] + t[:, :, None] * AB[None, :, :]
+    return np.linalg.norm(P[:, None, :] - gan, axis=2).min(axis=1)
+
+
+def tao_kich_ban(duong_ve, n_chuyen=40, q_dau=None, q_cuoi=None):
+    """
+    q_dau -> (di chuyen) -> ve het duong -> (di chuyen) -> q_cuoi.
+    q_dau MAC DINH la HOME, nhung node nen truyen TU THE DO DUOC de quy dao khong bat dau
+    bang mot buoc nhay khong the thuc hien (neu tay dang o cho khac).
     Tra ve: ds_q (M,5) goc J1..J5, dang_ve (M,) bool, duong_ve (N,3) diem tham chieu.
     """
     duong_ve = np.asarray(duong_ve, dtype=float)
-    q_home = np.zeros(5) if q_home is None else np.asarray(q_home, dtype=float)
-    q_ve = giai_quy_dao(duong_ve, q_bat_dau=q_home)
-    q_xuong = noi_suy_khop(q_home, q_ve[0], n_chuyen)
-    q_len = noi_suy_khop(q_ve[-1], q_home, n_chuyen)
+    q_dau = np.zeros(5) if q_dau is None else np.asarray(q_dau, dtype=float)
+    q_cuoi = np.zeros(5) if q_cuoi is None else np.asarray(q_cuoi, dtype=float)
+    q_ve = giai_quy_dao(duong_ve, q_bat_dau=q_dau)
+    q_xuong = noi_suy_khop(q_dau, q_ve[0], n_chuyen)
+    q_len = noi_suy_khop(q_ve[-1], q_cuoi, n_chuyen)
     ds_q = np.vstack([q_xuong, q_ve, q_len])
     dang_ve = np.array([False] * n_chuyen + [True] * len(q_ve) + [False] * n_chuyen)
     return ds_q, dang_ve, duong_ve

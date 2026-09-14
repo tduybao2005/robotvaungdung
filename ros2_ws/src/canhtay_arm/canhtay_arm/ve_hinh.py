@@ -7,6 +7,8 @@ Ve mot trong 3 hinh tren mat ban trong Gazebo va DO SAI SO BAM:
 Chay:  ros2 run canhtay_arm ve_hinh --ros-args -p use_sim_time:=true -p hinh:=so_6
        hinh = so_6 | thang | tron
 """
+import time
+
 import numpy as np
 import rclpy
 from rclpy.node import Node
@@ -70,50 +72,102 @@ class VeHinh(Node):
         dt = self.get_parameter('dt').value
         z = self.get_parameter('z').value
         duong = duong_theo_ten(ten, z)
-        ds_q, dang_ve, duong_ve = qd.tao_kich_ban(duong, n_chuyen=self.get_parameter('n_chuyen').value)
+        do = self.get_parameter('do_sai_so').value
+        # Phai co /joint_states TRUOC khi lay moc thoi gian VA truoc khi dung quy dao:
+        #  - voi use_sim_time, dong ho ROS con bang 0 cho toi khi nhan /clock dau tien
+        #  - quy dao phai bat dau tu TU THE DO DUOC, neu khong lan chay thu 2 se mo dau
+        #    bang mot buoc nhay khong the thuc hien (tay dang o cho khac HOME)
+        if not self.cho_san_sang():
+            self.get_logger().warn(
+                f'Chua san sang sau 15 s: {len(self.mau)} mau /joint_states, '
+                f'{self.pub_traj.get_subscription_count()} thue bao arm_controller. '
+                'Gazebo chua chay? Van gui quy dao nhung ket qua se khong dang tin.')
+            do = False
+        q_dau = self.mau[-1][1].copy() if self.mau else np.zeros(5)
+        ds_q, dang_ve, duong_ve = qd.tao_kich_ban(duong, n_chuyen=self.get_parameter('n_chuyen').value,
+                                                  q_dau=q_dau)
         moc = np.array([(i + 1) * dt for i in range(len(ds_q))])
         self.get_logger().info(f"hinh '{ten}': {len(duong_ve)} diem ve, {len(ds_q)} buoc, "
-                               f"tong {moc[-1]:.1f} s (IK giai tich, sai so thuat toan ~1e-16 m)")
-
-        rclpy.spin_once(self, timeout_sec=1.0)          # cho publisher ket noi controller
+                               f"tong {moc[-1]:.1f} s (IK giai tich, sai so thuat toan ~1e-16 m); "
+                               f"bat dau tu q = {np.degrees(q_dau).round(1)} do")
         self.pub_ref.publish(self.marker(duong_ve))
-        self.mau.clear()
-        t0 = self.gio()
+        t0 = self.mau[-1][0] if self.mau else 0.0
         self.pub_traj.publish(tao_trajectory(ds_q, list(moc)))
         self.get_logger().info('Da gui quy dao, dang chay va ghi /joint_states ...')
+        self.cho_xong(moc[-1] + 1.5, t0)
+        if do:
+            self.bao_cao(ds_q, moc, t0, ten, dang_ve, duong_ve)
 
-        if not self.get_parameter('do_sai_so').value:
-            self.cho(moc[-1] + 1.0, t0)
-            return
-        self.cho(moc[-1] + 1.5, t0)
-        self.bao_cao(ds_q, moc, t0, ten)
+    def cho_san_sang(self, gioi_han=15.0):
+        """
+        Doi DU HAI dieu kien truoc khi gui quy dao:
+          1. pub_traj da ket noi voi arm_controller - neu gui khi discovery chua xong thi
+             message BI MAT im lang, tay khong nhuc nhich va so do sai hoan toan;
+          2. da co /joint_states - vua de biet tu the xuat phat, vua vi voi use_sim_time
+             dong ho ROS con bang 0 cho toi khi nhan /clock dau tien.
+        """
+        han = time.time() + gioi_han
+        while rclpy.ok() and time.time() < han:
+            rclpy.spin_once(self, timeout_sec=0.1)
+            if self.mau and self.pub_traj.get_subscription_count() > 0:
+                return True
+        return False
 
-    def gio(self):
-        return self.get_clock().now().nanoseconds * 1e-9
-
-    def cho(self, giay, t0):
-        while rclpy.ok() and self.gio() - t0 < giay:
+    def cho_xong(self, keo_dai, t0):
+        """Cho het quy dao: moc theo thoi gian SIM cua /joint_states, chan tren theo gio he thong."""
+        han = time.time() + keo_dai + 15.0
+        while rclpy.ok() and time.time() < han:
             rclpy.spin_once(self, timeout_sec=0.05)
+            if self.mau and self.mau[-1][0] - t0 >= keo_dai:
+                return
 
-    def bao_cao(self, ds_q, moc, t0, ten):
-        """So FK(/joint_states thuc do) voi FK(lenh noi suy theo thoi gian)."""
+    def bao_cao(self, ds_q, moc, t0, ten, dang_ve, duong_ve):
+        """
+        Hai thuoc do khac nhau:
+          1. SAI SO HINH HOC - net ve thuc te lech duong mau bao nhieu (khong phu thuoc
+             thoi gian). Day la con so noi len do chinh xac cua hinh ve.
+          2. SAI SO BAM sau khi BU TRE - so FK(do) voi FK(lenh) tai cung thoi diem, sau khi
+             tim do tre tot nhat giua luc gui quy dao va luc controller bat dau chay no.
+             Khong bu tre thi tre vai chuc ms x van toc khop se hien ra nhu "sai so".
+        """
         mau = [(t - t0, q) for t, q in self.mau if 0.0 <= t - t0 <= moc[-1]]
         if len(mau) < 10:
             self.get_logger().warn(f'Chi ghi duoc {len(mau)} mau /joint_states - '
                                    'Gazebo chua chay? (can -p use_sim_time:=true)')
             return
-        sai, lech_khop = [], np.zeros(5)
-        for t, q_do in mau:
-            q_lenh = np.array([np.interp(t, moc, ds_q[:, j]) for j in range(5)])
-            sai.append(np.linalg.norm(fk(q_do)[:3, 3] - fk(q_lenh)[:3, 3]))
-            lech_khop = np.maximum(lech_khop, np.abs(q_do - q_lenh))
-        sai = np.array(sai)
+        tt = np.array([t for t, _ in mau])
+        Q = np.array([q for _, q in mau])
+        P = np.array([fk(q)[:3, 3] for q in Q])
+
+        # 1) sai so hinh hoc, chi xet cac mau nam trong CUA SO VE
+        t_ve = (moc[dang_ve][0], moc[dang_ve][-1])
+        trong = (tt >= t_ve[0]) & (tt <= t_ve[1])
+        hh = qd.khoang_cach_toi_duong(P[trong], duong_ve) if trong.sum() else np.array([np.nan])
+
+        # 2) sai so bam, quet do tre de tach phan "lech goc thoi gian" ra khoi sai so that
+        def sai_so(tre, loc=None):
+            t_ = tt if loc is None else tt[loc]
+            p_ = P if loc is None else P[loc]
+            ql = np.array([[np.interp(t + tre, moc, ds_q[:, j]) for j in range(5)] for t in t_])
+            pl = np.array([fk(q)[:3, 3] for q in ql])
+            return np.linalg.norm(p_ - pl, axis=1)
+        # quet do tre tren CUA SO VE (cung tap mau voi sai so hinh hoc -> so sanh duoc)
+        ds_tre = np.arange(-0.30, 0.301, 0.01)
+        diem = [np.sqrt((sai_so(x, trong) ** 2).mean()) for x in ds_tre]
+        tre = float(ds_tre[int(np.argmin(diem))])
+        bam_ve, bam_ve0, bam_tat = sai_so(tre, trong), sai_so(0.0, trong), sai_so(tre)
+        mm = lambda v: (v.max() * 1000, np.sqrt((v ** 2).mean()) * 1000)
+
         self.get_logger().info(
-            f"=== SAI SO BAM - hinh '{ten}' ({len(mau)} mau) ===\n"
-            f"  vi tri tool0: max = {sai.max() * 1000:7.3f} mm | RMS = "
-            f"{np.sqrt((sai ** 2).mean()) * 1000:7.3f} mm\n"
-            f"  lech goc khop lon nhat (do): {np.degrees(lech_khop).round(2)}\n"
-            f"  (sai so nay la cua BO DIEU KHIEN + vat ly Gazebo; sai so cua thuat toan IK ~1e-16 m)")
+            f"=== SAI SO - hinh '{ten}' ({len(mau)} mau, {int(trong.sum())} mau trong cua so ve) ===\n"
+            f"  1. HINH HOC, cua so ve (net ve lech duong mau, khong phu thuoc thoi gian):\n"
+            f"       max = {mm(hh)[0]:7.3f} mm | RMS = {mm(hh)[1]:7.3f} mm\n"
+            f"  2. BAM, cua so ve (bu tre {tre * 1000:+.0f} ms):\n"
+            f"       max = {mm(bam_ve)[0]:7.3f} mm | RMS = {mm(bam_ve)[1]:7.3f} mm"
+            f"   [khong bu tre: RMS = {mm(bam_ve0)[1]:.3f} mm]\n"
+            f"  3. BAM, ca hanh trinh (ke ca doan di chuyen nhanh HOME <-> hinh):\n"
+            f"       max = {mm(bam_tat)[0]:7.3f} mm | RMS = {mm(bam_tat)[1]:7.3f} mm\n"
+            f"  (day la sai so cua BO DIEU KHIEN + vat ly Gazebo; thuat toan IK sai ~1e-16 m)")
 
 
 def main():
