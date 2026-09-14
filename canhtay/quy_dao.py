@@ -5,7 +5,8 @@ robot nao). Ba hinh: so 6 (quy_dao_so_6.py), doan thang, duong tron.
 Mat phang ve Z_VE = 0.015 m CHU KHONG PHAI 0: tool0 la TAM MA KEP, ma kep cao 14 mm nen
 mep duoi thap hon tool0 7 mm. Ve qua thap se lam ma kep DAM MAT BAN trong Gazebo: da do
 duoc o z = 0.008 (ho 1 mm) tay bam hoan hao toi luc ha xuong ve roi DUNG CUNG (q4 ghim
-80.4 do), sai so vot len 289 mm. z = 0.015 cho ma kep ho 8 mm -> khong con cham ban.
+80.4 do). Do lai voi gain da on dinh (1.0): z = 0.008 -> 434 mm, z = 0.015 -> 0.013 mm,
+tuc day dung la va cham chu khong phai loi dieu khien. z = 0.015 cho ma kep ho 8 mm.
 
 Vung voi toi tren mat phang ngang rat mong nen len cao phai thu nho hinh: o z = 0.015 ca
 3 hinh (thang 0.18, tron r 0.05, so 6 0.10 x 0.10) deu giai duoc het, con du toi z = 0.017.

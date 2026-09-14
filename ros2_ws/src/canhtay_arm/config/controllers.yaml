@@ -1,10 +1,22 @@
 # gz_ros2_control 1.2 dieu khien khop vi tri bang P-control ra VAN TOC:
 #   van toc = position_proportional_gain * (lenh - thuc)
-# Tham so nay nam tren node cua plugin (gz_ros_control), MAC DINH 0.1 -> bam cuc tre
-# (do duoc: sai so vi tri tool0 max 272.8 mm / RMS 210.6 mm tren doan thang 9.6 s).
+# Tham so nam tren node cua plugin (gz_ros_control), KHONG phai controller_manager, va chi
+# doc MOT LAN luc khoi tao - "ros2 param set" luc dang chay KHONG co tac dung.
+#
+# Do that tren mo hinh nay (sai so hinh hoc duong tron / bien do rung khi DUNG YEN):
+#   gain  0.1 (mac dinh) -> 0.383 mm | khong rung
+#   gain  0.5            -> 0.020 mm | khong rung
+#   gain  1.0            -> 0.013 mm | khong rung      <== dang dung
+#   gain  2.0            -> 0.316 mm | gan nhu khong rung (J3 0.007 do)
+#   gain  3.0            -> 9.538 mm | RUNG: J1 9.4 do, J5 11.6 do
+#   gain 20.0            -> 11.0  mm | RUNG: J1 11.9 do, J5 10.5 do
+# Tu gain ~3 tro len vong P mat on dinh -> chu trinh gioi han bao hoa o gioi han van toc
+# 2 rad/s (J4/J5 bao hoa >80% thoi gian), tay lac qua lac lai NGAY CA KHI khong co lenh.
+# Bien do bao hoa nen tang gain them cung khong doi -> de tuong nham la "dac tinh vat ly".
+# Muon doi gain thi phai giu duoi 2; kiem lai bang cach chay ve_hinh va nhin tay luc dung yen.
 gz_ros_control:
   ros__parameters:
-    position_proportional_gain: 20.0
+    position_proportional_gain: 1.0
 
 controller_manager:
   ros__parameters:

@@ -67,7 +67,8 @@ phụ thuộc numpy** — không cần `roboticstoolbox`/`spatialmath`, chạy t
 
 **Mặt phẳng vẽ `Z_VE = 0.015 m`** (không phải 0): `tool0` là **tâm má kẹp**, mép dưới má kẹp
 thấp hơn 7 mm. Đo thật trong Gazebo ở `z = 0.008`: tay bám hoàn hảo tới đúng lúc hạ xuống vẽ
-rồi **đứng cứng** (q4 ghim 80.4°), sai số vọt 289 mm. Ở `z = 0.015` má kẹp hở 8 mm → hết kẹt.
+rồi **đứng cứng** (q4 ghim 80.4°). Đo lại sau khi đã sửa độ lợi cho hết rung: `z = 0.008` →
+434 mm còn `z = 0.015` → 0.013 mm, tức đây đúng là va chạm chứ không phải lỗi điều khiển.
 Vùng với tới trên mặt phẳng cao hơn thì hẹp lại nên hình được thu nhỏ: **tròn r = 0.05**,
 **số 6 0.10 × 0.10** (cả 3 hình giải được hết, còn dư tới `z = 0.017`).
 
@@ -181,25 +182,46 @@ chiếu `/quy_dao_tham_chieu` (màu cam) để so với `/tool_trace` (xanh, t�
 
 ### So lieu do duoc tren Gazebo
 
-`position_proportional_gain = 20`, `dt = 0.08`, `z = 0.015`, Gazebo Sim 8.15 + gz_ros2_control 1.2.20:
+`position_proportional_gain = 1.0`, `dt = 0.08`, `z = 0.015`, Gazebo Sim 8.15 + gz_ros2_control 1.2.20:
 
 | hình | hình học: max / RMS | bám trong cửa sổ vẽ (bù trễ): max / RMS | bám cả hành trình: max / RMS |
 |---|---|---|---|
-| `thang` (đoạn 0.18 m) | 16–17 mm / **5.4–5.6 mm** | 29–33 mm / 14–15 mm | 44–58 mm / 20–21 mm |
-| `tron` (r = 0.05 m) | 28–38 mm / **11–12 mm** | 35–38 mm / 17 mm | 42 mm / 18–20 mm |
-| `so_6` (0.10 × 0.10) | 25–34 mm / **8.6–9.7 mm** | 36–39 mm / 16 mm | 42–50 mm / 20 mm |
+| `thang` (đoạn 0.18 m) | 0.007 mm / **0.005 mm** | 0.099 mm / 0.009 mm | 0.169 mm / 0.010 mm |
+| `tron` (r = 0.05 m) | 0.024 mm / **0.013 mm** | 0.087 mm / 0.016 mm | 0.180 mm / 0.025 mm |
+| `so_6` (0.10 × 0.10) | 0.476 mm / **0.065 mm** | 0.477 mm / 0.051 mm | 0.477 mm / 0.036 mm |
 
 - **Sai số hình học** = khoảng cách từ vết vẽ thực tế tới đường mẫu, **không phụ thuộc thời gian**
   → đây là con số nói lên độ chính xác của hình vẽ.
 - **Sai số bám** = so FK(đo) với FK(lệnh) tại cùng thời điểm, sau khi quét tìm độ trễ tốt nhất
-  giữa lúc gửi quỹ đạo và lúc controller bắt đầu chạy (không bù trễ thì vài chục ms × vận tốc
-  khớp hiện ra như "sai số").
+  giữa lúc gửi quỹ đạo và lúc controller bắt đầu chạy (không bù trễ thì RMS ~2 mm, gần như
+  toàn bộ là do lệch gốc thời gian 20–40 ms chứ không phải tay bám sai).
 - Cả hai đều là sai số của **bộ điều khiển + vật lý Gazebo**. Sai số của **thuật toán IK là ~1e-16 m**
   (`test_fk_cua_ik_tra_ve_dung_diem`).
-- Phần dư ~11 mm là **dao động trạng thái tĩnh** của servo vận tốc trong `gz_ros2_control`
-  (đo được: tay dao động ±20 mm quanh điểm đích khi đứng yên). Đã quét `position_proportional_gain`
-  = 2 / 5 / 10 / 20 → đều ~11–12 mm; 100 và 200 **xấu hơn** (34 mm); chậm quỹ đạo lại (`dt = 0.16`)
-  cũng chỉ giảm 13.6 → 11.6 mm. Tức là không tinh chỉnh được bằng độ lợi.
+
+### Chon `position_proportional_gain` — quan trong
+
+`gz_ros2_control` **không** đặt thẳng vị trí khớp: nó chạy P-control ra **vận tốc**
+(`v = gain × (lệnh − thực)`). Tham số nằm trên node **`gz_ros_control`** (không phải
+`controller_manager`) và **chỉ đọc một lần lúc khởi tạo** — `ros2 param set` lúc đang chạy
+**không có tác dụng**, muốn đổi phải sửa `config/controllers.yaml` rồi khởi động lại.
+
+Đo thật trên mô hình này (sai số hình học đường tròn / biên độ rung khi **đứng yên, không gửi lệnh**):
+
+| gain | sai số hình học | rung J1 / J5 khi đứng yên |
+|---|---|---|
+| 0.1 (mặc định) | 0.383 mm | 0° |
+| 0.5 | 0.020 mm | 0° |
+| **1.0 (đang dùng)** | **0.013 mm** | **0°** |
+| 2.0 | 0.316 mm | ~0° (J3 0.007°) |
+| 3.0 | 9.538 mm | 9.4° / 11.6° |
+| 20.0 | 11 mm | 11.9° / 10.5° |
+
+Từ gain ≈ 3 trở lên vòng P **mất ổn định** → chu trình giới hạn bão hoà ở giới hạn vận tốc
+`velocity="2"` của URDF (J4/J5 bão hoà > 80 % thời gian), **cánh tay lắc qua lắc lại ngay cả khi
+không gửi lệnh nào**. Vì biên độ đã bão hoà nên tăng gain thêm không làm nó tệ hơn — rất dễ
+tưởng nhầm là "đặc tính vật lý của mô phỏng". Kiểm nhanh: tắt `arm_controller`
+(`ros2 control set_controller_state arm_controller inactive`) mà hết lắc thì đúng là lỗi vòng
+điều khiển, không phải vật lý. **Giữ gain dưới 2.**
 
 ## Cach chinh bang DH / gioi han khop
 
