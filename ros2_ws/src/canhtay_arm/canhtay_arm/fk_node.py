@@ -11,9 +11,8 @@ from sensor_msgs.msg import JointState
 from geometry_msgs.msg import PoseStamped, Point
 from visualization_msgs.msg import Marker
 from tf2_ros import Buffer, TransformListener, TransformException
-from spatialmath.base import r2q
 
-from canhtay_arm.dong_hoc_v2 import fk, TEN_KHOP
+from canhtay_arm.dong_hoc_v2 import fk, TEN_KHOP, quat_tu_ma_tran
 
 
 class FKNode(Node):
@@ -36,7 +35,7 @@ class FKNode(Node):
                 self.q[TEN_KHOP.index(ten)] = goc
         self.co_du_lieu = True
         T = fk(self.q)
-        p, quat = T[:3, 3], r2q(T[:3, :3])          # quat = [w, x, y, z]
+        p, quat = T[:3, 3], quat_tu_ma_tran(T[:3, :3])   # quat = [w, x, y, z]
 
         pose = PoseStamped()
         pose.header.stamp = msg.header.stamp
