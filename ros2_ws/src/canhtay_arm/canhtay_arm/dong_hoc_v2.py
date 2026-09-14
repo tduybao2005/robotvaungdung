@@ -19,10 +19,10 @@ Quy uoc MODIFIED DH (Craig):   i-1_T_i = Rx(alpha_{i-1}) . Tx(a_{i-1}) . Rz(thet
 Tai q = 0:  J1 (0,0,0.2)  J2 (0,0,0.2155)  J3 (0,-0.2,0.2155)  J4 (0,-0.4,0.2155)  J5 (0,-0.4,0.1905)
             tool0 = tam ma kep (0,-0.54175,0.1905), truc z dung cu = (0,-1,0)  -> tay nam ngang doc theo -Y.
 Khop 1-2 sat nhau (servo 2 nam ngang trong cup) -> d2 nho; servo 5 treo NGAY DUOI servo 4 -> a7 = +0.025.
+
+Dong hoc NGUOC: xem dong_hoc_nguoc.py (nghiem dong giai tich, thuan numpy).
 """
 import numpy as np
-from roboticstoolbox import ET, ETS, ERobot
-from spatialmath import SE3
 
 PI2 = np.pi / 2
 D2R = np.pi / 180
@@ -91,29 +91,6 @@ def joint_frames(q):
     return [tat_ca[i - 1] for i in HANG_VE_FRAME]
 
 
-def build_robot(khoa_khop_2=True):
-    """
-    Dung ERobot tu bang DH. Neu khoa_khop_2=True thi hang 4 khong co bien khop
-    (q chi con 4 phan tu: J1, J3, J4, J5) - giong robot that.
-    """
-    ets = []
-    j = 0
-    for alpha, a, d, theta, chi_so in DH_ROWS:
-        if alpha:
-            ets.append(ET.Rx(alpha))
-        if a:
-            ets.append(ET.tx(a))
-        if chi_so is not None and not (khoa_khop_2 and chi_so == 1):
-            ets.append(ET.Rz(jindex=j, qlim=np.array(GIOI_HAN[chi_so])))
-            j += 1
-        if theta:
-            ets.append(ET.Rz(theta))
-        if d:
-            ets.append(ET.tz(d))
-    ten = '6khop_v2_khoa_J2' if khoa_khop_2 else '6khop_v2'
-    return ERobot(ETS(ets), name=ten)
-
-
 def q_day_du(q_ik, khoa_khop_2=True):
     """Chuyen vector q cua robot IK (4 hoac 5 phan tu) thanh 5 goc J1..J5 (chen q2 = 0)."""
     q_ik = np.asarray(q_ik, dtype=float)
@@ -122,25 +99,24 @@ def q_day_du(q_ik, khoa_khop_2=True):
     return np.insert(q_ik, 1, 0.0)
 
 
-def giai_dong_hoc_nguoc(robot, duong_ve, q_bat_dau=None, mask=(1, 1, 1, 0, 0, 0)):
+def quat_tu_ma_tran(R):
     """
-    Voi MOI diem p (x,y,z) tren duong ve, giai ra q (kich thuoc robot.n).
-
-    mask mac dinh chi rang buoc VI TRI: khop 2 khoa nen chi con J1, J3, J4 quyet dinh
-    vi tri; J5 khong doi vi tri dau but (but nam tren truc J5). Khong du bac tu do de
-    ep huong but chuc thang xuong -> bo rang buoc huong.
-
-    joint_limits=True: ikine_LM chi nhan nghiem nam trong qlim da khai o build_robot.
-    q0 = nghiem diem truoc -> nghiem lien tuc, hoi tu nhanh.
-    tol=1e-10 (ham gia 0.5*e'e): tol mac dinh 1e-6 chi cho sai so vi tri ~1e-3 m.
+    Ma tran quay 3x3 -> quaternion (w, x, y, z). Tu viet de goi nay chi phu thuoc numpy
+    (thay spatialmath.base.r2q). Thuat toan Shepperd: chon nhanh co mau so lon nhat
+    de tranh chia cho so gan 0.
     """
-    q = np.zeros(robot.n) if q_bat_dau is None else np.array(q_bat_dau, dtype=float)
-    ds_q = []
-    for i, p in enumerate(duong_ve):
-        pose = SE3(float(p[0]), float(p[1]), float(p[2]))
-        sol = robot.ikine_LM(pose, q0=q, mask=list(mask), joint_limits=True, slimit=30, tol=1e-10)
-        if not sol.success:
-            raise RuntimeError(f'Khong giai duoc dong hoc nguoc tai diem {i}: {p} ({sol.reason})')
-        q = sol.q
-        ds_q.append(q.copy())
-    return np.array(ds_q)
+    R = np.asarray(R, dtype=float)
+    vet = R[0, 0] + R[1, 1] + R[2, 2]
+    if vet > 0.0:
+        s = np.sqrt(vet + 1.0) * 2.0
+        q = (0.25 * s, (R[2, 1] - R[1, 2]) / s, (R[0, 2] - R[2, 0]) / s, (R[1, 0] - R[0, 1]) / s)
+    elif R[0, 0] > R[1, 1] and R[0, 0] > R[2, 2]:
+        s = np.sqrt(1.0 + R[0, 0] - R[1, 1] - R[2, 2]) * 2.0
+        q = ((R[2, 1] - R[1, 2]) / s, 0.25 * s, (R[0, 1] + R[1, 0]) / s, (R[0, 2] + R[2, 0]) / s)
+    elif R[1, 1] > R[2, 2]:
+        s = np.sqrt(1.0 + R[1, 1] - R[0, 0] - R[2, 2]) * 2.0
+        q = ((R[0, 2] - R[2, 0]) / s, (R[0, 1] + R[1, 0]) / s, 0.25 * s, (R[1, 2] + R[2, 1]) / s)
+    else:
+        s = np.sqrt(1.0 + R[2, 2] - R[0, 0] - R[1, 1]) * 2.0
+        q = ((R[1, 0] - R[0, 1]) / s, (R[0, 2] + R[2, 0]) / s, (R[1, 2] + R[2, 1]) / s, 0.25 * s)
+    return np.array(q)

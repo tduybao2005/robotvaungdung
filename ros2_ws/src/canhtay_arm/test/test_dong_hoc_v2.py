@@ -5,8 +5,9 @@ import xml.etree.ElementTree as ET_xml
 import numpy as np
 from ament_index_python.packages import get_package_share_directory
 
-from canhtay_arm.dong_hoc_v2 import fk, joint_frames, build_robot, q_day_du, GIOI_HAN, giai_dong_hoc_nguoc
-from canhtay_arm.quy_dao_so_6 import tao_kich_ban
+from canhtay_arm.dong_hoc_v2 import fk, joint_frames, GIOI_HAN, quat_tu_ma_tran
+from canhtay_arm import quy_dao as qd
+from canhtay_arm.quy_dao_so_6 import diem_so_6
 
 
 def test_fk_tai_home():
@@ -18,23 +19,40 @@ def test_fk_tai_home():
     assert np.allclose(fk(np.zeros(5))[:3, 2], [0, -1, 0])
 
 
-def test_numpy_fk_khop_rtb():
-    robot = build_robot(khoa_khop_2=True)
-    rng = np.random.default_rng(0)
-    for _ in range(50):
-        q = rng.uniform(-np.pi, np.pi, 4)
-        assert np.allclose(robot.fkine(q).A, fk(q_day_du(q)), atol=1e-9)
+def test_quat_tu_ma_tran():
+    """Quaternion tu viet (thay spatialmath.r2q): dung chuan hoa va dung ma tran quay."""
+    rng = np.random.default_rng(3)
+    for _ in range(200):
+        R = fk(rng.uniform(-np.pi, np.pi, 5))[:3, :3]
+        w, x, y, z = quat_tu_ma_tran(R)
+        assert abs(w * w + x * x + y * y + z * z - 1.0) < 1e-12
+        R2 = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                       [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                       [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
+        assert np.allclose(R2, R, atol=1e-12)
 
 
-def test_kich_ban_so_6_trong_gioi_han():
-    robot = build_robot(khoa_khop_2=True)
-    ds_q, ha_but, duong_ve = tao_kich_ban(robot, n_chuyen=5)
-    assert np.allclose(ds_q[:, 1], 0)
-    vet = np.array([fk(q)[:3, 3] for q, h in zip(ds_q, ha_but) if h])
-    assert np.abs(vet - duong_ve).max() < 1e-4
-    for j in (0, 2, 3, 4):
-        lo, hi = GIOI_HAN[j]
-        assert ds_q[ha_but, j].min() >= lo - 1e-6 and ds_q[ha_but, j].max() <= hi + 1e-6
+def test_noi_suy_khop_la_quintic_dung_dau_cuoi():
+    q0, q1 = np.zeros(5), np.array([0.3, 0.0, 0.5, -0.4, 0.2])
+    Q = qd.noi_suy_khop(q0, q1, 40)
+    assert Q.shape == (40, 5)
+    assert np.allclose(Q[0], q0) and np.allclose(Q[-1], q1)
+    # van toc hai dau bang 0 (dac trung quintic)
+    assert np.abs(Q[1] - Q[0]).max() < np.abs(Q[20] - Q[19]).max()
+    assert np.abs(Q[-1] - Q[-2]).max() < np.abs(Q[20] - Q[19]).max()
+
+
+def test_ba_quy_dao_giai_duoc_va_trong_gioi_han():
+    for ten, duong in (('so_6', qd.noi_suy(diem_so_6())),
+                       ('thang', qd.duong_thang()),
+                       ('tron', qd.duong_tron())):
+        ds_q, ha_but, duong_ve = qd.tao_kich_ban(duong, n_chuyen=5)
+        assert np.allclose(ds_q[:, 1], 0), ten
+        vet = np.array([fk(q)[:3, 3] for q, h in zip(ds_q, ha_but) if h])
+        assert np.abs(vet - duong_ve).max() < 1e-9, ten
+        for j in range(5):
+            lo, hi = GIOI_HAN[j]
+            assert ds_q[:, j].min() >= lo - 1e-6 and ds_q[:, j].max() <= hi + 1e-6, (ten, j)
 
 
 CHUOI_DH = ('joint_1', 'fix_2', 'fix_3', 'joint_2', 'joint_3', 'joint_4', 'fix_7', 'fix_8', 'joint_5', 'fix_10')
