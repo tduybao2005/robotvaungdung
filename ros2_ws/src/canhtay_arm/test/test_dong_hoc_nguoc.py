@@ -1,0 +1,82 @@
+"""Test thuat toan dong hoc nguoc giai tich."""
+import numpy as np
+import pytest
+
+from canhtay_arm.dong_hoc_v2 import DH_ROWS, GIOI_HAN, fk, joint_frames
+from canhtay_arm import dong_hoc_nguoc as dhn
+
+
+def test_hang_so_suy_tu_bang_dh():
+    """Hang so rut gon phai bang dung gia tri do TRUC TIEP tu FK - neu bang DH doi thi test nay bat duoc."""
+    p0 = fk(np.zeros(5))[:3, 3]                 # tool0 tai home
+    fr = joint_frames(np.zeros(5))              # J1, J2, J3, J4, J5, tool0
+    j3, j4 = fr[2][:3, 3], fr[3][:3, 3]
+    # tai home mat phang la x = 0, huong tien u = -Y, do cao goc = S_Z
+    assert abs(dhn.S_Z - fr[1][2, 3]) < 1e-12           # vai J2
+    assert abs(dhn.S_J3 - (-j3[1])) < 1e-12             # J3 cach truc 0.2 doc -Y
+    assert abs(dhn.L1 - np.linalg.norm(j4 - j3)) < 1e-12
+    assert abs(dhn.L2 - np.linalg.norm(p0 - j4)) < 1e-12
+    assert abs(dhn.PHI0 - np.arctan2(p0[2] - j4[2], -(p0[1] - j4[1]))) < 1e-12
+    # khong duoc chep tay so: hang so phai doi theo DH_ROWS
+    assert abs(dhn.L2 - np.hypot(DH_ROWS[9][2], DH_ROWS[7][1])) < 1e-15
+
+
+def test_fk_cua_ik_tra_ve_dung_diem():
+    """Vong lap FK(IK(p)) == p tren 2000 diem sinh tu FK."""
+    rng = np.random.default_rng(1)
+    sai_max, so_nghiem = 0.0, 0
+    for _ in range(2000):
+        q = np.array([rng.uniform(*GIOI_HAN[0]), 0.0, rng.uniform(*GIOI_HAN[2]),
+                      rng.uniform(*GIOI_HAN[3]), 0.0])
+        p = fk(q)[:3, 3]
+        ds = dhn.ik_tat_ca(p)
+        assert ds, f'diem sinh tu FK phai co it nhat 1 nghiem: {p}'
+        so_nghiem += len(ds)
+        for s in ds:
+            sai_max = max(sai_max, np.abs(fk(s)[:3, 3] - p).max())
+    assert sai_max < 1e-9, sai_max
+    assert so_nghiem >= 2000
+
+
+def test_moi_nghiem_nam_trong_gioi_han():
+    rng = np.random.default_rng(2)
+    for _ in range(500):
+        p = np.array([rng.uniform(-0.2, 0.2), rng.uniform(-0.5, -0.25), rng.uniform(0.0, 0.15)])
+        for q in dhn.ik_tat_ca(p):
+            assert q[1] == 0.0
+            for j in range(5):
+                lo, hi = GIOI_HAN[j]
+                assert lo - 1e-9 <= q[j] <= hi + 1e-9, (j, q[j], lo, hi)
+
+
+def test_q5_khong_doi_vi_tri():
+    p = np.array([0.0, -0.39, 0.008])
+    a = dhn.ik(p, q5=0.0)
+    b = dhn.ik(p, q5=1.2)
+    assert abs(b[4] - 1.2) < 1e-12
+    assert np.allclose(fk(a)[:3, 3], fk(b)[:3, 3], atol=1e-12)
+
+
+def test_diem_ngoai_vung_tra_ve_rong():
+    for p in ([0.0, -0.60, 0.0], [0.0, -0.10, 0.0], [0.0, -0.39, 0.30]):
+        assert dhn.ik_tat_ca(np.array(p)) == []
+        assert not dhn.voi_toi(np.array(p))
+        with pytest.raises(RuntimeError):
+            dhn.ik(np.array(p))
+    assert 'xa qua tam voi' in dhn.ly_do_khong_voi(np.array([0.0, -0.60, 0.0]))
+
+
+def test_chon_nhanh_lien_tuc_tren_quy_dao():
+    """Quy dao phai lien tuc: khong duoc nhay nhanh khuyu giua chung."""
+    duong = np.array([[0.06 * np.sin(a), -0.39 + 0.06 * np.cos(a), 0.008]
+                      for a in np.linspace(0, 2 * np.pi, 60)])
+    Q = dhn.giai_quy_dao(duong)
+    assert Q.shape == (60, 5)
+    assert np.abs(np.diff(Q, axis=0)).max() < np.radians(10)
+    assert max(np.abs(fk(q)[:3, 3] - p).max() for q, p in zip(Q, duong)) < 1e-9
+
+
+def test_giai_quy_dao_bao_loi_kem_chi_so_diem():
+    duong = np.array([[0.0, -0.39, 0.008], [0.0, -0.60, 0.008]])
+    with pytest.raises(RuntimeError, match=r'diem 1'):
+        dhn.giai_quy_dao(duong)
