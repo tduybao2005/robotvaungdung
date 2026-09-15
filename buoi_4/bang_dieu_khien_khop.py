@@ -12,6 +12,9 @@ Chay:  python3 buoi_4/bang_dieu_khien_khop.py
 """
 import math
 import re
+import time
+
+import serial
 
 D2R = math.pi / 180.0
 R2D = 180.0 / math.pi
@@ -125,3 +128,22 @@ def xay_dung_lenh(goc_do_theo_khop, thoi_gian_ms=1000, tre_ms=500):
         phan.append(f'#{kenh}P{pulse}')
     phan.append(f"#{KHOP_KHOA['kenh']}P{KHOP_KHOA['pulse']}")
     return ''.join(phan) + f'T{thoi_gian_ms}D{tre_ms}'
+
+
+PORT_NAME = '/dev/ttyACM0'  # Doi thanh '/dev/ttyTHS1' neu chay truc tiep tren Jetson Xavier
+BAUD_RATE = 115200
+
+
+def mo_cong_serial(port=PORT_NAME, baud=BAUD_RATE):
+    """Mo cong UART toi board RTRobot. Nem loi neu khong mo duoc (vd chua cam day)."""
+    ser = serial.Serial(port=port, baudrate=baud, timeout=1)
+    time.sleep(2)  # RTRobot can vai giay sau khi mo cong truoc khi nhan lenh dau tien
+    return ser
+
+
+def gui_lenh(ser, cmd):
+    """Gui 1 lenh RTRobot (co the dai hon buffer UART) - tach goi va cho du thoi gian moi goi."""
+    for goi in split_command(cmd):
+        ser.write((goi + '\r\n').encode('ascii'))
+        ser.flush()
+        time.sleep(wait_time(goi))

@@ -1,5 +1,6 @@
 import pytest
 
+import bang_dieu_khien_khop as bdk
 from bang_dieu_khien_khop import (
     KHOP_INFO, do_sang_pulse, kep_do, hoi_quy_tuyen_tinh, PULSE_MIN, PULSE_MAX,
     split_command, wait_time, xay_dung_lenh,
@@ -87,3 +88,25 @@ def test_wait_time_doc_tu_lenh():
 
 def test_wait_time_mac_dinh_khi_khong_co_hau_to():
     assert wait_time('#26P1545') == pytest.approx(1.05)
+
+
+class ConSerialGia:
+    """Doi tuong gia lap serial.Serial - chi ghi lai cac goi da gui, khong dung phan cung that."""
+
+    def __init__(self):
+        self.da_gui = []
+
+    def write(self, du_lieu):
+        self.da_gui.append(du_lieu)
+
+    def flush(self):
+        pass
+
+
+def test_gui_lenh_gui_dung_cac_goi_da_tach(monkeypatch):
+    monkeypatch.setattr(bdk.time, 'sleep', lambda s: None)
+    ser = ConSerialGia()
+    lenh = xay_dung_lenh({1: 0, 3: 0, 4: 0})
+    bdk.gui_lenh(ser, lenh)
+    goi_da_gui = [g.decode('ascii') for g in ser.da_gui]
+    assert goi_da_gui == [g + '\r\n' for g in split_command(lenh)]
