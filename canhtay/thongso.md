@@ -1,12 +1,12 @@
 thông số robot hiện tại: 
-- điểm base nằm ở vị trí (0,0,0)
-- điểm base khớp 1:
-- điểm base khớp 2: 
-- điểm base khớp 3: 
-- điểm base khớp 4: 
-- điểm base khớp 5:
-- điểm base khớp 6:
-- điểm đầu gripper:
+- điểm base nằm ở vị trí (0,0,0)   [đơn vị mét, đo tại tư thế home q = 0]
+- điểm base khớp 1: (0, 0, 0.1905)
+- điểm base khớp 2: (0.021, 0, 0.206)
+- điểm base khớp 3: (0.021, -0.104, 0.206)
+- điểm base khớp 4: (0.021, -0.202, 0.206)
+- điểm base khớp 5: (0.021, -0.202, 0.182)
+- điểm base khớp 6: (0.021, -0.202, 0.182)   [trùng khớp 5: khớp 6 là trục đóng/mở kìm, không nằm trên chuỗi tới tool0]
+- điểm đầu gripper (tool0 = tâm má kẹp): (0.021, -0.370, 0.182)
 
 RTROBOT chạy xung trong khoảng (min: 500, max: 2500)
 thông số đo được bằng phần mềm RTROBOT: 
@@ -14,14 +14,15 @@ thông số đo được bằng phần mềm RTROBOT:
 - góc base (0 độ) khớp 2: 1450 (dùng chân S27 trên RTROBOT); góc 90 độ của khớp 2: 500
 - góc base (0 độ) khớp 3: 1060 (dùng chân S28 trên RTROBOT)
 - góc base (0 độ) khớp 4: 1445 (dùng chân S30 trên RTROBOT)
-*Lưu ý: không dùng khớp 5 và khớp 6 (cố định)
+*Lưu ý: khớp 5 và khớp 6 cố định, không dùng. Khớp 2 ĐÃ LẮP LẠI nên dùng được (xem dưới).
 - góc 90 độ của khớp 1: 525 
-- khớp 2: không lên xoay qua chiều dương nên không dùng khớp này, mà nếu xoay qua chiều âm thì nó sẽ bị đụng xuống dưới 
+- khớp 2: TRƯỚC ĐÂY không xoay lên được (0 độ nằm ngay đáy thang xung 500, xoay chiều âm thì đụng xuống dưới).
+  Sau khi lắp lại: base 1450, chỉnh về xung 500 thì xoay được 90 độ. Giờ khớp này DÙNG ĐƯỢC.
 - khớp 3: KHÔNG còn quay được tới 90 độ nữa. Từ 1060 (0 độ) quay tới 500 chỉ được khoảng 45 độ.
 
 còn số liệu còn lại không thể quay qua được góc 90 độ nó bị giới hạn bởi xung và động cơ như sau:
 - khớp 1: -80 độ (2500), 90 độ(525)
-- khớp 2: cố định 
+- khớp 2: 0 độ (1450), 90 độ (500)
 - khớp 3: -38 độ (2500), 45 độ (500)
 - khớp 4: -87 độ (2500), 82 độ (500)
 - khớp 5 (cố định ở xung 500), còn khớp 6 cố định (không dùng) tại vì không thay đổi gripper làm gì, khớp 5 thì chung hướng của 3 trục tọa độ với đầu gripper, còn khớp 6 thì dùng để đóng mở gripper nên không dùng (nhưng vẫn sẽ mô phỏng đầy đủ 6 khớp kèm với đường thẳng đúng với chiều dài từ khớp 6 tới đầu gripper) 

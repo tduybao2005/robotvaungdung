@@ -12,7 +12,7 @@ robot nao. Ba quy dao kiem chung tren mat ban: so 6, doan thang, duong tron - co
 | 1 | 0 | 0 | 0.1905 | q1 | KHOP 1 (base) - do thuc te: mat ban -> truc motor 1 |
 | 2 | 0 | 0 | 0.0155 | 0 | co dinh - horn 1 + tam ngang + nua than servo 2 nam ngang |
 | 3 | 0 | **+0.021** | 0 | +90 do | co dinh - Rz(90) + **LECH NGANG 21 mm** (do thuc te) |
-| 4 | +90 do | 0 | 0 | q2 | KHOP 2 (vai) - **KHOA CUNG = 0** nhu robot that |
+| 4 | +90 do | 0 | 0 | q2 | KHOP 2 (vai) - **da MO KHOA 0..90 do** (lap lai 9/2026); IK van dat q2 = 0 |
 | 5 | 0 | -0.104 | 0 | q3 | KHOP 3 (khuyu) - tam dau motor 2 -> motor 3 |
 | 6 | 0 | -0.098 | 0 | q4 | KHOP 4 (co tay pitch) - tam dau motor 3 -> motor 4 |
 | 7 | 0 | 0 | 0 | -90 do | co dinh |
@@ -301,7 +301,7 @@ tưởng nhầm là "đặc tính vật lý của mô phỏng". Kiểm nhanh: t�
 
 - Chieu duong cua tung khop mo phong co the nguoc voi chieu xung servo that; anh xa xung <-> goc
   (tu `thongso.md`) khong nam trong pham vi goi nay.
-- **J5 KHOA CUNG = 0** giong J2: `thongso.md` ghi khop 5 co dinh o **xung 500**, ma voi khop co dinh
+- **J5 KHOA CUNG = 0**: `thongso.md` ghi khop 5 co dinh o **xung 500**, ma voi khop co dinh
   thi xung 500 chinh la goc 0 (doi chieu dong "goc base (0 do) khop 2: 500"). Khoa J5 **khong lam mat**
   diem nao trong vung lam viec vi q5 la roll quanh chinh truc dung cu -> vi tri tool0 doc lap voi q5.
   Gioi han J6 (0-57 do) van la gia dinh. Sua trong `GIOI_HAN` (dong_hoc_v2.py) va URDF.

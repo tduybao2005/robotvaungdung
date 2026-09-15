@@ -106,7 +106,7 @@
 
   <!-- hang 4: KHOP 2 (khoa cung). link_4 = horn 2 + bac dan trang (ngoai canh) + H-bracket toi khop 3 + servo 3 -->
   <xacro:hang_dh name="joint_2" type="revolute" parent="link_3" child="link_4"
-                 alpha="${PI2}" a="0" d="0" theta="0" lower="0" upper="0.001"/>
+                 alpha="${PI2}" a="0" d="0" theta="0" lower="0" upper="${90*D2R}"/>
   <link name="link_4">
     <xacro:qt_nho/>
   </link>
@@ -164,7 +164,7 @@
 
   <!-- hang 9: KHOP 5 (roll). link_9 = horn 5 (mat truc servo 5 tai z = 0.0625 doc dung cu); de kim bat thang vao horn 5 -->
   <xacro:hang_dh name="joint_5" type="revolute" parent="link_8" child="link_9"
-                 alpha="${PI2}" a="0" d="0" theta="0" lower="0" upper="0.001"/>
+                 alpha="${PI2}" a="0" d="0" theta="0" lower="0" upper="${90*D2R}"/>
   <link name="link_9">
     <xacro:qt_nho/>
   </link>

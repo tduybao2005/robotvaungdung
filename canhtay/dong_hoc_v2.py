@@ -53,13 +53,18 @@ DH_ROWS = [
 # Hang (1-based) co khop / gripper -> ve khung toa do tai do
 HANG_VE_FRAME = (1, 4, 5, 6, 9, 10)
 
-# Gioi han khop (rad) theo thongso.md. Khop 2 VA khop 5 deu KHOA CUNG tren robot that.
+# Gioi han khop (rad) theo thongso.md.
+# KHOP 2: da LAP LAI (9/2026) nen quay duoc that su: goc 0 = xung 1450, 90 do = xung 500.
+#   Truoc day no bi ket o day thang do (0 do = xung 500) nen phai khoa = 0.
+#   LUU Y: IK giai tich hien VAN dat q2 = 0 (xem dong_hoc_nguoc.py) - mo khoa o day chi cho
+#   phep dieu khien tay / mo phong, chua khai thac bac tu do nay trong IK.
+# KHOP 5 van KHOA CUNG.
 # Khop 5 co dinh o xung 500 -> giong khop 2 ("goc base (0 do) khop 2: 500"), tuc q5 = 0,
 # dung tu the home ma CAD/URDF dang dung. q5 la roll quanh truc dung cu nen khoa no
 # KHONG lam mat vi tri nao trong vung lam viec (vi tri tool0 doc lap voi q5).
 GIOI_HAN = {
     0: (-80 * D2R,  90 * D2R),
-    1: (0.0,        0.0),
+    1: (0.0,        90 * D2R),
     2: (-38 * D2R,  45 * D2R),
     3: (-87 * D2R,  82 * D2R),
     4: (0.0,        0.0),

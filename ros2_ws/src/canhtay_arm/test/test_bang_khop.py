@@ -18,8 +18,10 @@ def test_gioi_han_khop_1_doi_ra_do():
     assert hi == pytest.approx(90.0)
 
 
-def test_khop_2_bi_khoa_dai_bang_khong():
-    assert gioi_han_do(1) == pytest.approx((0.0, 0.0))
+def test_khop_2_da_mo_khoa_con_khop_5_van_khoa():
+    """Khop 2 lap lai duoc (9/2026) nen quay 0..90 do; khop 5 van co dinh o xung 500 = 0 do."""
+    assert gioi_han_do(1) == pytest.approx((0.0, 90.0))
+    assert gioi_han_do(4) == pytest.approx((0.0, 0.0))
 
 
 def test_gioi_han_lay_tu_GIOI_HAN_khong_chep_tay():
@@ -107,7 +109,8 @@ def test_dung_duoc_bang_5_slider():
     try:
         gd = GiaoDien(node, root)
         assert len(gd.thanh) == 5, 'phai co dung 5 slider joint_1..joint_5'
-        assert str(gd.thanh[1]['state']) == 'disabled', 'joint_2 bi khoa -> slider phai disabled'
+        assert str(gd.thanh[1]['state']) == 'normal', 'joint_2 da mo khoa -> slider dung duoc'
+        assert str(gd.thanh[4]['state']) == 'disabled', 'joint_5 van khoa -> slider phai disabled'
 
         # keo slider joint_1 sang 30 do -> q_lenh doi ra radian
         gd.bien[0].set(30.0)
@@ -199,8 +202,8 @@ def test_nut_mui_ten_tang_giam_1_do():
         gd.buoc(2, -1)
         assert gd.bien[2].get() == pytest.approx(-38.0)
 
-        # khop 2 va khop 5 khoa cung -> nut bi disable va gia tri khong doi
-        for j in (1, 4):
+        # chi con khop 5 khoa cung -> nut bi disable va gia tri khong doi
+        for j in (4,):
             gd.buoc(j, +1)
             assert gd.bien[j].get() == pytest.approx(0.0), j
             assert all(str(n['state']) == 'disabled' for n in gd.nut[j]), j
