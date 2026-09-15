@@ -22,7 +22,27 @@ Ghi chú môi trường snap:
 Kích thước (mm) trong `cad/khung_robot/thong_so.py`, trùng `ros2_ws/src/canhtay_arm/urdf/canhtay_khung.xacro` ×1000.
 Hệ trục từng chi tiết trùng macro xacro; cây lắp ráp mô phỏng chuỗi DH (container `khop_i_goc` = offset cố định, `link_i` = quay Rz(q_i)).
 
-## Khung v4 (theo robot thật)
+## Khung v5 (theo SỐ ĐO THỰC TẾ, 9/2026)
+
+Đo trên robot thật, thay toàn bộ số ước lượng của v4:
+
+| Số đo | Hằng | Giá trị |
+|---|---|---|
+| Mặt bàn → tâm vòng trắng motor 2 = 20.6 cm | `Z_KHOP_1` | **190.5** (cột nhôm `Z_MICA` = **140**) |
+| Tâm đầu motor 1 lệch ngang khỏi đường dọc cánh tay = 2.1 cm | `A3` | **21.0** (hàng 3 bảng DH) |
+| Tâm đầu motor 2 → motor 3 = 10.4 cm | `DAI_DOT_23` | **104.0** |
+| Tâm đầu motor 3 → motor 4 = 9.8 cm | `DAI_DOT_34` | **98.0** |
+| Tâm vòng bi motor 4 → mặt chứa gripper = 2.4 cm | `A7` | **24.0** (không còn suy ra `(TAM_RONG+SV_RONG)/2`) |
+| Điểm đó → đầu gripper = 16.8 cm | `D10` | **168.0** (dồn vào `KIM_TAI` = 53.25, **không** vào `KIM_LUI`) |
+
+Thay đổi lắp ráp: **motor 1 xoay dọc** (thân 40 mm dọc Y, đầu vẫn hướng lên); **motor 3 và 4
+lắp ngược** (horn ↔ vòng bi đổi bên — `_h_bracket(..., lat_cha, lat_con)`); **2 chữ U bằng cả
+độ sâu** (`U_NAP_X = U_LUNG_X = ±24.75`, côi đệm 8.25).
+
+⚠️ Đánh đổi đã biết: nắp U cúp giờ chồng cánh U rộng của link con 2 mm mỗi bên; và thân servo 5
+cao hơn mép dưới cánh U rộng 1 mm (vì `A7 = 24` thay vì 25). Cần kiểm lại trên robot thật.
+
+## Khung v4 (bản cũ, giữ để tham chiếu)
 - **DH v4**: `D2 = 15.5` (horn 1 + tấm ngang + nửa thân servo 2 nằm ngang), `A7 = +25` (**khớp 5 THẤP hơn khớp 4 25 mm**
   — `(TAM_RONG + SV_RONG)/2`, đỉnh thân servo 5 ngang mép dưới cánh U rộng), `D10 = 141.75` (`Z_HORN_5 + HORN_H + KIM_TAI + KIM_LUI`,
   **tool0 = tâm má kẹp**, đã bỏ bút); home: link_4 (0, 0, 215.5), link_6 (0, −400, 215.5), link_8/9 (0, −400, **190.5**),

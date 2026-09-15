@@ -9,23 +9,23 @@ robot nao. Ba quy dao kiem chung tren mat ban: so 6, doan thang, duong tron - co
 
 | i | alpha(i-1) | a(i-1) |  d_i | theta_i | Y nghia |
 |---|---|---|---|---|---|
-| 1 | 0 | 0 | 0.2 | q1 | KHOP 1 (base) |
+| 1 | 0 | 0 | 0.1905 | q1 | KHOP 1 (base) - do thuc te: mat ban -> truc motor 1 |
 | 2 | 0 | 0 | 0.0155 | 0 | co dinh - horn 1 + tam ngang + nua than servo 2 nam ngang |
-| 3 | 0 | 0 | 0 | +90 do | co dinh - xoay Rz(90) |
+| 3 | 0 | **+0.021** | 0 | +90 do | co dinh - Rz(90) + **LECH NGANG 21 mm** (do thuc te) |
 | 4 | +90 do | 0 | 0 | q2 | KHOP 2 (vai) - **KHOA CUNG = 0** nhu robot that |
-| 5 | 0 | -0.2 | 0 | q3 | KHOP 3 (khuyu) |
-| 6 | 0 | -0.2 | 0 | q4 | KHOP 4 (co tay pitch) |
+| 5 | 0 | -0.104 | 0 | q3 | KHOP 3 (khuyu) - tam dau motor 2 -> motor 3 |
+| 6 | 0 | -0.098 | 0 | q4 | KHOP 4 (co tay pitch) - tam dau motor 3 -> motor 4 |
 | 7 | 0 | 0 | 0 | -90 do | co dinh |
-| 8 | 0 | +0.025 | 0 | 0 | co dinh - khop 5 THAP hon khop 4 25 mm (x7 = -Z; servo 5 treo ngay duoi servo 4) |
+| 8 | 0 | +0.024 | 0 | 0 | co dinh - khop 5 THAP hon khop 4 24 mm (x7 = -Z; servo 5 treo ngay duoi servo 4) |
 | 9 | +90 do | 0 | 0 | q5 | KHOP 5 (co tay roll, truc doc dung cu) |
-| 10 | 0 | 0 | 0.14175 | 0 | KHOP 6 + gripper: tool0 = TAM MA KEP (da bo but) |
+| 10 | 0 | 0 | 0.168 | 0 | KHOP 6 + gripper: tool0 = TAM MA KEP (da bo but) |
 
 Nguon su that duy nhat cua bang tren la `canhtay_arm/dong_hoc_v2.py` (copy nguyen van tu
 `canhtay/dong_hoc_v2.py` trong repo). URDF (`urdf/canhtay.urdf.xacro`) sinh 1-1 tu 10 hang nay
 (moi hang DH = 1 joint URDF), nen TF trong ROS trung khit voi ket qua tinh bang numpy
 (kiem chung boi `test/test_dong_hoc_v2.py::test_urdf_trung_bang_dh`).
 Khop 1-2 sat nhau (servo 2 nam ngang trong cup); servo 5 treo NGAY DUOI servo 4 - xem muc Khung co khi v4.
-Tai q = 0: J2 (0, 0, 0.2155), J3 (0, -0.2, 0.2155), J4 (0, -0.4, 0.2155), J5 (0, -0.4, 0.1905), tool0 (0, -0.54175, 0.1905).
+Tai q = 0: J2 (0.021, 0, 0.206), J3 (0.021, -0.104, 0.206), J4 (0.021, -0.202, 0.206), J5 (0.021, -0.202, 0.182), tool0 (0.021, -0.370, 0.182).
 
 ## Thuật toán động học
 
@@ -42,13 +42,23 @@ mọi hằng số **suy ra từ `DH_ROWS`** (không chép tay số nào). Ba nh�
 3. Trục của `q5` nằm **trong** mặt phẳng ⇒ `q5` **không đổi vị trí** `tool0` ⇒ IK chỉ ràng
    buộc vị trí, `q5` tự do (xoay dụng cụ quanh trục của nó).
 
-⇒ Bài toán **2R phẳng** gốc tại J3: `L1 = 0.2` (J3→J4), `L2 = hypot(d10, a8) = 0.143938`
-(J4→tool0, lệch góc `PHI0 = −10.0022°`), gốc J3 tại `(0.2, 0)`, vai cao `S_Z = 0.2155`.
+⇒ Bài toán **2R phẳng** gốc tại J3: `L1 = 0.098` (J3→J4), `L2 = hypot(d10, a8) = 0.169706`
+(J4→tool0, lệch góc `PHI0 = −8.1301°`), gốc J3 tại `(0.104, 0)`, vai cao `S_Z = 0.206`.
+
+**Mặt phẳng cánh tay LỆCH NGANG `OFF = 0.021` khỏi trục khớp 1** (hàng 3 có `a = 0.021`, đo
+trên robot thật). Nó **không chứa** trục khớp 1 mà tiếp tuyến hình trụ bán kính 21 mm quanh
+trục đó, nên `q1` phải giải từ ràng buộc `p · n(q1) = OFF` (bài toán **vai có offset**):
+`q1 = atan2(py, px) ± acos(OFF / hypot(px, py))`. Điểm có `hypot(px, py) < 21 mm` nằm trong
+**vùng chết hình trụ** — không mặt phẳng nào chứa được, luôn vô nghiệm. Khi `OFF = 0` công
+thức rút về đúng `atan2(px, −py)` của bản cũ.
+
+Tầm với: `R_MIN = 0.0717`, `R_MAX = 0.2677` quanh J3 ⇒ tại mặt bàn (z = 0.015) vươn xa nhất
+`s = 0.2916 m`.
 
 ```
 u    = (sin q1, -cos q1, 0)               huong "tien" cua tay trong mat phang
-q1   = atan2(px, -py)                     [+pi cho nhanh "sau"]
-ws   = p.u - 0.2 ,  wh = pz - 0.2155      vi tri tool0 so voi J3 trong mat phang
+q1   = atan2(py, px) +- acos(OFF/R)       R = hypot(px,py); 2 nhanh mat phang
+ws   = p.u - 0.104 , wh = pz - 0.206      vi tri tool0 so voi J3 trong mat phang
 cosd = (ws^2 + wh^2 - L1^2 - L2^2) / (2 L1 L2)     |cosd| > 1 -> ngoai tam voi
 d    = +-acos(cosd)                       2 nhanh khuyu
 a    = atan2(wh, ws) - atan2(L2 sin d, L1 + L2 cos d)
@@ -143,7 +153,7 @@ python3 -m pytest src/canhtay_arm/test -v      # hoac canhtay/venv/bin/python -m
 ros2 launch canhtay_arm display.launch.py
 ```
 Kéo slider trong `joint_state_publisher_gui` để kiểm tra từng khớp; `joint_2` gần như không
-nhúc nhích (khoá). Kiểm tra số: `ros2 run tf2_ros tf2_echo base_link tool0` → `[0, -0.54175, 0.1905]`
+nhúc nhích (khoá). Kiểm tra số: `ros2 run tf2_ros tf2_echo base_link tool0` → `[0.021, -0.370, 0.182]`
 khi mọi slider = 0.
 
 **2. Gazebo + ros2_control:**
@@ -223,9 +233,14 @@ sai lệch FK ↔ TF cỡ **1e-16 m**; còn khi bị nhiễu thì lệch tới h
 
 | hình | hình học: max / RMS | bám trong cửa sổ vẽ (bù trễ): max / RMS | bám cả hành trình: max / RMS |
 |---|---|---|---|
-| `thang` (đoạn 0.18 m) | 0.007 mm / **0.005 mm** | 0.099 mm / 0.009 mm | 0.169 mm / 0.010 mm |
-| `tron` (r = 0.05 m) | 0.024 mm / **0.013 mm** | 0.087 mm / 0.016 mm | 0.180 mm / 0.025 mm |
-| `so_6` (0.10 × 0.10) | 0.476 mm / **0.065 mm** | 0.477 mm / 0.051 mm | 0.477 mm / 0.036 mm |
+| `thang` (đoạn 0.12 m) | 0.005 mm / **0.004 mm** | 0.038 mm / 0.004 mm | 0.218 mm / 0.013 mm |
+| `tron` (r = 0.04 m) | 0.021 mm / **0.011 mm** | 0.053 mm / 0.011 mm | 0.156 mm / 0.016 mm |
+| `so_6` (0.07 × 0.07) | 4.371 mm / **0.550 mm** | 4.521 mm / 1.058 mm | 4.521 mm / 0.551 mm |
+
+> Số đo lại trên **khung v5** (9/2026). Hình `so_6` sai số tăng hẳn so với v4 vì tay ngắn đi
+> nhiều (`R_MAX` 0.344 → 0.268 m) nên hình vẽ nằm sát biên vùng với tới — ở đó một thay đổi nhỏ
+> của góc khớp đổi vị trí đầu kìm rất nhiều. Muốn đẹp hơn thì thu hình 6 nhỏ lại hoặc kéo tâm
+> vào gần (`diem_so_6(tam=..., w=..., h=...)`).
 
 - **Sai số hình học** = khoảng cách từ vết vẽ thực tế tới đường mẫu, **không phụ thuộc thời gian**
   → đây là con số nói lên độ chính xác của hình vẽ.
