@@ -41,7 +41,7 @@ def test_fk_cua_ik_tra_ve_dung_diem():
 def test_moi_nghiem_nam_trong_gioi_han():
     rng = np.random.default_rng(2)
     for _ in range(500):
-        p = np.array([rng.uniform(-0.2, 0.2), rng.uniform(-0.5, -0.25), rng.uniform(0.0, 0.15)])
+        p = np.array([rng.uniform(-0.15, 0.15), rng.uniform(-0.30, -0.15), rng.uniform(0.0, 0.15)])
         for q in dhn.ik_tat_ca(p):
             assert q[1] == 0.0
             for j in range(5):
@@ -50,7 +50,7 @@ def test_moi_nghiem_nam_trong_gioi_han():
 
 
 def test_q5_khong_doi_vi_tri():
-    p = np.array([0.0, -0.39, 0.008])
+    p = np.array([0.0, -0.24, 0.008])
     a = dhn.ik(p, q5=0.0)
     b = dhn.ik(p, q5=1.2)
     assert abs(b[4] - 1.2) < 1e-12
@@ -58,17 +58,17 @@ def test_q5_khong_doi_vi_tri():
 
 
 def test_diem_ngoai_vung_tra_ve_rong():
-    for p in ([0.0, -0.60, 0.0], [0.0, -0.10, 0.0], [0.0, -0.39, 0.30]):
+    for p in ([0.0, -0.45, 0.0], [0.0, -0.02, 0.10], [0.0, -0.24, 0.30]):
         assert dhn.ik_tat_ca(np.array(p)) == []
         assert not dhn.voi_toi(np.array(p))
         with pytest.raises(RuntimeError):
             dhn.ik(np.array(p))
-    assert 'xa qua tam voi' in dhn.ly_do_khong_voi(np.array([0.0, -0.60, 0.0]))
+    assert 'xa qua tam voi' in dhn.ly_do_khong_voi(np.array([0.0, -0.45, 0.0]))
 
 
 def test_chon_nhanh_lien_tuc_tren_quy_dao():
     """Quy dao phai lien tuc: khong duoc nhay nhanh khuyu giua chung."""
-    duong = np.array([[0.06 * np.sin(a), -0.39 + 0.06 * np.cos(a), 0.008]
+    duong = np.array([[0.04 * np.sin(a), -0.24 + 0.04 * np.cos(a), 0.008]
                       for a in np.linspace(0, 2 * np.pi, 60)])
     Q = dhn.giai_quy_dao(duong)
     assert Q.shape == (60, 5)
@@ -77,7 +77,7 @@ def test_chon_nhanh_lien_tuc_tren_quy_dao():
 
 
 def test_giai_quy_dao_bao_loi_kem_chi_so_diem():
-    duong = np.array([[0.0, -0.39, 0.008], [0.0, -0.60, 0.008]])
+    duong = np.array([[0.0, -0.24, 0.008], [0.0, -0.45, 0.008]])
     with pytest.raises(RuntimeError, match=r'diem 1'):
         dhn.giai_quy_dao(duong)
 
@@ -85,7 +85,7 @@ def test_giai_quy_dao_bao_loi_kem_chi_so_diem():
 def test_ve_hinh_duong_theo_ten():
     from canhtay_arm.ve_hinh import duong_theo_ten
     from canhtay_arm import quy_dao as qd
-    for ten, n in (('so_6', 44), ('thang', 40), ('tron', 60)):
+    for ten, n in (('so_6', 31), ('thang', 40), ('tron', 60)):
         d = duong_theo_ten(ten, qd.Z_VE)
         assert d.shape == (n, 3), (ten, d.shape)
         assert np.allclose(d[:, 2], qd.Z_VE)

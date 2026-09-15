@@ -51,7 +51,7 @@
        Goc G = tool0 + (kim_cao, 0, -kim_lui). Diem G (xg, yg, zg) -> tool0 (kim_cao - zg, yg, -kim_lui + xg).
        BO BUT: tool0 = TAM MA KEP -> kim_lui = 0.080 va ma_dx = kim_lui - p1x. -->
   <xacro:property name="kim_tai"  value="0.027"/>   <!-- tai gap de kim lui 27 mm sau goc G (ap mat horn 5) -->
-  <xacro:property name="kim_lui"  value="0.080"/>   <!-- tam 2 banh rang -> tool0 (tam ma kep) -->
+  <xacro:property name="kim_lui"  value="0.10625"/>   <!-- tam 2 banh rang -> tool0 (tam ma kep) -->
   <xacro:property name="kim_cao"  value="0.009"/>   <!-- truc kep cao 9 mm tren mat de kim -->
   <xacro:property name="kim_cach" value="0.013"/>   <!-- nua khoang cach 2 tam banh rang = ban kinh banh rang -->
   <xacro:property name="banh_rang_h" value="0.004"/>

@@ -22,41 +22,40 @@ LINK_CO_HINH = ['base_link', 'link_1', 'link_6', 'tool0', 'finger_link', 'finger
 
 # tam cac khoi tai q = 0, toa do the gioi (muc "Bo tri da tinh" trong plan khung v3)
 TAM_MONG_DOI = {
-    ('ct_servo_1', 'than'):      (-0.010, 0.0, 0.17975),
-    ('base_link', 'de_vuong'):   (0.0, 0.0, 0.156),
-    ('ct_mica', 'mica'):       (0.0, 0.03, 0.152),
-    ('link_1', 'tam_ngang_1'):   (-0.002375, 0.010, 0.2045),
-    ('link_1', 'cup_2_lung'):    (-0.02125, 0.010, 0.2175),
-    ('link_1', 'cup_2_nap'):     (0.0165, 0.010, 0.2175),
-    ('ct_servo_2', 'than'):      (0.0, 0.010, 0.2155),
-    ('ct_horn_2', 'horn_2'):        (0.022, 0.0, 0.2155),
-    ('ct_bac_dan_2', 'bac_dan_2'):     (-0.02725, 0.0, 0.2155),
-    ('ct_u_4a_canh_1', 'tam'):   (0.02475, -0.049, 0.2155),
-    ('ct_khung_4', 'u_a_day'):   (0.0, -0.099, 0.2155),
-    ('ct_khung_4', 'u_b_day'):   (0.0, -0.101, 0.2155),
-    ('ct_u_4b_nap', 'tam'):      (0.02125, -0.151, 0.2155),
-    ('ct_u_4b_lung', 'tam'):     (-0.02125, -0.151, 0.2155),
-    ('ct_servo_3', 'than'):      (0.0, -0.190, 0.2155),
-    ('ct_bac_dan_3', 'bac_dan_3'):     (-0.02725, -0.200, 0.2155),
-    ('ct_u_5a_canh_1', 'tam'):   (0.02475, -0.249, 0.2155),
-    ('ct_servo_4', 'than'):      (0.0, -0.390, 0.2155),
-    ('ct_bac_dan_4', 'bac_dan_4'):     (-0.02725, -0.400, 0.2155),
-    ('ct_u_6a_canh_1', 'tam'):   (0.02475, -0.410, 0.2155),
-    ('link_6', 'u_6a_day'):      (0.0, -0.421, 0.2155),
-    ('link_6', 'treo_5'):        (-0.010, -0.423, 0.2045),
-    ('ct_servo_5', 'than'):      (-0.010, -0.411, 0.1905),
-    ('ct_horn_5', 'horn_5'):        (0.0, -0.433, 0.1905),
-    # gripper v4 (frame G: goc = tool0 + (9, 0, -80) mm, x_G = -Y, y_G = X, z_G = Z; diem G -> the gioi (yg, -461.75 - xg, 181.5 + zg))
-    ('tool0', 'de_kim'):          (0.0, -0.47175, 0.1805),
-    ('tool0', 'tai_kim'):         (0.0, -0.43575, 0.1845),
-    ('tool0', 'chan_kim'):        (0.013, -0.44325, 0.1675),
-    ('ct_servo_6', 'than'):       (0.013, -0.47175, 0.15575),
-    ('ct_servo_6', 'boss'):       (0.013, -0.46175, 0.1775),
-    ('finger_link', 'banh_rang'): (0.013, -0.46175, 0.1835),
-    ('finger_link', 'tay_quay'):  (0.019339, -0.475345, 0.1835),
-    ('thanh_link_1', 'thanh'):    (0.034339, -0.469345, 0.1865),
-    ('ngon_link_1', 'ma_kep'):    (0.00776, -0.54175, 0.1905),
-    ('ngon_link_2', 'ma_kep'):    (-0.00776, -0.54175, 0.1905),
+    ('ct_servo_1', 'than'):                    (0, -0.01, 0.17025),
+    ('base_link', 'de_vuong'):                 (0, 0, 0.1465),
+    ('ct_mica', 'mica'):                       (0, 0.03, 0.1425),
+    ('link_1', 'tam_ngang_1'):                 (0.008125, 0.01, 0.195),
+    ('link_1', 'cup_2_lung'):                  (-0.00025, 0.01, 0.208),
+    ('link_1', 'cup_2_nap'):                   (0.0375, 0.01, 0.208),
+    ('ct_servo_2', 'than'):                    (0.021, 0.01, 0.206),
+    ('ct_horn_2', 'horn_2'):                   (0.043, 0, 0.206),
+    ('ct_bac_dan_2', 'bac_dan_2'):             (-0.00625, 0, 0.206),
+    ('ct_u_4a_canh_1', 'tam'):                 (0.04575, -0.026375, 0.206),
+    ('ct_khung_4', 'u_a_day'):                 (0.021, -0.05375, 0.206),
+    ('ct_khung_4', 'u_b_day'):                 (0.021, -0.05575, 0.206),
+    ('ct_u_4b_nap', 'tam'):                    (0.04225, -0.083125, 0.206),
+    ('ct_u_4b_lung', 'tam'):                   (-0.00025, -0.083125, 0.206),
+    ('ct_servo_3', 'than'):                    (0.021, -0.0995, 0.206),
+    ('ct_bac_dan_3', 'bac_dan_3'):             (-0.00625, -0.1095, 0.206),
+    ('ct_u_5a_canh_1', 'tam'):                 (0.04575, -0.135875, 0.206),
+    ('ct_servo_4', 'than'):                    (0.021, -0.209, 0.206),
+    ('ct_bac_dan_4', 'bac_dan_4'):             (-0.00625, -0.219, 0.206),
+    ('ct_u_6a_canh_1', 'tam'):                 (0.04575, -0.229, 0.206),
+    ('link_6', 'u_6a_day'):                    (0.021, -0.24, 0.206),
+    ('link_6', 'treo_5'):                      (0.011, -0.242, 0.1955),
+    ('ct_servo_5', 'than'):                    (0.011, -0.23, 0.182),
+    ('ct_horn_5', 'horn_5'):                   (0.021, -0.252, 0.182),
+    ('tool0', 'de_kim'):                       (0.021, -0.29075, 0.172),
+    ('tool0', 'tai_kim'):                      (0.021, -0.25475, 0.176),
+    ('tool0', 'chan_kim'):                     (0.034, -0.26225, 0.159),
+    ('ct_servo_6', 'than'):                    (0.034, -0.29075, 0.14725),
+    ('ct_servo_6', 'boss'):                    (0.034, -0.28075, 0.169),
+    ('finger_link', 'banh_rang'):              (0.034, -0.28075, 0.175),
+    ('finger_link', 'tay_quay'):               (0.0403393, -0.294345, 0.175),
+    ('thanh_link_1', 'thanh'):                 (0.0553393, -0.288345, 0.178),
+    ('ngon_link_1', 'ma_kep'):                 (0.0287556, -0.387, 0.182),
+    ('ngon_link_2', 'ma_kep'):                 (0.0132444, -0.387, 0.182),
 }
 
 
@@ -196,7 +195,7 @@ def test_joint_khong_doi_so_voi_bang_dh():
 def test_joint_6_tren_truc_servo_6_va_tool0_tai_tam_ma_kep():
     root = _urdf_root()
     j6 = root.find("joint[@name='joint_6']")
-    assert np.allclose([float(v) for v in j6.find('origin').get('xyz').split()], [0.009, 0.013, -0.080])
+    assert np.allclose([float(v) for v in j6.find('origin').get('xyz').split()], [0.009, 0.013, -0.10625])
     assert j6.find('axis').get('xyz').split() == ['-1', '0', '0']
     pose = _pose_link(root, np.zeros(5))
     tam = _tam_visual(root, np.zeros(5))
@@ -208,10 +207,10 @@ def test_joint_6_tren_truc_servo_6_va_tool0_tai_tam_ma_kep():
     # khong con but trong mo hinh
     ten_visual = [v.get('name') for l in root.findall('link') for v in l.findall('visual')]
     assert 'but' not in ten_visual and 'ngoi_but' not in ten_visual
-    # tai gap: mat +Y (x_G = -27) ap mat horn 5 tai Y = -0.43475, phu tron horn (Z 0.1805..0.2005)
+    # tai gap: mat +Y (x_G = -27) ap mat horn 5 tai Y = -0.25375, phu tron horn (Z 0.172..0.192)
     lo, hi = tam[('tool0', 'tai_kim')][1], tam[('tool0', 'tai_kim')][2]
-    assert abs(hi[1] + 0.43475) < 1e-6 and lo[2] < 0.1805 and hi[2] > 0.2005
-    assert abs(tam[('ct_horn_5', 'horn_5')][1][1] - (-0.43475)) < 1e-6
+    assert abs(hi[1] + 0.25375) < 1e-6 and lo[2] < 0.172 and hi[2] > 0.192
+    assert abs(tam[('ct_horn_5', 'horn_5')][1][1] - (-0.25375)) < 1e-6
 
 
 def test_gripper_hinh_binh_hanh_ma_kep_song_song():
@@ -223,17 +222,17 @@ def test_gripper_hinh_binh_hanh_ma_kep_song_song():
         for l in ('ngon_link_1', 'ngon_link_2'):
             assert np.allclose(pose[l][:3, :3], R_tool, atol=1e-9), (l, q6)     # thanh ngon giu nguyen huong
         a, b = tam[('ngon_link_1', 'ma_kep')][0], tam[('ngon_link_2', 'ma_kep')][0]
-        assert abs(a[0] + b[0]) < 1e-9 and abs(a[1] - b[1]) < 1e-9 and abs(a[2] - 0.1905) < 1e-9
+        assert abs(a[0] + b[0] - 0.042) < 1e-9 and abs(a[1] - b[1]) < 1e-9 and abs(a[2] - 0.182) < 1e-9
         # P2 tinh tu 2 phia phai trung (X, Y): dau xa thanh theo == chot P2 tren thanh ngon
         for so in (1, 2):
             c1, c2 = tam[(f'thanh_link_{so}', 'chot_p2_theo')][0], tam[(f'ngon_link_{so}', 'chot_p2')][0]
             assert np.allclose(c1[:2], c2[:2], atol=1e-6), (so, q6)
     dong = _tam_visual(root, np.zeros(5), q6=0.0)[('ngon_link_1', 'ma_kep')]
     mo = _tam_visual(root, np.zeros(5), q6=np.radians(57))[('ngon_link_1', 'ma_kep')]
-    assert abs(dong[1][0] - 0.00401) < 1e-4                                   # dong: 2 ma kep cach nhau 8 mm
+    assert abs(dong[1][0] - 0.025006) < 1e-4                                   # dong: 2 ma kep cach nhau 8 mm
     # mo 57 do: P1' = B1 + 30(cos82, sin82) = (4.175, 42.708) G; ma kep tam = P1' + (52.811, -17.923) = (56.986, 24.785) G
-    # -> the gioi X = 0.024785, Y = -0.46175 - 0.056986 = -0.518736
-    assert abs(mo[0][0] - 0.024785) < 1e-5 and abs(mo[0][1] + 0.518736) < 1e-5
+    # -> the gioi X = 0.024785 + a3 = 0.045785, Y = -0.28075 - ma_dy' = -0.363986
+    assert abs(mo[0][0] - 0.045785) < 1e-5 and abs(mo[0][1] + 0.363986) < 1e-5
 
 
 def test_mimic_joint_khai_bao_dung():
@@ -274,14 +273,14 @@ def test_h_bracket_hai_u_bat_day_vao_nhau():
     """link_4, link_5 = U rong (2 canh + day) + U cup (nap + lung + day); 2 day ap nhau tai giua link; 4 oc noi."""
     root = _urdf_root()
     tam = _tam_visual(root, np.zeros(5))
-    for so, y0 in ((4, 0.0), (5, -0.2)):
+    for so, y0 in ((4, 0.0), (5, -0.1095)):
         a = tam[(f'ct_khung_{so}', 'u_a_day')]
         b = tam[(f'ct_khung_{so}', 'u_b_day')]
-        assert abs(a[0][1] - (y0 - 0.099)) < 1e-6 and abs(b[0][1] - (y0 - 0.101)) < 1e-6
+        assert abs(a[0][1] - (y0 - 0.05375)) < 1e-6 and abs(b[0][1] - (y0 - 0.05575)) < 1e-6
         assert abs(a[1][1] - b[2][1]) < 1e-9                       # mat -Y cua day U rong = mat +Y cua day U cup
         assert {v for (l, v) in tam if l == f'ct_khung_{so}'} >= {'u_a_day', 'u_b_day', 'oc_day_1', 'oc_day_2', 'oc_day_3', 'oc_day_4'}
         # canh U rong (+-24.75) om NGOAI nap (16.5) va lung (-21.25) cua cup link cha o khop con
-        assert tam[(f'ct_u_{so}a_canh_1', 'tam')][1][0] > 0.0237 and tam[(f'ct_u_{so}a_canh_2', 'tam')][2][0] < -0.0237
+        assert tam[(f'ct_u_{so}a_canh_1', 'tam')][1][0] > 0.021 + 0.0237 and tam[(f'ct_u_{so}a_canh_2', 'tam')][2][0] < 0.021 - 0.0237
     # link_1 khong con canh dung; link_6 khong con canh dai / tam kep
     ten_link = {l.get('name') for l in root.findall('link')}
     assert not ({'ct_u_1_canh_3', 'ct_u_1_canh_4', 'ct_u_6_canh_1', 'ct_u_6_canh_2', 'ct_u_9_canh_1'} & ten_link)
@@ -298,8 +297,8 @@ def test_hai_chu_u_bang_nhau():
                            tam[(f'ct_u_{so}b_lung', 'tam')])
         for u in (nap, lung):
             assert np.allclose(u[2] - u[1], rong[2] - rong[1], atol=1e-9)     # cung ban 30 + cung dai
-        # cup doi xung quanh truc link: |z nap| == |z lung| == 0.02125
-        assert abs(nap[0][0] - 0.02125) < 1e-9 and abs(lung[0][0] + 0.02125) < 1e-9
+        # cup doi xung quanh mat phang tay (x = a3 = 0.021): nap/lung cach deu 0.02125
+        assert abs(nap[0][0] - (0.021 + 0.02125)) < 1e-9 and abs(lung[0][0] - (0.021 - 0.02125)) < 1e-9
         # 2 tam cup deu co dau bo tron + oc o dau xa
         for ten in (f'ct_u_{so}b_nap', f'ct_u_{so}b_lung'):
             v = {x.get('name') for x in root.find(f"link[@name='{ten}']").findall('visual')}
@@ -318,7 +317,7 @@ def test_bac_dan_trang_lo_ngoai_canh():
         link = f'ct_bac_dan_{so}'
         v = root.find(f"link[@name='{link}']/visual[@name='bac_dan_{so}']")
         assert v.find('material').get('name') == 'trang'
-        assert tam[(link, f'bac_dan_{so}')][2][0] <= -0.02575 + 1e-9      # mat trong bac dan = mat ngoai canh
+        assert tam[(link, f'bac_dan_{so}')][2][0] <= 0.021 - 0.02575 + 1e-9      # mat trong bac dan = mat ngoai canh
         assert (link, f'oc_bac_dan_{so}') in tam
 
 
@@ -334,10 +333,12 @@ def test_servo_2_trong_cup_va_servo_5_treo_duoi_servo_4():
     lo4, hi4 = tam[('ct_servo_4', 'than')][1], tam[('ct_servo_4', 'than')][2]
     assert abs((hi5 - lo5)[0] - 0.040) < 1e-6 and abs((hi5 - lo5)[2] - 0.020) < 1e-6
     assert hi5[2] <= lo4[2] + 1e-9                                  # dinh servo 5 khong cao hon day servo 4
-    assert abs(hi5[2] - 0.2005) < 1e-9                              # dinh servo 5 ngang mep duoi canh U (0.2155 - 0.015)
+    # a7 = 24 mm (SO DO THUC TE, khong con = (tam_rong+sv_rong)/2 = 25) -> dinh than servo 5 tai
+    # z = 0.206 - 0.024 + 0.010 = 0.192, CAO HON mep duoi canh U rong (0.206 - 0.015 = 0.191) dung 1 mm.
+    assert abs(hi5[2] - 0.192) < 1e-9
     assert min(hi5[1], hi4[1]) - max(lo5[1], lo4[1]) > 0.015        # chong nhau theo Y -> "ngay duoi"
     # tai servo 5 ap mat truoc tam treo; mat truoc tam treo tai Y = -0.424
-    assert abs(tam[('link_6', 'treo_5')][1][1] - (-0.424)) < 1e-9
+    assert abs(tam[('link_6', 'treo_5')][1][1] - (-0.243)) < 1e-9
 
 
 def test_servo_co_tai_boss_oc():

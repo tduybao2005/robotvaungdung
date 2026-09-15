@@ -3,22 +3,29 @@ Dong hoc canh tay 6 khop - PHIEN BAN 2 (base moi), bam theo bang DH.jpg nhap tre
 
 Quy uoc MODIFIED DH (Craig):   i-1_T_i = Rx(alpha_{i-1}) . Tx(a_{i-1}) . Rz(theta_i) . Tz(d_i)
 
- i | alpha  |  a   |  d  | theta | Y nghia
----+--------+------+-----+-------+------------------------------------------------
- 1 |   0    |  0   | 0.2 |  q1   | KHOP 1 (base), truc z huong len
- 2 |   0    |  0   |0.0155| 0    | co dinh - horn 1 (3.5) + tam ngang (2) + nua than servo 2 nam ngang (10)
- 3 |   0    |  0   |  0  |  90   | co dinh - xoay Rz(90) chuan bi cho khop 2
- 4 |  90    |  0   |  0  |  q2   | KHOP 2 (vai), truc z = +X the gioi  (ROBOT THAT: KHOA CUNG = 0)
- 5 |   0    | -0.2 |  0  |  q3   | KHOP 3 (khuyu)
- 6 |   0    | -0.2 |  0  |  q4   | KHOP 4 (co tay pitch)
- 7 |   0    |  0   |  0  | -90   | co dinh
- 8 |   0    |+0.025|  0  |  0    | co dinh - khop 5 THAP hon khop 4 25 mm (x7 = -Z; servo 5 nam ngay duoi servo 4)
- 9 |  90    |  0   |  0  |  q5   | KHOP 5 (co tay roll), truc z doc theo dung cu
-10 |   0    |  0   |0.14175| 0   | KHOP 6 + gripper: tool0 = TAM MA KEP (bo but)
+PHIEN BAN 5: moi so deu la SO DO THUC TE tren robot that (thang 9/2026).
 
-Tai q = 0:  J1 (0,0,0.2)  J2 (0,0,0.2155)  J3 (0,-0.2,0.2155)  J4 (0,-0.4,0.2155)  J5 (0,-0.4,0.1905)
-            tool0 = tam ma kep (0,-0.54175,0.1905), truc z dung cu = (0,-1,0)  -> tay nam ngang doc theo -Y.
-Khop 1-2 sat nhau (servo 2 nam ngang trong cup) -> d2 nho; servo 5 treo NGAY DUOI servo 4 -> a7 = +0.025.
+ i | alpha  |   a    |  d   | theta | Y nghia
+---+--------+--------+------+-------+------------------------------------------------
+ 1 |   0    |   0    |0.1905|  q1   | KHOP 1 (base), truc z huong len (cot nhom 140 + mica 5 + tam 3 + day U 2 + servo 40.5)
+ 2 |   0    |   0    |0.0155|  0    | co dinh - horn 1 (3.5) + tam ngang (2) + nua than servo 2 nam ngang (10)
+ 3 |   0    | +0.021 |  0   |  90   | co dinh - Rz(90) + LECH NGANG 21 mm (do duoc)
+ 4 |  90    |   0    |  0   |  q2   | KHOP 2 (vai), truc z = +X the gioi  (ROBOT THAT: KHOA CUNG = 0)
+ 5 |   0    |-0.1095 |  0   |  q3   | KHOP 3 (khuyu) - nua cua 219 mm do duoc
+ 6 |   0    |-0.1095 |  0   |  q4   | KHOP 4 (co tay pitch) - nua cua 219 mm do duoc
+ 7 |   0    |   0    |  0   | -90   | co dinh
+ 8 |   0    | +0.024 |  0   |  0    | co dinh - khop 5 THAP hon khop 4 24 mm (x7 = -Z; servo 5 nam ngay duoi servo 4)
+ 9 |  90    |   0    |  0   |  q5   | KHOP 5 (co tay roll), truc z doc theo dung cu
+10 |   0    |   0    |0.168 |  0    | KHOP 6 + gripper: tool0 = TAM MA KEP (bo but)
+
+Tai q = 0:  J1 (0,0,0.1905)  J2 (0.021,0,0.206)  J3 (0.021,-0.1095,0.206)
+            J4 (0.021,-0.219,0.206)  J5 (0.021,-0.219,0.182)
+            tool0 = tam ma kep (0.021,-0.387,0.182), truc z dung cu = (0,-1,0) -> tay nam ngang doc theo -Y.
+Khop 1-2 sat nhau (servo 2 nam ngang trong cup) -> d2 nho; servo 5 treo NGAY DUOI servo 4 -> a7 = +0.024.
+
+LUU Y QUAN TRONG: hang 3 co a = 0.021 -> mat phang canh tay LECH NGANG 21 mm khoi truc khop 1
+(do duoc tren robot that: tam dau motor 1 khong nam tren duong doc cua canh tay). Vi vay
+q1 KHONG con la atan2(px,-py) - xem cong thuc vai-co-offset trong dong_hoc_nguoc.py.
 
 Dong hoc NGUOC: xem dong_hoc_nguoc.py (nghiem dong giai tich, thuan numpy).
 """
@@ -29,16 +36,16 @@ D2R = np.pi / 180
 
 # (alpha_{i-1}, a_{i-1}, d_i, theta_offset_i, chi_so_khop)   chi_so_khop = None -> hang co dinh
 DH_ROWS = [
-    (0,    0,    0.2,  0,    0),     # hang 1  - KHOP 1
-    (0,    0,    0.0155, 0,  None),  # hang 2  - co dinh: horn 1 (3.5) + tam ngang (2) + nua than servo 2 nam ngang (10)
-    (0,    0,    0,    PI2,  None),  # hang 3  - co dinh Rz(90)
-    (PI2,  0,    0,    0,    1),     # hang 4  - KHOP 2
-    (0,   -0.2,  0,    0,    2),     # hang 5  - KHOP 3
-    (0,   -0.2,  0,    0,    3),     # hang 6  - KHOP 4
-    (0,    0,    0,   -PI2,  None),  # hang 7  - co dinh Rz(-90)
-    (0,    0.025, 0,    0,   None),  # hang 8  - co dinh: khop 5 THAP hon khop 4 25 mm (x7 = -Z)
-    (PI2,  0,    0,    0,    4),     # hang 9  - KHOP 5
-    (0,    0,    0.14175, 0, None),  # hang 10 - KHOP 6 + gripper: tool0 = tam ma kep
+    (0,    0,     0.1905, 0,   0),     # hang 1  - KHOP 1 (cot nhom 140 + mica 5 + tam vuong 3 + day U 2 + servo 40.5)
+    (0,    0,     0.0155, 0,   None),  # hang 2  - co dinh: horn 1 (3.5) + tam ngang (2) + nua than servo 2 nam ngang (10)
+    (0,    0.021, 0,      PI2, None),  # hang 3  - co dinh Rz(90) + LECH NGANG 21 mm (tam dau motor 1 -> mat phang tay)
+    (PI2,  0,     0,      0,   1),     # hang 4  - KHOP 2
+    (0,   -0.1095, 0,     0,   2),     # hang 5  - KHOP 3 (nua cua 219 mm do duoc)
+    (0,   -0.1095, 0,     0,   3),     # hang 6  - KHOP 4 (nua cua 219 mm do duoc)
+    (0,    0,     0,     -PI2, None),  # hang 7  - co dinh Rz(-90)
+    (0,    0.024, 0,      0,   None),  # hang 8  - co dinh: khop 5 THAP hon khop 4 24 mm (x7 = -Z)
+    (PI2,  0,     0,      0,   4),     # hang 9  - KHOP 5
+    (0,    0,     0.168,  0,   None),  # hang 10 - KHOP 6 + gripper: tool0 = tam ma kep
 ]
 
 # Hang (1-based) co khop / gripper -> ve khung toa do tai do

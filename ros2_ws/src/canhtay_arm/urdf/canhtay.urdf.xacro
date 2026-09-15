@@ -22,8 +22,11 @@
 
   <xacro:property name="PI2" value="${pi/2}"/>
   <xacro:property name="D2R" value="${pi/180}"/>
+  <xacro:property name="d1" value="0.1905"/>     <!-- hang 1: cot nhom 140 + mica 5 + tam vuong 3 + day U 2 + servo 40.5 (do thuc te) -->
   <xacro:property name="d2" value="0.0155"/>     <!-- hang 2: horn 1 + tam ngang + nua than servo 2 nam ngang -->
-  <xacro:property name="a7" value="0.025"/>      <!-- hang 8: khop 5 THAP hon khop 4 25 mm (x7 = -Z; servo 5 treo ngay duoi servo 4) -->
+  <xacro:property name="a3" value="0.021"/>      <!-- hang 3: LECH NGANG tam dau motor 1 -> mat phang canh tay (do thuc te) -->
+  <xacro:property name="a_dot" value="0.1095"/>  <!-- hang 5, 6: 1 dot canh tay = nua cua 219 mm do duoc -->
+  <xacro:property name="a7" value="0.024"/>      <!-- hang 8: khop 5 THAP hon khop 4 24 mm (x7 = -Z; servo 5 treo ngay duoi servo 4) -->
   <xacro:property name="d10" value="${z_horn_5 + horn_h + kim_tai + kim_lui}"/>   <!-- 0.14175: hang 10, tool0 = tam ma kep -->
 
   <!--
@@ -46,7 +49,7 @@
 
   <!-- ===== De ===== -->
   <!-- Tu duoi len: cot nhom do (0 -> z_mica) | tam mica (mat dat) | tam de vuong den (thuoc robot) | day U bracket | than servo 1 (mat truc ra tai z = 0.2) -->
-  <xacro:property name="z_de"   value="${0.2 - sv_cao - tam_day - de_day}"/>   <!-- mat tren mica = day tam de -->
+  <xacro:property name="z_de"   value="${d1 - sv_cao - tam_day - de_day}"/>   <!-- mat tren mica = day tam de -->
   <xacro:property name="z_mica" value="${z_de - mica_day}"/>
 
   <link name="world"/>
@@ -59,8 +62,8 @@
     <xacro:oc ten="oc_de_3" xyz="${ de_canh/2 - 0.01} ${-de_canh/2 + 0.01} ${z_de + de_day + oc_h/2}"/>
     <xacro:oc ten="oc_de_4" xyz="${-de_canh/2 + 0.01} ${-de_canh/2 + 0.01} ${z_de + de_day + oc_h/2}"/>
     <!-- U bracket om servo 1: day + 2 canh dung vuong goc X (bat vao tai servo o 2 dau chieu dai), dinh bo tron ngang mat truc ra -->
-    <xacro:hop ten="u_1_day" x="0.056" y="0.026" z="${tam_day}" xyz="${-sv_lech} 0 ${z_de + de_day + tam_day/2}"/>
-    <xacro:qt_hop m="1.0" x="0.2" y="0.16" z="0.2" xyz="0 0 0.1"/>
+    <xacro:hop ten="u_1_day" x="0.026" y="0.056" z="${tam_day}" xyz="0 ${-sv_lech} ${z_de + de_day + tam_day/2}"/>
+    <xacro:qt_hop m="1.0" x="0.2" y="0.16" z="${d1}" xyz="0 0 ${d1/2}"/>
   </link>
   <!-- LINK PHU mau khac bracket: RViz2 to ca link theo material cua visual DAU TIEN (xem macro horn) -->
   <joint name="ct_cot_nhom_fix" type="fixed"><parent link="base_link"/><child link="ct_cot_nhom"/><origin xyz="0 0 ${z_mica/2}"/></joint>
@@ -73,31 +76,31 @@
     <xacro:hop ten="mica" x="0.20" y="0.16" z="${mica_day}" xyz="0 0 0" mau="mica"/>
     <xacro:qt_nho/>
   </link>
-  <xacro:canh ten="u_1_canh_1" cha="base_link" xyz="${-sv_lech - sv_dai/2 - 0.001} 0 ${z_de + de_day + tam_day}" rpy="0 ${-PI2} 0" dai="${sv_cao - 0.013}" rong="0.026" bo_dau="0"/>
-  <xacro:canh ten="u_1_canh_2" cha="base_link" xyz="${-sv_lech + sv_dai/2 + 0.001} 0 ${z_de + de_day + tam_day}" rpy="0 ${-PI2} ${pi}" dai="${sv_cao - 0.013}" rong="0.026" bo_dau="0"/>
-  <xacro:servo ten="servo_1" cha="base_link" xyz="0 0 0.2" rpy="0 0 0"/>
+  <xacro:canh ten="u_1_canh_1" cha="base_link" xyz="0 ${-sv_lech - sv_dai/2 - 0.001} ${z_de + de_day + tam_day}" rpy="0 ${-PI2} ${PI2}" dai="${sv_cao - 0.013}" rong="0.026" bo_dau="0"/>
+  <xacro:canh ten="u_1_canh_2" cha="base_link" xyz="0 ${-sv_lech + sv_dai/2 + 0.001} ${z_de + de_day + tam_day}" rpy="0 ${-PI2} ${-PI2}" dai="${sv_cao - 0.013}" rong="0.026" bo_dau="0"/>
+  <xacro:servo ten="servo_1" cha="base_link" xyz="0 0 ${d1}" rpy="0 0 ${PI2}"/>
 
   <!-- hang 1: KHOP 1. link_1 = horn 1 + cup servo 2 (tam ngang + lung + nap) + servo 2 nam ngang -->
   <xacro:hang_dh name="joint_1" type="revolute" parent="base_link" child="link_1"
-                 alpha="0" a="0" d="0.2" theta="0" lower="${-80*D2R}" upper="${90*D2R}"/>
+                 alpha="0" a="0" d="${d1}" theta="0" lower="${-80*D2R}" upper="${90*D2R}"/>
   <link name="link_1">
     <!-- cup servo 2 (bracket da nang): tam ngang tren horn 1, lung ap mat sau servo (x = -20.25), nap tren tai (x = 15.5..17.5), dinh servo lo qua nap -->
-    <xacro:hop ten="tam_ngang_1" x="${nap_x - lung_x + tam_day}" y="${cup_dai}" z="${tam_day}" xyz="${(nap_x + lung_x)/2} 0.010 ${horn_h + tam_day/2}"/>
-    <xacro:hop ten="cup_2_lung" x="${tam_day}" y="${cup_dai}" z="${cup_rong}" xyz="${lung_x} 0.010 ${horn_h + tam_day + cup_rong/2}"/>
-    <xacro:hop ten="cup_2_nap"  x="${tam_day}" y="${cup_dai}" z="${cup_rong}" xyz="${nap_x}  0.010 ${horn_h + tam_day + cup_rong/2}"/>
-    <xacro:oc ten="oc_tai_2a" xyz="${nap_x + tam_day/2 + oc_h/2}  0.034 ${d2}" rpy="0 ${PI2} 0"/>
-    <xacro:oc ten="oc_tai_2b" xyz="${nap_x + tam_day/2 + oc_h/2} -0.014 ${d2}" rpy="0 ${PI2} 0"/>
+    <xacro:hop ten="tam_ngang_1" x="${nap_x + a3 - lung_x + tam_day}" y="${cup_dai}" z="${tam_day}" xyz="${(nap_x + a3 + lung_x)/2} 0.010 ${horn_h + tam_day/2}"/>
+    <xacro:hop ten="cup_2_lung" x="${tam_day}" y="${cup_dai}" z="${cup_rong}" xyz="${a3 + lung_x} 0.010 ${horn_h + tam_day + cup_rong/2}"/>
+    <xacro:hop ten="cup_2_nap"  x="${tam_day}" y="${cup_dai}" z="${cup_rong}" xyz="${a3 + nap_x}  0.010 ${horn_h + tam_day + cup_rong/2}"/>
+    <xacro:oc ten="oc_tai_2a" xyz="${a3 + nap_x + tam_day/2 + oc_h/2}  0.034 ${d2}" rpy="0 ${PI2} 0"/>
+    <xacro:oc ten="oc_tai_2b" xyz="${a3 + nap_x + tam_day/2 + oc_h/2} -0.014 ${d2}" rpy="0 ${PI2} 0"/>
     <xacro:qt_hop m="0.05" x="0.04" y="0.056" z="0.03" xyz="0 0.01 0.015"/>
   </link>
   <!-- LINK PHU mau khac bracket: RViz2 to ca link theo material cua visual DAU TIEN (xem macro horn) -->
   <xacro:horn ten="horn_1" cha="link_1" xyz="0 0 ${horn_h/2}"/>
   <!-- servo 2 NAM NGANG: truc ra = +x link (X), chieu dai than = -y (than Y -10..30), rong 20 theo Z; mat truc tai x = +sv_cao/2 -->
-  <xacro:servo ten="servo_2" cha="link_1" xyz="${sv_cao/2} 0 ${d2}" rpy="${-PI2} 0 ${-PI2}"/>
+  <xacro:servo ten="servo_2" cha="link_1" xyz="${a3 + sv_cao/2} 0 ${d2}" rpy="${-PI2} 0 ${-PI2}"/>
 
   <!-- hang 2, 3: co dinh -->
   <xacro:hang_dh name="fix_2" type="fixed" parent="link_1" child="link_2" alpha="0" a="0" d="${d2}" theta="0"/>
   <link name="link_2"><xacro:qt_nho/></link>
-  <xacro:hang_dh name="fix_3" type="fixed" parent="link_2" child="link_3" alpha="0" a="0" d="0" theta="${PI2}"/>
+  <xacro:hang_dh name="fix_3" type="fixed" parent="link_2" child="link_3" alpha="0" a="${a3}" d="0" theta="${PI2}"/>
   <link name="link_3"><xacro:qt_nho/></link>
 
   <!-- hang 4: KHOP 2 (khoa cung). link_4 = horn 2 + bac dan trang (ngoai canh) + H-bracket toi khop 3 + servo 3 -->
@@ -109,22 +112,22 @@
   <!-- LINK PHU mau khac bracket: RViz2 to ca link theo material cua visual DAU TIEN (xem macro horn) -->
   <xacro:horn ten="horn_2" cha="link_4" xyz="0 0 ${sv_cao/2 + horn_h/2}"/>
   <xacro:bac_dan ten="bac_dan_2" cha="link_4" xyz="0 0 ${-nua_khe_rong - tam_day/2 - bac_dan_h/2}"/>
-  <xacro:khung_h so="4" cha="link_4" dai="0.2" servo_ten="servo_3"/>
+  <xacro:khung_h so="4" cha="link_4" dai="${a_dot}" servo_ten="servo_3"/>
 
   <!-- hang 5: KHOP 3. link_5 = horn 3 + bac dan + H-bracket toi khop 4 + servo 4 (y het link_4) -->
   <xacro:hang_dh name="joint_3" type="revolute" parent="link_4" child="link_5"
-                 alpha="0" a="-0.2" d="0" theta="0" lower="${-38*D2R}" upper="${136*D2R}"/>
+                 alpha="0" a="${-a_dot}" d="0" theta="0" lower="${-38*D2R}" upper="${136*D2R}"/>
   <link name="link_5">
     <xacro:qt_nho/>
   </link>
   <!-- LINK PHU mau khac bracket: RViz2 to ca link theo material cua visual DAU TIEN (xem macro horn) -->
   <xacro:horn ten="horn_3" cha="link_5" xyz="0 0 ${sv_cao/2 + horn_h/2}"/>
   <xacro:bac_dan ten="bac_dan_3" cha="link_5" xyz="0 0 ${-nua_khe_rong - tam_day/2 - bac_dan_h/2}"/>
-  <xacro:khung_h so="5" cha="link_5" dai="0.2" servo_ten="servo_4"/>
+  <xacro:khung_h so="5" cha="link_5" dai="${a_dot}" servo_ten="servo_4"/>
 
   <!-- hang 6: KHOP 4. link_6 = horn 4 + bac dan + U rong ngan om servo 4 + cup servo 5 + servo 5 nam ngang -->
   <xacro:hang_dh name="joint_4" type="revolute" parent="link_5" child="link_6"
-                 alpha="0" a="-0.2" d="0" theta="0" lower="${-87*D2R}" upper="${82*D2R}"/>
+                 alpha="0" a="${-a_dot}" d="0" theta="0" lower="${-87*D2R}" upper="${82*D2R}"/>
   <xacro:property name="x_treo_5" value="${u6_dai + 1.5*tam_day}"/>                  <!-- 0.023: tam tam treo servo 5 (x -0.024..-0.022) -->
   <xacro:property name="treo_cao" value="${tam_rong/2 + a7 + sv_rong/2 + tam_day}"/> <!-- 0.052: cao tam treo (y -0.037..0.015) -->
   <link name="link_6">

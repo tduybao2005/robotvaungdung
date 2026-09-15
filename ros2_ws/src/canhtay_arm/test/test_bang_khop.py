@@ -36,18 +36,18 @@ def test_kep_do_cat_gia_tri_ngoai_han():
 
 
 def test_chuoi_diem_cuoi_tai_home():
-    """q = 0 -> tool0 = (0, -0.54175, 0.1905) theo bang DH."""
+    """q = 0 -> tool0 = (0.021, -0.387, 0.182) theo bang DH v5."""
     s = chuoi_diem_cuoi(np.zeros(5))
     so = [float(x) for x in re.findall(r'[-+]\d+\.\d+', s)]
-    assert so == pytest.approx([0.0, -0.54175, 0.1905], abs=1e-4)
+    assert so == pytest.approx([0.021, -0.387, 0.182], abs=1e-4)
 
 
 def test_chuoi_diem_cuoi_doi_khi_xoay_khop_1():
-    """Xoay joint_1 90 do -> tay quay sang truc X, y ve 0."""
+    """Xoay joint_1 90 do -> tay quay sang truc X (co lech ngang 21 mm nen y khong ve 0)."""
     q = np.zeros(5)
     q[0] = np.pi / 2
     so = [float(x) for x in re.findall(r'[-+]\d+\.\d+', chuoi_diem_cuoi(q))]
-    assert so == pytest.approx([0.54175, 0.0, 0.1905], abs=1e-4)
+    assert so == pytest.approx([0.387, 0.021, 0.182], abs=1e-4)
 
 
 def test_khop_5_khong_doi_vi_tri_diem_cuoi():
