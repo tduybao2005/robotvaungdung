@@ -169,8 +169,10 @@ class GiaoDien:
         khung = tk.Frame(root, padx=12, pady=10)
         khung.pack(fill='both', expand=True)
 
-        tk.Label(khung, text='Bam +/- de chinh goc tung khop, roi bam SET de gui xuong robot',
-                 fg='#444').grid(row=0, column=0, columnspan=7, sticky='w', pady=(0, 8))
+        tk.Label(khung,
+                 text='Khi ket noi duoc RTRobot se TU DONG ve goc 0 do. Bam +/- de chinh goc\n'
+                      'tung khop, roi bam SET de gui xuong robot',
+                 fg='#444', justify='left').grid(row=0, column=0, columnspan=7, sticky='w', pady=(0, 8))
 
         hang = 1
         for khop in sorted(KHOP_INFO):
@@ -220,16 +222,25 @@ class GiaoDien:
         self.cap_nhat_hien_thi()
         self.ket_noi()
 
-    def ket_noi(self):
-        """Thu mo cong serial toi RTRobot; neu that bai van cho chay bang o che do xem truoc."""
+    def ket_noi(self, gui_ve_goc=True):
+        """Thu mo cong serial toi RTRobot; neu that bai van cho chay bang o che do xem truoc.
+
+        Neu ket noi thanh cong va gui_ve_goc=True (mac dinh, dung luc khoi dong app),
+        TU DONG gui lenh dua ca 3 khop ve dung vi tri goc 0 do (xung goc trong
+        canhtay/thongso.md) - theo yeu cau nguoi dung, chap nhan rui ro canh tay
+        co the giat neu dang o xa vi tri goc.
+        """
         try:
             self.ser = mo_cong_serial()
-            self.nhan_trang_thai.config(text=f'Da ket noi {PORT_NAME}', fg='#060')
         except Exception as loi:
             self.ser = None
             self.nhan_trang_thai.config(
                 text=f'Khong mo duoc cong {PORT_NAME}: {loi} (chi xem truoc, chua gui duoc lenh)',
                 fg='#b00')
+            return
+        self.nhan_trang_thai.config(text=f'Da ket noi {PORT_NAME}', fg='#060')
+        if gui_ve_goc:
+            self._gui_hien_tai()
 
     def chinh_goc(self, khop, buoc):
         self.goc_do[khop] = kep_do(khop, self.goc_do[khop] + buoc)
@@ -243,13 +254,8 @@ class GiaoDien:
             else:
                 nhan.config(text=f'{goc:+.1f} do')
 
-    def gui_xuong_robot(self):
-        if self.ser is None:
-            self.ket_noi()
-        if self.ser is None:
-            messagebox.showerror('Loi ket noi',
-                                  f'Khong mo duoc cong {PORT_NAME}. Kiem tra day cam roi thu lai.')
-            return
+    def _gui_hien_tai(self):
+        """Gui goc dang chon tren bang (self.goc_do) xuong robot qua self.ser (da mo san)."""
         lenh = xay_dung_lenh(dict(self.goc_do))
         try:
             gui_lenh(self.ser, lenh)
@@ -257,6 +263,16 @@ class GiaoDien:
         except Exception as loi:
             messagebox.showerror('Loi gui lenh', str(loi))
             self.nhan_trang_thai.config(text=f'Loi gui lenh: {loi}', fg='#b00')
+
+    def gui_xuong_robot(self):
+        """Nguoi dung bam SET: gui goc dang chon tren bang."""
+        if self.ser is None:
+            self.ket_noi(gui_ve_goc=False)   # tranh ket_noi() tu gui roi gui trung lan nua ben duoi
+        if self.ser is None:
+            messagebox.showerror('Loi ket noi',
+                                  f'Khong mo duoc cong {PORT_NAME}. Kiem tra day cam roi thu lai.')
+            return
+        self._gui_hien_tai()
 
 
 def main():
