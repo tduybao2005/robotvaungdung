@@ -2,6 +2,7 @@ import pytest
 
 from bang_dieu_khien_khop import (
     KHOP_INFO, do_sang_pulse, kep_do, hoi_quy_tuyen_tinh, PULSE_MIN, PULSE_MAX,
+    split_command, wait_time, xay_dung_lenh,
 )
 
 
@@ -47,3 +48,42 @@ def test_kep_do_khong_cho_vuot_gioi_han():
     assert kep_do(1, 999) == 90
     assert kep_do(1, -999) == -80
     assert kep_do(3, 50) == 50
+
+
+def test_xay_dung_lenh_ca_ba_khop_va_khop_khoa():
+    lenh = xay_dung_lenh({1: 0, 3: 0, 4: 0})
+    assert lenh == '#26P1545#28P2085#30P1462#27P500T1000D500'
+
+
+def test_xay_dung_lenh_kep_goc_ngoai_gioi_han():
+    lenh = xay_dung_lenh({1: 999})
+    assert '#26P525' in lenh
+    assert lenh.endswith('#27P500T1000D500')
+
+
+def test_xay_dung_lenh_thoi_gian_tuy_chinh():
+    lenh = xay_dung_lenh({1: 0}, thoi_gian_ms=800, tre_ms=200)
+    assert lenh.endswith('T800D200')
+
+
+def test_split_command_giu_nguyen_neu_ngan():
+    lenh = '#26P1545#28P2085#30P1462#27P500T1000D500'
+    assert split_command(lenh) == [lenh]
+
+
+def test_split_command_tach_khi_dai_hon_max_len():
+    lenh = '#1P1500#2P1500#3P1500#4P1500#5P1500#6P1500#7P1500#8P1500T1000D500'
+    goi = split_command(lenh, max_len=30)
+    assert len(goi) > 1
+    for g in goi:
+        assert g.endswith('T1000D500')
+    noi_lai = ''.join(g[:-len('T1000D500')] for g in goi)
+    assert noi_lai == '#1P1500#2P1500#3P1500#4P1500#5P1500#6P1500#7P1500#8P1500'
+
+
+def test_wait_time_doc_tu_lenh():
+    assert wait_time('#26P1545T1000D500') == pytest.approx(1.55)
+
+
+def test_wait_time_mac_dinh_khi_khong_co_hau_to():
+    assert wait_time('#26P1545') == pytest.approx(1.05)

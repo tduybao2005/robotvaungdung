@@ -11,6 +11,7 @@ Khop 5, khop 6 khong co kenh servo xac dinh trong thongso.md -> khong dung toi.
 Chay:  python3 buoi_4/bang_dieu_khien_khop.py
 """
 import math
+import re
 
 D2R = math.pi / 180.0
 R2D = 180.0 / math.pi
@@ -76,3 +77,51 @@ def do_sang_pulse(khop, goc_do):
     pulse = a * goc_do + b
     pulse = min(max(pulse, PULSE_MIN), PULSE_MAX)
     return round(pulse)
+
+
+MAX_PACKET_LEN = 60
+COMMAND_RE = re.compile(r'^((?:#\d+P\d+)+)(T\d+D\d+)?$')
+
+
+def split_command(cmd, max_len=MAX_PACKET_LEN):
+    """Tach 1 lenh nhieu kenh thanh danh sach lenh ngan hon max_len byte, giu hau to T/D.
+
+    Sao chep tu buoi_4/robot.py (da chay duoc tren phan cung that) - board RTRobot
+    co buffer UART gioi han nen lenh dai co the bi cat mat.
+    """
+    m = COMMAND_RE.match(cmd)
+    if not m:
+        return [cmd]
+    channels = re.findall(r'#\d+P\d+', m.group(1))
+    suffix = m.group(2) or ''
+
+    packets, current = [], ''
+    for ch in channels:
+        if current and len(current) + len(ch) + len(suffix) > max_len:
+            packets.append(current + suffix)
+            current = ch
+        else:
+            current += ch
+    if current:
+        packets.append(current + suffix)
+    return packets
+
+
+def wait_time(cmd):
+    """Thoi gian cho = T + D lay tu chinh lenh, cong 50ms du phong. Sao chep tu buoi_4/robot.py."""
+    m = re.search(r'T(\d+)D(\d+)$', cmd)
+    if not m:
+        return 1.05
+    return (int(m.group(1)) + int(m.group(2))) / 1000.0 + 0.05
+
+
+def xay_dung_lenh(goc_do_theo_khop, thoi_gian_ms=1000, tre_ms=500):
+    """Ghep goc (do) cua tung khop (dict {khop: goc_do}) thanh 1 lenh RTRobot day du,
+    tu dong kem theo khop khoa (khop 2, kenh 27, pulse co dinh)."""
+    phan = []
+    for khop in sorted(goc_do_theo_khop):
+        kenh = KHOP_INFO[khop]['kenh']
+        pulse = do_sang_pulse(khop, goc_do_theo_khop[khop])
+        phan.append(f'#{kenh}P{pulse}')
+    phan.append(f"#{KHOP_KHOA['kenh']}P{KHOP_KHOA['pulse']}")
+    return ''.join(phan) + f'T{thoi_gian_ms}D{tre_ms}'
