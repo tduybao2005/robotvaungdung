@@ -30,7 +30,7 @@ def test_gioi_han_lay_tu_GIOI_HAN_khong_chep_tay():
 
 
 def test_kep_do_cat_gia_tri_ngoai_han():
-    assert kep_do(2, 999.0) == pytest.approx(136.0)     # joint_3 max = 136 do
+    assert kep_do(2, 999.0) == pytest.approx(45.0)      # joint_3 max = 45 do (hieu chinh lai 9/2026)
     assert kep_do(2, -999.0) == pytest.approx(-38.0)    # joint_3 min = -38 do
     assert kep_do(2, 10.0) == pytest.approx(10.0)       # trong han -> giu nguyen
 

@@ -117,7 +117,7 @@
 
   <!-- hang 5: KHOP 3. link_5 = horn 3 + bac dan + H-bracket toi khop 4 + servo 4 (y het link_4) -->
   <xacro:hang_dh name="joint_3" type="revolute" parent="link_4" child="link_5"
-                 alpha="0" a="${-a_dot_23}" d="0" theta="0" lower="${-38*D2R}" upper="${136*D2R}"/>
+                 alpha="0" a="${-a_dot_23}" d="0" theta="0" lower="${-38*D2R}" upper="${45*D2R}"/>
   <link name="link_5">
     <xacro:qt_nho/>
   </link>

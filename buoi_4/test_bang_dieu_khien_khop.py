@@ -23,12 +23,15 @@ def test_do_sang_pulse_khop_1_tai_gioi_han_am():
 
 
 def test_do_sang_pulse_khop_3_tai_diem_hieu_chinh():
-    assert do_sang_pulse(3, 0) == 2085
-    assert do_sang_pulse(3, 90) == 1095
+    """Hieu chinh lai 9/2026: goc 0 o pulse 1060, va pulse san 500 chi con ung ~45 do."""
+    assert do_sang_pulse(3, 0) == 1060
+    assert do_sang_pulse(3, 45) == 500
 
 
-def test_do_sang_pulse_khop_3_gioi_han_am_bi_kep_ve_pulse_max():
-    assert do_sang_pulse(3, -38) == 2500
+def test_do_sang_pulse_khop_3_bien_am_khong_con_cham_tran_pulse():
+    """Truoc day -38 do roi vao 2503 -> bi kep ve 2500. Sau khi doi goc 0 ve 1060 thi
+    -38 do chi can pulse 1533, con cach tran 2500 kha xa."""
+    assert do_sang_pulse(3, -38) == 1533
 
 
 def test_do_sang_pulse_khop_4_gan_dung_ba_diem_hieu_chinh():
@@ -48,12 +51,12 @@ def test_do_sang_pulse_luon_trong_khoang_pulse_hop_le():
 def test_kep_do_khong_cho_vuot_gioi_han():
     assert kep_do(1, 999) == 90
     assert kep_do(1, -999) == -80
-    assert kep_do(3, 50) == 50
+    assert kep_do(3, 50) == 45          # tran khop 3 giam 136 -> 45
 
 
 def test_xay_dung_lenh_ca_ba_khop_va_khop_khoa():
     lenh = xay_dung_lenh({1: 0, 3: 0, 4: 0})
-    assert lenh == '#26P1545#28P2085#30P1462#27P500T1000D500'
+    assert lenh == '#26P1545#28P1060#30P1462#27P500T1000D500'
 
 
 def test_xay_dung_lenh_kep_goc_ngoai_gioi_han():
@@ -68,7 +71,7 @@ def test_xay_dung_lenh_thoi_gian_tuy_chinh():
 
 
 def test_split_command_giu_nguyen_neu_ngan():
-    lenh = '#26P1545#28P2085#30P1462#27P500T1000D500'
+    lenh = '#26P1545#28P1060#30P1462#27P500T1000D500'
     assert split_command(lenh) == [lenh]
 
 

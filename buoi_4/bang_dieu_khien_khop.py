@@ -35,8 +35,10 @@ KHOP_INFO = {
     3: {
         'ten': 'Khop 3',
         'kenh': 28,
-        'diem_hieu_chinh': [(0, 2085), (90, 1095)],
-        'gioi_han_do': (-38.0, 136.0),
+        # Da hieu chinh lai (9/2026): goc 0 doi tu 2085 -> 1060. Khop KHONG con quay toi 90 do:
+        # tu 1060 ve 500 chi duoc ~45 do, nen tran giam 136 -> 45.
+        'diem_hieu_chinh': [(0, 1060), (45, 500)],
+        'gioi_han_do': (-38.0, 45.0),
     },
     4: {
         'ten': 'Khop 4',
