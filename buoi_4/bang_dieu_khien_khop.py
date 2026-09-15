@@ -15,6 +15,8 @@ import re
 import time
 
 import serial
+import tkinter as tk
+from tkinter import messagebox
 
 D2R = math.pi / 180.0
 R2D = 180.0 / math.pi
@@ -147,3 +149,121 @@ def gui_lenh(ser, cmd):
         ser.write((goi + '\r\n').encode('ascii'))
         ser.flush()
         time.sleep(wait_time(goi))
+
+
+BUOC_NHO_DO = 1.0
+BUOC_LON_DO = 5.0
+
+
+class GiaoDien:
+    """Cua so tkinter: 1 hang moi khop dung duoc (1, 3, 4) + nut +/- + toggle do/radian + nut SET."""
+
+    def __init__(self, root):
+        self.root = root
+        self.goc_do = {khop: 0.0 for khop in KHOP_INFO}   # goc dang chon tren bang (do) - CHUA gui
+        self.don_vi = tk.StringVar(value='do')
+        self.nhan_gia_tri = {}
+        self.ser = None
+
+        root.title('Bang dieu khien khop - RTRobot (that)')
+        khung = tk.Frame(root, padx=12, pady=10)
+        khung.pack(fill='both', expand=True)
+
+        tk.Label(khung, text='Bam +/- de chinh goc tung khop, roi bam SET de gui xuong robot',
+                 fg='#444').grid(row=0, column=0, columnspan=7, sticky='w', pady=(0, 8))
+
+        hang = 1
+        for khop in sorted(KHOP_INFO):
+            info = KHOP_INFO[khop]
+            lo, hi = info['gioi_han_do']
+            tk.Label(khung, text=f"{info['ten']} (kenh #{info['kenh']})", width=18, anchor='w'
+                     ).grid(row=hang, column=0, sticky='w')
+
+            tk.Button(khung, text='-5', width=3,
+                      command=lambda k=khop: self.chinh_goc(k, -BUOC_LON_DO)
+                      ).grid(row=hang, column=1)
+            tk.Button(khung, text='-1', width=3,
+                      command=lambda k=khop: self.chinh_goc(k, -BUOC_NHO_DO)
+                      ).grid(row=hang, column=2)
+
+            nhan = tk.Label(khung, text='', width=14, anchor='center', relief='sunken',
+                             font=('TkFixedFont', 11))
+            nhan.grid(row=hang, column=3, padx=4)
+            self.nhan_gia_tri[khop] = nhan
+
+            tk.Button(khung, text='+1', width=3,
+                      command=lambda k=khop: self.chinh_goc(k, BUOC_NHO_DO)
+                      ).grid(row=hang, column=4)
+            tk.Button(khung, text='+5', width=3,
+                      command=lambda k=khop: self.chinh_goc(k, BUOC_LON_DO)
+                      ).grid(row=hang, column=5)
+
+            tk.Label(khung, text=f'(do: {lo:.0f} .. {hi:.0f})', fg='#666'
+                     ).grid(row=hang, column=6, sticky='w', padx=(6, 0))
+            hang += 1
+
+        tk.Radiobutton(khung, text='Do', variable=self.don_vi, value='do',
+                        command=self.cap_nhat_hien_thi).grid(row=hang, column=0, sticky='w', pady=(8, 0))
+        tk.Radiobutton(khung, text='Radian', variable=self.don_vi, value='rad',
+                        command=self.cap_nhat_hien_thi).grid(row=hang, column=1, columnspan=2,
+                                                              sticky='w', pady=(8, 0))
+        hang += 1
+
+        self.nhan_trang_thai = tk.Label(khung, text='Chua ket noi RTRobot', fg='#b00', anchor='w')
+        self.nhan_trang_thai.grid(row=hang, column=0, columnspan=7, sticky='w', pady=(10, 4))
+        hang += 1
+
+        self.nut_set = tk.Button(khung, text='SET - Gui xuong robot', bg='#d33', fg='white',
+                                  font=('TkDefaultFont', 11, 'bold'), command=self.gui_xuong_robot)
+        self.nut_set.grid(row=hang, column=0, columnspan=7, sticky='ew', pady=(4, 0))
+
+        self.cap_nhat_hien_thi()
+        self.ket_noi()
+
+    def ket_noi(self):
+        """Thu mo cong serial toi RTRobot; neu that bai van cho chay bang o che do xem truoc."""
+        try:
+            self.ser = mo_cong_serial()
+            self.nhan_trang_thai.config(text=f'Da ket noi {PORT_NAME}', fg='#060')
+        except Exception as loi:
+            self.ser = None
+            self.nhan_trang_thai.config(
+                text=f'Khong mo duoc cong {PORT_NAME}: {loi} (chi xem truoc, chua gui duoc lenh)',
+                fg='#b00')
+
+    def chinh_goc(self, khop, buoc):
+        self.goc_do[khop] = kep_do(khop, self.goc_do[khop] + buoc)
+        self.cap_nhat_hien_thi()
+
+    def cap_nhat_hien_thi(self):
+        for khop, nhan in self.nhan_gia_tri.items():
+            goc = self.goc_do[khop]
+            if self.don_vi.get() == 'rad':
+                nhan.config(text=f'{goc * D2R:+.4f} rad')
+            else:
+                nhan.config(text=f'{goc:+.1f} do')
+
+    def gui_xuong_robot(self):
+        if self.ser is None:
+            self.ket_noi()
+        if self.ser is None:
+            messagebox.showerror('Loi ket noi',
+                                  f'Khong mo duoc cong {PORT_NAME}. Kiem tra day cam roi thu lai.')
+            return
+        lenh = xay_dung_lenh(dict(self.goc_do))
+        try:
+            gui_lenh(self.ser, lenh)
+            self.nhan_trang_thai.config(text=f'Da gui: {lenh}', fg='#060')
+        except Exception as loi:
+            messagebox.showerror('Loi gui lenh', str(loi))
+            self.nhan_trang_thai.config(text=f'Loi gui lenh: {loi}', fg='#b00')
+
+
+def main():
+    root = tk.Tk()
+    GiaoDien(root)
+    root.mainloop()
+
+
+if __name__ == '__main__':
+    main()
