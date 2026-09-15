@@ -75,37 +75,38 @@ def dung_tai_lieu(doc):
     for i, (x, y) in enumerate(((g, g), (-g, g), (g, -g), (-g, -g)), 1):
         chi_tiet_vao(doc, base, f'oc_de_{i}', ct.oc(), (x, y, ts.Z_DE + ts.DE_DAY), mau='bac')
     z_u = ts.Z_DE + ts.DE_DAY
-    chi_tiet_vao(doc, base, 'u_1_day', ct.u_1_day(), (-ts.SV_LECH, 0, z_u + ts.TAM_DAY / 2))
+    chi_tiet_vao(doc, base, 'u_1_day', ct.u_1_day(), (0, -ts.SV_LECH, z_u + ts.TAM_DAY / 2), (0, 0, PI2))
     dai_u1 = ts.SV_CAO - 13
     chi_tiet_vao(doc, base, 'u_1_canh_1', ct.canh(dai_u1, 26, bo_dau=False, lo_giua=False),
-                 (-ts.SV_LECH - ts.SV_DAI / 2 - 1, 0, z_u + ts.TAM_DAY), (0, -PI2, 0))
+                 (0, -ts.SV_LECH - ts.SV_DAI / 2 - 1, z_u + ts.TAM_DAY), (0, -PI2, PI2))
     chi_tiet_vao(doc, base, 'u_1_canh_2', ct.canh(dai_u1, 26, bo_dau=False, lo_giua=False),
-                 (-ts.SV_LECH + ts.SV_DAI / 2 + 1, 0, z_u + ts.TAM_DAY), (0, -PI2, math.pi))
-    ob['servo_1'] = chi_tiet_vao(doc, base, 'servo_1', ct.servo(), (0, 0, 200))
+                 (0, -ts.SV_LECH + ts.SV_DAI / 2 + 1, z_u + ts.TAM_DAY), (0, -PI2, -PI2))
+    # servo 1 XOAY DOC: than 40 mm nam doc Y (khong con doc X), dau motor van huong len +Z
+    ob['servo_1'] = chi_tiet_vao(doc, base, 'servo_1', ct.servo(), (0, 0, ts.Z_KHOP_1), (0, 0, PI2))
     # ---------- khop 1 -> link_1: horn 1 + cup servo 2 + servo 2 nam ngang ----------
-    _, l1 = khop_quay(doc, base, 'khop_1_goc', 'link_1', (0, 0, 200), (0, 0, 0), 'q1')
+    _, l1 = khop_quay(doc, base, 'khop_1_goc', 'link_1', (0, 0, ts.Z_KHOP_1), (0, 0, 0), 'q1')
     ob['link_1'] = l1
     chi_tiet_vao(doc, l1, 'horn_1', ct.horn(), mau='bac')
-    chi_tiet_vao(doc, l1, 'cup_2', ct.cup_2())
-    chi_tiet_vao(doc, l1, 'oc_tai_2a', ct.oc(), (ts.NAP_X + 1, 34, ts.D2), (0, PI2, 0), mau='bac')
-    chi_tiet_vao(doc, l1, 'oc_tai_2b', ct.oc(), (ts.NAP_X + 1, -14, ts.D2), (0, PI2, 0), mau='bac')
+    chi_tiet_vao(doc, l1, 'cup_2', ct.cup_2(), (ts.A3, 0, 0))
+    chi_tiet_vao(doc, l1, 'oc_tai_2a', ct.oc(), (ts.A3 + ts.NAP_X + 1, 34, ts.D2), (0, PI2, 0), mau='bac')
+    chi_tiet_vao(doc, l1, 'oc_tai_2b', ct.oc(), (ts.A3 + ts.NAP_X + 1, -14, ts.D2), (0, PI2, 0), mau='bac')
     # servo 2: truc ra +x (X), chieu dai -y (than Y -10..30), rong theo z; mat truc tai x = SV_CAO/2
-    ob['servo_2'] = chi_tiet_vao(doc, l1, 'servo_2', ct.servo(), (ts.SV_CAO / 2, 0, ts.D2), (-PI2, 0, -PI2))
+    ob['servo_2'] = chi_tiet_vao(doc, l1, 'servo_2', ct.servo(), (ts.A3 + ts.SV_CAO / 2, 0, ts.D2), (-PI2, 0, -PI2))
     # ---------- fix_2 (d2), fix_3, khop 2 -> link_4 (H-bracket) ----------
     f2 = container(doc, l1, 'fix_2', ts.dat((0, 0, ts.D2)))
-    f3 = container(doc, f2, 'fix_3', ts.dat((0, 0, 0), (0, 0, PI2)))
+    f3 = container(doc, f2, 'fix_3', ts.dat((ts.A3, 0, 0), (0, 0, PI2)))
     _, l4 = khop_quay(doc, f3, 'khop_2_goc', 'link_4', (0, 0, 0), (PI2, 0, 0), 'q2')
     ob['link_4'] = l4
-    _h_bracket(doc, l4, ob, 4, 'servo_3')
+    _h_bracket(doc, l4, ob, 4, 'servo_3', lat_cha=False, lat_con=True)
     # ---------- khop 3 -> link_5 (H-bracket) ----------
-    _, l5 = khop_quay(doc, l4, 'khop_3_goc', 'link_5', (-200, 0, 0), (0, 0, 0), 'q3')
+    _, l5 = khop_quay(doc, l4, 'khop_3_goc', 'link_5', (-ts.DAI_DOT, 0, 0), (0, 0, 0), 'q3')
     ob['link_5'] = l5
-    _h_bracket(doc, l5, ob, 5, 'servo_4')
+    _h_bracket(doc, l5, ob, 5, 'servo_4', lat_cha=True, lat_con=True)
     # ---------- khop 4 -> link_6: horn 4 + bac dan + U rong ngan + tam treo + servo 5 treo NGAY DUOI servo 4 ----------
-    _, l6 = khop_quay(doc, l5, 'khop_4_goc', 'link_6', (-200, 0, 0), (0, 0, 0), 'q4')
+    _, l6 = khop_quay(doc, l5, 'khop_4_goc', 'link_6', (-ts.DAI_DOT, 0, 0), (0, 0, 0), 'q4')
     ob['link_6'] = l6
-    chi_tiet_vao(doc, l6, 'horn_4', ct.horn(), (0, 0, ts.SV_CAO / 2), mau='bac')
-    _bac_dan_vao(doc, l6, ob, 4)
+    chi_tiet_vao(doc, l6, 'horn_4', ct.horn(), (0, 0, -ts.SV_CAO / 2), (math.pi, 0, 0), mau='bac')
+    _bac_dan_vao(doc, l6, ob, 4, dao=True)
     chi_tiet_vao(doc, l6, 'u_6a', ct.u_6a())
     chi_tiet_vao(doc, l6, 'treo_5', ct.treo_5())
     x_treo = -ts.X_TREO_5 - ts.TAM_DAY / 2                      # -24: mat truoc tam treo
@@ -130,30 +131,40 @@ def dung_tai_lieu(doc):
     return ob
 
 
-def _bac_dan_vao(doc, link, ob, so):
-    """Bac dan trang + oc o phia doi dien horn, nam NGOAI canh U rong (z -28.75..-25.75 trong frame link)."""
-    z = -ts.NUA_KHE_RONG - ts.TAM_DAY / 2 - ts.BAC_DAN_H
-    ob[f'bac_dan_{so}'] = chi_tiet_vao(doc, link, f'bac_dan_{so}', ct.bac_dan(), (0, 0, z), mau='trang')
-    chi_tiet_vao(doc, link, f'oc_bd_{so}', ct.oc(), (0, 0, z), (math.pi, 0, 0), mau='bac')
+def _bac_dan_vao(doc, link, ob, so, dao=False):
+    """Bac dan trang + oc o phia doi dien horn, nam NGOAI canh U rong.
+    dao=True (motor lap nguoc): bac dan sang phia +z, horn sang -z."""
+    dau = -1.0 if dao else 1.0
+    z = dau * (-ts.NUA_KHE_RONG - ts.TAM_DAY / 2 - ts.BAC_DAN_H)
+    rpy = (0, 0, 0) if dao else (math.pi, 0, 0)
+    ob[f'bac_dan_{so}'] = chi_tiet_vao(doc, link, f'bac_dan_{so}', ct.bac_dan(), (0, 0, z),
+                                       (math.pi, 0, 0) if dao else (0, 0, 0), mau='trang')
+    chi_tiet_vao(doc, link, f'oc_bd_{so}', ct.oc(), (0, 0, z), rpy, mau='bac')
 
 
-def _h_bracket(doc, link, ob, so, servo_ten):
+def _h_bracket(doc, link, ob, so, servo_ten, lat_cha=False, lat_con=False):
     """link_4 / link_5: horn + bac dan trang (ngoai canh) + U rong + U cup (cung ban 30, cung dai)
-    + 4 oc noi day + 2 coi dem + 2 oc tai + servo con tai x=-200."""
-    chi_tiet_vao(doc, link, f'horn_{so - 2}', ct.horn(), (0, 0, ts.SV_CAO / 2), mau='bac')
-    _bac_dan_vao(doc, link, ob, so - 2)
-    chi_tiet_vao(doc, link, f'u_{so}_rong', ct.u_rong(200))
-    chi_tiet_vao(doc, link, f'u_{so}_cup', ct.u_cup(200))
+    + 4 oc noi day + 2 coi dem + 2 oc tai + servo con tai x = -DAI_DOT.
+    lat_cha: horn/bac dan cua MOTOR CHA lap nguoc.  lat_con: than MOTOR CON lap nguoc.
+    Hai cai TACH RIENG vi "motor 3 lap nguoc" = than servo_3 (o link_4) VA horn_3 (o link_5)."""
+    dau_cha = -1.0 if lat_cha else 1.0
+    dau_con = -1.0 if lat_con else 1.0
+    chi_tiet_vao(doc, link, f'horn_{so - 2}', ct.horn(), (0, 0, dau_cha * ts.SV_CAO / 2),
+                 (math.pi, 0, 0) if lat_cha else (0, 0, 0), mau='bac')
+    _bac_dan_vao(doc, link, ob, so - 2, lat_cha)
+    chi_tiet_vao(doc, link, f'u_{so}_rong', ct.u_rong(ts.DAI_DOT))
+    chi_tiet_vao(doc, link, f'u_{so}_cup', ct.u_cup(ts.DAI_DOT))
     for i, (y, z) in enumerate(((8, 8), (-8, 8), (8, -8), (-8, -8)), 1):
-        chi_tiet_vao(doc, link, f'oc_day_{so}_{i}', ct.oc(), (-102, y, z), (0, -PI2, 0), mau='bac')
+        chi_tiet_vao(doc, link, f'oc_day_{so}_{i}', ct.oc(), (-ts.DAI_DOT / 2 - ts.TAM_DAY, y, z), (0, -PI2, 0), mau='bac')
     # coi() dung tu z = 0 len COI_CAO -> dat tai MAT TREN TAI servo con (z = NAP_X - TAM_DAY/2 = 15.5),
     # dinh coi cham MAT DUOI NAP (z = U_NAP_X - TAM_DAY/2 = 20.25)
     z_coi = ts.NAP_X - ts.TAM_DAY / 2
-    for i, x in enumerate((-166, -214), 1):
+    for i, x in enumerate((-ts.DAI_DOT + 34, -ts.DAI_DOT - 14), 1):
         chi_tiet_vao(doc, link, f'coi_{so}_{i}', ct.coi(), (x, 0, z_coi), mau='bac')
-    chi_tiet_vao(doc, link, f'oc_tai_{so}_1', ct.oc(), (-166, 0, ts.U_NAP_X + 1), mau='bac')
-    chi_tiet_vao(doc, link, f'oc_tai_{so}_2', ct.oc(), (-214, 0, ts.U_NAP_X + 1), mau='bac')
-    ob[servo_ten] = chi_tiet_vao(doc, link, servo_ten, ct.servo(), (-200, 0, ts.SV_CAO / 2), (0, 0, math.pi))
+    chi_tiet_vao(doc, link, f'oc_tai_{so}_1', ct.oc(), (-ts.DAI_DOT + 34, 0, ts.U_NAP_X + 1), mau='bac')
+    chi_tiet_vao(doc, link, f'oc_tai_{so}_2', ct.oc(), (-ts.DAI_DOT - 14, 0, ts.U_NAP_X + 1), mau='bac')
+    ob[servo_ten] = chi_tiet_vao(doc, link, servo_ten, ct.servo(), (-ts.DAI_DOT, 0, dau_con * ts.SV_CAO / 2),
+                                 (math.pi, 0, 0) if lat_con else (0, 0, math.pi))
 
 
 def _gripper(doc, t0, ob):

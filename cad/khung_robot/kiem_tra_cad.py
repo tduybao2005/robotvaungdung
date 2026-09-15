@@ -35,13 +35,14 @@ def so_lo(shape, r, tol=1e-3):
 
 
 def test_thong_so_trung_xacro():
-    assert gan(ts.Z_DE, 154.5) and gan(ts.Z_MICA, 149.5)
-    assert gan(ts.D2, 15.5) and gan(ts.A7, 25)
+    assert gan(ts.Z_KHOP_1, 190.5) and gan(ts.Z_DE, 145.0) and gan(ts.Z_MICA, 140.0)
+    assert gan(ts.DAI_DOT, 109.5) and gan(ts.A3, 21.0)
+    assert gan(ts.D2, 15.5) and gan(ts.A7, 24)
     assert gan(ts.NUA_KHE_RONG, 24.75) and gan(ts.NAP_X, 16.5) and gan(ts.LUNG_X, -21.25) and gan(ts.U_NAP_X, 21.25)
     assert gan(ts.COI_CAO, 4.75)
-    assert gan(ts.X_MAT_SERVO_5, 31.25) and gan(ts.X_TREO_5, 23) and gan(ts.TREO_CAO, 52)
+    assert gan(ts.X_MAT_SERVO_5, 31.25) and gan(ts.X_TREO_5, 23) and gan(ts.TREO_CAO, 51)
     assert gan(ts.P1X, 27.189, 1e-3) and gan(ts.MA_DX, 52.8108, 1e-3)
-    assert gan(ts.KIM_LUI, 80) and gan(ts.KIM_TAI, 27) and gan(ts.D10, 141.75)
+    assert gan(ts.KIM_LUI, 80) and gan(ts.KIM_TAI, 53.25) and gan(ts.D10, 168.0)
     # rot() dung quy uoc URDF: rpy=(0,-pi/2,0) dua z -> -x
     z_moi = ts.rot(0, -ts.PI2, 0).multVec(App.Vector(0, 0, 1))
     assert gan_v(z_moi, (-1, 0, 0))
@@ -139,7 +140,7 @@ def test_cup_2_va_treo_5():
     t5 = ct.treo_5()
     assert t5.isValid() and len(t5.Solids) == 1
     bb = t5.BoundBox
-    assert gan(bb.XMin, -24) and gan(bb.XMax, -22) and gan(bb.YMin, -37) and gan(bb.YMax, 15) and gan(bb.ZMin, -38) and gan(bb.ZMax, 18)
+    assert gan(bb.XMin, -24) and gan(bb.XMax, -22) and gan(bb.YMin, -36) and gan(bb.YMax, 15) and gan(bb.ZMin, -38) and gan(bb.ZMax, 18)
     assert not t5.isInside(App.Vector(-23, -25, -10), 1e-6, True)       # cua so cho than servo 5
     assert t5.isInside(App.Vector(-23, 0, 0), 1e-6, True)               # phan tren van dac
     assert so_lo(t5, ts.LO_R) >= 2 + 4                                  # 2 lo tai servo + 4 lo bat day u_6a
@@ -172,7 +173,7 @@ def test_de_kim_tru_do_chot():
     d = ct.de_kim()
     assert d.isValid() and len(d.Solids) == 1
     bb = d.BoundBox
-    assert gan(bb.XMin, -27) and gan(bb.XMax, 45) and gan(bb.YMin, -32) and gan(bb.YMax, 32) and gan(bb.ZMin, -15) and gan(bb.ZMax, 21)
+    assert gan(bb.XMin, -53.25) and gan(bb.XMax, 45) and gan(bb.YMin, -32) and gan(bb.YMax, 32) and gan(bb.ZMin, -15) and gan(bb.ZMax, 21)
     assert so_lo(d, 2.0) >= 2 and so_lo(d, 1.5) >= 2 and so_lo(d, ts.LO_R) >= 4     # lo B1/B1', lo B2/B2', 4 lo horn 5 tren tai
     assert gan(ct.tru_do().BoundBox.ZLength, 8.25)
     c = ct.chot()
@@ -189,28 +190,35 @@ def _tai_lieu_lap_rap():
 def test_lap_rap_vi_tri_khop_tai_home():
     doc, ob = _tai_lieu_lap_rap()
     g = lambda ten: ob[ten].getGlobalPlacement()
-    for ten, p in (('link_1', (0, 0, 200)), ('link_4', (0, 0, 215.5)), ('link_5', (0, -200, 215.5)), ('link_6', (0, -400, 215.5)),
-                   ('link_8', (0, -400, 190.5)), ('link_9', (0, -400, 190.5)), ('tool0', (0, -541.75, 190.5)),
-                   ('finger_link', (13, -461.75, 181.5)), ('finger_link_2', (-13, -461.75, 181.5)),
-                   ('thanh_link_1', (28, -455.75, 181.5)), ('thanh_link_2', (-28, -455.75, 181.5)),
-                   ('ngon_link_1', (25.679, -488.939, 181.5)), ('ngon_link_2', (-25.679, -488.939, 181.5))):
+    for ten, p in (('link_1', (0, 0, 190.5)), ('link_4', (21, 0, 206)), ('link_5', (21, -109.5, 206)), ('link_6', (21, -219, 206)),
+                   ('link_8', (21, -219, 182)), ('link_9', (21, -219, 182)), ('tool0', (21, -387, 182)),
+                   ('finger_link', (34, -307, 173)), ('finger_link_2', (8, -307, 173)),
+                   ('thanh_link_1', (49, -301, 173)), ('thanh_link_2', (-7, -301, 173)),
+                   ('ngon_link_1', (46.679, -334.189, 173)), ('ngon_link_2', (-4.679, -334.189, 173))):
         assert gan_v(g(ten).Base, p, 1e-3), (ten, g(ten).Base, p)
     # truc z cua link_4 = X the gioi (truc khop 2); z cua link_9 = -Y (truc khop 5); z cua finger_link = +Z
     assert gan_v(g('link_4').Rotation.multVec(App.Vector(0, 0, 1)), (1, 0, 0))
     assert gan_v(g('link_9').Rotation.multVec(App.Vector(0, 0, 1)), (0, -1, 0))
     assert gan_v(g('finger_link').Rotation.multVec(App.Vector(0, 0, 1)), (0, 0, 1))
     # mat truc ra cac servo dung vi tri (trung ct_servo_* trong URDF, x1000)
-    for ten, p in (('servo_1', (0, 0, 200)), ('servo_2', (20.25, 0, 215.5)), ('servo_3', (20.25, -200, 215.5)),
-                   ('servo_4', (20.25, -400, 215.5)), ('servo_5', (0, -431.25, 190.5)), ('servo_6', (13, -461.75, 176.0))):
+    # motor 3, 4 LAP NGUOC (do tren robot that) -> mat truc o phia x = A3 - SV_CAO/2 = 0.75,
+    # trong khi motor 2 van o phia A3 + SV_CAO/2 = 41.25
+    for ten, p in (('servo_1', (0, 0, 190.5)), ('servo_2', (41.25, 0, 206)), ('servo_3', (0.75, -109.5, 206)),
+                   ('servo_4', (0.75, -219, 206)), ('servo_5', (21, -250.25, 182)), ('servo_6', (34, -307, 167.5))):
         assert gan_v(g(ten).Base, p, 1e-6), (ten, g(ten).Base)
     # servo 2 nam ngang: truc ra +X, chieu dai -Y; servo 5: truc ra -Y, chieu dai +X; servo 6: truc len
     assert gan_v(g('servo_2').Rotation.multVec(App.Vector(0, 0, 1)), (1, 0, 0)) and gan_v(g('servo_2').Rotation.multVec(App.Vector(1, 0, 0)), (0, -1, 0))
     assert gan_v(g('servo_5').Rotation.multVec(App.Vector(0, 0, 1)), (0, -1, 0)) and gan_v(g('servo_5').Rotation.multVec(App.Vector(1, 0, 0)), (1, 0, 0))
     assert gan_v(g('servo_6').Rotation.multVec(App.Vector(0, 0, 1)), (0, 0, 1))
-    # bac dan trang nam ngoai canh U rong (X <= -25.75) tai khop 2, 3, 4
-    for ten in ('bac_dan_2', 'bac_dan_3', 'bac_dan_4'):
+    # Bac dan trang nam NGOAI canh U rong, doi dien horn. Moc tinh tu mat phang tay (x = A3 = 21):
+    #   motor 2 lap thuan -> bac dan phia -X: XMax <= 21 - 25.75 = -4.75
+    #   motor 3, 4 LAP NGUOC -> bac dan phia +X: XMin >= 21 + 25.75 = 46.75
+    for ten in ('bac_dan_2',):
         s = ob[ten].Shape.copy(); s.Placement = ob[ten].getGlobalPlacement()
-        assert s.BoundBox.XMax <= -25.75 + 1e-6, (ten, s.BoundBox.XMax)
+        assert s.BoundBox.XMax <= 21 - 25.75 + 1e-6, (ten, s.BoundBox.XMax)
+    for ten in ('bac_dan_3', 'bac_dan_4'):
+        s = ob[ten].Shape.copy(); s.Placement = ob[ten].getGlobalPlacement()
+        assert s.BoundBox.XMin >= 21 + 25.75 - 1e-6, (ten, s.BoundBox.XMin)
     # servo 5 nam NGAY DUOI servo 4: dinh than servo 5 (Z = 200.5) <= day than servo 4 (Z = 205.5), chong nhau theo Y
     s5 = ob['servo_5'].Shape.copy(); s5.Placement = ob['servo_5'].getGlobalPlacement()
     s4 = ob['servo_4'].Shape.copy(); s4.Placement = ob['servo_4'].getGlobalPlacement()
@@ -223,7 +231,7 @@ def test_lap_rap_goc_khop_qua_spreadsheet():
     doc, ob = _tai_lieu_lap_rap()
     sheet = doc.getObject('goc_khop')
     sheet.set('q1', '90'); sheet.set('q6', '57'); doc.recompute()
-    assert gan_v(ob['tool0'].getGlobalPlacement().Base, (541.75, 0, 190.5), 1e-6)  # Rz(90): (0,-541.75) -> (541.75,0)
+    assert gan_v(ob['tool0'].getGlobalPlacement().Base, (387, 21, 182), 1e-6)  # Rz(90): (21,-387) -> (387,21)
     # thanh ngon giu nguyen huong so voi khung_kim (frame G, con cua tool0; ngon_link dung frame G chu khong phai tool0
     # nhu URDF) -> hinh binh hanh: quay finger +q6 roi ngon -q6 = khong doi huong
     R1 = ob['khung_kim'].getGlobalPlacement().Rotation
@@ -232,7 +240,7 @@ def test_lap_rap_goc_khop_qua_spreadsheet():
         assert abs((R1.inverted() * Rn).Angle) < 1e-9, ten
     # P1' = B1 + 30(cos82, sin82) trong G; sau q1=90: G x -> +X the gioi, y -> +Y
     p = ob['ngon_link_1'].getGlobalPlacement().Base
-    assert gan_v(p, (541.75 - 80 + 4.175, 42.708, 181.5), 1e-3), p
+    assert gan_v(p, (387 - 80 + 4.175, 42.708 + 21, 173), 1e-3), p
     # dau xa thanh theo trung chot P2 tren thanh ngon
     p2_theo = ob['thanh_link_1'].getGlobalPlacement().multVec(App.Vector(ts.P1X, ts.P1Y, 0))
     p2_ngon = ob['ngon_link_1'].getGlobalPlacement().multVec(App.Vector(ts.THEO_DX, ts.THEO_DY, 0))
@@ -275,7 +283,7 @@ def test_xuat_step_va_stl():
     assert not os.path.exists(os.path.join(goc, 'stl', 'link_8.stl'))       # link rong -> khong xuat
     m4 = Mesh.Mesh(os.path.join(goc, 'stl', 'link_4.stl'))
     bb = m4.BoundBox                    # frame link_4: H-bracket x 15..-218 (nap), canh U rong z +-25.75
-    assert bb.XMin < -214 and bb.XMax > 14 and abs(bb.ZMax - 25.75) < 0.5
+    assert bb.XMin < -124 and bb.XMax > 14 and abs(bb.ZMax - 25.75) < 0.5
     App.closeDocument(doc.Name)
     shutil.rmtree(goc, ignore_errors=True)
 

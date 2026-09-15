@@ -228,16 +228,18 @@ def _thanh_bo(dai, rong, day, lo_r=None):
 
 
 def de_kim():
-    """De kim + tai gap + chan (1 khoi, frame G): de x -25..45 y +-32 z -2..0 (lo r2 tai B1 (0,+-13), lo r1.5 tai B2 (-6,+-28));
-    tai gap x -27..-25 y +-12 z -15..21 (4 lo horn 5 quanh (y 0, z 9) ban kinh 8); chan x -27..-10 y 3..23 z -15..-13 (lo tai servo 6 tai (-14, 13))."""
-    de = Part.makeBox(70, 64, ts.TAM_DAY, V(-25, -32, -ts.TAM_DAY))
+    """De kim + tai gap + chan (1 khoi, frame G): de x -(KIM_TAI-2)..45 y +-32 z -2..0 (lo r2 tai B1 (0,+-13), lo r1.5 tai B2 (-6,+-28));
+    tai gap x -KIM_TAI..-KIM_TAI+2 y +-12 z -15..21 (4 lo horn 5 quanh (y 0, z 9) ban kinh 8); chan x -KIM_TAI..-10 y 3..23 z -15..-13."""
+    # de phai keo dai ve sau toi tan tai ga (tai ga lui KIM_TAI) - neu khong tai se tach roi
+    de_lui = ts.KIM_TAI - ts.TAM_DAY
+    de = Part.makeBox(45 + de_lui, 64, ts.TAM_DAY, V(-de_lui, -32, -ts.TAM_DAY))
     de = _cat_lo_z(de, 2.0, [(0, ts.KIM_CACH), (0, -ts.KIM_CACH)], -2, 0)
     de = _cat_lo_z(de, 1.5, [(ts.THEO_DX, ts.KIM_CACH + ts.THEO_DY), (ts.THEO_DX, -(ts.KIM_CACH + ts.THEO_DY))], -2, 0)
     tai = Part.makeBox(ts.TAM_DAY, 24, 36, V(-ts.KIM_TAI, -12, -15))
     tai = _cat_lo_truc(tai, ts.LO_R, [(-ts.KIM_TAI + 1, 8, ts.KIM_CAO), (-ts.KIM_TAI + 1, -8, ts.KIM_CAO),
                                       (-ts.KIM_TAI + 1, 0, ts.KIM_CAO + 8), (-ts.KIM_TAI + 1, 0, ts.KIM_CAO - 8)],
                        V(1, 0, 0), ts.TAM_DAY)
-    chan = Part.makeBox(17, 20, ts.TAM_DAY, V(-ts.KIM_TAI, 3, -15))
+    chan = Part.makeBox(ts.KIM_TAI - 10, 20, ts.TAM_DAY, V(-ts.KIM_TAI, 3, -15))
     chan = _cat_lo_z(chan, ts.LO_R, [(-14, ts.KIM_CACH)], -15, -13)
     return de.fuse(tai).fuse(chan).removeSplitter()
 

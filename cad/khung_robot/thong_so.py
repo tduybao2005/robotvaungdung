@@ -16,12 +16,16 @@ LO_HORN_BK = 8.0      # 4 lo horn nam tren ban kinh 8
 OC_DAU_R, OC_DAU_H, OC_THAN_R, OC_THAN_H = 2.75, 2.0, 1.5, 6.0
 # De
 COT_CANH, MICA_DAY, DE_CANH, DE_DAY = 20.0, 5.0, 120.0, 3.0
-Z_DE = 200.0 - SV_CAO - TAM_DAY - DE_DAY      # 154.5: mat tren mica = day tam de
-Z_MICA = Z_DE - MICA_DAY                      # 149.5
-# Khoang cach DH v4
+Z_KHOP_1 = 190.5                              # DO THUC TE: mat ban -> mat truc servo 1 (cot nhom 140)
+Z_DE = Z_KHOP_1 - SV_CAO - TAM_DAY - DE_DAY   # 145.0: mat tren mica = day tam de
+Z_MICA = Z_DE - MICA_DAY                      # 140.0: = chieu cao cot nhom
+# Khoang cach DH v5 (SO DO THUC TE tren robot that)
+DAI_DOT = 109.5                                # 1 dot canh tay (219 mm do duoc / 2)
+A3 = 21.0                                      # lech ngang: tam dau motor 1 -> mat phang canh tay
 D2 = HORN_H + TAM_DAY + SV_RONG / 2            # 15.5: horn 1 + tam ngang + nua than servo 2 nam ngang
-A7 = (TAM_RONG + SV_RONG) / 2                  # 25: khop 5 THAP hon khop 4 (a7 doc x7 = -Z);
-                                               #     mat tren than servo 5 ngang mep duoi canh U rong
+A7 = 24.0                                      # DO THUC TE: khop 5 THAP hon khop 4 24 mm (a7 doc x7 = -Z).
+                                               # Khong con = (TAM_RONG + SV_RONG)/2 = 25, nen than servo 5
+                                               # cao hon mep duoi canh U rong 1 mm.
 # Cup bracket & U rong
 NUA_KHE_RONG = SV_CAO / 2 + HORN_H + TAM_DAY / 2          # 24.75: canh U rong ap ngoai horn
 NAP_X = SV_CAO / 2 - TAI_Z + TAI_DAY / 2 + TAM_DAY / 2    # 16.5: nap cup_2 nam tren tai servo 2
@@ -36,7 +40,9 @@ Z_HORN_5 = X_MAT_SERVO_5
 X_TREO_5 = U6_DAI + 1.5 * TAM_DAY                             # 23: tam tam treo servo 5 (x -24..-22)
 TREO_CAO = TAM_RONG / 2 + A7 + SV_RONG / 2 + TAM_DAY          # 52: cao tam treo (y -37..15)
 # Gripper (frame G: goc giua 2 banh rang, x = huong ra ma kep, z = len). BO BUT -> tool0 = TAM MA KEP.
-KIM_TAI = 27.0                                 # tai gap de kim lui 27 mm sau goc G (ap mat horn 5)
+KIM_TAI = 53.25                                # tai gap de kim lui 53.25 mm sau goc G (ap mat horn 5).
+                                               # DO THUC TE: d10 = 168 -> phan dai them nam o TAI GA,
+                                               # khong the don vao KIM_LUI vi thanh ngon chi dai 58 mm.
 KIM_LUI, KIM_CAO, KIM_CACH, BANH_RANG_H = 80.0, 9.0, 13.0, 4.0
 TAY_DAI, TAY_GOC = 30.0, math.radians(25.0)
 THEO_DX, THEO_DY = -6.0, 15.0
@@ -45,7 +51,7 @@ P1X, P1Y = TAY_DAI * math.cos(TAY_GOC), TAY_DAI * math.sin(TAY_GOC)      # 27.18
 MA_DX = KIM_LUI - P1X                          # 52.8108: tam ma kep tu P1 -> tool0 = trung diem 2 ma kep
 MA_DY = NGON_DAI * math.sin(NGON_GOC)          # 17.923
 MA_X, MA_Y, MA_Z = 12.0, 7.5, 14.0
-D10 = Z_HORN_5 + HORN_H + KIM_TAI + KIM_LUI    # 141.75: hang 10 DH (khop 5 -> tam ma kep)
+D10 = Z_HORN_5 + HORN_H + KIM_TAI + KIM_LUI    # 168.0: hang 10 DH (khop 5 -> tam ma kep)
 
 PI2 = math.pi / 2
 

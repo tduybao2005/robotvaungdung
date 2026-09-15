@@ -46,14 +46,14 @@ TAM_MONG_DOI = {
     ('link_6', 'treo_5'):                      (0.011, -0.242, 0.1955),
     ('ct_servo_5', 'than'):                    (0.011, -0.23, 0.182),
     ('ct_horn_5', 'horn_5'):                   (0.021, -0.252, 0.182),
-    ('tool0', 'de_kim'):                       (0.021, -0.29075, 0.172),
+    ('tool0', 'de_kim'):                       (0.021, -0.303875, 0.172),
     ('tool0', 'tai_kim'):                      (0.021, -0.25475, 0.176),
-    ('tool0', 'chan_kim'):                     (0.034, -0.26225, 0.159),
-    ('ct_servo_6', 'than'):                    (0.034, -0.29075, 0.14725),
-    ('ct_servo_6', 'boss'):                    (0.034, -0.28075, 0.169),
-    ('finger_link', 'banh_rang'):              (0.034, -0.28075, 0.175),
-    ('finger_link', 'tay_quay'):               (0.0403393, -0.294345, 0.175),
-    ('thanh_link_1', 'thanh'):                 (0.0553393, -0.288345, 0.178),
+    ('tool0', 'chan_kim'):                     (0.034, -0.275375, 0.159),
+    ('ct_servo_6', 'than'):                    (0.034, -0.317, 0.14725),
+    ('ct_servo_6', 'boss'):                    (0.034, -0.307, 0.169),
+    ('finger_link', 'banh_rang'):              (0.034, -0.307, 0.175),
+    ('finger_link', 'tay_quay'):               (0.0403393, -0.320595, 0.175),
+    ('thanh_link_1', 'thanh'):                 (0.0553393, -0.314595, 0.178),
     ('ngon_link_1', 'ma_kep'):                 (0.0287556, -0.387, 0.182),
     ('ngon_link_2', 'ma_kep'):                 (0.0132444, -0.387, 0.182),
 }
@@ -195,7 +195,7 @@ def test_joint_khong_doi_so_voi_bang_dh():
 def test_joint_6_tren_truc_servo_6_va_tool0_tai_tam_ma_kep():
     root = _urdf_root()
     j6 = root.find("joint[@name='joint_6']")
-    assert np.allclose([float(v) for v in j6.find('origin').get('xyz').split()], [0.009, 0.013, -0.10625])
+    assert np.allclose([float(v) for v in j6.find('origin').get('xyz').split()], [0.009, 0.013, -0.080])
     assert j6.find('axis').get('xyz').split() == ['-1', '0', '0']
     pose = _pose_link(root, np.zeros(5))
     tam = _tam_visual(root, np.zeros(5))

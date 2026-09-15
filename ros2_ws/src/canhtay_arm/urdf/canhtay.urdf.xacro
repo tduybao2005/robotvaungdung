@@ -174,10 +174,10 @@
   <xacro:hang_dh name="fix_10" type="fixed" parent="link_9" child="tool0" alpha="0" a="0" d="${d10}" theta="0"/>
   <link name="tool0">
     <!-- G: de x -25..45, y +-32, z -2..0 -> tool0 (kim_cao - zg, yg, -kim_lui + xg) -->
-    <xacro:hop ten="de_kim"  x="${tam_day}" y="0.064" z="0.070" xyz="${kim_cao + 0.001} 0 ${-kim_lui + 0.010}"/>
+    <xacro:hop ten="de_kim"  x="${tam_day}" y="0.064" z="${0.045 + kim_tai - tam_day}" xyz="${kim_cao + 0.001} 0 ${-kim_lui + (0.045 - kim_tai + tam_day)/2}"/>
     <!-- tai gap: G x -27..-25, y +-12, z -15..21 (mat sau ap horn 5); chan do tai servo 6: G x -27..-10, y 3..23, z -15..-13 -->
-    <xacro:hop ten="tai_kim" x="0.036" y="0.024" z="${tam_day}" xyz="${kim_cao - 0.003} 0 ${-kim_lui - 0.026}"/>
-    <xacro:hop ten="chan_kim" x="${tam_day}" y="0.020" z="0.017" xyz="${kim_cao + 0.014} ${kim_cach} ${-kim_lui - 0.0185}"/>
+    <xacro:hop ten="tai_kim" x="0.036" y="0.024" z="${tam_day}" xyz="${kim_cao - 0.003} 0 ${-kim_lui - kim_tai + tam_day/2}"/>
+    <xacro:hop ten="chan_kim" x="${tam_day}" y="0.020" z="${kim_tai - 0.010}" xyz="${kim_cao + 0.014} ${kim_cach} ${-kim_lui - kim_tai + (kim_tai - 0.010)/2}"/>
     <!-- 4 oc quanh truc horn 5 (y_G, z_G) = (+-8, 9), (0, 9+-8) -> tool0 x = kim_cao - z_G -->
     <xacro:oc ten="oc_tai_1" xyz="-0.008 0 ${-kim_lui - 0.027 - oc_h/2}" rpy="0 ${pi} 0"/>
     <xacro:oc ten="oc_tai_2" xyz=" 0.008 0 ${-kim_lui - 0.027 - oc_h/2}" rpy="0 ${pi} 0"/>
