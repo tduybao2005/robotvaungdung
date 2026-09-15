@@ -54,15 +54,17 @@ def test_kep_do_khong_cho_vuot_gioi_han():
     assert kep_do(3, 50) == 45          # tran khop 3 giam 136 -> 45
 
 
-def test_xay_dung_lenh_ca_ba_khop_va_khop_khoa():
-    lenh = xay_dung_lenh({1: 0, 3: 0, 4: 0})
-    assert lenh == '#26P1545#28P1060#30P1462#27P1450T1000D500'
+def test_xay_dung_lenh_ca_bon_khop():
+    """Khop 2 da vao KHOP_INFO (lap lai 9/2026) nen di qua vong lap nhu moi khop khac,
+    khong con dong append rieng cho khop khoa."""
+    lenh = xay_dung_lenh({1: 0, 2: 0, 3: 0, 4: 0})
+    assert lenh == '#26P1545#27P1450#28P1060#30P1462T1000D500'
 
 
 def test_xay_dung_lenh_kep_goc_ngoai_gioi_han():
-    lenh = xay_dung_lenh({1: 999})
-    assert '#26P525' in lenh
-    assert lenh.endswith('#27P1450T1000D500')   # khop 2 giu tai GOC 0 = pulse 1450
+    lenh = xay_dung_lenh({1: 999, 2: 999})
+    assert '#26P525' in lenh        # khop 1 kep ve 90 do
+    assert '#27P500' in lenh        # khop 2 kep ve 90 do (= pulse san 500)
 
 
 def test_xay_dung_lenh_thoi_gian_tuy_chinh():
@@ -113,3 +115,25 @@ def test_gui_lenh_gui_dung_cac_goi_da_tach(monkeypatch):
     bdk.gui_lenh(ser, lenh)
     goi_da_gui = [g.decode('ascii') for g in ser.da_gui]
     assert goi_da_gui == [g + '\r\n' for g in split_command(lenh)]
+
+
+def test_khop_2_la_khop_thuong_va_khop_voi_ros2():
+    """Khop 2 phai co mat trong KHOP_INFO (dieu khien duoc) va gioi han trung GIOI_HAN cua ROS2."""
+    assert sorted(KHOP_INFO) == [1, 2, 3, 4]
+    assert KHOP_INFO[2]['kenh'] == 27
+    assert KHOP_INFO[2]['gioi_han_do'] == (0.0, 90.0)
+    assert do_sang_pulse(2, 0) == 1450 and do_sang_pulse(2, 90) == 500
+    assert kep_do(2, -10) == 0.0 and kep_do(2, 999) == 90.0
+
+
+def test_gioi_han_trung_GIOI_HAN_cua_mo_hinh_ros2():
+    """buoi_4 va ROS2 phai cung mot bo gioi han - neu lech thi robot that va mo phong khac nhau."""
+    import os
+    import sys
+    import math
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'canhtay'))
+    from dong_hoc_v2 import GIOI_HAN
+    for khop, chi_so in ((1, 0), (2, 1), (3, 2), (4, 3)):
+        lo, hi = KHOP_INFO[khop]['gioi_han_do']
+        lo_ros, hi_ros = (math.degrees(v) for v in GIOI_HAN[chi_so])
+        assert abs(lo - lo_ros) < 1e-9 and abs(hi - hi_ros) < 1e-9, (khop, (lo, hi), (lo_ros, hi_ros))

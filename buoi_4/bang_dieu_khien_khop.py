@@ -4,10 +4,10 @@ Bang dieu khien khop RTRobot (that) - tkinter + pyserial.
 Doc them: canhtay/thongso.md (so lieu hieu chinh xung/goc tung khop),
 buoi_4/robot.py (giao thuc lenh RTRobot da chay duoc tren phan cung that).
 
-CHI dieu khien 3 khop dung duoc that: khop 1 (kenh #26), khop 3 (kenh #28), khop 4 (kenh #30).
-Khop 2 (kenh #27) giu co dinh tai GOC 0 - luon gui kem moi lenh SET de khong bi troi.
-CANH BAO: hieu chinh lai 9/2026 doi goc 0 cua khop 2 tu pulse 500 -> 1450. Pulse 500 BAY GIO
-la +90 do, gui nham no se be vai len 90 do.
+Dieu khien 4 khop dung duoc that: khop 1 (#26), khop 2 (#27), khop 3 (#28), khop 4 (#30).
+Khop 2 TRUOC DAY bi ket (0 do nam ngay day thang xung 500) nen phai khoa; sau khi lap lai
+(9/2026) no quay duoc 0..90 do: goc 0 = pulse 1450, 90 do = pulse 500.
+CANH BAO: pulse 500 BAY GIO la +90 do cua khop 2, khong con la goc 0 nhu truoc.
 Khop 5, khop 6 khong co kenh servo xac dinh trong thongso.md -> khong dung toi.
 
 Chay:  python3 buoi_4/bang_dieu_khien_khop.py
@@ -34,6 +34,13 @@ KHOP_INFO = {
         'diem_hieu_chinh': [(0, 1545), (90, 525)],
         'gioi_han_do': (-80.0, 90.0),
     },
+    2: {
+        'ten': 'Khop 2',
+        'kenh': 27,
+        # Lap lai 9/2026: truoc do khop nay ket o day thang do (0 do = pulse 500) nen bi khoa.
+        'diem_hieu_chinh': [(0, 1450), (90, 500)],
+        'gioi_han_do': (0.0, 90.0),
+    },
     3: {
         'ten': 'Khop 3',
         'kenh': 28,
@@ -50,11 +57,8 @@ KHOP_INFO = {
     },
 }
 
-# Khop 2 co dinh (khong gap xuong duoc nua) - khong co nut chinh tren bang, nhung
-# van gui kem moi lenh SET de servo khong bi troi khoi vi tri an toan.
-# Hieu chinh khop 2 (9/2026): 0 do = 1450, 90 do = 500 (~ -10.56 pulse/do).
-# Giu tai GOC 0 -> pulse 1450. (Truoc day 0 do nam ngay day thang do nen dung 500.)
-KHOP_KHOA = {'kenh': 27, 'pulse': 1450, 'diem_hieu_chinh': [(0, 1450), (90, 500)]}
+# (Khop 2 da chuyen han vao KHOP_INFO o tren - khong con khop khoa nao.)
+# Khop 5, 6 khong co kenh servo trong thongso.md nen khong dieu khien duoc tu bang nay.
 
 
 def hoi_quy_tuyen_tinh(diem):
@@ -127,14 +131,14 @@ def wait_time(cmd):
 
 
 def xay_dung_lenh(goc_do_theo_khop, thoi_gian_ms=1000, tre_ms=500):
-    """Ghep goc (do) cua tung khop (dict {khop: goc_do}) thanh 1 lenh RTRobot day du,
-    tu dong kem theo khop khoa (khop 2, kenh 27, pulse co dinh)."""
+    """Ghep goc (do) cua tung khop (dict {khop: goc_do}) thanh 1 lenh RTRobot day du.
+    Khop 2 gio la khop thuong (nam trong KHOP_INFO) nen di qua chinh vong lap nay -
+    khong con dong append rieng cho "khop khoa" nua."""
     phan = []
     for khop in sorted(goc_do_theo_khop):
         kenh = KHOP_INFO[khop]['kenh']
         pulse = do_sang_pulse(khop, goc_do_theo_khop[khop])
         phan.append(f'#{kenh}P{pulse}')
-    phan.append(f"#{KHOP_KHOA['kenh']}P{KHOP_KHOA['pulse']}")
     return ''.join(phan) + f'T{thoi_gian_ms}D{tre_ms}'
 
 
