@@ -202,6 +202,21 @@ bám nhanh hơn, tăng cho mượt hơn:
 ros2 run canhtay_arm bang_khop --ros-args -p use_sim_time:=true -p thoi_gian:=1.0
 ```
 
+Đừng mở bảng cùng lúc với `ve_hinh`: hai node cùng ra lệnh cho `arm_controller` sẽ giành nhau.
+Đóng bảng trước khi chạy `ve_hinh` (bảng chỉ gửi khi slider đổi, nên nếu để yên thì không sao).
+
+**Nếu toạ độ trên bảng lệch hẳn so với `tf2_echo base_link tool0`** — kiểm tra có máy khác trong
+mạng LAN cũng chạy ROS 2 không. ROS 2 mặc định `ROS_DOMAIN_ID=0` và discovery ra cả subnet
+(`ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET`), nên `robot_state_publisher` của máy khác sẽ bơm `/tf`
+của robot họ vào chung graph → cây TF gãy làm hai (`tf2_echo` báo *"Tf has two or more unconnected
+trees"*, `ros2 node list` hiện node trùng tên). Tách ra bằng domain riêng:
+```bash
+export ROS_DOMAIN_ID=77            # so bat ky 0..101, khac may kia
+export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+```
+Đặt trước **mọi** terminal (cả `ros2 launch` lẫn `ros2 run`). Khi graph sạch, `fk_node` báo
+sai lệch FK ↔ TF cỡ **1e-16 m**; còn khi bị nhiễu thì lệch tới hàng trăm mm.
+
 ### So lieu do duoc tren Gazebo
 
 `position_proportional_gain = 1.0`, `dt = 0.08`, `z = 0.015`, Gazebo Sim 8.15 + gz_ros2_control 1.2.20:
