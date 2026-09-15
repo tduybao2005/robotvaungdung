@@ -70,6 +70,28 @@ def test_kich_ban_ba_quy_dao():
             assert ds_q[:, j].min() >= lo - 1e-6 and ds_q[:, j].max() <= hi + 1e-6
 
 
+def test_ik_dung_voi_mat_phang_lech_truc():
+    """FK(IK(p)) = p tren luoi diem trong tam voi - bat loi cong thuc q1 khi co lech ngang."""
+    import dong_hoc_nguoc as dhn
+    assert abs(dhn.OFF - 0.021) < 1e-12, 'OFF phai suy tu DH_ROWS[2][1]'
+    n = 0
+    for x in np.linspace(-0.12, 0.12, 9):
+        for y in np.linspace(-0.28, -0.14, 8):
+            for z in (0.015, 0.06, 0.10, 0.15):
+                p = np.array([x, y, z])
+                for q in dhn.ik_tat_ca(p):
+                    assert np.allclose(fk(q)[:3, 3], p, atol=1e-9), (p, q, fk(q)[:3, 3])
+                    n += 1
+    assert n >= 100, f'chi kiem duoc {n} nghiem - luoi qua hep'
+
+
+def test_diem_trong_hinh_tru_chet_thi_vo_nghiem():
+    """Diem co hypot(px,py) < OFF nam trong hinh tru ban kinh 21 mm -> khong mat phang nao chua."""
+    import dong_hoc_nguoc as dhn
+    assert dhn.ik_tat_ca([0.0, 0.0, 0.10]) == []
+    assert 'hinh tru' in dhn.ly_do_khong_voi([0.0, 0.0, 0.10])
+
+
 if __name__ == '__main__':
     for ten, ham in list(globals().items()):
         if ten.startswith('test_') and callable(ham):

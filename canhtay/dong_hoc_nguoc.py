@@ -5,7 +5,10 @@ MOI hang so o day SUY RA TU DH_ROWS cua dong_hoc_v2.py. Bang DH van la nguon su 
 nhat; file nay khong chep tay bat ky kich thuoc nao (so trong comment chi de doi chieu).
 
 VI SAO CO NGHIEM DONG
-  1. Hang 1 (q1) quay quanh Z the gioi -> chi XOAY MAT PHANG chua ca canh tay.
+  1. Hang 1 (q1) quay quanh Z the gioi -> chi XOAY MAT PHANG chua ca canh tay. Mat phang nay
+     KHONG di qua truc khop 1 ma LECH NGANG OFF = 21 mm (hang 3 co a = 0.021, do duoc tren
+     robot that), tuc no TIEP TUYEN hinh tru ban kinh OFF. Diem co hypot(px,py) < OFF nam
+     trong HINH TRU CHET: khong mat phang nao chua duoc -> vo nghiem.
   2. Hang 4 (q2) KHOA = 0; cac hang 5..8 deu co alpha = 0 nen q3, q4 quay quanh CUNG mot
      truc (phap tuyen mat phang) -> chuoi con lai la chuoi PHANG.
      Luu y Modified DH: Tx(a) di TRUOC Rz(theta), nen q3 quay doan J3->J4 (KHONG phai
@@ -23,7 +26,8 @@ QUY UOC MAT PHANG
   Goc trong mat phang NGUOC dau voi goc khop (kiem chung bang FK).
 
 CONG THUC
-  q1   = atan2(px, -py)           [+ pi cho nhanh "sau"]
+  R    = hypot(px, py) ;  phi = atan2(py, px)
+  q1   = phi +- acos(OFF / R)     [2 nhanh mat phang; OFF = 0 rut ve atan2(px,-py) cu]
   ws   = s - S_J3 ;  wh = h
   cosd = (ws^2 + wh^2 - L1^2 - L2^2) / (2 L1 L2)      |cosd| > 1 -> ngoai tam voi
   d    = +-acos(cosd)                                  2 nhanh khuyu
@@ -39,7 +43,8 @@ import numpy as np
 from dong_hoc_v2 import DH_ROWS, GIOI_HAN
 
 # --- hang so rut gon, SUY TU BANG DH (so trong comment chi de doi chieu) ---
-S_Z = DH_ROWS[0][2] + DH_ROWS[1][2]          # 0.2155  - cao vai J2 (d1 + d2)
+S_Z = DH_ROWS[0][2] + DH_ROWS[1][2]          # 0.206   - cao vai J2 (d1 + d2)
+OFF = DH_ROWS[2][1]                          # 0.021   - mat phang tay LECH NGANG khoi truc khop 1
 S_J3 = -DH_ROWS[4][1]                        # 0.2     - J3 cach truc quay (q2 khoa nen co dinh)
 L1 = -DH_ROWS[5][1]                          # 0.2     - J3 -> J4
 _A8, _D10 = DH_ROWS[7][1], DH_ROWS[9][2]     # 0.025, 0.14175
@@ -58,9 +63,22 @@ def goc_trong_han(q5):
     return all(GIOI_HAN[j][0] - 1e-9 <= q5[j] <= GIOI_HAN[j][1] + 1e-9 for j in range(5))
 
 
-def _mat_phang(p, lui):
-    """Tra (q1, ws, wh): goc khop 1 va toa do tool0 so voi J3 trong mat phang."""
-    q1 = float(chuan(np.arctan2(p[0], -p[1]) + lui))
+def _mat_phang(p, nhanh):
+    """
+    Tra (q1, ws, wh) cho MOT nhanh mat phang, hoac None neu diem nam trong hinh tru chet.
+
+    Mat phang tay TIEP TUYEN hinh tru ban kinh OFF quanh truc khop 1 (khong di qua truc),
+    phap tuyen n(q1) = (cos q1, sin q1, 0). Rang buoc p . n = OFF:
+        R cos(q1 - phi) = OFF   voi R = hypot(px, py), phi = atan2(py, px)
+        => q1 = phi +- acos(OFF / R)      (2 nhanh: nhanh = +1 / -1)
+    OFF = 0 thi acos(0) = pi/2 -> rut ve dung atan2(px, -py) cua ban cu.
+    """
+    R = float(np.hypot(p[0], p[1]))
+    if R < abs(OFF):
+        return None                              # trong hinh tru ban kinh OFF: khong mat phang nao chua p
+    phi = float(np.arctan2(p[1], p[0]))
+    da = float(np.arccos(np.clip(OFF / R, -1.0, 1.0)))
+    q1 = float(chuan(phi + nhanh * da))
     u = np.array([np.sin(q1), -np.cos(q1), 0.0])
     return q1, float(p @ u) - S_J3, float(p[2]) - S_Z
 
@@ -72,8 +90,11 @@ def ik_tat_ca(p, q5=0.0):
     """
     p = np.asarray(p, dtype=float)
     nghiem = []
-    for lui in (0.0, np.pi):
-        q1, ws, wh = _mat_phang(p, lui)
+    for nhanh in (1.0, -1.0):
+        mp = _mat_phang(p, nhanh)
+        if mp is None:
+            break                                      # trong hinh tru chet -> ca 2 nhanh deu vo nghiem
+        q1, ws, wh = mp
         cos_d = (ws * ws + wh * wh - L1 * L1 - L2 * L2) / (2 * L1 * L2)
         if abs(cos_d) > 1.0:
             continue                                   # ngoai vanh voi toi cua 2R
@@ -94,7 +115,10 @@ def voi_toi(p):
 def ly_do_khong_voi(p):
     """Mo ta vi sao p khong giai duoc - de node in log co ich cho nguoi dung."""
     p = np.asarray(p, dtype=float)
-    _, ws, wh = _mat_phang(p, 0.0)
+    mp = _mat_phang(p, 1.0)
+    if mp is None:
+        return f'nam trong hinh tru chet ban kinh {abs(OFF):.3f} m quanh truc khop 1'
+    _, ws, wh = mp
     r = float(np.hypot(ws, wh))
     if r > R_MAX:
         return f'xa qua tam voi (can {r:.3f} m <= {R_MAX:.3f} m tinh tu J3)'
