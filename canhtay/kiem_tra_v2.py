@@ -85,6 +85,17 @@ def test_ik_dung_voi_mat_phang_lech_truc():
     assert n >= 100, f'chi kiem duoc {n} nghiem - luoi qua hep'
 
 
+def test_ba_quy_dao_nam_tron_trong_tam_voi():
+    """Tam voi co lai con s <= 0.313 m tai mat ban -> 3 hinh mau phai duoc chinh cho vua."""
+    import dong_hoc_nguoc as dhn
+    import quy_dao as qd
+    from quy_dao_so_6 import diem_so_6
+    for ten, duong in (('thang', qd.duong_thang()), ('tron', qd.duong_tron()),
+                       ('so_6', qd.noi_suy(diem_so_6(z=qd.Z_VE)))):
+        for i, p in enumerate(duong):
+            assert dhn.voi_toi(p), f'{ten} diem {i} {np.round(p, 4)}: {dhn.ly_do_khong_voi(p)}'
+
+
 def test_diem_trong_hinh_tru_chet_thi_vo_nghiem():
     """Diem co hypot(px,py) < OFF nam trong hinh tru ban kinh 21 mm -> khong mat phang nao chua."""
     import dong_hoc_nguoc as dhn

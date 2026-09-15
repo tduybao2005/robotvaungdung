@@ -39,13 +39,13 @@ def noi_suy_khop(q0, q1, n):
     return q0 + (q1 - q0) * (10 * t ** 3 - 15 * t ** 4 + 6 * t ** 5)
 
 
-def duong_thang(a=(-0.09, -0.36), b=(0.09, -0.36), z=Z_VE, n=40):
+def duong_thang(a=(-0.06, -0.24), b=(0.06, -0.24), z=Z_VE, n=40):
     """Doan thang tren mat phang ve: quet ngang truoc mat robot (r = 0.360..0.371 m)."""
     a, b = np.array([a[0], a[1], z]), np.array([b[0], b[1], z])
     return np.array([a + (b - a) * k / (n - 1) for k in range(n)])
 
 
-def duong_tron(tam=(0.0, -0.39), r=0.05, z=Z_VE, n=60):
+def duong_tron(tam=(0.0, -0.24), r=0.04, z=Z_VE, n=60):
     """Duong tron tren mat phang ve (r = 0.340..0.440 m tinh tu truc khop 1)."""
     g = np.linspace(0.0, 2 * np.pi, n)
     return np.array([[tam[0] + r * np.sin(a), tam[1] + r * np.cos(a), z] for a in g])
