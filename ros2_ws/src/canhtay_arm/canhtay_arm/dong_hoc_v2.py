@@ -54,7 +54,8 @@ DH_ROWS = [
 HANG_VE_FRAME = (1, 4, 5, 6, 9, 10)
 
 # Gioi han khop (rad) theo thongso.md.
-# KHOP 2: da LAP LAI (9/2026) nen quay duoc that su: goc 0 = xung 1450, 90 do = xung 500.
+# KHOP 2: da LAP LAI (9/2026) nen quay duoc that su: goc 0 = xung 1450, +90 do = xung 500.
+#   DAU: goc DUONG = nang tay LEN, goc AM = ha tay XUONG (theo robot that; xem DAU_KHOP).
 #   Truoc day no bi ket o day thang do (0 do = xung 500) nen phai khoa = 0.
 #   LUU Y: IK giai tich hien VAN dat q2 = 0 (xem dong_hoc_nguoc.py) - mo khoa o day chi cho
 #   phep dieu khien tay / mo phong, chua khai thac bac tu do nay trong IK.
@@ -64,13 +65,20 @@ HANG_VE_FRAME = (1, 4, 5, 6, 9, 10)
 # KHONG lam mat vi tri nao trong vung lam viec (vi tri tool0 doc lap voi q5).
 GIOI_HAN = {
     0: (-80 * D2R,  90 * D2R),
-    1: (0.0,        90 * D2R),
+    1: (-25 * D2R,  90 * D2R),
     2: (-38 * D2R,  45 * D2R),
     3: (-87 * D2R,  82 * D2R),
     4: (0.0,        0.0),
 }
 
 TEN_KHOP = ['joint_1', 'joint_2', 'joint_3', 'joint_4', 'joint_5']
+
+# Dau cua truc quay tung khop (= thanh phan z cua <axis> trong URDF).
+# KHOP 2, 3, 4 = -1: tren ROBOT THAT goc DUONG la NANG tay LEN, goc AM la HA XUONG.
+# Chuoi DH mac dinh cho goc duong la ha xuong nen phai lat ca 3 khop nay (chung song song,
+# cung mot truc quay). KHONG lat bang cach doi alpha hang 4: lam vay se lat luon huong
+# dung cu va doi chieu cua a7, sai tu the home.
+DAU_KHOP = {0: 1.0, 1: -1.0, 2: -1.0, 3: -1.0, 4: 1.0}
 
 
 def mdh(alpha, a, d, theta):
@@ -91,7 +99,7 @@ def fk_all(q):
     frames = []
     T = np.eye(4)
     for alpha, a, d, theta, j in DH_ROWS:
-        goc = theta + (q[j] if j is not None else 0.0)
+        goc = theta + (DAU_KHOP[j] * q[j] if j is not None else 0.0)
         T = T @ mdh(alpha, a, d, goc)
         frames.append(T.copy())
     return frames

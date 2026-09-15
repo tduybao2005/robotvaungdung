@@ -121,9 +121,9 @@ def test_khop_2_la_khop_thuong_va_khop_voi_ros2():
     """Khop 2 phai co mat trong KHOP_INFO (dieu khien duoc) va gioi han trung GIOI_HAN cua ROS2."""
     assert sorted(KHOP_INFO) == [1, 2, 3, 4]
     assert KHOP_INFO[2]['kenh'] == 27
-    assert KHOP_INFO[2]['gioi_han_do'] == (0.0, 90.0)
+    assert KHOP_INFO[2]['gioi_han_do'] == (-25.0, 90.0)
     assert do_sang_pulse(2, 0) == 1450 and do_sang_pulse(2, 90) == 500
-    assert kep_do(2, -10) == 0.0 and kep_do(2, 999) == 90.0
+    assert kep_do(2, -10) == -10.0 and kep_do(2, -999) == -25.0 and kep_do(2, 999) == 90.0
 
 
 def test_gioi_han_trung_GIOI_HAN_cua_mo_hinh_ros2():

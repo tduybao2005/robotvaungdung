@@ -19,8 +19,10 @@ def test_gioi_han_khop_1_doi_ra_do():
 
 
 def test_khop_2_da_mo_khoa_con_khop_5_van_khoa():
-    """Khop 2 lap lai duoc (9/2026) nen quay 0..90 do; khop 5 van co dinh o xung 500 = 0 do."""
-    assert gioi_han_do(1) == pytest.approx((0.0, 90.0))
+    """Khop 2 lap lai duoc (9/2026): -25..+90 do. Tran duoi -25 la chan va cham - tai do
+    diem thap nhat cua tay con cach mat ban 2.8 cm (o -29 do la cham ban).
+    Khop 5 van co dinh o xung 500 = 0 do."""
+    assert gioi_han_do(1) == pytest.approx((-25.0, 90.0))
     assert gioi_han_do(4) == pytest.approx((0.0, 0.0))
 
 

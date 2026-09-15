@@ -40,7 +40,7 @@ khong duoc cung nhac mot nhanh.
 """
 import numpy as np
 
-from canhtay_arm.dong_hoc_v2 import DH_ROWS, GIOI_HAN
+from canhtay_arm.dong_hoc_v2 import DH_ROWS, GIOI_HAN, DAU_KHOP
 
 # --- hang so rut gon, SUY TU BANG DH (so trong comment chi de doi chieu) ---
 S_Z = DH_ROWS[0][2] + DH_ROWS[1][2]          # 0.206   - cao vai J2 (d1 + d2)
@@ -101,7 +101,12 @@ def ik_tat_ca(p, q5=0.0):
         for chieu in (1.0, -1.0):
             d = chieu * float(np.arccos(np.clip(cos_d, -1.0, 1.0)))
             a = np.arctan2(wh, ws) - np.arctan2(L2 * np.sin(d), L1 + L2 * np.cos(d))
-            q = np.array([q1, 0.0, float(chuan(-a)), float(chuan(PHI0 - d)), float(q5)])
+            # Bai toan 2R giai trong QUY UOC DH; nhan DAU_KHOP de doi sang quy uoc nguoi dung
+            # (khop 3, 4 co dau -1: goc duong = nang len, theo robot that).
+            q = np.array([q1, 0.0,
+                          float(chuan(-a)) * DAU_KHOP[2],
+                          float(chuan(PHI0 - d)) * DAU_KHOP[3],
+                          float(q5)])
             if goc_trong_han(q):
                 nghiem.append(q)
     return nghiem

@@ -36,13 +36,14 @@
     LUU Y: URDF rpy = Rz(yaw).Ry(0).Rx(roll) chi bang Rx(alpha).Rz(theta) khi alpha va theta
     KHONG dong thoi khac 0 - dung voi ca 10 hang cua bang DH.jpg (test_urdf_trung_bang_dh kiem tra).
   -->
-  <xacro:macro name="hang_dh" params="name type parent child alpha a d theta lower:=0 upper:=0">
+  <xacro:macro name="hang_dh" params="name type parent child alpha a d theta lower:=0 upper:=0 truc:=1">
     <joint name="${name}" type="${type}">
       <parent link="${parent}"/>
       <child link="${child}"/>
       <origin xyz="${a} ${-d*sin(alpha)} ${d*cos(alpha)}" rpy="${alpha} 0 ${theta}"/>
       <xacro:if value="${type == 'revolute'}">
-        <axis xyz="0 0 1"/>
+        <!-- truc = -1 khi chieu DUONG cua khop tren robot that nguoc voi chieu Rz cua chuoi DH -->
+        <axis xyz="0 0 ${truc}"/>
         <limit lower="${lower}" upper="${upper}" effort="5" velocity="2"/>
       </xacro:if>
     </joint>
@@ -106,7 +107,8 @@
 
   <!-- hang 4: KHOP 2 (khoa cung). link_4 = horn 2 + bac dan trang (ngoai canh) + H-bracket toi khop 3 + servo 3 -->
   <xacro:hang_dh name="joint_2" type="revolute" parent="link_3" child="link_4"
-                 alpha="${PI2}" a="0" d="0" theta="0" lower="0" upper="${90*D2R}"/>
+                 alpha="${PI2}" a="0" d="0" theta="0" truc="-1"
+                 lower="${-25*D2R}" upper="${90*D2R}"/>
   <link name="link_4">
     <xacro:qt_nho/>
   </link>
@@ -117,7 +119,7 @@
 
   <!-- hang 5: KHOP 3. link_5 = horn 3 + bac dan + H-bracket toi khop 4 + servo 4 (y het link_4) -->
   <xacro:hang_dh name="joint_3" type="revolute" parent="link_4" child="link_5"
-                 alpha="0" a="${-a_dot_23}" d="0" theta="0" lower="${-38*D2R}" upper="${45*D2R}"/>
+                 alpha="0" a="${-a_dot_23}" d="0" theta="0" truc="-1" lower="${-38*D2R}" upper="${45*D2R}"/>
   <link name="link_5">
     <xacro:qt_nho/>
   </link>
@@ -128,7 +130,7 @@
 
   <!-- hang 6: KHOP 4. link_6 = horn 4 + bac dan + U rong ngan om servo 4 + cup servo 5 + servo 5 nam ngang -->
   <xacro:hang_dh name="joint_4" type="revolute" parent="link_5" child="link_6"
-                 alpha="0" a="${-a_dot_34}" d="0" theta="0" lower="${-87*D2R}" upper="${82*D2R}"/>
+                 alpha="0" a="${-a_dot_34}" d="0" theta="0" truc="-1" lower="${-87*D2R}" upper="${82*D2R}"/>
   <xacro:property name="x_treo_5" value="${u6_dai + 1.5*tam_day}"/>                  <!-- 0.023: tam tam treo servo 5 (x -0.024..-0.022) -->
   <xacro:property name="treo_cao" value="${tam_rong/2 + a7 + sv_rong/2 + tam_day}"/> <!-- 0.052: cao tam treo (y -0.037..0.015) -->
   <link name="link_6">
@@ -164,7 +166,8 @@
 
   <!-- hang 9: KHOP 5 (roll). link_9 = horn 5 (mat truc servo 5 tai z = 0.0625 doc dung cu); de kim bat thang vao horn 5 -->
   <xacro:hang_dh name="joint_5" type="revolute" parent="link_8" child="link_9"
-                 alpha="${PI2}" a="0" d="0" theta="0" lower="0" upper="${90*D2R}"/>
+                 alpha="${PI2}" a="0" d="0" theta="0"
+                 lower="0" upper="0.001"/>
   <link name="link_9">
     <xacro:qt_nho/>
   </link>

@@ -78,7 +78,10 @@ def _urdf_tool_pose(q5):
         T = T @ np.array([[1, 0, 0, xyz[0]], [0, 1, 0, xyz[1]], [0, 0, 1, xyz[2]], [0, 0, 0, 1]])
         T = T @ mdh(r, 0, 0, y)
         if j.get('type') == 'revolute':
-            T = T @ mdh(0, 0, 0, goc[ten])
+            # <axis xyz="0 0 +-1">: dau -1 nghia la chieu duong cua khop nguoc voi Rz cua chuoi DH
+            truc_z = float(j.find('axis').get('xyz').split()[2])
+            assert abs(abs(truc_z) - 1.0) < 1e-12, 'axis phai la 0 0 +-1'
+            T = T @ mdh(0, 0, 0, truc_z * goc[ten])
     return T
 
 

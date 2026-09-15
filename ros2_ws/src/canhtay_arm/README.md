@@ -12,7 +12,7 @@ robot nao. Ba quy dao kiem chung tren mat ban: so 6, doan thang, duong tron - co
 | 1 | 0 | 0 | 0.1905 | q1 | KHOP 1 (base) - do thuc te: mat ban -> truc motor 1 |
 | 2 | 0 | 0 | 0.0155 | 0 | co dinh - horn 1 + tam ngang + nua than servo 2 nam ngang |
 | 3 | 0 | **+0.021** | 0 | +90 do | co dinh - Rz(90) + **LECH NGANG 21 mm** (do thuc te) |
-| 4 | +90 do | 0 | 0 | q2 | KHOP 2 (vai) - **da MO KHOA 0..90 do** (lap lai 9/2026); IK van dat q2 = 0 |
+| 4 | +90 do | 0 | 0 | q2 | KHOP 2 (vai) - **da MO KHOA -25..+90 do** (lap lai 9/2026); IK van dat q2 = 0 |
 | 5 | 0 | -0.104 | 0 | q3 | KHOP 3 (khuyu) - tam dau motor 2 -> motor 3 |
 | 6 | 0 | -0.098 | 0 | q4 | KHOP 4 (co tay pitch) - tam dau motor 3 -> motor 4 |
 | 7 | 0 | 0 | 0 | -90 do | co dinh |
@@ -90,8 +90,10 @@ Vùng với tới trên mặt phẳng cao hơn thì hẹp lại nên hình đư�
   KHONG nam tren chuoi toi `tool0` nen khong doi pose dung cu).
 - Joint co dinh: `world_fixed`, `fix_2`, `fix_3`, `fix_7`, `fix_8`, `fix_10`.
 
-**Luu y quan trong:** `joint_2` (khop vai) khoa cung = 0 nhu robot that (gioi han URDF
-`lower=0 upper=0.001` de tranh canh bao khoang gioi han bang 0 o mot so cong cu). IK
+**Luu y quan trong:** `joint_2` (khop vai) TRUOC DAY khoa cung = 0; tu 9/2026 da lap lai nen
+quay duoc **-25..+90 do**. Tuy vay IK giai tich VAN dat q2 = 0 (chua khai thac bac tu do nay -
+chuoi 3R phang du bac, can chien luoc chon nghiem). Khop 5 moi la khop dang khoa
+(`lower=0 upper=0.001` de tranh canh bao khoang gioi han bang 0 o mot so cong cu). IK
 (`giai_dong_hoc_nguoc` trong `dong_hoc_v2.py`) vi vay chi rang buoc VI TRI dau but
 (`mask=[1,1,1,0,0,0]`): J1, J3, J4 quyet dinh vi tri, J5 khong anh huong (tool0 nam tren truc J5).
 
@@ -152,7 +154,7 @@ python3 -m pytest src/canhtay_arm/test -v      # hoac canhtay/venv/bin/python -m
 ```bash
 ros2 launch canhtay_arm display.launch.py
 ```
-Kéo slider trong `joint_state_publisher_gui` để kiểm tra từng khớp; `joint_2` gần như không
+Kéo slider trong `joint_state_publisher_gui` để kiểm tra từng khớp; `joint_5` gần như không
 nhúc nhích (khoá). Kiểm tra số: `ros2 run tf2_ros tf2_echo base_link tool0` → `[0.021, -0.370, 0.182]`
 khi mọi slider = 0.
 
@@ -201,7 +203,8 @@ rồi chạy FK giải tích, nên số trong ô **chạy dần** tới giá tr�
 động, không nhảy tức thì.
 
 Ba điểm dễ tưởng là lỗi nhưng đúng vật lý:
-- `joint_2` bị **khoá cứng = 0** (`GIOI_HAN[1] = (0, 0)`) → slider để `disabled`, kéo không được.
+- `joint_5` bị **khoá cứng = 0** (`GIOI_HAN[4] = (0, 0)`) → slider để `disabled`, kéo không được.
+- Khớp 2, 3, 4: góc **dương = nâng tay lên**, âm = hạ xuống (`DAU_KHOP` lật chiều so với chuỗi DH).
 - Kéo `joint_5` **không đổi** X/Y/Z — nó là roll quanh chính trục dụng cụ.
 - Lúc mới mở bảng, tay **đứng yên**: bảng chỉ gửi lệnh khi có slider đổi giá trị, và lần đầu
   nhận `/joint_states` thì slider tự nhảy về đúng tư thế hiện tại của robot.

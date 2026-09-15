@@ -6,7 +6,8 @@ buoi_4/robot.py (giao thuc lenh RTRobot da chay duoc tren phan cung that).
 
 Dieu khien 4 khop dung duoc that: khop 1 (#26), khop 2 (#27), khop 3 (#28), khop 4 (#30).
 Khop 2 TRUOC DAY bi ket (0 do nam ngay day thang xung 500) nen phai khoa; sau khi lap lai
-(9/2026) no quay duoc 0..90 do: goc 0 = pulse 1450, 90 do = pulse 500.
+(9/2026) no quay duoc -25..+90 do: goc 0 = pulse 1450, +90 do = pulse 500.
+Quy uoc dau cho ca 3 khop 2, 3, 4: goc DUONG = nang tay LEN, goc AM = ha XUONG.
 CANH BAO: pulse 500 BAY GIO la +90 do cua khop 2, khong con la goc 0 nhu truoc.
 Khop 5, khop 6 khong co kenh servo xac dinh trong thongso.md -> khong dung toi.
 
@@ -38,8 +39,11 @@ KHOP_INFO = {
         'ten': 'Khop 2',
         'kenh': 27,
         # Lap lai 9/2026: truoc do khop nay ket o day thang do (0 do = pulse 500) nen bi khoa.
+        # DAU: goc DUONG = nang tay LEN, goc AM = ha XUONG (giong khop 3, 4).
+        # Tran duoi -25 do la CHAN VA CHAM, khong phai gioi han servo: o -25 do diem thap nhat
+        # cua tay con cach mat ban 2.8 cm, toi -29 do la cham ban. Servo con du xung toi -99 do.
         'diem_hieu_chinh': [(0, 1450), (90, 500)],
-        'gioi_han_do': (0.0, 90.0),
+        'gioi_han_do': (-25.0, 90.0),
     },
     3: {
         'ten': 'Khop 3',
