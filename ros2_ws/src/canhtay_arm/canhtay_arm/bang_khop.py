@@ -72,3 +72,114 @@ class BangKhop(Node):
         """Gui 1 diem JointTrajectory (du ca 5 khop - arm_controller khong nhan thieu khop)."""
         t = self.get_parameter('thoi_gian').value
         self.pub.publish(tao_trajectory([q5], [t]))
+
+
+class GiaoDien:
+    """Cua so tkinter: 5 hang slider + o toa do diem cuoi. Chay ROS bang vong nhip after()."""
+
+    def __init__(self, node, root):
+        self.node = node
+        self.root = root
+        self.bien = []          # tk.DoubleVar cho tung khop, don vi DO
+        self.thanh = []         # tk.Scale tuong ung
+        self.da_dong_bo = False
+
+        root.title('Bang chinh tung khop - canh tay v2')
+        khung = tk.Frame(root, padx=12, pady=10)
+        khung.pack(fill='both', expand=True)
+
+        tk.Label(khung, text='Keo slider (hoac go so roi Enter) de dieu khien canh tay trong Gazebo',
+                 fg='#444').grid(row=0, column=0, columnspan=4, sticky='w', pady=(0, 8))
+
+        for j, ten in enumerate(TEN_KHOP):
+            lo, hi = gioi_han_do(j)
+            khoa = (hi - lo) < 1e-9                     # joint_2: dai bang 0 -> khoa cung
+            var = tk.DoubleVar(value=0.0)
+            self.bien.append(var)
+
+            tk.Label(khung, text=f'q{j + 1}  {ten}', width=14, anchor='w').grid(row=j + 1, column=0, sticky='w')
+            thanh = tk.Scale(khung, from_=lo, to=hi, resolution=0.5, orient='horizontal',
+                             length=300, variable=var, showvalue=False,
+                             state=('disabled' if khoa else 'normal'))
+            thanh.grid(row=j + 1, column=1, padx=6)
+            self.thanh.append(thanh)
+
+            o_nhap = tk.Entry(khung, width=8, justify='right', textvariable=var,
+                              state=('disabled' if khoa else 'normal'))
+            o_nhap.grid(row=j + 1, column=2)
+            o_nhap.bind('<Return>', lambda _e, jj=j: self.khi_go_so(jj))
+
+            chu_thich = 'KHOA = 0' if khoa else f'do   ({lo:.0f} .. {hi:.0f})'
+            tk.Label(khung, text=chu_thich, fg=('#b00' if khoa else '#444'),
+                     anchor='w', width=20).grid(row=j + 1, column=3, sticky='w', padx=(6, 0))
+
+        tk.Frame(khung, height=2, bg='#ccc').grid(row=6, column=0, columnspan=4, sticky='ew', pady=10)
+        tk.Label(khung, text='DIEM CUOI (tool0) - do duoc tu /joint_states:',
+                 font=('TkDefaultFont', 10, 'bold')).grid(row=7, column=0, columnspan=4, sticky='w')
+        self.o_toa_do = tk.Label(khung, text='(dang cho /joint_states ...)', font=('TkFixedFont', 12),
+                                 fg='#060', anchor='w')
+        self.o_toa_do.grid(row=8, column=0, columnspan=4, sticky='w', pady=(4, 0))
+
+        self.q_gui = self.q_lenh()      # = 0 -> khoi dong KHONG gui lenh nao, tay dung yen
+
+    def q_lenh(self):
+        """5 goc dang dat tren slider, doi ra radian."""
+        q = np.zeros(5)
+        for j, var in enumerate(self.bien):
+            try:
+                q[j] = kep_do(j, var.get()) * D2R
+            except tk.TclError:         # dang go do dang (vd moi go dau '-') -> giu goc do duoc
+                q[j] = self.node.q_do[j]
+        return q
+
+    def khi_go_so(self, j):
+        """Nguoi dung go so vao o nhap roi Enter -> kep vao gioi han."""
+        try:
+            v = self.bien[j].get()
+        except tk.TclError:
+            v = self.node.q_do[j] * R2D
+        self.bien[j].set(round(kep_do(j, v), 1))
+
+    def dong_bo_lan_dau(self):
+        """Lan dau nhan duoc /joint_states: keo slider ve dung tu the that cua robot,
+        va coi nhu da gui lenh do -> nhip se khong day robot di dau ca."""
+        if self.da_dong_bo or not self.node.co_do:
+            return
+        for j, var in enumerate(self.bien):
+            var.set(round(kep_do(j, self.node.q_do[j] * R2D), 1))
+        self.q_gui = self.q_lenh()
+        self.da_dong_bo = True
+
+    def nhip(self):
+        """Mot nhip 50 ms: quay ROS, gui lenh neu slider vua doi, cap nhat o toa do."""
+        rclpy.spin_once(self.node, timeout_sec=0)
+        self.dong_bo_lan_dau()
+
+        q = self.q_lenh()
+        if np.any(np.abs(q - self.q_gui) > 1e-6):
+            self.node.gui_lenh(q)
+            self.q_gui = q
+
+        if self.node.co_do:
+            self.o_toa_do.config(text=chuoi_diem_cuoi(self.node.q_do))
+        else:
+            self.o_toa_do.config(text='(chua co /joint_states - da chay gazebo.launch.py chua?)')
+
+        self.root.after(NHIP_MS, self.nhip)
+
+
+def main():
+    rclpy.init()
+    node = BangKhop()
+    root = tk.Tk()
+    gd = GiaoDien(node, root)
+    try:
+        gd.nhip()
+        root.mainloop()
+    finally:
+        node.destroy_node()
+        rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()

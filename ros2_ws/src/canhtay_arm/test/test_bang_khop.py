@@ -92,3 +92,58 @@ def test_node_doc_duoc_joint_states():
     finally:
         node.destroy_node()
         rclpy.shutdown()
+
+
+@pytest.mark.skipif(not os.environ.get('DISPLAY'), reason='khong co man hinh X -> bo qua test GUI')
+def test_dung_duoc_bang_5_slider():
+    import tkinter as tk
+    import rclpy
+    from canhtay_arm.bang_khop import BangKhop, GiaoDien
+
+    rclpy.init()
+    root = tk.Tk()
+    root.withdraw()                     # khong hien cua so that khi chay test
+    node = BangKhop()
+    try:
+        gd = GiaoDien(node, root)
+        assert len(gd.thanh) == 5, 'phai co dung 5 slider joint_1..joint_5'
+        assert str(gd.thanh[1]['state']) == 'disabled', 'joint_2 bi khoa -> slider phai disabled'
+
+        # keo slider joint_1 sang 30 do -> q_lenh doi ra radian
+        gd.bien[0].set(30.0)
+        assert gd.q_lenh()[0] == pytest.approx(np.deg2rad(30.0))
+
+        # khoi dong khong duoc gui lenh nao (robot phai dung yen)
+        assert gd.q_gui == pytest.approx(np.zeros(5))
+    finally:
+        node.destroy_node()
+        root.destroy()
+        rclpy.shutdown()
+
+
+@pytest.mark.skipif(not os.environ.get('DISPLAY'), reason='khong co man hinh X -> bo qua test GUI')
+def test_dong_bo_lan_dau_khong_day_robot():
+    """Lan dau nhan /joint_states: slider nhay ve tu the that, va KHONG gui lenh nguoc lai."""
+    import tkinter as tk
+    import rclpy
+    from sensor_msgs.msg import JointState
+    from canhtay_arm.bang_khop import BangKhop, GiaoDien
+
+    rclpy.init()
+    root = tk.Tk()
+    root.withdraw()
+    node = BangKhop()
+    try:
+        gd = GiaoDien(node, root)
+        msg = JointState()
+        msg.name = ['joint_1', 'joint_3']
+        msg.position = [np.deg2rad(45.0), np.deg2rad(20.0)]
+        node.cb_joint(msg)
+        gd.dong_bo_lan_dau()
+        assert gd.bien[0].get() == pytest.approx(45.0, abs=0.2)
+        assert gd.q_gui[0] == pytest.approx(gd.q_lenh()[0])   # coi nhu da gui -> nhip se khong gui
+        assert gd.da_dong_bo is True
+    finally:
+        node.destroy_node()
+        root.destroy()
+        rclpy.shutdown()
