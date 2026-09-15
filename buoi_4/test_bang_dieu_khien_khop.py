@@ -56,13 +56,13 @@ def test_kep_do_khong_cho_vuot_gioi_han():
 
 def test_xay_dung_lenh_ca_ba_khop_va_khop_khoa():
     lenh = xay_dung_lenh({1: 0, 3: 0, 4: 0})
-    assert lenh == '#26P1545#28P1060#30P1462#27P500T1000D500'
+    assert lenh == '#26P1545#28P1060#30P1462#27P1450T1000D500'
 
 
 def test_xay_dung_lenh_kep_goc_ngoai_gioi_han():
     lenh = xay_dung_lenh({1: 999})
     assert '#26P525' in lenh
-    assert lenh.endswith('#27P500T1000D500')
+    assert lenh.endswith('#27P1450T1000D500')   # khop 2 giu tai GOC 0 = pulse 1450
 
 
 def test_xay_dung_lenh_thoi_gian_tuy_chinh():
@@ -71,7 +71,7 @@ def test_xay_dung_lenh_thoi_gian_tuy_chinh():
 
 
 def test_split_command_giu_nguyen_neu_ngan():
-    lenh = '#26P1545#28P1060#30P1462#27P500T1000D500'
+    lenh = '#26P1545#28P1060#30P1462#27P1450T1000D500'
     assert split_command(lenh) == [lenh]
 
 

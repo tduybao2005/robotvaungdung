@@ -5,7 +5,9 @@ Doc them: canhtay/thongso.md (so lieu hieu chinh xung/goc tung khop),
 buoi_4/robot.py (giao thuc lenh RTRobot da chay duoc tren phan cung that).
 
 CHI dieu khien 3 khop dung duoc that: khop 1 (kenh #26), khop 3 (kenh #28), khop 4 (kenh #30).
-Khop 2 (kenh #27) co dinh tai pulse 500 - luon gui kem moi lenh SET de khong bi troi.
+Khop 2 (kenh #27) giu co dinh tai GOC 0 - luon gui kem moi lenh SET de khong bi troi.
+CANH BAO: hieu chinh lai 9/2026 doi goc 0 cua khop 2 tu pulse 500 -> 1450. Pulse 500 BAY GIO
+la +90 do, gui nham no se be vai len 90 do.
 Khop 5, khop 6 khong co kenh servo xac dinh trong thongso.md -> khong dung toi.
 
 Chay:  python3 buoi_4/bang_dieu_khien_khop.py
@@ -50,7 +52,9 @@ KHOP_INFO = {
 
 # Khop 2 co dinh (khong gap xuong duoc nua) - khong co nut chinh tren bang, nhung
 # van gui kem moi lenh SET de servo khong bi troi khoi vi tri an toan.
-KHOP_KHOA = {'kenh': 27, 'pulse': 500}
+# Hieu chinh khop 2 (9/2026): 0 do = 1450, 90 do = 500 (~ -10.56 pulse/do).
+# Giu tai GOC 0 -> pulse 1450. (Truoc day 0 do nam ngay day thang do nen dung 500.)
+KHOP_KHOA = {'kenh': 27, 'pulse': 1450, 'diem_hieu_chinh': [(0, 1450), (90, 500)]}
 
 
 def hoi_quy_tuyen_tinh(diem):

@@ -11,7 +11,7 @@ thông số robot hiện tại:
 RTROBOT chạy xung trong khoảng (min: 500, max: 2500)
 thông số đo được bằng phần mềm RTROBOT: 
 - góc base (0 độ) khớp 1: 1545 (dùng chân S26 trên RTROBOT)
-- góc base (0 độ) khớp 2: 500 (dùng chân S27 trên RTROBOT) (min 500 không thể gập xuống nữa)
+- góc base (0 độ) khớp 2: 1450 (dùng chân S27 trên RTROBOT); góc 90 độ của khớp 2: 500
 - góc base (0 độ) khớp 3: 1060 (dùng chân S28 trên RTROBOT)
 - góc base (0 độ) khớp 4: 1445 (dùng chân S30 trên RTROBOT)
 *Lưu ý: không dùng khớp 5 và khớp 6 (cố định)
