@@ -46,9 +46,10 @@ def kep_do(j, goc_do):
 
 
 def chuoi_diem_cuoi(q5):
-    """Chuoi hien thi toa do tool0 (m) ung voi 5 goc khop q5 (rad)."""
-    p = fk(q5)[:3, 3]
-    return f'X = {p[0]:+.4f}      Y = {p[1]:+.4f}      Z = {p[2]:+.4f}      (m)'
+    """Chuoi hien thi toa do tool0 (CM) ung voi 5 goc khop q5 (rad).
+    FK tra ve met -> nhan 100. 2 chu so thap phan = 0.1 mm, du min cho moi thao tac tay."""
+    p = fk(q5)[:3, 3] * 100.0
+    return f'X = {p[0]:+7.2f}   Y = {p[1]:+7.2f}   Z = {p[2]:+7.2f}   (cm)'
 
 
 class BangKhop(Node):
@@ -125,7 +126,7 @@ class GiaoDien:
                      anchor='w', width=20).grid(row=j + 1, column=5, sticky='w', padx=(6, 0))
 
         tk.Frame(khung, height=2, bg='#ccc').grid(row=6, column=0, columnspan=6, sticky='ew', pady=10)
-        tk.Label(khung, text='DIEM CUOI (tool0) - do duoc tu /joint_states:',
+        tk.Label(khung, text='DIEM CUOI (tool0), don vi CM - do duoc tu /joint_states:',
                  font=('TkDefaultFont', 10, 'bold')).grid(row=7, column=0, columnspan=6, sticky='w')
         self.o_toa_do = tk.Label(khung, text='(dang cho /joint_states ...)', font=('TkFixedFont', 12),
                                  fg='#060', anchor='w')

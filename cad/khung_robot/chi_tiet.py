@@ -165,9 +165,12 @@ def u_cup(dai):
     l = dai / 2 - ts.TAM_DAY
     nap = _canh_dat(l, ts.TAM_RONG, False, True, ts.U_NAP_X, False)
     nap.translate(V(x0, 0, 0))
-    nap = nap.cut(Part.makeBox(ts.SV_DAI, ts.SV_RONG + 1, ts.TAM_DAY + 0.2,
-                               V(-dai - ts.SV_LECH, -(ts.SV_RONG + 1) / 2, ts.U_NAP_X - ts.TAM_DAY / 2 - 0.1)))
-    nap = _cat_lo_z(nap, ts.LO_R, [(-dai + 34, 0), (-dai - 14, 0)], ts.U_NAP_X - 1, ts.U_NAP_X + 1)
+    # Cua so cho than + horn servo con lo qua. CHI cat trong doan tam con DU BAN:
+    # tu x = -dai tro di tam thu hep dan theo dau bo tron (ban kinh TAM_RONG/2), neu cat toi do
+    # thi cua so (rong SV_RONG+1) se rong hon tam -> dut roi dau bo tron thanh manh vun.
+    nap = nap.cut(Part.makeBox(ts.SV_DAI - ts.SV_LECH, ts.SV_RONG + 1, ts.TAM_DAY + 0.2,
+                               V(-dai, -(ts.SV_RONG + 1) / 2, ts.U_NAP_X - ts.TAM_DAY / 2 - 0.1)))
+    nap = _cat_lo_z(nap, ts.LO_R, [(-dai + 34, 0), (-dai - ts.TAI_XA, 0)], ts.U_NAP_X - 1, ts.U_NAP_X + 1)
     lung = _canh_dat(l, ts.TAM_RONG, False, True, ts.U_LUNG_X, True)
     lung.translate(V(x0, 0, 0))
     day = Part.makeBox(ts.TAM_DAY, ts.TAM_RONG, ts.U_NAP_X - ts.U_LUNG_X + ts.TAM_DAY,

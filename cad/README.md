@@ -35,6 +35,7 @@ Hệ trục từng chi tiết trùng macro xacro; cây lắp ráp mô phỏng ch
 | Tâm vòng bi motor 4 → mặt chứa gripper = 2.4 cm | `A7` | **24.0** (không còn suy ra `(TAM_RONG+SV_RONG)/2`) |
 | Điểm đó → đầu gripper = 16.8 cm | `D10` | **168.0** (dồn vào `KIM_TAI` = 53.25, **không** vào `KIM_LUI`) |
 | Chữ U rộng ngoài 5.56 cm / trong 5.2 cm | `NUA_KHE_RONG` | **26.8** (trước là 24.75 **suy ra**; nay là **số đo**) |
+| Bản miếng nhôm chữ U 2.5 cm | `TAM_RONG` | **25.0** (trước 30) |
 
 Thay đổi lắp ráp: **motor 1 xoay dọc** (thân 40 mm dọc Y, đầu vẫn hướng lên); **motor 3 và 4
 lắp ngược** (horn ↔ vòng bi đổi bên — `_h_bracket(..., lat_cha, lat_con)`); **2 chữ U bằng cả

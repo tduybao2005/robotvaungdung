@@ -159,10 +159,10 @@ def _h_bracket(doc, link, ob, so, servo_ten, dai, lat_cha=False, lat_con=False):
     # coi() dung tu z = 0 len COI_CAO -> dat tai MAT TREN TAI servo con (z = NAP_X - TAM_DAY/2 = 15.5),
     # dinh coi cham MAT DUOI NAP (z = U_NAP_X - TAM_DAY/2 = 20.25)
     z_coi = ts.NAP_X - ts.TAM_DAY / 2
-    for i, x in enumerate((-dai + 34, -dai - 14), 1):
+    for i, x in enumerate((-dai + 34, -dai - ts.TAI_XA), 1):
         chi_tiet_vao(doc, link, f'coi_{so}_{i}', ct.coi(), (x, 0, z_coi), mau='bac')
     chi_tiet_vao(doc, link, f'oc_tai_{so}_1', ct.oc(), (-dai + 34, 0, ts.U_NAP_X + 1), mau='bac')
-    chi_tiet_vao(doc, link, f'oc_tai_{so}_2', ct.oc(), (-dai - 14, 0, ts.U_NAP_X + 1), mau='bac')
+    chi_tiet_vao(doc, link, f'oc_tai_{so}_2', ct.oc(), (-dai - ts.TAI_XA, 0, ts.U_NAP_X + 1), mau='bac')
     ob[servo_ten] = chi_tiet_vao(doc, link, servo_ten, ct.servo(), (-dai, 0, dau_con * ts.SV_CAO / 2),
                                  (math.pi, 0, 0) if lat_con else (0, 0, math.pi))
 

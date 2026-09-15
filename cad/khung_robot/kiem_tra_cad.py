@@ -41,7 +41,7 @@ def test_thong_so_trung_xacro():
     assert gan(ts.NUA_KHE_RONG, 26.8) and gan(ts.NAP_X, 16.5) and gan(ts.LUNG_X, -21.25)
     assert gan(ts.U_NAP_X, 26.8) and gan(ts.U_LUNG_X, -26.8)   # 2 chu U BANG CA DO SAU
     assert gan(ts.COI_CAO, 10.3)
-    assert gan(ts.X_MAT_SERVO_5, 31.25) and gan(ts.X_TREO_5, 23) and gan(ts.TREO_CAO, 51)
+    assert gan(ts.X_MAT_SERVO_5, 31.25) and gan(ts.X_TREO_5, 23) and gan(ts.TREO_CAO, 48.5)
     assert gan(ts.P1X, 27.189, 1e-3) and gan(ts.MA_DX, 52.8108, 1e-3)
     assert gan(ts.KIM_LUI, 80) and gan(ts.KIM_TAI, 53.25) and gan(ts.D10, 168.0)
     # rot() dung quy uoc URDF: rpy=(0,-pi/2,0) dua z -> -x
@@ -82,9 +82,9 @@ def test_canh_200():
     c = ct.canh(200)
     assert c.isValid() and len(c.Solids) == 1
     bb = c.BoundBox
-    assert gan(bb.XMin, -15) and gan(bb.XMax, 215) and gan(bb.YMin, -15) and gan(bb.YMax, 15)
+    assert gan(bb.XMin, -12.5) and gan(bb.XMax, 212.5) and gan(bb.YMin, -12.5) and gan(bb.YMax, 12.5)
     assert gan(bb.ZMin, -1) and gan(bb.ZMax, 1)
-    assert 12500 < c.Volume < 13500                          # 200*30*2 + pi*15^2*2 - lo
+    assert 9800 < c.Volume < 11300                           # 200*25*2 + pi*12.5^2*2 - lo
     assert so_lo(c, ts.LO_TAM_R) >= 2 and so_lo(c, ts.LO_R) >= 8 + 17   # 2 cum horn + 17 lo giua
     c2 = ct.canh(27.5, rong=26, bo_dau=False, lo_giua=False)  # canh U de servo 1
     assert gan(c2.BoundBox.XMin, 0) and gan(c2.BoundBox.XMax, 27.5 + 13)
@@ -113,20 +113,20 @@ def test_bac_dan_va_u_rong():
     u = ct.u_rong(200)
     assert u.isValid() and len(u.Solids) == 1
     bb = u.BoundBox
-    assert gan(bb.XMax, 15) and gan(bb.XMin, -100) and gan(bb.ZMax, 27.8) and gan(bb.ZMin, -27.8) and gan(bb.YMax, 15)
+    assert gan(bb.XMax, 12.5) and gan(bb.XMin, -100) and gan(bb.ZMax, 27.8) and gan(bb.ZMin, -27.8) and gan(bb.YMax, 12.5)
     assert so_lo(u, ts.LO_TAM_R) >= 2                      # lo tam horn/bac dan tren 2 canh
-    assert 15000 < u.Volume < 19000                        # 2 canh 98x30x2 + 2 nua dia + day 2x30x51.5 - lo
+    assert 12000 < u.Volume < 15000                        # 2 canh 98x25x2 + 2 nua dia + day 2x25x55.6 - lo
     c = ct.u_cup(200)
     assert c.isValid() and len(c.Solids) == 1
     bb = c.BoundBox
-    assert gan(bb.XMax, -100) and gan(bb.XMin, -215) and gan(bb.ZMax, 27.8) and gan(bb.ZMin, -27.8) and gan(bb.YMax, 15)
+    assert gan(bb.XMax, -100) and gan(bb.XMin, -212.5) and gan(bb.ZMax, 27.8) and gan(bb.ZMin, -27.8) and gan(bb.YMax, 12.5)
     assert so_lo(c, ts.LO_R) >= 2 + 4                      # 2 lo tai servo tren nap + 4 lo day
-    # cua so nap: khong co vat lieu tai (x=-190, y=0, z=24.75), co vat lieu o ria (y=13)
+    # cua so nap: khong co vat lieu giua (y=0), con ray hep 2 ben (10.5 < |y| < 12.5 voi ban 25)
     assert not c.isInside(App.Vector(-190, 0, ts.U_NAP_X), 1e-6, True)
-    assert c.isInside(App.Vector(-190, 13, ts.U_NAP_X), 1e-6, True)
+    assert c.isInside(App.Vector(-190, 11.5, ts.U_NAP_X), 1e-6, True)
     assert c.isInside(App.Vector(-150, 0, ts.U_NAP_X), 1e-6, True)
     u6 = ct.u_6a()
-    assert gan(u6.BoundBox.XMin, -22) and gan(u6.BoundBox.XMax, 15)
+    assert gan(u6.BoundBox.XMin, -22) and gan(u6.BoundBox.XMax, 12.5)
     # 4 lo bat tam treo tren day u_6a (x -22..-20): co vat lieu tai (y=0,z=0), khong co tai (y=8,z=8)
     assert u6.isInside(App.Vector(-21, 0, 0), 1e-6, True)
     assert not u6.isInside(App.Vector(-21, 8, 8), 1e-6, True)
@@ -141,7 +141,7 @@ def test_cup_2_va_treo_5():
     t5 = ct.treo_5()
     assert t5.isValid() and len(t5.Solids) == 1
     bb = t5.BoundBox
-    assert gan(bb.XMin, -24) and gan(bb.XMax, -22) and gan(bb.YMin, -36) and gan(bb.YMax, 15) and gan(bb.ZMin, -38) and gan(bb.ZMax, 18)
+    assert gan(bb.XMin, -24) and gan(bb.XMax, -22) and gan(bb.YMin, -36) and gan(bb.YMax, 12.5) and gan(bb.ZMin, -38) and gan(bb.ZMax, 18)
     assert not t5.isInside(App.Vector(-23, -25, -10), 1e-6, True)       # cua so cho than servo 5
     assert t5.isInside(App.Vector(-23, 0, 0), 1e-6, True)               # phan tren van dac
     assert so_lo(t5, ts.LO_R) >= 2 + 4                                  # 2 lo tai servo + 4 lo bat day u_6a
@@ -285,7 +285,7 @@ def test_xuat_step_va_stl():
     m4 = Mesh.Mesh(os.path.join(goc, 'stl', 'link_4.stl'))
     bb = m4.BoundBox                    # frame link_4: H-bracket dai DAI_DOT, canh U rong z +-25.75,
                                         # dinh oc tai nho tren nap U cup (z = U_NAP_X + 1 + 2 = 29.8)
-    assert bb.XMin < -124 and bb.XMax > 14 and abs(bb.ZMax - 29.8) < 0.5
+    assert bb.XMin < -124 and bb.XMax > 12 and abs(bb.ZMax - 29.8) < 0.5
     App.closeDocument(doc.Name)
     shutil.rmtree(goc, ignore_errors=True)
 

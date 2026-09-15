@@ -9,7 +9,7 @@ BOSS_R, BOSS_H = 6.0, 3.0
 HORN_R, HORN_H = 10.0, 3.5
 BAC_DAN_R = 8.0
 # Bracket nhom den
-TAM_DAY, TAM_RONG = 2.0, 30.0
+TAM_DAY, TAM_RONG = 2.0, 25.0   # DO THUC TE: ban mieng nhom chu U 25 mm
 LO_R = 1.6            # lo vit M3
 LO_TAM_R = 1.75       # lo tam horn
 LO_HORN_BK = 8.0      # 4 lo horn nam tren ban kinh 8
@@ -38,6 +38,9 @@ U_LUNG_X = -U_NAP_X                                       # -26.8: lung U cup do
 COI_CAO = U_NAP_X - NAP_X                                 # 10.3: coi dem giua tai servo con va nap U cup
 CUP_RONG, CUP_DAI = 24.0, SV_DAI + 2 * TAI_DAI            # 24 (chi con cup_2), 56
 BAC_DAN_H = 3.0
+TAI_XA = TAM_RONG / 2 - 3                                 # 9.5: lo bat tai servo con XA NHAT con nam trong
+                                                          # dau bo tron (ban kinh TAM_RONG/2). Ban 25 mm khong
+                                                          # voi toi tai servo o 14 mm nhu truoc -> lui vao.
 U6_DAI = 20.0
 X_MAT_SERVO_5 = U6_DAI + 2 * TAM_DAY + TAI_Z + TAI_DAY / 2    # 31.25 (= 50% cua 62.5 cu): tai servo 5 ap mat truoc tam treo
 Z_HORN_5 = X_MAT_SERVO_5
