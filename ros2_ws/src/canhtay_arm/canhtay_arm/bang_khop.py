@@ -30,6 +30,7 @@ from canhtay_arm.ik_node import tao_trajectory
 R2D = 180.0 / np.pi
 D2R = np.pi / 180.0
 NHIP_MS = 50            # chu ky vong nhip GUI (ms) -> toi da 20 lenh/giay xuong controller
+BUOC_DO = 1.0           # moi lan bam mui ten: 1 do
 
 
 def gioi_han_do(j):
@@ -82,14 +83,15 @@ class GiaoDien:
         self.root = root
         self.bien = []          # tk.DoubleVar cho tung khop, don vi DO
         self.thanh = []         # tk.Scale tuong ung
+        self.nut = []           # (nut giam, nut tang) cho tung khop
         self.da_dong_bo = False
 
         root.title('Bang chinh tung khop - canh tay v2')
         khung = tk.Frame(root, padx=12, pady=10)
         khung.pack(fill='both', expand=True)
 
-        tk.Label(khung, text='Keo slider (hoac go so roi Enter) de dieu khien canh tay trong Gazebo',
-                 fg='#444').grid(row=0, column=0, columnspan=4, sticky='w', pady=(0, 8))
+        tk.Label(khung, text=f'Keo slider, bam mui ten (+-{BUOC_DO:g} do), hoac go so roi Enter',
+                 fg='#444').grid(row=0, column=0, columnspan=6, sticky='w', pady=(0, 8))
 
         for j, ten in enumerate(TEN_KHOP):
             lo, hi = gioi_han_do(j)
@@ -104,21 +106,30 @@ class GiaoDien:
             thanh.grid(row=j + 1, column=1, padx=6)
             self.thanh.append(thanh)
 
-            o_nhap = tk.Entry(khung, width=8, justify='right', textvariable=var,
-                              state=('disabled' if khoa else 'normal'))
-            o_nhap.grid(row=j + 1, column=2)
+            trang_thai = 'disabled' if khoa else 'normal'
+            nut_giam = tk.Button(khung, text='\u25c0', width=2, state=trang_thai, repeatdelay=400, repeatinterval=90,
+                                 command=lambda jj=j: self.buoc(jj, -1))
+            nut_giam.grid(row=j + 1, column=2, padx=(6, 1))
+
+            o_nhap = tk.Entry(khung, width=8, justify='right', textvariable=var, state=trang_thai)
+            o_nhap.grid(row=j + 1, column=3)
             o_nhap.bind('<Return>', lambda _e, jj=j: self.khi_go_so(jj))
+
+            nut_tang = tk.Button(khung, text='\u25b6', width=2, state=trang_thai, repeatdelay=400, repeatinterval=90,
+                                 command=lambda jj=j: self.buoc(jj, +1))
+            nut_tang.grid(row=j + 1, column=4, padx=(1, 0))
+            self.nut.append((nut_giam, nut_tang))
 
             chu_thich = 'KHOA = 0' if khoa else f'do   ({lo:.0f} .. {hi:.0f})'
             tk.Label(khung, text=chu_thich, fg=('#b00' if khoa else '#444'),
-                     anchor='w', width=20).grid(row=j + 1, column=3, sticky='w', padx=(6, 0))
+                     anchor='w', width=20).grid(row=j + 1, column=5, sticky='w', padx=(6, 0))
 
-        tk.Frame(khung, height=2, bg='#ccc').grid(row=6, column=0, columnspan=4, sticky='ew', pady=10)
+        tk.Frame(khung, height=2, bg='#ccc').grid(row=6, column=0, columnspan=6, sticky='ew', pady=10)
         tk.Label(khung, text='DIEM CUOI (tool0) - do duoc tu /joint_states:',
-                 font=('TkDefaultFont', 10, 'bold')).grid(row=7, column=0, columnspan=4, sticky='w')
+                 font=('TkDefaultFont', 10, 'bold')).grid(row=7, column=0, columnspan=6, sticky='w')
         self.o_toa_do = tk.Label(khung, text='(dang cho /joint_states ...)', font=('TkFixedFont', 12),
                                  fg='#060', anchor='w')
-        self.o_toa_do.grid(row=8, column=0, columnspan=4, sticky='w', pady=(4, 0))
+        self.o_toa_do.grid(row=8, column=0, columnspan=6, sticky='w', pady=(4, 0))
 
         self.q_gui = self.q_lenh()      # = 0 -> khoi dong KHONG gui lenh nao, tay dung yen
 
@@ -131,6 +142,15 @@ class GiaoDien:
             except tk.TclError:         # dang go do dang (vd moi go dau '-') -> giu goc do duoc
                 q[j] = self.node.q_do[j]
         return q
+
+    def buoc(self, j, dau):
+        """Bam mui ten: doi goc khop j di dau * BUOC_DO (do), kep trong GIOI_HAN.
+        Khop khoa cung (dai gioi han = 0) thi kep_do() tra ve 0 nen khong nhuc nhich."""
+        try:
+            v = self.bien[j].get()
+        except tk.TclError:                      # dang go do dang -> lay goc do duoc lam moc
+            v = self.node.q_do[j] * R2D
+        self.bien[j].set(round(kep_do(j, v + dau * BUOC_DO), 1))
 
     def khi_go_so(self, j):
         """Nguoi dung go so vao o nhap roi Enter -> kep vao gioi han."""

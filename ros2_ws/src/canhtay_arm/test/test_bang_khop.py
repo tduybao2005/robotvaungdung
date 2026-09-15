@@ -167,3 +167,44 @@ def test_package_xml_khai_bao_tkinter():
 def test_readme_co_huong_dan_chay_bang():
     noi_dung = open(os.path.join(GOC_GOI, 'README.md')).read()
     assert 'ros2 run canhtay_arm bang_khop' in noi_dung
+
+
+@pytest.mark.skipif(not os.environ.get('DISPLAY'), reason='khong co man hinh X -> bo qua test GUI')
+def test_nut_mui_ten_tang_giam_1_do():
+    """2 nut mui ten moi khop: buoc dung 1 do, kep vao gioi han, khop khoa thi khong nhuc nhich."""
+    import tkinter as tk
+    import rclpy
+    from canhtay_arm.bang_khop import BangKhop, GiaoDien, BUOC_DO
+
+    rclpy.init()
+    root = tk.Tk()
+    root.withdraw()
+    node = BangKhop()
+    try:
+        gd = GiaoDien(node, root)
+        assert BUOC_DO == 1.0
+        assert len(gd.nut) == 5 and all(len(c) == 2 for c in gd.nut), 'moi khop 2 nut (giam, tang)'
+
+        gd.bien[0].set(10.0)
+        gd.buoc(0, +1)
+        assert gd.bien[0].get() == pytest.approx(11.0)
+        gd.buoc(0, -1)
+        assert gd.bien[0].get() == pytest.approx(10.0)
+
+        # cham tran thi dung lai, khong vuot GIOI_HAN
+        gd.bien[0].set(90.0)                       # joint_1 max = +90
+        gd.buoc(0, +1)
+        assert gd.bien[0].get() == pytest.approx(90.0)
+        gd.bien[2].set(-38.0)                      # joint_3 min = -38
+        gd.buoc(2, -1)
+        assert gd.bien[2].get() == pytest.approx(-38.0)
+
+        # khop 2 va khop 5 khoa cung -> nut bi disable va gia tri khong doi
+        for j in (1, 4):
+            gd.buoc(j, +1)
+            assert gd.bien[j].get() == pytest.approx(0.0), j
+            assert all(str(n['state']) == 'disabled' for n in gd.nut[j]), j
+    finally:
+        node.destroy_node()
+        root.destroy()
+        rclpy.shutdown()
