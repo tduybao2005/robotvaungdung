@@ -48,3 +48,27 @@ def chuoi_diem_cuoi(q5):
     """Chuoi hien thi toa do tool0 (m) ung voi 5 goc khop q5 (rad)."""
     p = fk(q5)[:3, 3]
     return f'X = {p[0]:+.4f}      Y = {p[1]:+.4f}      Z = {p[2]:+.4f}      (m)'
+
+
+class BangKhop(Node):
+    """Phan ROS cua bang: gui goc khop xuong arm_controller, doc goc that tu /joint_states."""
+
+    def __init__(self):
+        super().__init__('bang_khop')
+        self.declare_parameter('thoi_gian', 0.5)
+        self.q_do = np.zeros(5)        # goc DO DUOC (rad), cap nhat tu /joint_states
+        self.co_do = False             # da nhan duoc ban tin /joint_states nao chua
+        self.pub = self.create_publisher(JointTrajectory, '/arm_controller/joint_trajectory', 10)
+        self.create_subscription(JointState, '/joint_states', self.cb_joint, 10)
+        self.get_logger().info('bang_khop san sang - keo slider de dieu khien Gazebo')
+
+    def cb_joint(self, msg):
+        for ten, goc in zip(msg.name, msg.position):
+            if ten in TEN_KHOP:
+                self.q_do[TEN_KHOP.index(ten)] = goc
+                self.co_do = True
+
+    def gui_lenh(self, q5):
+        """Gui 1 diem JointTrajectory (du ca 5 khop - arm_controller khong nhan thieu khop)."""
+        t = self.get_parameter('thoi_gian').value
+        self.pub.publish(tao_trajectory([q5], [t]))

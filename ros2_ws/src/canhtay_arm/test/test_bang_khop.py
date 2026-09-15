@@ -58,3 +58,37 @@ def test_khop_5_khong_doi_vi_tri_diem_cuoi():
     so_q5 = [float(x) for x in re.findall(r'[-+]\d+\.\d+', chuoi_diem_cuoi(q))]
     so_0 = [float(x) for x in re.findall(r'[-+]\d+\.\d+', chuoi_diem_cuoi(np.zeros(5)))]
     assert so_q5 == pytest.approx(so_0, abs=1e-9)
+
+
+def test_lenh_gui_di_du_ca_5_khop():
+    """arm_controller dat allow_partial_joints_goal: false -> thieu khop la controller tu choi."""
+    from canhtay_arm.ik_node import tao_trajectory
+    from canhtay_arm.dong_hoc_v2 import TEN_KHOP
+    traj = tao_trajectory([np.deg2rad([10.0, 0.0, 20.0, -30.0, 5.0])], [0.5])
+    assert list(traj.joint_names) == TEN_KHOP
+    assert len(traj.points) == 1
+    assert len(traj.points[0].positions) == 5
+    assert traj.points[0].positions[2] == pytest.approx(np.deg2rad(20.0))
+
+
+def test_node_doc_duoc_joint_states():
+    """cb_joint phai loc dung theo ten khop, bo qua cac joint mimic cua gripper."""
+    import rclpy
+    from sensor_msgs.msg import JointState
+    from canhtay_arm.bang_khop import BangKhop
+
+    rclpy.init()
+    node = BangKhop()
+    try:
+        assert node.co_do is False
+        msg = JointState()
+        msg.name = ['joint_1', 'joint_3', 'joint_6', 'joint_ngon_1']   # co ca joint ngoai chuoi
+        msg.position = [0.5, 1.0, 0.9, -0.9]
+        node.cb_joint(msg)
+        assert node.co_do is True
+        assert node.q_do[0] == pytest.approx(0.5)
+        assert node.q_do[2] == pytest.approx(1.0)
+        assert node.q_do[1] == pytest.approx(0.0)      # joint_2 khong co trong msg -> giu 0
+    finally:
+        node.destroy_node()
+        rclpy.shutdown()
