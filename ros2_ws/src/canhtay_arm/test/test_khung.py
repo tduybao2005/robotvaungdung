@@ -31,31 +31,31 @@ TAM_MONG_DOI = {
     ('ct_servo_2', 'than'):                    (0.021, 0.01, 0.206),
     ('ct_horn_2', 'horn_2'):                   (0.043, 0, 0.206),
     ('ct_bac_dan_2', 'bac_dan_2'):             (-0.00625, 0, 0.206),
-    ('ct_u_4a_canh_1', 'tam'):                 (0.04575, -0.026375, 0.206),
-    ('ct_khung_4', 'u_a_day'):                 (0.021, -0.05375, 0.206),
-    ('ct_khung_4', 'u_b_day'):                 (0.021, -0.05575, 0.206),
-    ('ct_u_4b_nap', 'tam'):                    (0.04575, -0.083125, 0.206),
-    ('ct_u_4b_lung', 'tam'):                   (-0.00375, -0.083125, 0.206),
-    ('ct_servo_3', 'than'):                    (0.021, -0.0995, 0.206),
-    ('ct_bac_dan_3', 'bac_dan_3'):             (-0.00625, -0.1095, 0.206),
-    ('ct_u_5a_canh_1', 'tam'):                 (0.04575, -0.135875, 0.206),
-    ('ct_servo_4', 'than'):                    (0.021, -0.209, 0.206),
-    ('ct_bac_dan_4', 'bac_dan_4'):             (-0.00625, -0.219, 0.206),
-    ('ct_u_6a_canh_1', 'tam'):                 (0.04575, -0.229, 0.206),
-    ('link_6', 'u_6a_day'):                    (0.021, -0.24, 0.206),
-    ('link_6', 'treo_5'):                      (0.011, -0.242, 0.1955),
-    ('ct_servo_5', 'than'):                    (0.011, -0.23, 0.182),
-    ('ct_horn_5', 'horn_5'):                   (0.021, -0.252, 0.182),
-    ('tool0', 'de_kim'):                       (0.021, -0.303875, 0.172),
-    ('tool0', 'tai_kim'):                      (0.021, -0.25475, 0.176),
-    ('tool0', 'chan_kim'):                     (0.034, -0.275375, 0.159),
-    ('ct_servo_6', 'than'):                    (0.034, -0.317, 0.14725),
-    ('ct_servo_6', 'boss'):                    (0.034, -0.307, 0.169),
-    ('finger_link', 'banh_rang'):              (0.034, -0.307, 0.175),
-    ('finger_link', 'tay_quay'):               (0.0403393, -0.320595, 0.175),
-    ('thanh_link_1', 'thanh'):                 (0.0553393, -0.314595, 0.178),
-    ('ngon_link_1', 'ma_kep'):                 (0.0287556, -0.387, 0.182),
-    ('ngon_link_2', 'ma_kep'):                 (0.0132444, -0.387, 0.182),
+    ('ct_u_4a_canh_1', 'tam'):                 (0.04575, -0.025, 0.206),
+    ('ct_khung_4', 'u_a_day'):                 (0.021, -0.051, 0.206),
+    ('ct_khung_4', 'u_b_day'):                 (0.021, -0.053, 0.206),
+    ('ct_u_4b_nap', 'tam'):                    (0.04575, -0.079, 0.206),
+    ('ct_u_4b_lung', 'tam'):                   (-0.00375, -0.079, 0.206),
+    ('ct_servo_3', 'than'):                    (0.021, -0.094, 0.206),
+    ('ct_bac_dan_3', 'bac_dan_3'):             (-0.00625, -0.104, 0.206),
+    ('ct_u_5a_canh_1', 'tam'):                 (0.04575, -0.1275, 0.206),
+    ('ct_servo_4', 'than'):                    (0.021, -0.192, 0.206),
+    ('ct_bac_dan_4', 'bac_dan_4'):             (-0.00625, -0.202, 0.206),
+    ('ct_u_6a_canh_1', 'tam'):                 (0.04575, -0.212, 0.206),
+    ('link_6', 'u_6a_day'):                    (0.021, -0.223, 0.206),
+    ('link_6', 'treo_5'):                      (0.011, -0.225, 0.1955),
+    ('ct_servo_5', 'than'):                    (0.011, -0.213, 0.182),
+    ('ct_horn_5', 'horn_5'):                   (0.021, -0.235, 0.182),
+    ('tool0', 'de_kim'):                       (0.021, -0.286875, 0.172),
+    ('tool0', 'tai_kim'):                      (0.021, -0.23775, 0.176),
+    ('tool0', 'chan_kim'):                     (0.034, -0.258375, 0.159),
+    ('ct_servo_6', 'than'):                    (0.034, -0.3, 0.14725),
+    ('ct_servo_6', 'boss'):                    (0.034, -0.29, 0.169),
+    ('finger_link', 'banh_rang'):              (0.034, -0.29, 0.175),
+    ('finger_link', 'tay_quay'):               (0.0403393, -0.303595, 0.175),
+    ('thanh_link_1', 'thanh'):                 (0.0553393, -0.297595, 0.178),
+    ('ngon_link_1', 'ma_kep'):                 (0.0287556, -0.37, 0.182),
+    ('ngon_link_2', 'ma_kep'):                 (0.0132444, -0.37, 0.182),
 }
 
 
@@ -207,10 +207,10 @@ def test_joint_6_tren_truc_servo_6_va_tool0_tai_tam_ma_kep():
     # khong con but trong mo hinh
     ten_visual = [v.get('name') for l in root.findall('link') for v in l.findall('visual')]
     assert 'but' not in ten_visual and 'ngoi_but' not in ten_visual
-    # tai gap: mat +Y (x_G = -27) ap mat horn 5 tai Y = -0.25375, phu tron horn (Z 0.172..0.192)
+    # tai gap: mat +Y ap mat horn 5 tai Y = -0.23675, phu tron horn (Z 0.172..0.192)
     lo, hi = tam[('tool0', 'tai_kim')][1], tam[('tool0', 'tai_kim')][2]
-    assert abs(hi[1] + 0.25375) < 1e-6 and lo[2] < 0.172 and hi[2] > 0.192
-    assert abs(tam[('ct_horn_5', 'horn_5')][1][1] - (-0.25375)) < 1e-6
+    assert abs(hi[1] + 0.23675) < 1e-6 and lo[2] < 0.172 and hi[2] > 0.192
+    assert abs(tam[('ct_horn_5', 'horn_5')][1][1] - (-0.23675)) < 1e-6
 
 
 def test_gripper_hinh_binh_hanh_ma_kep_song_song():
@@ -231,8 +231,8 @@ def test_gripper_hinh_binh_hanh_ma_kep_song_song():
     mo = _tam_visual(root, np.zeros(5), q6=np.radians(57))[('ngon_link_1', 'ma_kep')]
     assert abs(dong[1][0] - 0.025006) < 1e-4                                   # dong: 2 ma kep cach nhau 8 mm
     # mo 57 do: P1' = B1 + 30(cos82, sin82) = (4.175, 42.708) G; ma kep tam = P1' + (52.811, -17.923) = (56.986, 24.785) G
-    # -> the gioi X = 0.024785 + a3 = 0.045785, Y = -0.28075 - ma_dy' = -0.363986
-    assert abs(mo[0][0] - 0.045785) < 1e-5 and abs(mo[0][1] + 0.363986) < 1e-5
+    # -> the gioi X = 0.024785 + a3 = 0.045785, Y = -0.346986
+    assert abs(mo[0][0] - 0.045785) < 1e-5 and abs(mo[0][1] + 0.346986) < 1e-5
 
 
 def test_mimic_joint_khai_bao_dung():
@@ -273,10 +273,11 @@ def test_h_bracket_hai_u_bat_day_vao_nhau():
     """link_4, link_5 = U rong (2 canh + day) + U cup (nap + lung + day); 2 day ap nhau tai giua link; 4 oc noi."""
     root = _urdf_root()
     tam = _tam_visual(root, np.zeros(5))
-    for so, y0 in ((4, 0.0), (5, -0.1095)):
+    for so, y0 in ((4, 0.0), (5, -0.104)):
         a = tam[(f'ct_khung_{so}', 'u_a_day')]
         b = tam[(f'ct_khung_{so}', 'u_b_day')]
-        assert abs(a[0][1] - (y0 - 0.05375)) < 1e-6 and abs(b[0][1] - (y0 - 0.05575)) < 1e-6
+        dai = 0.104 if so == 4 else 0.098
+        assert abs(a[0][1] - (y0 - dai/2 + 0.001)) < 1e-6 and abs(b[0][1] - (y0 - dai/2 - 0.001)) < 1e-6
         assert abs(a[1][1] - b[2][1]) < 1e-9                       # mat -Y cua day U rong = mat +Y cua day U cup
         assert {v for (l, v) in tam if l == f'ct_khung_{so}'} >= {'u_a_day', 'u_b_day', 'oc_day_1', 'oc_day_2', 'oc_day_3', 'oc_day_4'}
         # canh U rong (+-24.75) om NGOAI nap (16.5) va lung (-21.25) cua cup link cha o khop con
@@ -344,7 +345,7 @@ def test_servo_2_trong_cup_va_servo_5_treo_duoi_servo_4():
     assert abs(hi5[2] - 0.192) < 1e-9
     assert min(hi5[1], hi4[1]) - max(lo5[1], lo4[1]) > 0.015        # chong nhau theo Y -> "ngay duoi"
     # tai servo 5 ap mat truoc tam treo; mat truoc tam treo tai Y = -0.424
-    assert abs(tam[('link_6', 'treo_5')][1][1] - (-0.243)) < 1e-9
+    assert abs(tam[('link_6', 'treo_5')][1][1] - (-0.226)) < 1e-9
 
 
 def test_servo_co_tai_boss_oc():

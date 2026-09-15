@@ -20,7 +20,8 @@ Z_KHOP_1 = 190.5                              # DO THUC TE: mat ban -> mat truc 
 Z_DE = Z_KHOP_1 - SV_CAO - TAM_DAY - DE_DAY   # 145.0: mat tren mica = day tam de
 Z_MICA = Z_DE - MICA_DAY                      # 140.0: = chieu cao cot nhom
 # Khoang cach DH v5 (SO DO THUC TE tren robot that)
-DAI_DOT = 109.5                                # 1 dot canh tay (219 mm do duoc / 2)
+DAI_DOT_23 = 104.0                             # tam dau motor 2 -> motor 3 (do truc tiep)
+DAI_DOT_34 = 98.0                              # tam dau motor 3 -> motor 4 (do truc tiep)
 A3 = 21.0                                      # lech ngang: tam dau motor 1 -> mat phang canh tay
 D2 = HORN_H + TAM_DAY + SV_RONG / 2            # 15.5: horn 1 + tam ngang + nua than servo 2 nam ngang
 A7 = 24.0                                      # DO THUC TE: khop 5 THAP hon khop 4 24 mm (a7 doc x7 = -Z).

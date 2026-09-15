@@ -36,7 +36,7 @@ def so_lo(shape, r, tol=1e-3):
 
 def test_thong_so_trung_xacro():
     assert gan(ts.Z_KHOP_1, 190.5) and gan(ts.Z_DE, 145.0) and gan(ts.Z_MICA, 140.0)
-    assert gan(ts.DAI_DOT, 109.5) and gan(ts.A3, 21.0)
+    assert gan(ts.DAI_DOT_23, 104.0) and gan(ts.DAI_DOT_34, 98.0) and gan(ts.A3, 21.0)
     assert gan(ts.D2, 15.5) and gan(ts.A7, 24)
     assert gan(ts.NUA_KHE_RONG, 24.75) and gan(ts.NAP_X, 16.5) and gan(ts.LUNG_X, -21.25)
     assert gan(ts.U_NAP_X, 24.75) and gan(ts.U_LUNG_X, -24.75)   # 2 chu U BANG CA DO SAU
@@ -191,11 +191,11 @@ def _tai_lieu_lap_rap():
 def test_lap_rap_vi_tri_khop_tai_home():
     doc, ob = _tai_lieu_lap_rap()
     g = lambda ten: ob[ten].getGlobalPlacement()
-    for ten, p in (('link_1', (0, 0, 190.5)), ('link_4', (21, 0, 206)), ('link_5', (21, -109.5, 206)), ('link_6', (21, -219, 206)),
-                   ('link_8', (21, -219, 182)), ('link_9', (21, -219, 182)), ('tool0', (21, -387, 182)),
-                   ('finger_link', (34, -307, 173)), ('finger_link_2', (8, -307, 173)),
-                   ('thanh_link_1', (49, -301, 173)), ('thanh_link_2', (-7, -301, 173)),
-                   ('ngon_link_1', (46.679, -334.189, 173)), ('ngon_link_2', (-4.679, -334.189, 173))):
+    for ten, p in (('link_1', (0, 0, 190.5)), ('link_4', (21, 0, 206)), ('link_5', (21, -104, 206)), ('link_6', (21, -202, 206)),
+                   ('link_8', (21, -202, 182)), ('link_9', (21, -202, 182)), ('tool0', (21, -370, 182)),
+                   ('finger_link', (34, -290, 173)), ('finger_link_2', (8, -290, 173)),
+                   ('thanh_link_1', (49, -284, 173)), ('thanh_link_2', (-7, -284, 173)),
+                   ('ngon_link_1', (46.679, -317.189, 173)), ('ngon_link_2', (-4.679, -317.189, 173))):
         assert gan_v(g(ten).Base, p, 1e-3), (ten, g(ten).Base, p)
     # truc z cua link_4 = X the gioi (truc khop 2); z cua link_9 = -Y (truc khop 5); z cua finger_link = +Z
     assert gan_v(g('link_4').Rotation.multVec(App.Vector(0, 0, 1)), (1, 0, 0))
@@ -204,8 +204,8 @@ def test_lap_rap_vi_tri_khop_tai_home():
     # mat truc ra cac servo dung vi tri (trung ct_servo_* trong URDF, x1000)
     # motor 3, 4 LAP NGUOC (do tren robot that) -> mat truc o phia x = A3 - SV_CAO/2 = 0.75,
     # trong khi motor 2 van o phia A3 + SV_CAO/2 = 41.25
-    for ten, p in (('servo_1', (0, 0, 190.5)), ('servo_2', (41.25, 0, 206)), ('servo_3', (0.75, -109.5, 206)),
-                   ('servo_4', (0.75, -219, 206)), ('servo_5', (21, -250.25, 182)), ('servo_6', (34, -307, 167.5))):
+    for ten, p in (('servo_1', (0, 0, 190.5)), ('servo_2', (41.25, 0, 206)), ('servo_3', (0.75, -104, 206)),
+                   ('servo_4', (0.75, -202, 206)), ('servo_5', (21, -233.25, 182)), ('servo_6', (34, -290, 167.5))):
         assert gan_v(g(ten).Base, p, 1e-6), (ten, g(ten).Base)
     # servo 2 nam ngang: truc ra +X, chieu dai -Y; servo 5: truc ra -Y, chieu dai +X; servo 6: truc len
     assert gan_v(g('servo_2').Rotation.multVec(App.Vector(0, 0, 1)), (1, 0, 0)) and gan_v(g('servo_2').Rotation.multVec(App.Vector(1, 0, 0)), (0, -1, 0))
@@ -232,7 +232,7 @@ def test_lap_rap_goc_khop_qua_spreadsheet():
     doc, ob = _tai_lieu_lap_rap()
     sheet = doc.getObject('goc_khop')
     sheet.set('q1', '90'); sheet.set('q6', '57'); doc.recompute()
-    assert gan_v(ob['tool0'].getGlobalPlacement().Base, (387, 21, 182), 1e-6)  # Rz(90): (21,-387) -> (387,21)
+    assert gan_v(ob['tool0'].getGlobalPlacement().Base, (370, 21, 182), 1e-6)  # Rz(90): (21,-370) -> (370,21)
     # thanh ngon giu nguyen huong so voi khung_kim (frame G, con cua tool0; ngon_link dung frame G chu khong phai tool0
     # nhu URDF) -> hinh binh hanh: quay finger +q6 roi ngon -q6 = khong doi huong
     R1 = ob['khung_kim'].getGlobalPlacement().Rotation
@@ -241,7 +241,7 @@ def test_lap_rap_goc_khop_qua_spreadsheet():
         assert abs((R1.inverted() * Rn).Angle) < 1e-9, ten
     # P1' = B1 + 30(cos82, sin82) trong G; sau q1=90: G x -> +X the gioi, y -> +Y
     p = ob['ngon_link_1'].getGlobalPlacement().Base
-    assert gan_v(p, (387 - 80 + 4.175, 42.708 + 21, 173), 1e-3), p
+    assert gan_v(p, (370 - 80 + 4.175, 42.708 + 21, 173), 1e-3), p
     # dau xa thanh theo trung chot P2 tren thanh ngon
     p2_theo = ob['thanh_link_1'].getGlobalPlacement().multVec(App.Vector(ts.P1X, ts.P1Y, 0))
     p2_ngon = ob['ngon_link_1'].getGlobalPlacement().multVec(App.Vector(ts.THEO_DX, ts.THEO_DY, 0))

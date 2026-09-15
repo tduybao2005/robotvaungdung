@@ -11,16 +11,18 @@ PHIEN BAN 5: moi so deu la SO DO THUC TE tren robot that (thang 9/2026).
  2 |   0    |   0    |0.0155|  0    | co dinh - horn 1 (3.5) + tam ngang (2) + nua than servo 2 nam ngang (10)
  3 |   0    | +0.021 |  0   |  90   | co dinh - Rz(90) + LECH NGANG 21 mm (do duoc)
  4 |  90    |   0    |  0   |  q2   | KHOP 2 (vai), truc z = +X the gioi  (ROBOT THAT: KHOA CUNG = 0)
- 5 |   0    |-0.1095 |  0   |  q3   | KHOP 3 (khuyu) - nua cua 219 mm do duoc
- 6 |   0    |-0.1095 |  0   |  q4   | KHOP 4 (co tay pitch) - nua cua 219 mm do duoc
+ 5 |   0    | -0.104 |  0   |  q3   | KHOP 3 (khuyu) - tam dau motor 2 -> motor 3 (do truc tiep)
+ 6 |   0    | -0.098 |  0   |  q4   | KHOP 4 (co tay pitch) - tam dau motor 3 -> motor 4 (do truc tiep)
  7 |   0    |   0    |  0   | -90   | co dinh
  8 |   0    | +0.024 |  0   |  0    | co dinh - khop 5 THAP hon khop 4 24 mm (x7 = -Z; servo 5 nam ngay duoi servo 4)
  9 |  90    |   0    |  0   |  q5   | KHOP 5 (co tay roll), truc z doc theo dung cu
 10 |   0    |   0    |0.168 |  0    | KHOP 6 + gripper: tool0 = TAM MA KEP (bo but)
 
-Tai q = 0:  J1 (0,0,0.1905)  J2 (0.021,0,0.206)  J3 (0.021,-0.1095,0.206)
-            J4 (0.021,-0.219,0.206)  J5 (0.021,-0.219,0.182)
-            tool0 = tam ma kep (0.021,-0.387,0.182), truc z dung cu = (0,-1,0) -> tay nam ngang doc theo -Y.
+Tai q = 0:  J1 (0,0,0.1905)  J2 (0.021,0,0.206)  J3 (0.021,-0.104,0.206)
+            J4 (0.021,-0.202,0.206)  J5 (0.021,-0.202,0.182)
+            tool0 = tam ma kep (0.021,-0.370,0.182), truc z dung cu = (0,-1,0) -> tay nam ngang doc theo -Y.
+LUU Y so do: 2 dot KHONG bang nhau (104 va 98). Tong 202 mm nay lech 17 mm so voi so do
+       "diem vuong goc -> tam vong bi motor 4 = 219 mm" do truoc do; lay theo so do TUNG DOT.
 Khop 1-2 sat nhau (servo 2 nam ngang trong cup) -> d2 nho; servo 5 treo NGAY DUOI servo 4 -> a7 = +0.024.
 
 LUU Y QUAN TRONG: hang 3 co a = 0.021 -> mat phang canh tay LECH NGANG 21 mm khoi truc khop 1
@@ -40,8 +42,8 @@ DH_ROWS = [
     (0,    0,     0.0155, 0,   None),  # hang 2  - co dinh: horn 1 (3.5) + tam ngang (2) + nua than servo 2 nam ngang (10)
     (0,    0.021, 0,      PI2, None),  # hang 3  - co dinh Rz(90) + LECH NGANG 21 mm (tam dau motor 1 -> mat phang tay)
     (PI2,  0,     0,      0,   1),     # hang 4  - KHOP 2
-    (0,   -0.1095, 0,     0,   2),     # hang 5  - KHOP 3 (nua cua 219 mm do duoc)
-    (0,   -0.1095, 0,     0,   3),     # hang 6  - KHOP 4 (nua cua 219 mm do duoc)
+    (0,   -0.104, 0,      0,   2),     # hang 5  - KHOP 3: tam dau motor 2 -> motor 3 = 104 mm (do truc tiep)
+    (0,   -0.098, 0,      0,   3),     # hang 6  - KHOP 4: tam dau motor 3 -> motor 4 = 98 mm (do truc tiep)
     (0,    0,     0,     -PI2, None),  # hang 7  - co dinh Rz(-90)
     (0,    0.024, 0,      0,   None),  # hang 8  - co dinh: khop 5 THAP hon khop 4 24 mm (x7 = -Z)
     (PI2,  0,     0,      0,   4),     # hang 9  - KHOP 5

@@ -97,13 +97,13 @@ def dung_tai_lieu(doc):
     f3 = container(doc, f2, 'fix_3', ts.dat((ts.A3, 0, 0), (0, 0, PI2)))
     _, l4 = khop_quay(doc, f3, 'khop_2_goc', 'link_4', (0, 0, 0), (PI2, 0, 0), 'q2')
     ob['link_4'] = l4
-    _h_bracket(doc, l4, ob, 4, 'servo_3', lat_cha=False, lat_con=True)
+    _h_bracket(doc, l4, ob, 4, 'servo_3', ts.DAI_DOT_23, lat_cha=False, lat_con=True)
     # ---------- khop 3 -> link_5 (H-bracket) ----------
-    _, l5 = khop_quay(doc, l4, 'khop_3_goc', 'link_5', (-ts.DAI_DOT, 0, 0), (0, 0, 0), 'q3')
+    _, l5 = khop_quay(doc, l4, 'khop_3_goc', 'link_5', (-ts.DAI_DOT_23, 0, 0), (0, 0, 0), 'q3')
     ob['link_5'] = l5
-    _h_bracket(doc, l5, ob, 5, 'servo_4', lat_cha=True, lat_con=True)
+    _h_bracket(doc, l5, ob, 5, 'servo_4', ts.DAI_DOT_34, lat_cha=True, lat_con=True)
     # ---------- khop 4 -> link_6: horn 4 + bac dan + U rong ngan + tam treo + servo 5 treo NGAY DUOI servo 4 ----------
-    _, l6 = khop_quay(doc, l5, 'khop_4_goc', 'link_6', (-ts.DAI_DOT, 0, 0), (0, 0, 0), 'q4')
+    _, l6 = khop_quay(doc, l5, 'khop_4_goc', 'link_6', (-ts.DAI_DOT_34, 0, 0), (0, 0, 0), 'q4')
     ob['link_6'] = l6
     chi_tiet_vao(doc, l6, 'horn_4', ct.horn(), (0, 0, -ts.SV_CAO / 2), (math.pi, 0, 0), mau='bac')
     _bac_dan_vao(doc, l6, ob, 4, dao=True)
@@ -142,9 +142,9 @@ def _bac_dan_vao(doc, link, ob, so, dao=False):
     chi_tiet_vao(doc, link, f'oc_bd_{so}', ct.oc(), (0, 0, z), rpy, mau='bac')
 
 
-def _h_bracket(doc, link, ob, so, servo_ten, lat_cha=False, lat_con=False):
+def _h_bracket(doc, link, ob, so, servo_ten, dai, lat_cha=False, lat_con=False):
     """link_4 / link_5: horn + bac dan trang (ngoai canh) + U rong + U cup (cung ban 30, cung dai)
-    + 4 oc noi day + 2 coi dem + 2 oc tai + servo con tai x = -DAI_DOT.
+    + 4 oc noi day + 2 coi dem + 2 oc tai + servo con tai x = -dai (DAI_DOT_23 hoac DAI_DOT_34).
     lat_cha: horn/bac dan cua MOTOR CHA lap nguoc.  lat_con: than MOTOR CON lap nguoc.
     Hai cai TACH RIENG vi "motor 3 lap nguoc" = than servo_3 (o link_4) VA horn_3 (o link_5)."""
     dau_cha = -1.0 if lat_cha else 1.0
@@ -152,18 +152,18 @@ def _h_bracket(doc, link, ob, so, servo_ten, lat_cha=False, lat_con=False):
     chi_tiet_vao(doc, link, f'horn_{so - 2}', ct.horn(), (0, 0, dau_cha * ts.SV_CAO / 2),
                  (math.pi, 0, 0) if lat_cha else (0, 0, 0), mau='bac')
     _bac_dan_vao(doc, link, ob, so - 2, lat_cha)
-    chi_tiet_vao(doc, link, f'u_{so}_rong', ct.u_rong(ts.DAI_DOT))
-    chi_tiet_vao(doc, link, f'u_{so}_cup', ct.u_cup(ts.DAI_DOT))
+    chi_tiet_vao(doc, link, f'u_{so}_rong', ct.u_rong(dai))
+    chi_tiet_vao(doc, link, f'u_{so}_cup', ct.u_cup(dai))
     for i, (y, z) in enumerate(((8, 8), (-8, 8), (8, -8), (-8, -8)), 1):
-        chi_tiet_vao(doc, link, f'oc_day_{so}_{i}', ct.oc(), (-ts.DAI_DOT / 2 - ts.TAM_DAY, y, z), (0, -PI2, 0), mau='bac')
+        chi_tiet_vao(doc, link, f'oc_day_{so}_{i}', ct.oc(), (-dai / 2 - ts.TAM_DAY, y, z), (0, -PI2, 0), mau='bac')
     # coi() dung tu z = 0 len COI_CAO -> dat tai MAT TREN TAI servo con (z = NAP_X - TAM_DAY/2 = 15.5),
     # dinh coi cham MAT DUOI NAP (z = U_NAP_X - TAM_DAY/2 = 20.25)
     z_coi = ts.NAP_X - ts.TAM_DAY / 2
-    for i, x in enumerate((-ts.DAI_DOT + 34, -ts.DAI_DOT - 14), 1):
+    for i, x in enumerate((-dai + 34, -dai - 14), 1):
         chi_tiet_vao(doc, link, f'coi_{so}_{i}', ct.coi(), (x, 0, z_coi), mau='bac')
-    chi_tiet_vao(doc, link, f'oc_tai_{so}_1', ct.oc(), (-ts.DAI_DOT + 34, 0, ts.U_NAP_X + 1), mau='bac')
-    chi_tiet_vao(doc, link, f'oc_tai_{so}_2', ct.oc(), (-ts.DAI_DOT - 14, 0, ts.U_NAP_X + 1), mau='bac')
-    ob[servo_ten] = chi_tiet_vao(doc, link, servo_ten, ct.servo(), (-ts.DAI_DOT, 0, dau_con * ts.SV_CAO / 2),
+    chi_tiet_vao(doc, link, f'oc_tai_{so}_1', ct.oc(), (-dai + 34, 0, ts.U_NAP_X + 1), mau='bac')
+    chi_tiet_vao(doc, link, f'oc_tai_{so}_2', ct.oc(), (-dai - 14, 0, ts.U_NAP_X + 1), mau='bac')
+    ob[servo_ten] = chi_tiet_vao(doc, link, servo_ten, ct.servo(), (-dai, 0, dau_con * ts.SV_CAO / 2),
                                  (math.pi, 0, 0) if lat_con else (0, 0, math.pi))
 
 
