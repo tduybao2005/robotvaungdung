@@ -24,6 +24,6 @@ còn số liệu còn lại không thể quay qua được góc 90 độ nó b�
 - khớp 2: cố định 
 - khớp 3: -38 độ (2500), 136 độ (500)
 - khớp 4: -87 độ (2500), 82 độ (500)
-- khớp 5, 6 cố định (không dùng) tại vì không thay đổi gripper làm gì, khớp 5 thì chung hướng của 3 trục tọa độ với đầu gripper, còn khớp 6 thì dùng để đóng mở gripper nên không dùng (nhưng vẫn sẽ mô phỏng đầy đủ 6 khớp kèm với đường thẳng đúng với chiều dài từ khớp 6 tới đầu gripper) 
+- khớp 5 (cố định ở xung 500), còn khớp 6 cố định (không dùng) tại vì không thay đổi gripper làm gì, khớp 5 thì chung hướng của 3 trục tọa độ với đầu gripper, còn khớp 6 thì dùng để đóng mở gripper nên không dùng (nhưng vẫn sẽ mô phỏng đầy đủ 6 khớp kèm với đường thẳng đúng với chiều dài từ khớp 6 tới đầu gripper) 
 
 

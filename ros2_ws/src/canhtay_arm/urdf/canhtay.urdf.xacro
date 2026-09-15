@@ -164,7 +164,7 @@
 
   <!-- hang 9: KHOP 5 (roll). link_9 = horn 5 (mat truc servo 5 tai z = 0.0625 doc dung cu); de kim bat thang vao horn 5 -->
   <xacro:hang_dh name="joint_5" type="revolute" parent="link_8" child="link_9"
-                 alpha="${PI2}" a="0" d="0" theta="0" lower="${-90*D2R}" upper="${90*D2R}"/>
+                 alpha="${PI2}" a="0" d="0" theta="0" lower="0" upper="0.001"/>
   <link name="link_9">
     <xacro:qt_nho/>
   </link>

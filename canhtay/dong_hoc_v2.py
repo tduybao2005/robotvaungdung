@@ -53,13 +53,16 @@ DH_ROWS = [
 # Hang (1-based) co khop / gripper -> ve khung toa do tai do
 HANG_VE_FRAME = (1, 4, 5, 6, 9, 10)
 
-# Gioi han khop (rad) theo thongso.md. Khop 2 khoa cung. Khop 5: tam dat +-90 do.
+# Gioi han khop (rad) theo thongso.md. Khop 2 VA khop 5 deu KHOA CUNG tren robot that.
+# Khop 5 co dinh o xung 500 -> giong khop 2 ("goc base (0 do) khop 2: 500"), tuc q5 = 0,
+# dung tu the home ma CAD/URDF dang dung. q5 la roll quanh truc dung cu nen khoa no
+# KHONG lam mat vi tri nao trong vung lam viec (vi tri tool0 doc lap voi q5).
 GIOI_HAN = {
     0: (-80 * D2R,  90 * D2R),
     1: (0.0,        0.0),
     2: (-38 * D2R, 136 * D2R),
     3: (-87 * D2R,  82 * D2R),
-    4: (-90 * D2R,  90 * D2R),
+    4: (0.0,        0.0),
 }
 
 TEN_KHOP = ['joint_1', 'joint_2', 'joint_3', 'joint_4', 'joint_5']

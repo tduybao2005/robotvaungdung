@@ -301,7 +301,10 @@ tưởng nhầm là "đặc tính vật lý của mô phỏng". Kiểm nhanh: t�
 
 - Chieu duong cua tung khop mo phong co the nguoc voi chieu xung servo that; anh xa xung <-> goc
   (tu `thongso.md`) khong nam trong pham vi goi nay.
-- Gioi han J5 (+-90 do) va J6 (0-57 do) la gia dinh, sua trong `GIOI_HAN` (dong_hoc_v2.py) va URDF.
+- **J5 KHOA CUNG = 0** giong J2: `thongso.md` ghi khop 5 co dinh o **xung 500**, ma voi khop co dinh
+  thi xung 500 chinh la goc 0 (doi chieu dong "goc base (0 do) khop 2: 500"). Khoa J5 **khong lam mat**
+  diem nao trong vung lam viec vi q5 la roll quanh chinh truc dung cu -> vi tri tool0 doc lap voi q5.
+  Gioi han J6 (0-57 do) van la gia dinh. Sua trong `GIOI_HAN` (dong_hoc_v2.py) va URDF.
 - Gripper (banh rang, tay quay, thanh theo, thanh ngon, ma kep) chi de nhin/mo phong dong mo; `tool0` la TAM MA KEP,
   cach khop 5 dung `d10 = 0.14175` m nhu bang DH (da bo cay but).
 - Kiem mimic trong Gazebo: `ros2 topic pub --once /gripper_controller/joint_trajectory trajectory_msgs/msg/JointTrajectory

@@ -50,11 +50,22 @@ def test_moi_nghiem_nam_trong_gioi_han():
 
 
 def test_q5_khong_doi_vi_tri():
+    """q5 la roll quanh chinh truc dung cu -> khong doi vi tri tool0 (tinh chat hinh hoc,
+    van dung ke ca khi khop 5 bi khoa)."""
+    q = np.zeros(5)
+    p0 = fk(q)[:3, 3]
+    for goc in (0.5, 1.2, -1.0):
+        q[4] = goc
+        assert np.allclose(fk(q)[:3, 3], p0, atol=1e-12), goc
+
+
+def test_khop_5_bi_khoa_nen_ik_tu_choi_q5_khac_0():
+    """thongso.md: khop 5 co dinh o xung 500 (= goc 0) -> IK chi chap nhan q5 = 0."""
     p = np.array([0.0, -0.24, 0.008])
-    a = dhn.ik(p, q5=0.0)
-    b = dhn.ik(p, q5=1.2)
-    assert abs(b[4] - 1.2) < 1e-12
-    assert np.allclose(fk(a)[:3, 3], fk(b)[:3, 3], atol=1e-12)
+    assert dhn.ik(p, q5=0.0)[4] == 0.0
+    assert dhn.ik_tat_ca(p, q5=1.2) == []
+    with pytest.raises(RuntimeError):
+        dhn.ik(p, q5=1.2)
 
 
 def test_diem_ngoai_vung_tra_ve_rong():
