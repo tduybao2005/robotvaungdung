@@ -147,3 +147,23 @@ def test_dong_bo_lan_dau_khong_day_robot():
         node.destroy_node()
         root.destroy()
         rclpy.shutdown()
+
+
+GOC_GOI = os.path.join(os.path.dirname(__file__), '..')
+
+
+def test_setup_py_dang_ky_entry_point():
+    """Khong co dong nay thi 'ros2 run canhtay_arm bang_khop' bao khong tim thay."""
+    noi_dung = open(os.path.join(GOC_GOI, 'setup.py')).read()
+    assert 'bang_khop = canhtay_arm.bang_khop:main' in noi_dung
+
+
+def test_package_xml_khai_bao_tkinter():
+    """tkinter khong phai thu vien chuan cai san moi noi -> phai khai bao python3-tk."""
+    noi_dung = open(os.path.join(GOC_GOI, 'package.xml')).read()
+    assert '<exec_depend>python3-tk</exec_depend>' in noi_dung
+
+
+def test_readme_co_huong_dan_chay_bang():
+    noi_dung = open(os.path.join(GOC_GOI, 'README.md')).read()
+    assert 'ros2 run canhtay_arm bang_khop' in noi_dung

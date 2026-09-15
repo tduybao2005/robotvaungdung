@@ -180,6 +180,28 @@ chiếu `/quy_dao_tham_chieu` (màu cam) để so với `/tool_trace` (xanh, t�
 `/joint_states` và in bảng sai số. Tham số: `hinh`, `dt` (0.08 s/bước), `z` (0.015), `n_chuyen`
 (40 bước đi/về), `do_sai_so`.
 
+**6. Bảng chỉnh từng khớp (tkinter) + ô toạ độ điểm cuối:**
+```bash
+ros2 launch canhtay_arm gazebo.launch.py                              # terminal 1
+ros2 run canhtay_arm bang_khop --ros-args -p use_sim_time:=true       # terminal 2
+```
+Cửa sổ có 5 slider `joint_1..joint_5` (kéo, hoặc gõ số vào ô bên phải rồi Enter) và một ô
+hiện **toạ độ `tool0` đo được**: node đọc `/joint_states` do `joint_state_broadcaster` phát
+rồi chạy FK giải tích, nên số trong ô **chạy dần** tới giá trị mới đúng như robot đang chuyển
+động, không nhảy tức thì.
+
+Ba điểm dễ tưởng là lỗi nhưng đúng vật lý:
+- `joint_2` bị **khoá cứng = 0** (`GIOI_HAN[1] = (0, 0)`) → slider để `disabled`, kéo không được.
+- Kéo `joint_5` **không đổi** X/Y/Z — nó là roll quanh chính trục dụng cụ.
+- Lúc mới mở bảng, tay **đứng yên**: bảng chỉ gửi lệnh khi có slider đổi giá trị, và lần đầu
+  nhận `/joint_states` thì slider tự nhảy về đúng tư thế hiện tại của robot.
+
+Tham số `thoi_gian` (mặc định 0.5 s) là thời gian controller đi tới góc mới — giảm cho tay
+bám nhanh hơn, tăng cho mượt hơn:
+```bash
+ros2 run canhtay_arm bang_khop --ros-args -p use_sim_time:=true -p thoi_gian:=1.0
+```
+
 ### So lieu do duoc tren Gazebo
 
 `position_proportional_gain = 1.0`, `dt = 0.08`, `z = 0.015`, Gazebo Sim 8.15 + gz_ros2_control 1.2.20:

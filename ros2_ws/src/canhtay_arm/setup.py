@@ -26,6 +26,7 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
+            'bang_khop = canhtay_arm.bang_khop:main',
             'fk_node = canhtay_arm.fk_node:main',
             'ik_node = canhtay_arm.ik_node:main',
             've_hinh = canhtay_arm.ve_hinh:main',
