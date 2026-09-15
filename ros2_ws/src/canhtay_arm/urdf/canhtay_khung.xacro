@@ -32,9 +32,10 @@
   <!-- Cup bracket (bracket da nang om servo) va U rong (om horn + bac dan) -->
   <xacro:property name="nua_khe_rong" value="${sv_cao/2 + horn_h + tam_day/2}"/>            <!-- 0.02475: canh U rong ap ngoai horn -->
   <xacro:property name="nap_x"  value="${sv_cao/2 - tai_z + tai_day/2 + tam_day/2}"/>       <!-- 0.0165: nap nam tren tai servo -->
-  <xacro:property name="lung_x" value="${-sv_cao/2 - tam_day/2}"/>                            <!-- -0.02125: lung ap mat sau servo -->
-  <xacro:property name="u_nap_x" value="${-lung_x}"/>                                        <!-- 0.02125: nap U cup DOI XUNG voi lung (2 chu U bang nhau) -->
-  <xacro:property name="coi_cao" value="${u_nap_x - nap_x}"/>                                <!-- 0.00475: coi dem giua tai servo con va nap U cup -->
+  <xacro:property name="lung_x" value="${-sv_cao/2 - tam_day/2}"/>                    <!-- -0.02125: lung cup_2 ap mat sau servo 2 -->
+  <xacro:property name="u_lung_x" value="${-u_nap_x}"/>                              <!-- -0.02475: lung U cup doi xung -> 2 chu U y het nhau -->
+  <xacro:property name="u_nap_x" value="${nua_khe_rong}"/>                                        <!-- 0.02475: nap U cup BANG CA DO SAU voi canh U rong -->
+  <xacro:property name="coi_cao" value="${u_nap_x - nap_x}"/>                                <!-- 0.00825: coi dem giua tai servo con va nap U cup -->
   <xacro:property name="cup_rong" value="0.024"/>
   <xacro:property name="cup_dai"  value="${sv_dai + 2*tai_dai}"/>                            <!-- 0.056: phu ca 2 tai servo -->
   <xacro:property name="u6_dai" value="0.020"/>                                               <!-- U rong ngan cua link_6 -->
@@ -188,7 +189,7 @@
   <!--
     H-BRACKET giua 2 khop (link_4, link_5) = 2 CHU U BANG NHAU (cung ban tam_rong = 30, cung dai dai/2 - tam_day,
     cung dau bo tron): U rong (2 canh tai z = +-nua_khe_rong om horn/bac dan khop cha, day tai x = -dai/2+1)
-    + U cup DOI XUNG (nap tai z = +u_nap_x, lung tai z = lung_x = -u_nap_x om servo con, day tai x = -dai/2-1).
+    + U cup DOI XUNG (nap tai z = +u_nap_x, lung tai z = u_lung_x = -u_nap_x om servo con, day tai x = -dai/2-1).
     2 day ap nhau, 4 oc. Nap cao hon tai servo con coi_cao = 4.75 -> ke 2 coi dem duoi 2 oc bat tai.
     Servo con dat tai x = -dai (mat truc z = +sv_cao/2), than lech ve khop cha. canh voi rpy="0 0 pi": tam chay tu xyz ve -x.
   -->
@@ -196,7 +197,7 @@
     <xacro:canh ten="u_${so}a_canh_1" cha="${cha}" xyz="0 0 ${ nua_khe_rong}" rpy="0 0 ${pi}" dai="${dai/2 - tam_day}" bo_cuoi="0"/>
     <xacro:canh ten="u_${so}a_canh_2" cha="${cha}" xyz="0 0 ${-nua_khe_rong}" rpy="${pi} 0 ${pi}" dai="${dai/2 - tam_day}" bo_cuoi="0"/>
     <xacro:canh ten="u_${so}b_nap"  cha="${cha}" xyz="${-dai/2 - tam_day} 0 ${u_nap_x}" rpy="0 0 ${pi}"     dai="${dai/2 - tam_day}" bo_dau="0"/>
-    <xacro:canh ten="u_${so}b_lung" cha="${cha}" xyz="${-dai/2 - tam_day} 0 ${lung_x}"  rpy="${pi} 0 ${pi}" dai="${dai/2 - tam_day}" bo_dau="0"/>
+    <xacro:canh ten="u_${so}b_lung" cha="${cha}" xyz="${-dai/2 - tam_day} 0 ${u_lung_x}"  rpy="${pi} 0 ${pi}" dai="${dai/2 - tam_day}" bo_dau="0"/>
     <joint name="ct_khung_${so}_fix" type="fixed"><parent link="${cha}"/><child link="ct_khung_${so}"/><origin xyz="0 0 0" rpy="0 0 0"/></joint>
     <link name="ct_khung_${so}">
       <xacro:hop ten="u_a_day" x="${tam_day}" y="${tam_rong}" z="${2*nua_khe_rong + tam_day}" xyz="${-dai/2 + tam_day/2} 0 0"/>

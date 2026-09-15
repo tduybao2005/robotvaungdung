@@ -168,10 +168,10 @@ def u_cup(dai):
     nap = nap.cut(Part.makeBox(ts.SV_DAI, ts.SV_RONG + 1, ts.TAM_DAY + 0.2,
                                V(-dai - ts.SV_LECH, -(ts.SV_RONG + 1) / 2, ts.U_NAP_X - ts.TAM_DAY / 2 - 0.1)))
     nap = _cat_lo_z(nap, ts.LO_R, [(-dai + 34, 0), (-dai - 14, 0)], ts.U_NAP_X - 1, ts.U_NAP_X + 1)
-    lung = _canh_dat(l, ts.TAM_RONG, False, True, ts.LUNG_X, True)
+    lung = _canh_dat(l, ts.TAM_RONG, False, True, ts.U_LUNG_X, True)
     lung.translate(V(x0, 0, 0))
-    day = Part.makeBox(ts.TAM_DAY, ts.TAM_RONG, ts.U_NAP_X - ts.LUNG_X + ts.TAM_DAY,
-                       V(x0, -ts.TAM_RONG / 2, ts.LUNG_X - ts.TAM_DAY / 2))
+    day = Part.makeBox(ts.TAM_DAY, ts.TAM_RONG, ts.U_NAP_X - ts.U_LUNG_X + ts.TAM_DAY,
+                       V(x0, -ts.TAM_RONG / 2, ts.U_LUNG_X - ts.TAM_DAY / 2))
     day = _cat_lo_truc(day, ts.LO_R, [(x0 + 1, 8, 8), (x0 + 1, -8, 8), (x0 + 1, 8, -8), (x0 + 1, -8, -8)], V(1, 0, 0), ts.TAM_DAY)
     return nap.fuse(lung).fuse(day).removeSplitter()
 

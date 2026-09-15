@@ -34,8 +34,8 @@ TAM_MONG_DOI = {
     ('ct_u_4a_canh_1', 'tam'):                 (0.04575, -0.026375, 0.206),
     ('ct_khung_4', 'u_a_day'):                 (0.021, -0.05375, 0.206),
     ('ct_khung_4', 'u_b_day'):                 (0.021, -0.05575, 0.206),
-    ('ct_u_4b_nap', 'tam'):                    (0.04225, -0.083125, 0.206),
-    ('ct_u_4b_lung', 'tam'):                   (-0.00025, -0.083125, 0.206),
+    ('ct_u_4b_nap', 'tam'):                    (0.04575, -0.083125, 0.206),
+    ('ct_u_4b_lung', 'tam'):                   (-0.00375, -0.083125, 0.206),
     ('ct_servo_3', 'than'):                    (0.021, -0.0995, 0.206),
     ('ct_bac_dan_3', 'bac_dan_3'):             (-0.00625, -0.1095, 0.206),
     ('ct_u_5a_canh_1', 'tam'):                 (0.04575, -0.135875, 0.206),
@@ -297,14 +297,20 @@ def test_hai_chu_u_bang_nhau():
                            tam[(f'ct_u_{so}b_lung', 'tam')])
         for u in (nap, lung):
             assert np.allclose(u[2] - u[1], rong[2] - rong[1], atol=1e-9)     # cung ban 30 + cung dai
-        # cup doi xung quanh mat phang tay (x = a3 = 0.021): nap/lung cach deu 0.02125
-        assert abs(nap[0][0] - (0.021 + 0.02125)) < 1e-9 and abs(lung[0][0] - (0.021 - 0.02125)) < 1e-9
+        # 2 chu U BANG CA DO SAU: nap/lung U cup cach mat phang tay (x = a3) dung 0.02475,
+        # bang voi nua khe canh U rong -> 2 chu U y het nhau
+        assert abs(nap[0][0] - (0.021 + 0.02475)) < 1e-9 and abs(lung[0][0] - (0.021 - 0.02475)) < 1e-9
         # 2 tam cup deu co dau bo tron + oc o dau xa
         for ten in (f'ct_u_{so}b_nap', f'ct_u_{so}b_lung'):
             v = {x.get('name') for x in root.find(f"link[@name='{ten}']").findall('visual')}
             assert {'tam', 'dau_2', 'oc_2'} <= v, (ten, v)
-        # canh U rong van om NGOAI nap cup (23.75 > 22.25)
-        assert rong[1][0] > nap[2][0] + 1e-9
+        # HE QUA cua viec lam 2 chu U BANG DO SAU: canh U rong cua link CON khong con om
+        # duoc ngoai nap cup cua link CHA - hai chi tiet chong nhau 2 mm moi ben
+        # (mat trong canh U rong 23.75 < mat ngoai nap cup 25.75). Day la danh doi da chap nhan
+        # khi chon "2 chu U bang nhau"; can kiem lai tren robot that xem thuc te chung long vao
+        # nhau kieu gi. Khoa lai con so de khong ai vo tinh lam no te hon.
+        assert abs(rong[1][0] - (0.021 + 0.02375)) < 1e-9
+        assert abs(nap[2][0] - (0.021 + 0.02575)) < 1e-9
         # 2 coi dem duoi nap
         assert {(f'ct_khung_{so}', 'coi_1'), (f'ct_khung_{so}', 'coi_2')} <= set(tam)
 
