@@ -38,9 +38,9 @@ def test_thong_so_trung_xacro():
     assert gan(ts.Z_KHOP_1, 190.5) and gan(ts.Z_DE, 145.0) and gan(ts.Z_MICA, 140.0)
     assert gan(ts.DAI_DOT_23, 104.0) and gan(ts.DAI_DOT_34, 98.0) and gan(ts.A3, 21.0)
     assert gan(ts.D2, 15.5) and gan(ts.A7, 24)
-    assert gan(ts.NUA_KHE_RONG, 24.75) and gan(ts.NAP_X, 16.5) and gan(ts.LUNG_X, -21.25)
-    assert gan(ts.U_NAP_X, 24.75) and gan(ts.U_LUNG_X, -24.75)   # 2 chu U BANG CA DO SAU
-    assert gan(ts.COI_CAO, 8.25)
+    assert gan(ts.NUA_KHE_RONG, 26.8) and gan(ts.NAP_X, 16.5) and gan(ts.LUNG_X, -21.25)
+    assert gan(ts.U_NAP_X, 26.8) and gan(ts.U_LUNG_X, -26.8)   # 2 chu U BANG CA DO SAU
+    assert gan(ts.COI_CAO, 10.3)
     assert gan(ts.X_MAT_SERVO_5, 31.25) and gan(ts.X_TREO_5, 23) and gan(ts.TREO_CAO, 51)
     assert gan(ts.P1X, 27.189, 1e-3) and gan(ts.MA_DX, 52.8108, 1e-3)
     assert gan(ts.KIM_LUI, 80) and gan(ts.KIM_TAI, 53.25) and gan(ts.D10, 168.0)
@@ -113,13 +113,13 @@ def test_bac_dan_va_u_rong():
     u = ct.u_rong(200)
     assert u.isValid() and len(u.Solids) == 1
     bb = u.BoundBox
-    assert gan(bb.XMax, 15) and gan(bb.XMin, -100) and gan(bb.ZMax, 25.75) and gan(bb.ZMin, -25.75) and gan(bb.YMax, 15)
+    assert gan(bb.XMax, 15) and gan(bb.XMin, -100) and gan(bb.ZMax, 27.8) and gan(bb.ZMin, -27.8) and gan(bb.YMax, 15)
     assert so_lo(u, ts.LO_TAM_R) >= 2                      # lo tam horn/bac dan tren 2 canh
     assert 15000 < u.Volume < 19000                        # 2 canh 98x30x2 + 2 nua dia + day 2x30x51.5 - lo
     c = ct.u_cup(200)
     assert c.isValid() and len(c.Solids) == 1
     bb = c.BoundBox
-    assert gan(bb.XMax, -100) and gan(bb.XMin, -215) and gan(bb.ZMax, 25.75) and gan(bb.ZMin, -25.75) and gan(bb.YMax, 15)
+    assert gan(bb.XMax, -100) and gan(bb.XMin, -215) and gan(bb.ZMax, 27.8) and gan(bb.ZMin, -27.8) and gan(bb.YMax, 15)
     assert so_lo(c, ts.LO_R) >= 2 + 4                      # 2 lo tai servo tren nap + 4 lo day
     # cua so nap: khong co vat lieu tai (x=-190, y=0, z=24.75), co vat lieu o ria (y=13)
     assert not c.isInside(App.Vector(-190, 0, ts.U_NAP_X), 1e-6, True)
@@ -212,14 +212,14 @@ def test_lap_rap_vi_tri_khop_tai_home():
     assert gan_v(g('servo_5').Rotation.multVec(App.Vector(0, 0, 1)), (0, -1, 0)) and gan_v(g('servo_5').Rotation.multVec(App.Vector(1, 0, 0)), (1, 0, 0))
     assert gan_v(g('servo_6').Rotation.multVec(App.Vector(0, 0, 1)), (0, 0, 1))
     # Bac dan trang nam NGOAI canh U rong, doi dien horn. Moc tinh tu mat phang tay (x = A3 = 21):
-    #   motor 2 lap thuan -> bac dan phia -X: XMax <= 21 - 25.75 = -4.75
-    #   motor 3, 4 LAP NGUOC -> bac dan phia +X: XMin >= 21 + 25.75 = 46.75
+    #   motor 2 lap thuan -> bac dan phia -X: XMax <= 21 - 27.8 = -6.8
+    #   motor 3, 4 LAP NGUOC -> bac dan phia +X: XMin >= 21 + 27.8 = 48.8
     for ten in ('bac_dan_2',):
         s = ob[ten].Shape.copy(); s.Placement = ob[ten].getGlobalPlacement()
-        assert s.BoundBox.XMax <= 21 - 25.75 + 1e-6, (ten, s.BoundBox.XMax)
+        assert s.BoundBox.XMax <= 21 - 27.8 + 1e-6, (ten, s.BoundBox.XMax)
     for ten in ('bac_dan_3', 'bac_dan_4'):
         s = ob[ten].Shape.copy(); s.Placement = ob[ten].getGlobalPlacement()
-        assert s.BoundBox.XMin >= 21 + 25.75 - 1e-6, (ten, s.BoundBox.XMin)
+        assert s.BoundBox.XMin >= 21 + 27.8 - 1e-6, (ten, s.BoundBox.XMin)
     # servo 5 nam NGAY DUOI servo 4: dinh than servo 5 (Z = 200.5) <= day than servo 4 (Z = 205.5), chong nhau theo Y
     s5 = ob['servo_5'].Shape.copy(); s5.Placement = ob['servo_5'].getGlobalPlacement()
     s4 = ob['servo_4'].Shape.copy(); s4.Placement = ob['servo_4'].getGlobalPlacement()
@@ -284,8 +284,8 @@ def test_xuat_step_va_stl():
     assert not os.path.exists(os.path.join(goc, 'stl', 'link_8.stl'))       # link rong -> khong xuat
     m4 = Mesh.Mesh(os.path.join(goc, 'stl', 'link_4.stl'))
     bb = m4.BoundBox                    # frame link_4: H-bracket dai DAI_DOT, canh U rong z +-25.75,
-                                        # dinh oc tai nho tren nap U cup (z = U_NAP_X + 1 + 2 = 27.75)
-    assert bb.XMin < -124 and bb.XMax > 14 and abs(bb.ZMax - 27.75) < 0.5
+                                        # dinh oc tai nho tren nap U cup (z = U_NAP_X + 1 + 2 = 29.8)
+    assert bb.XMin < -124 and bb.XMax > 14 and abs(bb.ZMax - 29.8) < 0.5
     App.closeDocument(doc.Name)
     shutil.rmtree(goc, ignore_errors=True)
 

@@ -28,12 +28,14 @@ A7 = 24.0                                      # DO THUC TE: khop 5 THAP hon kho
                                                # Khong con = (TAM_RONG + SV_RONG)/2 = 25, nen than servo 5
                                                # cao hon mep duoi canh U rong 1 mm.
 # Cup bracket & U rong
-NUA_KHE_RONG = SV_CAO / 2 + HORN_H + TAM_DAY / 2          # 24.75: canh U rong ap ngoai horn
+NUA_KHE_RONG = 26.8                                       # DO THUC TE: chu U rong ngoai 55.6 -> (55.6-TAM_DAY)/2.
+                                                          # Khong con suy ra SV_CAO/2+HORN_H+TAM_DAY/2 = 24.75
+                                                          # (chu U thuc te rong hon muc om khit horn 2.05 mm).
 NAP_X = SV_CAO / 2 - TAI_Z + TAI_DAY / 2 + TAM_DAY / 2    # 16.5: nap cup_2 nam tren tai servo 2
 LUNG_X = -SV_CAO / 2 - TAM_DAY / 2                        # -21.25: lung cup_2 ap mat sau servo 2 (giu nguyen)
-U_NAP_X = NUA_KHE_RONG                                    # 24.75: nap U cup BANG CA DO SAU voi canh U rong
-U_LUNG_X = -U_NAP_X                                       # -24.75: lung U cup doi xung -> 2 chu U y het nhau
-COI_CAO = U_NAP_X - NAP_X                                 # 8.25: coi dem giua tai servo con va nap U cup
+U_NAP_X = NUA_KHE_RONG                                    # 26.8: nap U cup BANG CA DO SAU voi canh U rong
+U_LUNG_X = -U_NAP_X                                       # -26.8: lung U cup doi xung -> 2 chu U y het nhau
+COI_CAO = U_NAP_X - NAP_X                                 # 10.3: coi dem giua tai servo con va nap U cup
 CUP_RONG, CUP_DAI = 24.0, SV_DAI + 2 * TAI_DAI            # 24 (chi con cup_2), 56
 BAC_DAN_H = 3.0
 U6_DAI = 20.0

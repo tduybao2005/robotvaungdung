@@ -30,18 +30,18 @@ TAM_MONG_DOI = {
     ('link_1', 'cup_2_nap'):                   (0.0375, 0.01, 0.208),
     ('ct_servo_2', 'than'):                    (0.021, 0.01, 0.206),
     ('ct_horn_2', 'horn_2'):                   (0.043, 0, 0.206),
-    ('ct_bac_dan_2', 'bac_dan_2'):             (-0.00625, 0, 0.206),
-    ('ct_u_4a_canh_1', 'tam'):                 (0.04575, -0.025, 0.206),
+    ('ct_bac_dan_2', 'bac_dan_2'):             (-0.0083, 0, 0.206),
+    ('ct_u_4a_canh_1', 'tam'):                 (0.0478, -0.025, 0.206),
     ('ct_khung_4', 'u_a_day'):                 (0.021, -0.051, 0.206),
     ('ct_khung_4', 'u_b_day'):                 (0.021, -0.053, 0.206),
-    ('ct_u_4b_nap', 'tam'):                    (0.04575, -0.079, 0.206),
-    ('ct_u_4b_lung', 'tam'):                   (-0.00375, -0.079, 0.206),
+    ('ct_u_4b_nap', 'tam'):                    (0.0478, -0.079, 0.206),
+    ('ct_u_4b_lung', 'tam'):                   (-0.0058, -0.079, 0.206),
     ('ct_servo_3', 'than'):                    (0.021, -0.094, 0.206),
-    ('ct_bac_dan_3', 'bac_dan_3'):             (-0.00625, -0.104, 0.206),
-    ('ct_u_5a_canh_1', 'tam'):                 (0.04575, -0.1275, 0.206),
+    ('ct_bac_dan_3', 'bac_dan_3'):             (-0.0083, -0.104, 0.206),
+    ('ct_u_5a_canh_1', 'tam'):                 (0.0478, -0.1275, 0.206),
     ('ct_servo_4', 'than'):                    (0.021, -0.192, 0.206),
-    ('ct_bac_dan_4', 'bac_dan_4'):             (-0.00625, -0.202, 0.206),
-    ('ct_u_6a_canh_1', 'tam'):                 (0.04575, -0.212, 0.206),
+    ('ct_bac_dan_4', 'bac_dan_4'):             (-0.0083, -0.202, 0.206),
+    ('ct_u_6a_canh_1', 'tam'):                 (0.0478, -0.212, 0.206),
     ('link_6', 'u_6a_day'):                    (0.021, -0.223, 0.206),
     ('link_6', 'treo_5'):                      (0.011, -0.225, 0.1955),
     ('ct_servo_5', 'than'):                    (0.011, -0.213, 0.182),
@@ -281,7 +281,7 @@ def test_h_bracket_hai_u_bat_day_vao_nhau():
         assert abs(a[1][1] - b[2][1]) < 1e-9                       # mat -Y cua day U rong = mat +Y cua day U cup
         assert {v for (l, v) in tam if l == f'ct_khung_{so}'} >= {'u_a_day', 'u_b_day', 'oc_day_1', 'oc_day_2', 'oc_day_3', 'oc_day_4'}
         # canh U rong (+-24.75) om NGOAI nap (16.5) va lung (-21.25) cua cup link cha o khop con
-        assert tam[(f'ct_u_{so}a_canh_1', 'tam')][1][0] > 0.021 + 0.0237 and tam[(f'ct_u_{so}a_canh_2', 'tam')][2][0] < 0.021 - 0.0237
+        assert tam[(f'ct_u_{so}a_canh_1', 'tam')][1][0] > 0.021 + 0.0257 and tam[(f'ct_u_{so}a_canh_2', 'tam')][2][0] < 0.021 - 0.0257
     # link_1 khong con canh dung; link_6 khong con canh dai / tam kep
     ten_link = {l.get('name') for l in root.findall('link')}
     assert not ({'ct_u_1_canh_3', 'ct_u_1_canh_4', 'ct_u_6_canh_1', 'ct_u_6_canh_2', 'ct_u_9_canh_1'} & ten_link)
@@ -300,7 +300,7 @@ def test_hai_chu_u_bang_nhau():
             assert np.allclose(u[2] - u[1], rong[2] - rong[1], atol=1e-9)     # cung ban 30 + cung dai
         # 2 chu U BANG CA DO SAU: nap/lung U cup cach mat phang tay (x = a3) dung 0.02475,
         # bang voi nua khe canh U rong -> 2 chu U y het nhau
-        assert abs(nap[0][0] - (0.021 + 0.02475)) < 1e-9 and abs(lung[0][0] - (0.021 - 0.02475)) < 1e-9
+        assert abs(nap[0][0] - (0.021 + 0.0268)) < 1e-9 and abs(lung[0][0] - (0.021 - 0.0268)) < 1e-9
         # 2 tam cup deu co dau bo tron + oc o dau xa
         for ten in (f'ct_u_{so}b_nap', f'ct_u_{so}b_lung'):
             v = {x.get('name') for x in root.find(f"link[@name='{ten}']").findall('visual')}
@@ -310,8 +310,8 @@ def test_hai_chu_u_bang_nhau():
         # (mat trong canh U rong 23.75 < mat ngoai nap cup 25.75). Day la danh doi da chap nhan
         # khi chon "2 chu U bang nhau"; can kiem lai tren robot that xem thuc te chung long vao
         # nhau kieu gi. Khoa lai con so de khong ai vo tinh lam no te hon.
-        assert abs(rong[1][0] - (0.021 + 0.02375)) < 1e-9
-        assert abs(nap[2][0] - (0.021 + 0.02575)) < 1e-9
+        assert abs(rong[1][0] - (0.021 + 0.0258)) < 1e-9
+        assert abs(nap[2][0] - (0.021 + 0.0278)) < 1e-9
         # 2 coi dem duoi nap
         assert {(f'ct_khung_{so}', 'coi_1'), (f'ct_khung_{so}', 'coi_2')} <= set(tam)
 
@@ -324,7 +324,7 @@ def test_bac_dan_trang_lo_ngoai_canh():
         link = f'ct_bac_dan_{so}'
         v = root.find(f"link[@name='{link}']/visual[@name='bac_dan_{so}']")
         assert v.find('material').get('name') == 'trang'
-        assert tam[(link, f'bac_dan_{so}')][2][0] <= 0.021 - 0.02575 + 1e-9      # mat trong bac dan = mat ngoai canh
+        assert tam[(link, f'bac_dan_{so}')][2][0] <= 0.021 - 0.0278 + 1e-9      # mat trong bac dan = mat ngoai canh
         assert (link, f'oc_bac_dan_{so}') in tam
 
 

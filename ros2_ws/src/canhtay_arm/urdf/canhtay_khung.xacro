@@ -30,12 +30,12 @@
   <xacro:property name="tam_day"  value="0.002"/>
   <xacro:property name="tam_rong" value="0.030"/>
   <!-- Cup bracket (bracket da nang om servo) va U rong (om horn + bac dan) -->
-  <xacro:property name="nua_khe_rong" value="${sv_cao/2 + horn_h + tam_day/2}"/>            <!-- 0.02475: canh U rong ap ngoai horn -->
+  <xacro:property name="nua_khe_rong" value="0.0268"/>                                 <!-- DO THUC TE: chu U rong ngoai 55.6 mm -> (55.6-2)/2 = 26.8 -->
   <xacro:property name="nap_x"  value="${sv_cao/2 - tai_z + tai_day/2 + tam_day/2}"/>       <!-- 0.0165: nap nam tren tai servo -->
   <xacro:property name="lung_x" value="${-sv_cao/2 - tam_day/2}"/>                    <!-- -0.02125: lung cup_2 ap mat sau servo 2 -->
-  <xacro:property name="u_lung_x" value="${-u_nap_x}"/>                              <!-- -0.02475: lung U cup doi xung -> 2 chu U y het nhau -->
-  <xacro:property name="u_nap_x" value="${nua_khe_rong}"/>                                        <!-- 0.02475: nap U cup BANG CA DO SAU voi canh U rong -->
-  <xacro:property name="coi_cao" value="${u_nap_x - nap_x}"/>                                <!-- 0.00825: coi dem giua tai servo con va nap U cup -->
+  <xacro:property name="u_nap_x" value="${nua_khe_rong}"/>                                        <!-- 0.0268: nap U cup BANG CA DO SAU voi canh U rong -->
+  <xacro:property name="u_lung_x" value="${-u_nap_x}"/>                             <!-- -0.0268: lung U cup doi xung -> 2 chu U y het nhau -->
+  <xacro:property name="coi_cao" value="${u_nap_x - nap_x}"/>                          <!-- 0.0103: coi dem giua tai servo con va nap U cup -->
   <xacro:property name="cup_rong" value="0.024"/>
   <xacro:property name="cup_dai"  value="${sv_dai + 2*tai_dai}"/>                            <!-- 0.056: phu ca 2 tai servo -->
   <xacro:property name="u6_dai" value="0.020"/>                                               <!-- U rong ngan cua link_6 -->
