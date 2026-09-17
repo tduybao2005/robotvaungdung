@@ -99,6 +99,52 @@ def dat_theo_lo(shape, dk_lo, diem=(0, 0, 0), truc=(0, 0, 1), xoay=0.0, lech_tru
     return s
 
 
+def _chuan_hoa(shape, dk_truc, dk_phu):
+    """Dua chi tiet ve he quy uoc GIONG ct.servo() cua mo hinh chuan:
+    truc lo `dk_truc` -> +z, lo phu `dk_phu` nam ve phia -x. Tra shape moi (goc = tam bbox)."""
+    a = _lo_theo_dk(shape, dk_truc)
+    if a is None:
+        return None
+    s = shape.copy()
+    s.translate(a[0].multiply(-1))
+    q = App.Rotation(a[1], App.Vector(0, 0, 1))
+    s.rotate(App.Vector(0, 0, 0), q.Axis, q.Angle if q.Angle else 0)
+    b = _lo_theo_dk(s, dk_phu)
+    if b is not None:
+        v = App.Vector(b[0].x, b[0].y, 0)
+        if v.Length > 1e-6:
+            v.normalize()
+            g = math.degrees(math.atan2(-v.y, -v.x))      # dua lo phu ve -x
+            s.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), g)
+    c = s.BoundBox.Center
+    s.translate(App.Vector(-c.x, -c.y, -c.z))             # goc = tam bbox
+    return s
+
+
+def dat_nhu_chuan(shape, dk_truc, dk_phu, obj_chuan, cha=None):
+    """
+    Dat chi tiet kit TRUNG voi mot chi tiet cua mo hinh chuan cad/khung_robot/ (da hieu chinh
+    theo robot that): lay dung huong quay va tam bbox toan cuc cua no. Khong phai do tay tung so.
+
+    `cha` = container se chua chi tiet. BAT BUOC truyen khi container co Placement khac identity,
+    vi ket qua tinh ra la toa do TOAN CUC, ma FreeCAD se nhan them Placement cua container ->
+    bi bien doi HAI LAN neu khong go ra truoc.
+    """
+    if obj_chuan is None:
+        return None
+    s = _chuan_hoa(shape, dk_truc, dk_phu)
+    if s is None:
+        return None
+    pl = obj_chuan.getGlobalPlacement()
+    s.rotate(App.Vector(0, 0, 0), pl.Rotation.Axis, math.degrees(pl.Rotation.Angle))
+    sc = obj_chuan.Shape.copy()
+    sc.Placement = pl.multiply(obj_chuan.Placement.inverse()).multiply(sc.Placement)
+    s.translate(sc.BoundBox.Center)
+    if cha is not None:
+        s.transformShape(cha.getGlobalPlacement().inverse().toMatrix())
+    return s
+
+
 # ---------------------------------------------------------------- cay khop
 def container(doc, cha, ten, pl=None):
     p = doc.addObject('App::Part', ten)
@@ -147,6 +193,13 @@ def main():
     P = {k: v['shape'] for k, v in nhom.items()}
     print('Nap %d loai chi tiet tu STEP' % len(P))
 
+    # mo hinh CHUAN (cad/khung_robot/) - lay vi tri servo tu day thay vi do tay
+    import lap_rap
+    d_chuan = App.newDocument('chuan_tam')
+    lap_rap.dung_tai_lieu(d_chuan)
+    d_chuan.recompute()
+    CH = lambda t: d_chuan.getObject(t)
+
     bang_goc(doc)
     HORN, SERVO = '1. Disk 1 (edited)', 'Servo 3'
     BRK_M, BRK_T = '5. mid link servo bracket', '7. top link servo bracket'
@@ -161,43 +214,43 @@ def main():
                         xoay=(i - 1) * PI2)
         bo_vao(doc, base, 'de_kit_%d' % i, s)
     # servo 1: truc ra huong LEN, tam truc tai z = Z_KHOP_1
-    bo_vao(doc, base, 'servo_1', dat_theo_lo(P[SERVO], 13.5, (0, 0, ts.Z_KHOP_1), (0, 0, -1), lo_xoay=15.84, huong_xoay=(0, 1, 0)), 'tim')
+    bo_vao(doc, base, 'servo_1', dat_nhu_chuan(P[SERVO], 13.5, 15.84, CH('servo_1'), base), 'tim')
 
     # ---------- khop 1 -> link_1 ----------
     _, l1 = khop(doc, base, 'khop_1_goc', 'link_1', (0, 0, ts.Z_KHOP_1), (0, 0, 0), 'q1')
     bo_vao(doc, l1, 'horn_1', dat_theo_lo(P[HORN], 6.0, (0, 0, 0), (0, 0, 1)), 'bac')
     bo_vao(doc, l1, 'bracket_1', dat_theo_lo(P[BRK_M], 25.0, (0, 0, 0), (0, 0, 1), lo_xoay=8.0, huong_xoay=(-1, 0, 0)), 'den')
-    bo_vao(doc, l1, 'servo_2', dat_theo_lo(P[SERVO], 13.5, (ts.A3, 0, ts.D2), (1, 0, 0), lo_xoay=15.84, huong_xoay=(0, -1, 0)), 'tim')
+    bo_vao(doc, l1, 'servo_2', dat_nhu_chuan(P[SERVO], 13.5, 15.84, CH('servo_2'), l1), 'tim')
 
     # ---------- khop 2 -> link_4 ----------
     f2 = container(doc, l1, 'fix_2', ts.dat((0, 0, ts.D2)))
     f3 = container(doc, f2, 'fix_3', ts.dat((ts.A3, 0, 0), (0, 0, PI2)))
     _, l4 = khop(doc, f3, 'khop_2_goc', 'link_4', (0, 0, 0), (PI2, 0, 0), 'q2')
-    bo_vao(doc, l4, 'horn_2', dat_theo_lo(P[HORN], 6.0, (0, 0, 0), (0, 0, 1)), 'bac')
+    bo_vao(doc, l4, 'horn_2', dat_theo_lo(P[HORN], 6.0, (0, 0, 0), (0, 0, 1), lech_truc=22.0), 'bac')
     bo_vao(doc, l4, 'bracket_2', dat_theo_lo(P[BRK_M], 25.0, (0, 0, 0), (0, 0, 1), lo_xoay=8.0, huong_xoay=(-1, 0, 0)), 'den')
-    bo_vao(doc, l4, 'servo_3', dat_theo_lo(P[SERVO], 13.5, (-ts.DAI_DOT_23, 0, 0), (0, 0, 1), lo_xoay=15.84, huong_xoay=(1, 0, 0)), 'tim')
+    bo_vao(doc, l4, 'servo_3', dat_nhu_chuan(P[SERVO], 13.5, 15.84, CH('servo_3'), l4), 'tim')
 
     # ---------- khop 3 -> link_5 ----------
     _, l5 = khop(doc, l4, 'khop_3_goc', 'link_5', (-ts.DAI_DOT_23, 0, 0), (0, 0, 0), 'q3')
-    bo_vao(doc, l5, 'horn_3', dat_theo_lo(P[HORN], 6.0, (0, 0, 0), (0, 0, 1)), 'bac')
+    bo_vao(doc, l5, 'horn_3', dat_theo_lo(P[HORN], 6.0, (0, 0, 0), (0, 0, 1), lech_truc=-22.0), 'bac')
     bo_vao(doc, l5, 'bracket_3', dat_theo_lo(P[BRK_T], 25.0, (0, 0, 0), (0, 0, 1), lo_xoay=8.0, huong_xoay=(-1, 0, 0)), 'den')
-    bo_vao(doc, l5, 'servo_4', dat_theo_lo(P[SERVO], 13.5, (-ts.DAI_DOT_34, 0, 0), (0, 0, 1), lo_xoay=15.84, huong_xoay=(1, 0, 0)), 'tim')
+    bo_vao(doc, l5, 'servo_4', dat_nhu_chuan(P[SERVO], 13.5, 15.84, CH('servo_4'), l5), 'tim')
 
     # ---------- khop 4 -> link_6 ----------
     _, l6 = khop(doc, l5, 'khop_4_goc', 'link_6', (-ts.DAI_DOT_34, 0, 0), (0, 0, 0), 'q4')
-    bo_vao(doc, l6, 'horn_4', dat_theo_lo(P[HORN], 6.0, (0, 0, 0), (0, 0, 1)), 'bac')
+    bo_vao(doc, l6, 'horn_4', dat_theo_lo(P[HORN], 6.0, (0, 0, 0), (0, 0, 1), lech_truc=-22.0), 'bac')
     bo_vao(doc, l6, 'ong_noi', dat_theo_lo(P['1'], 12.0, (0, 0, 0), (0, 0, 1)), 'bac')
     bo_vao(doc, l6, 'flange', dat_theo_lo(P['Flange 2'], 20.0, (0, 0, 0), (0, 0, 1)), 'den')
-    bo_vao(doc, l6, 'servo_5', dat_theo_lo(P[SERVO], 13.5, (0, 0, -ts.A7), (0, -1, 0), lo_xoay=15.84, huong_xoay=(1, 0, 0)), 'tim')
+    bo_vao(doc, l6, 'servo_5', dat_nhu_chuan(P[SERVO], 13.5, 15.84, CH('servo_5'), l6), 'tim')
 
     # ---------- khop 5 -> link_9 -> tool0 (kim gap) ----------
     f7 = container(doc, l6, 'fix_7', ts.dat((0, 0, 0), (0, 0, -PI2)))
     f8 = container(doc, f7, 'fix_8', ts.dat((ts.A7, 0, 0)))
-    _, l9 = khop(doc, f8, 'khop_5_goc', 'link_9', (0, 0, 0), (0, 0, 0), 'q5')
-    bo_vao(doc, l9, 'horn_5', dat_theo_lo(P[HORN], 6.0, (0, 0, 0), (0, 0, 1)), 'bac')
-    t0 = container(doc, l9, 'tool0', ts.dat((0, 0, ts.D10 - ts.Z_HORN_5)))
-    bo_vao(doc, t0, 'de_kim', dat_theo_lo(P['9. gripper_new_base 2'], 16.0, (0, 0, -ts.KIM_LUI), (0, 0, 1)), 'den')
-    bo_vao(doc, t0, 'servo_6', dat_theo_lo(P[SERVO], 13.5, (0, 0, -ts.KIM_LUI - 12), (0, 0, 1), lo_xoay=15.84, huong_xoay=(1, 0, 0)), 'tim')
+    _, l9 = khop(doc, f8, 'khop_5_goc', 'link_9', (0, 0, 0), (PI2, 0, 0), 'q5')
+    bo_vao(doc, l9, 'horn_5', dat_theo_lo(P[HORN], 6.0, (0, 0, 0), (0, 0, 1), lech_truc=ts.Z_HORN_5), 'bac')
+    t0 = container(doc, l9, 'tool0', ts.dat((0, 0, ts.D10)))
+    bo_vao(doc, t0, 'de_kim', dat_theo_lo(P['9. gripper_new_base 2'], 16.0, (ts.KIM_CAO, 0, -ts.KIM_LUI), (1, 0, 0)), 'den')
+    bo_vao(doc, t0, 'servo_6', dat_nhu_chuan(P[SERVO], 13.5, 15.84, CH('servo_6'), t0), 'tim')
     bo_vao(doc, t0, 'banh_rang_1', dat_theo_lo(P['3. gear_link'], 25.0, (0, ts.KIM_CACH, -ts.KIM_LUI + ts.KIM_CAO), (0, 0, 1)), 'den')
     bo_vao(doc, t0, 'banh_rang_2', dat_theo_lo(P['4. gear link smal hole'], 25.0, (0, -ts.KIM_CACH, -ts.KIM_LUI + ts.KIM_CAO), (0, 0, 1)), 'den')
     for i, y in enumerate((ts.KIM_CACH, -ts.KIM_CACH), 1):
@@ -207,6 +260,7 @@ def main():
     doc.recompute()
     doc.saveAs(os.path.join(GOC, FILE_RA))
     App.closeDocument('kit_tam')
+    App.closeDocument('chuan_tam')
     n = sum(1 for o in doc.Objects if o.TypeId == 'Part::Feature')
     print('DA LUU %s  (%d chi tiet dat duoc)' % (FILE_RA, n))
 

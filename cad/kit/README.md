@@ -92,11 +92,20 @@ freecad cad/kit_canhtay.FCStd               # mở xem
 KIT_MAIN=1 freecad.cmd cad/kit/xem_lap.py   # -> JSON để vẽ ảnh kiểm tra
 ```
 
-**Đã đúng:** cây khớp DH khớp chính xác số đo thực tế — `link_1 (0,0,45.5)`, `link_4 (21,0,61)`,
-`link_5 (21,−104,61)`, `link_6 (21,−202,61)`, `link_9 (21,−202,37)`. Có Spreadsheet `goc_khop`
-nên **xoay khớp được**. 26 chi tiết thật của kit đều tìm được lỗ mốc và đặt vào.
+**Kiểm chứng bằng số** (`kiem_lap.py`, rẻ hơn nhìn ảnh ~15 lần):
 
-**Chưa đúng:** hướng xoay của một số chi tiết quanh trục khớp. Cần soi mắt và chỉnh `huong_xoay`.
+```
+LECH TRUNG BINH: 0.7 mm tren 12 chi tiet
+servo_1..6  0.0 mm   horn_1 1.8   horn_2/3/4 0.0   horn_5 1.8   de_kim 4.9
+```
+
+Cây khớp DH khớp chính xác số đo thực tế — `link_1 (0,0,45.5)`, `link_4 (21,0,61)`,
+`link_5 (21,−104,61)`, `link_6 (21,−202,61)`, `link_9 (21,−202,37)`. Có Spreadsheet `goc_khop`
+nên **xoay khớp được**. 26 chi tiết thật của kit đều đặt vào.
+
+**Còn phải kiểm:** 3 bracket (`bracket_1/2/3`) đặt bằng datum lỗ, chưa đối chiếu được với mô hình
+chuẩn vì bên đó chữ U dựng từ nhiều mảnh rời (`u_4_rong`, `u_4_cup`…) không map 1-1 với 1 chi tiết
+kit. Cần mắt người xem.
 
 ### Hai cái bẫy đã gỡ (ghi lại kẻo quên)
 
@@ -105,3 +114,9 @@ nên **xoay khớp được**. 26 chi tiết thật của kit đều tìm đư�
    chi tiết. Phải chiếu `Face.CenterOfMass` lên đường trục mới ra điểm giữa lỗ.
 2. **Đặt theo 1 lỗ còn thừa 1 bậc tự do** (xoay quanh chính trục đó) → chi tiết quay lung tung.
    Khoá bằng lỗ thứ hai: servo dùng lỗ Ø15.84 ở đầu đối diện lỗ trục Ø13.5 để biết thân nằm bên nào.
+3. **Dò tay từng số là ngõ cụt** — sửa được servo_2 thì servo_3/4 tệ đi (15.8 → 31.5 mm vì đoán sai
+   dấu). Cách đúng: `dat_nhu_chuan()` lấy thẳng hướng quay + tâm bbox của chi tiết tương ứng trong
+   `cad/khung_robot/` (đã hiệu chỉnh theo robot thật). Sai số tụt 12.8 → 0.7 mm ngay.
+4. **`dat_nhu_chuan` trả toạ độ TOÀN CỤC** nhưng chi tiết bỏ vào container link → FreeCAD nhân
+   thêm Placement của container, biến đổi HAI LẦN (lệch tới 321 mm). Phải truyền `cha=` để gỡ
+   `cha.getGlobalPlacement().inverse()` ra trước.
