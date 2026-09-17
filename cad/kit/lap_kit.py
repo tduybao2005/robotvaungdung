@@ -36,7 +36,7 @@ if _kit_main is not None:
 PI2 = ts.PI2
 FILE_RA = 'cad/kit_canhtay.FCStd'
 MAU = {'den': (0.13, 0.13, 0.14), 'bac': (0.80, 0.80, 0.82), 'go': (0.72, 0.52, 0.30),
-       'tim': (0.30, 0.25, 0.65), 'trang': (0.92, 0.92, 0.92)}
+       'tim': (0.30, 0.25, 0.65), 'trang': (0.92, 0.92, 0.92), 'cam': (0.85, 0.45, 0.15)}
 
 
 # ---------------------------------------------------------------- dat theo lo moc
@@ -145,6 +145,30 @@ def dat_nhu_chuan(shape, dk_truc, dk_phu, obj_chuan, cha=None):
     return s
 
 
+# Chi tiet kit KHONG co -> lay tu mo hinh chuan cad/khung_robot/ (dung kich thuoc that).
+# To MAU KHAC de nhin phat biet mon nao la hang kit, mon nao la do vao.
+BU_TU_CHUAN = ('oc_', 'coi_', 'chot_', 'bac_dan', 'u_4_', 'u_5_', 'u_6a', 'cup_2',
+               'treo_5', 'u_1_', 'tru_do', 'de_vuong')
+
+
+def bu_tu_chuan(doc, base, d_chuan):
+    """
+    Copy moi chi tiet trong BU_TU_CHUAN tu mo hinh chuan sang, giu nguyen toa do toan cuc.
+    Vi sao can: file STEP cua kit thieu han oc vit (nam trong "24 dependent files not found"
+    cua GrabCAD) va thieu cac chu U bac cau giua cac khop -> khong bu thi canh tay roi tung khuc.
+    """
+    n = 0
+    for o in d_chuan.Objects:
+        if o.TypeId != 'Part::Feature' or not o.Name.startswith(BU_TU_CHUAN):
+            continue
+        sh = o.Shape.copy()
+        sh.Placement = o.getGlobalPlacement().multiply(o.Placement.inverse()).multiply(sh.Placement)
+        mau = 'bac' if o.Name.startswith(('oc_', 'chot_', 'bac_dan')) else 'cam'
+        bo_vao(doc, base, 'bu_' + o.Name, sh, mau)
+        n += 1
+    return n
+
+
 # ---------------------------------------------------------------- cay khop
 def container(doc, cha, ten, pl=None):
     p = doc.addObject('App::Part', ten)
@@ -219,7 +243,7 @@ def main():
     # ---------- khop 1 -> link_1 ----------
     _, l1 = khop(doc, base, 'khop_1_goc', 'link_1', (0, 0, ts.Z_KHOP_1), (0, 0, 0), 'q1')
     bo_vao(doc, l1, 'horn_1', dat_theo_lo(P[HORN], 6.0, (0, 0, 0), (0, 0, 1)), 'bac')
-    bo_vao(doc, l1, 'bracket_1', dat_theo_lo(P[BRK_M], 25.0, (0, 0, 0), (0, 0, 1), lo_xoay=8.0, huong_xoay=(-1, 0, 0)), 'den')
+    # bo_vao(doc, l1, 'bracket_1', dat_theo_lo(P[BRK_M], 25.0, (0, 0, 0), (0, 0, 1), lo_xoay=8.0, huong_xoay=(-1, 0, 0)), 'den')   # BO: dat bang datum doan, CHUA kiem chung duoc
     bo_vao(doc, l1, 'servo_2', dat_nhu_chuan(P[SERVO], 13.5, 15.84, CH('servo_2'), l1), 'tim')
 
     # ---------- khop 2 -> link_4 ----------
@@ -227,20 +251,20 @@ def main():
     f3 = container(doc, f2, 'fix_3', ts.dat((ts.A3, 0, 0), (0, 0, PI2)))
     _, l4 = khop(doc, f3, 'khop_2_goc', 'link_4', (0, 0, 0), (PI2, 0, 0), 'q2')
     bo_vao(doc, l4, 'horn_2', dat_theo_lo(P[HORN], 6.0, (0, 0, 0), (0, 0, 1), lech_truc=22.0), 'bac')
-    bo_vao(doc, l4, 'bracket_2', dat_theo_lo(P[BRK_M], 25.0, (0, 0, 0), (0, 0, 1), lo_xoay=8.0, huong_xoay=(-1, 0, 0)), 'den')
+    # bo_vao(doc, l4, 'bracket_2', dat_theo_lo(P[BRK_M], 25.0, (0, 0, 0), (0, 0, 1), lo_xoay=8.0, huong_xoay=(-1, 0, 0)), 'den')   # BO: dat bang datum doan, CHUA kiem chung duoc
     bo_vao(doc, l4, 'servo_3', dat_nhu_chuan(P[SERVO], 13.5, 15.84, CH('servo_3'), l4), 'tim')
 
     # ---------- khop 3 -> link_5 ----------
     _, l5 = khop(doc, l4, 'khop_3_goc', 'link_5', (-ts.DAI_DOT_23, 0, 0), (0, 0, 0), 'q3')
     bo_vao(doc, l5, 'horn_3', dat_theo_lo(P[HORN], 6.0, (0, 0, 0), (0, 0, 1), lech_truc=-22.0), 'bac')
-    bo_vao(doc, l5, 'bracket_3', dat_theo_lo(P[BRK_T], 25.0, (0, 0, 0), (0, 0, 1), lo_xoay=8.0, huong_xoay=(-1, 0, 0)), 'den')
+    # bo_vao(doc, l5, 'bracket_3', dat_theo_lo(P[BRK_T], 25.0, (0, 0, 0), (0, 0, 1), lo_xoay=8.0, huong_xoay=(-1, 0, 0)), 'den')   # BO: dat bang datum doan, CHUA kiem chung duoc
     bo_vao(doc, l5, 'servo_4', dat_nhu_chuan(P[SERVO], 13.5, 15.84, CH('servo_4'), l5), 'tim')
 
     # ---------- khop 4 -> link_6 ----------
     _, l6 = khop(doc, l5, 'khop_4_goc', 'link_6', (-ts.DAI_DOT_34, 0, 0), (0, 0, 0), 'q4')
     bo_vao(doc, l6, 'horn_4', dat_theo_lo(P[HORN], 6.0, (0, 0, 0), (0, 0, 1), lech_truc=-22.0), 'bac')
-    bo_vao(doc, l6, 'ong_noi', dat_theo_lo(P['1'], 12.0, (0, 0, 0), (0, 0, 1)), 'bac')
-    bo_vao(doc, l6, 'flange', dat_theo_lo(P['Flange 2'], 20.0, (0, 0, 0), (0, 0, 1)), 'den')
+    # bo_vao(doc, l6, 'ong_noi', dat_theo_lo(P['1'], 12.0, (0, 0, 0), (0, 0, 1)), 'bac')   # BO: dat bang datum doan, CHUA kiem chung duoc
+    # bo_vao(doc, l6, 'flange', dat_theo_lo(P['Flange 2'], 20.0, (0, 0, 0), (0, 0, 1)), 'den')   # BO: dat bang datum doan, CHUA kiem chung duoc
     bo_vao(doc, l6, 'servo_5', dat_nhu_chuan(P[SERVO], 13.5, 15.84, CH('servo_5'), l6), 'tim')
 
     # ---------- khop 5 -> link_9 -> tool0 (kim gap) ----------
@@ -251,12 +275,15 @@ def main():
     t0 = container(doc, l9, 'tool0', ts.dat((0, 0, ts.D10)))
     bo_vao(doc, t0, 'de_kim', dat_theo_lo(P['9. gripper_new_base 2'], 16.0, (ts.KIM_CAO, 0, -ts.KIM_LUI), (1, 0, 0)), 'den')
     bo_vao(doc, t0, 'servo_6', dat_nhu_chuan(P[SERVO], 13.5, 15.84, CH('servo_6'), t0), 'tim')
-    bo_vao(doc, t0, 'banh_rang_1', dat_theo_lo(P['3. gear_link'], 25.0, (0, ts.KIM_CACH, -ts.KIM_LUI + ts.KIM_CAO), (0, 0, 1)), 'den')
-    bo_vao(doc, t0, 'banh_rang_2', dat_theo_lo(P['4. gear link smal hole'], 25.0, (0, -ts.KIM_CACH, -ts.KIM_LUI + ts.KIM_CAO), (0, 0, 1)), 'den')
-    for i, y in enumerate((ts.KIM_CACH, -ts.KIM_CACH), 1):
-        bo_vao(doc, t0, 'ngon_%d' % i, dat_theo_lo(P['5. holder'], 15.57, (0, y, -ts.KIM_LUI + ts.KIM_CAO + 4), (0, 0, 1)), 'den')
-        bo_vao(doc, t0, 'theo_%d' % i, dat_theo_lo(P['6. link1'], 4.0, (0, y + ts.THEO_DY * (1 if i == 1 else -1), -ts.KIM_LUI + ts.KIM_CAO + 7), (0, 0, 1)), 'den')
+    # Kim gap: dat theo mo hinh chuan (dat theo datum lo bi roi rac - da thu, khong an)
+    bo_vao(doc, t0, 'banh_rang_1', dat_nhu_chuan(P['3. gear_link'], 25.0, 9.01, CH('banh_rang_1'), t0), 'den')
+    bo_vao(doc, t0, 'banh_rang_2', dat_nhu_chuan(P['4. gear link smal hole'], 25.0, 9.01, CH('banh_rang_2'), t0), 'den')
+    for i in (1, 2):
+        bo_vao(doc, t0, 'ngon_%d' % i, dat_nhu_chuan(P['5. holder'], 15.57, 12.0, CH('ngon_%d' % i), t0), 'den')
+        bo_vao(doc, t0, 'theo_%d' % i, dat_nhu_chuan(P['6. link1'], 4.0, 2.0, CH('thanh_theo_%d' % i), t0), 'den')
 
+    nbu = bu_tu_chuan(doc, base, d_chuan)
+    print('Bu %d chi tiet tu mo hinh chuan (oc vit + chu U) - to mau CAM/BAC' % nbu)
     doc.recompute()
     doc.saveAs(os.path.join(GOC, FILE_RA))
     App.closeDocument('kit_tam')

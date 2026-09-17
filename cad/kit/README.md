@@ -103,9 +103,19 @@ Cây khớp DH khớp chính xác số đo thực tế — `link_1 (0,0,45.5)`, 
 `link_5 (21,−104,61)`, `link_6 (21,−202,61)`, `link_9 (21,−202,37)`. Có Spreadsheet `goc_khop`
 nên **xoay khớp được**. 26 chi tiết thật của kit đều đặt vào.
 
-**Còn phải kiểm:** 3 bracket (`bracket_1/2/3`) đặt bằng datum lỗ, chưa đối chiếu được với mô hình
-chuẩn vì bên đó chữ U dựng từ nhiều mảnh rời (`u_4_rong`, `u_4_cup`…) không map 1-1 với 1 chi tiết
-kit. Cần mắt người xem.
+**Bù chi tiết kit không có** (`bu_tu_chuan`): file STEP thiếu HẲN ốc vít (nằm trong "24 dependent
+files not found" của GrabCAD) và thiếu các chữ U bắc cầu giữa các khớp → không bù thì cánh tay rời
+từng khúc (đo được: 8 cụm rời rạc). Nay copy 56 chi tiết từ mô hình chuẩn sang, **tô màu CAM/BẠC**
+để nhìn phát biết món nào là hàng kit (đen/tím), món nào là đồ vá vào.
+
+Kết quả: **77 chi tiết, 37 ốc vít + chốt, cụm chính dính liền 62 món** (trước khi bù: 9).
+
+**Đã tắt 5 chi tiết kit** (`bracket_1/2/3`, `ong_noi`, `flange`) — đặt bằng datum đoán, không đối
+chiếu được với mô hình chuẩn nên trôi lơ lửng. Code vẫn còn, đang comment trong `lap_kit.py`.
+
+**Còn rời:** 15 chi tiết của cơ cấu ngón kìm (`ngon_*`, `theo_*`, `chot_*`). Tâm đặt đúng 0.0 mm so
+với mô hình chuẩn, nhưng hình học kit (`5. holder`, `6. link1`) khác hình đơn giản hoá bên chuẩn nên
+khớp bản lề không chạm chốt. Cần chỉnh tay hoặc lấy STEP export đầy đủ.
 
 ### Hai cái bẫy đã gỡ (ghi lại kẻo quên)
 

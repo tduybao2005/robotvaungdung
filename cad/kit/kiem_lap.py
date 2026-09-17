@@ -16,7 +16,8 @@ sys.path.insert(0, os.path.join(GOC, 'cad', 'khung_robot'))
 # so sanh theo TEN: ten trong ban kit -> ten trong mo hinh chuan
 CAP = [('servo_%d' % i, 'servo_%d' % i) for i in range(1, 7)] + \
       [('horn_%d' % i, 'horn_%d' % i) for i in range(1, 6)] + \
-      [('de_kim', 'de_kim')]
+      [('de_kim', 'de_kim'), ('banh_rang_1', 'banh_rang_1'), ('banh_rang_2', 'banh_rang_2'),
+       ('ngon_1', 'ngon_1'), ('ngon_2', 'ngon_2'), ('theo_1', 'thanh_theo_1'), ('theo_2', 'thanh_theo_2')]
 
 
 def tam_toan_cuc(doc, ten):
