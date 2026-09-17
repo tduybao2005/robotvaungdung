@@ -87,7 +87,10 @@ Vùng với tới trên mặt phẳng cao hơn thì hẹp lại nên hình đư�
 
 ⚠️ **Cảnh báo vật lý (v6)**: mặt bàn thật giờ ở `z = −0.040` (= đáy thớt gỗ), còn mặt phẳng vẽ ở
 `−0.130` — **thấp hơn mặt bàn 90 mm**. Với đế bắt thẳng lên thớt gỗ, cánh tay **không còn vẽ được
-trên mặt bàn**; muốn vẽ thật phải kê lại một đoạn nâng ~145 mm như bản cũ.
+trên mặt bàn**. Đã xác nhận: đế bắt THẲNG lên thớt, không kê gì → muốn vẽ thật phải kê thêm
+**130 mm** (`quy_dao.DOAN_NANG_CAN`) giữa thớt gỗ và tấm nhôm đen rồi cộng vào `d1`.
+`quy_dao.Z_VE = -0.130` là **mặt phẳng ảo** chỉ để kiểm chứng động học, không phải bề mặt thật
+(`quy_dao.VE_DUOC_TREN_MAT_THAT = False`); test `test_ve_duoc_tren_mat_that` để SKIP kèm lý do.
 
 ## Ten frame / joint
 

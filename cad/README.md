@@ -53,7 +53,10 @@ Mô hình đã theo đúng:
 robot thật, với đế bắt thẳng lên thớt, **cánh tay KHÔNG duỗi ngang được ở q = 0** — kìm sẽ đụng mặt
 thớt. Đây là ràng buộc thật của cơ cấu, không phải lỗi mô hình; con số −18 mm đã được **ghim thành
 test** (`test_gripper_cham_mat_thot_tai_home`) để không ai quên. Muốn duỗi ngang được thì phải kê
-lại một đoạn nâng (~20–30 mm, hoặc ~145 mm nếu muốn vẽ lại trên mặt bàn) — chờ quyết định.
+lại một đoạn nâng. **Đã xác nhận với chủ robot (17/09/2026): đế bắt THẲNG lên thớt, không kê gì**
+→ `d1 = 45.5` là đúng, và chức năng **vẽ đã chết về hình học**: đo bằng IK, vùng với tới tại
+(0, −0.24) với bút thẳng đứng chỉ là z ∈ [−0.158, −0.072], không chứa mặt thớt (z = 0) lẫn mặt
+bàn (z = −0.040). Muốn vẽ lại phải kê **130 mm** giữa thớt và tấm nhôm đen (`quy_dao.DOAN_NANG_CAN`).
 
 ## Khung v5 (theo SỐ ĐO THỰC TẾ, 9/2026 — bản cũ, giữ để tham chiếu)
 

@@ -15,15 +15,24 @@ phai loi dieu khien. z_cu = 0.015 (= Z_VE moi) cho ma kep ho 8 mm.
 Vung voi toi tren mat phang ngang rat mong nen len cao phai thu nho hinh: o Z_VE ca 3 hinh
 (thang 0.18, tron r 0.05, so 6 0.10 x 0.10) deu giai duoc het, con du toi z = -0.128.
 
-CANH BAO VAT LY (khung v6): mat ban that gio nam o z = -0.040 (= day thot go), con mat phang
-ve lai o -0.130 - THAP HON MAT BAN 90 mm. Voi de bat THANG len thot go, canh tay KHONG con
-ve duoc tren mat ban; muon ve that phai ke lai mot doan nang ~145 mm nhu ban cu.
+CANH BAO (khung v6, da xac nhan voi chu robot): de bat THANG len thot go, KHONG ke gi.
+He qua: KHONG CO mat phang ve vat ly nao con voi toi - ca mat thot (z = 0) lan mat ban
+(z = -0.040) deu ngoai vung. Z_VE duoi day la MAT PHANG AO chi de kiem chung dong hoc.
+Muon ve that tren mat thot: ke them DOAN_NANG_CAN = 130 mm giua thot va tam nhom den.
 """
 import numpy as np
 
 from canhtay_arm.dong_hoc_nguoc import giai_quy_dao
 
-Z_VE = -0.130         # do cao mat phang ve (m) = 0.015 cu - 0.145 (goc doi sang mat tren thot go) - xem docstring
+# ===== MAT PHANG VE =====
+# KHUNG V6: tam nhom den bat THANG len thot go, KHONG co doan nang -> khop 1 chi cao 45.5 mm.
+# Do bang IK (khong phai uoc luong): tai (0, -0.24) voi but THANG DUNG, vung voi toi chi la
+#   z in [-0.158, -0.072];  z = 0 (mat tren thot) va z = -0.040 (mat ban) DEU NGOAI vung.
+# => KHONG CON mat phang ve VAT LY nao. Muon ve that phai ke them DOAN_NANG_CAN.
+VE_DUOC_TREN_MAT_THAT = False
+DOAN_NANG_CAN = 0.130   # (m) doan ke can them giua mat thot go va day tam nhom den de ve duoc tren mat thot
+Z_VE = -0.130           # MAT PHANG AO - chi de kiem chung dong hoc + noi suy, KHONG phai mat ve.
+                        # No lo lung duoi mat ban 90 mm. Dung tin day la be mat that.
 
 
 def noi_suy(P, buoc=0.01):

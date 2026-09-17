@@ -103,3 +103,16 @@ def test_ve_hinh_duong_theo_ten():
         assert all(dhn.voi_toi(p) for p in d), ten
     with pytest.raises(ValueError):
         duong_theo_ten('hinh_la', qd.Z_VE)
+
+
+def test_ve_duoc_tren_mat_that():
+    """NANG LUC BI CHAN (khung v6). De bat THANG len thot go (da xac nhan voi chu robot, khong ke gi)
+    -> khop 1 chi cao 45.5 mm. Voi but THANG DUNG, vung voi toi tai (0, -0.24) chi la
+    z in [-0.158, -0.072]: ca mat thot (z = 0) lan mat ban (z = -0.040) deu NGOAI vung.
+    Nen qd.Z_VE la MAT PHANG AO, khong phai be mat that. Test nay chi pass sau khi ke them
+    qd.DOAN_NANG_CAN = 130 mm giua thot go va tam nhom den, roi cong vao d1."""
+    from canhtay_arm import quy_dao as qd
+    if not qd.VE_DUOC_TREN_MAT_THAT:
+        pytest.skip('chua ke doan nang %.0f mm: z=0 (mat thot) va z=-0.040 (mat ban) deu ngoai vung voi toi'
+                    % (qd.DOAN_NANG_CAN * 1000))
+    assert dhn.voi_toi(np.array([0.0, -0.24, 0.0])), 'mat tren thot go phai voi toi duoc'
