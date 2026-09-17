@@ -26,6 +26,12 @@ def chup():
         if o.TypeId == 'Part::Feature' and o.ViewObject:
             o.ViewObject.Visibility = True
     Gui.updateGui()
+    # Luu LAI sau khi da co ViewObject (mau + visibility). Hai cai loi mot lan sua:
+    #   1) khong con hop thoai "Save changes before closing?" luc thoat (truoc day script
+    #      saveAs() TRUOC roi moi doi mau -> tai lieu bi danh dau da sua -> FreeCAD hoi)
+    #   2) mo lai bang GUI thay hinh ngay, khong con man hinh trang (file luu tu freecad.cmd
+    #      khong co ViewObject nen mo len khong thay gi)
+    doc.save()
     v = Gui.activeDocument().activeView()
     for ten, ham in (('iso', v.viewAxonometric), ('truoc', v.viewFront),
                      ('tren', v.viewTop), ('phai', v.viewRight)):
@@ -35,8 +41,12 @@ def chup():
         p = os.path.join(RA, 'gui_%s.png' % ten)
         v.saveImage(p, 1500, 1100, 'White')
         print('CHUP %s -> %d KB' % (p, os.path.getsize(p) // 1024))
-    from PySide import QtCore
-    QtCore.QTimer.singleShot(300, Gui.getMainWindow().close)
+    doc.save()                      # chup xong co the da doi camera -> luu lan nua cho chac
+    # Gui.getMainWindow().close() KHONG ket thuc tien trinh (da do: treo den het timeout,
+    # exit=124). Da save() o tren roi nen thoat thang la an toan.
+    print('XONG - thoat')
+    sys.stdout.flush()
+    os._exit(0)
 
 
 if os.environ.get('KIT_MAIN'):

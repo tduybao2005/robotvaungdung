@@ -130,3 +130,24 @@ khớp bản lề không chạm chốt. Cần chỉnh tay hoặc lấy STEP expo
 4. **`dat_nhu_chuan` trả toạ độ TOÀN CỤC** nhưng chi tiết bỏ vào container link → FreeCAD nhân
    thêm Placement của container, biến đổi HAI LẦN (lệch tới 321 mm). Phải truyền `cha=` để gỡ
    `cha.getGlobalPlacement().inverse()` ra trước.
+
+## Chụp ảnh bằng GUI (`chup_gui.py`)
+
+```bash
+cd /home/ncd/learnspaces/robot
+KIT_MAIN=1 DISPLAY=:1 freecad cad/kit/chup_gui.py   # ~18 giay
+```
+→ `canhtay/ban_ve_kit/gui_iso.png` + `gui_truoc/tren/phai.png`
+
+Cần GUI thật (không phải `freecad.cmd`) vì `saveImage` đòi có 3D view.
+
+**Ba cái bẫy của GUI đã gỡ:**
+
+1. **Hộp thoại "Save changes before closing?"** — script cũ `saveAs()` TRƯỚC rồi mới đặt màu và
+   bật hiển thị, nên tài liệu bị đánh dấu đã sửa → lúc thoát FreeCAD hỏi, và **treo luôn ở modal**
+   (người dùng thấy hộp thoại lạ nhảy ra). Nay `doc.save()` lại SAU khi đã có ViewObject.
+2. **`Gui.getMainWindow().close()` không kết thúc tiến trình** — đo được: treo tới hết timeout,
+   `exit=124`, phải `kill`. Nay đã `save()` rồi nên `os._exit(0)` thẳng là an toàn. 400s → 18s.
+3. **Lưu sau khi có ViewObject còn chữa luôn lỗi "mở lên trắng màn hình"**: file lưu từ
+   `freecad.cmd` không có `GuiDocument.xml`. Kiểm chứng: `kit_canhtay.FCStd` nay có 222
+   ViewProvider, còn `khung_robot.FCStd` (dựng bằng `freecad.cmd`) thì không có file đó.
