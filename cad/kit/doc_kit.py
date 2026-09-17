@@ -63,8 +63,9 @@ def _canh_dai_nhat(mat):
     return huong
 
 
-def ve_goc_toa_do(shape):
+def ve_goc_toa_do(shape, can_truc=True):
     """
+    can_truc=False: giu nguyen tu the (dung cho CUM LAP RAP - tu the lap rap la co y nghia).
     Dua chi tiet ve he truc RIENG, can truc cho 3 hinh chieu sach:
       z = phap tuyen mat phang LON NHAT (mat "day" cua chi tiet)
       x = canh thang dai nhat nam tren mat do
@@ -73,6 +74,8 @@ def ve_goc_toa_do(shape):
     """
     s = shape.copy()
     s.Placement = App.Placement()
+    if not can_truc:
+        return s
     z, mat = _mat_phang_lon_nhat(s)
     if z is None:
         return s
@@ -125,10 +128,19 @@ def chieu(shape, huong):
     return duong
 
 
+TEN_CUM = '0. TOAN BO CANH TAY (cum lap rap)'
+
+
 def gom_chi_tiet(doc):
-    """{ten_goc: {'shape': Shape trong he truc rieng, 'so_luong': n}} - servo gom ca cum 9 mon."""
+    """{ten_goc: {'shape': Shape trong he truc rieng, 'so_luong': n}} - servo gom ca cum 9 mon.
+    Them 1 muc dac biet TEN_CUM = ca bo lap rap, GIU NGUYEN tu the (khong can truc)."""
     ra = {}
     trong_servo = set()
+    for o in doc.Objects:
+        if o.TypeId == 'App::Part' and 'ASSEMBLY' in o.Label.upper():
+            ra[TEN_CUM] = {'shape': ve_goc_toa_do(o.Shape, can_truc=False),
+                           'so_luong': 1, 'cum': len(o.Shape.Solids)}
+            break
     for o in doc.Objects:
         if o.TypeId != 'App::Part' or not o.Label.startswith('Servo'):
             continue
@@ -175,7 +187,7 @@ def main():
             'kich_thuoc_toi_uu': [round(v, 2) for v in kt_toi_uu],
             'the_tich': round(s.Volume, 1),
             'so_mat': len(s.Faces),
-            'lo': do_lo(s),
+            'lo': [] if ten == TEN_CUM else do_lo(s),
             'hinh': {},
         }
         for ten_huong, v in HUONG:

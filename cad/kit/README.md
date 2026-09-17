@@ -50,13 +50,34 @@ JSON, stage 2 vẽ ảnh — nhờ vậy phần vẽ **test được bằng pyte
 Bốn số **dày 25 / dày 2 / horn 3.5 / servo rộng 20** trùng khít → kit đúng là dòng robot của bạn.
 Các số lệch 1–4 mm là chỗ cần đo tay để chốt.
 
-## ⚠️ File STEP này có vẻ KHÔNG đủ cả cánh tay
+## ⚠️ File STEP KHÔNG chứa cánh tay hoàn chỉnh (đã kiểm chứng)
 
-Đếm được trong file: **8 cái horn** nhưng chỉ **2 cụm servo**. Cánh tay 6 DOF phải có 6 servo.
-Nên nhiều khả năng bản export từ Onshape mới ra một phần, hoặc file gốc chỉ là cụm con.
-Không ảnh hưởng việc đo kích thước **từng món** (mỗi loại chỉ cần 1 mẫu là đủ), nhưng **đừng**
-dùng file này để suy ra khoảng cách giữa các khớp — số đó đã đo thực tế và nằm trong
-`thong_so.py` (`DAI_DOT_23 = 104`, `DAI_DOT_34 = 98`).
+File có giữ vị trí lắp ráp của cả 47 solid, nhưng **chúng không nối thành một cánh tay liền**.
+Nhóm 47 solid theo khoảng cách (coi là dính nhau nếu cách < 1.5 mm) cho ra **5 cụm rời rạc**:
+
+| Cụm | Số solid | Bao (mm) |
+|---|---|---|
+| 1 | 35 | 194 × 52 × 114 |
+| 2 | 5 | 107 × 77 × 46 |
+| 3 | 4 | 108 × 102 × 79 |
+| 4 | 2 | 82 × 29 × 90 |
+| 5 | 1 | 21 × 4 × 21 (một cái horn lẻ) |
+
+Cộng thêm: đếm được **8 horn nhưng chỉ 2 cụm servo** (tay 6 DOF phải có 6 servo).
+
+**Không thể tự ghép lại thành cánh tay hoàn chỉnh** từ file này: định dạng STEP chỉ lưu *vị trí*
+chứ không lưu *ràng buộc lắp ráp* (mặt nào áp mặt nào, lỗ nào trùng lỗ nào), nên không có thông
+tin để suy ra cách ghép các cụm còn thiếu.
+
+**Cánh tay hoàn chỉnh nằm ở `cad/khung_robot/`** — mô hình tham số dựng từ số đo thực tế, đủ 6
+khớp, xoay được. Dùng file STEP này **chỉ để đối chiếu kích thước từng món**, và **đừng** dùng nó
+suy khoảng cách giữa các khớp — số đó đã đo thật (`DAI_DOT_23 = 104`, `DAI_DOT_34 = 98`).
+
+## Ốc vít
+
+Trong file gần như **không có ốc vít**. Chỉ 6 con ốc tí hon (2.00 × 2.66 × 5.22 mm, thể tích
+8.8 mm³) nằm bên trong 2 cụm servo — là ốc bắt horn vào trục. Không có bu-lông/đai ốc nào để nối
+các bracket. Mô hình `cad/khung_robot/` có sẵn chi tiết `oc()` nếu cần vẽ ốc.
 
 ## Thêm chi tiết mới / đổi file STEP
 

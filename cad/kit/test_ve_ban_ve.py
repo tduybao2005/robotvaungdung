@@ -97,11 +97,11 @@ def test_bang_do_dac_ghi_kich_thuoc_toi_uu_khong_phai_bbox():
 # ---------- du lieu that ----------
 @pytest.mark.skipif(not os.path.exists(os.path.join(os.getcwd(), v.JSON_VAO)),
                     reason='chua chay stage 1 (doc_kit.py)')
-def test_json_that_du_16_chi_tiet_va_hop_le():
+def test_json_that_du_chi_tiet_va_hop_le():
     with open(os.path.join(os.getcwd(), v.JSON_VAO)) as f:
         d = json.load(f)
     ds = d['chi_tiet']
-    assert len(ds) == 16, len(ds)
+    assert len(ds) == 17, len(ds)          # 16 loai chi tiet + 1 muc cum lap rap
     for ct in ds:
         assert ct['ten'] and ct['so_luong'] >= 1
         assert len(ct['kich_thuoc']) == 3 and all(x > 0 for x in ct['kich_thuoc'])
@@ -110,3 +110,17 @@ def test_json_that_du_16_chi_tiet_va_hop_le():
     ten_day = {c['ten']: c['kich_thuoc'] for c in ds}
     assert ten_day['3. gear_link'][2] == pytest.approx(2.0, abs=0.01)
     assert ten_day['1. Disk'][2] == pytest.approx(3.5, abs=0.01)
+
+
+@pytest.mark.skipif(not os.path.exists(os.path.join(os.getcwd(), v.JSON_VAO)),
+                    reason='chua chay stage 1 (doc_kit.py)')
+def test_json_co_muc_cum_lap_rap_giu_nguyen_tu_the():
+    """Cum lap rap phai duoc GIU NGUYEN tu the (khong can truc) va gom ca 47 solid."""
+    with open(os.path.join(os.getcwd(), v.JSON_VAO)) as f:
+        ds = json.load(f)['chi_tiet']
+    cum = [c for c in ds if c['ten'].startswith('0. TOAN BO')]
+    assert len(cum) == 1, [c['ten'] for c in ds]
+    c = cum[0]
+    assert c['so_mon_trong_cum'] == 47, c['so_mon_trong_cum']
+    assert c['lo'] == []                                    # khong dem lo cho ca cum
+    assert c['kich_thuoc'] == pytest.approx([297.79, 260.60, 147.07], abs=0.05)
