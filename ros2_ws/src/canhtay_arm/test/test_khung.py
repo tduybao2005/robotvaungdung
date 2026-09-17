@@ -422,7 +422,7 @@ LINK_SANG_MAU = {'ct_tho_go'} | {f'ct_horn_{i}' for i in range(1, 7)} | {f'ct_ba
 def test_visual_dau_tien_moi_link_la_mau_khung():
     """RViz2 to MOI visual cua mot link bang material cua visual DAU TIEN cua link do (da kiem bang anh chup
     RViz: 3 khoi den/trang/do trong 1 link deu ra mau cua khoi dau tien). Vi vay:
-      - link chi tiet sang mau (horn, bac dan, cot nhom, mica) phai co DUNG 1 mau;
+      - link chi tiet sang mau (horn, bac dan, thot go) phai co DUNG 1 mau;
       - moi link con lai phai co visual dau tien mang mau khung (den / den_nham), neu khong ca cum
         bracket nhom se bi to sang mau - dung loi 'khung nhom bi trang' o ban truoc."""
     root = _urdf_root()

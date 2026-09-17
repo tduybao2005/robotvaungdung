@@ -9,7 +9,7 @@ Luôn chạy từ gốc repo (`cd /home/ncd/learnspaces/robot`):
 - Xuất STEP/STL vào `cad/xuat/`: `KHUNG_MAIN=1 freecad.cmd cad/khung_robot/xuat.py`
 - Test: `freecad.cmd cad/khung_robot/kiem_tra_cad.py` (15 test, in `TAT CA TEST DAT.`, mã thoát 0)
 - Xem: `freecad cad/khung_robot.FCStd` → Spreadsheet `goc_khop`, sửa ô q1…q6 (độ) rồi Recompute (Ctrl+R) để xoay khớp
-  (vd. q3 = 40, q6 = 57: khuỷu gập, kìm mở song song; q1 = 90 → tool0 tại (541.75, 0, 190.5)). File lưu từ `freecad.cmd` không có
+  (vd. q3 = 40, q6 = 57: khuỷu gập, kìm mở song song; q1 = 90 → tool0 tại (541.75, 0, 45.5)). File lưu từ `freecad.cmd` không có
   ViewObject: nếu mở GUI không thấy gì, bật hiển thị `base_link` (Space) hoặc dựng lại trong Python console:
   `import os; os.chdir('/home/ncd/learnspaces/robot'); exec(open('cad/khung_robot/lap_rap.py').read()); main()`.
 
@@ -22,13 +22,46 @@ Ghi chú môi trường snap:
 Kích thước (mm) trong `cad/khung_robot/thong_so.py`, trùng `ros2_ws/src/canhtay_arm/urdf/canhtay_khung.xacro` ×1000.
 Hệ trục từng chi tiết trùng macro xacro; cây lắp ráp mô phỏng chuỗi DH (container `khop_i_goc` = offset cố định, `link_i` = quay Rz(q_i)).
 
-## Khung v5 (theo SỐ ĐO THỰC TẾ, 9/2026)
+## Khung v6 (thớt gỗ tròn, 17/09/2026)
+
+Robot thật giờ bắt **thẳng lên thớt gỗ tròn**, không còn bàn + thanh nhôm 140 + tấm mica 5.
+Mô hình đã theo đúng:
+
+| Thay đổi | Cũ (v5) | Mới (v6) |
+|---|---|---|
+| Đế | cột nhôm 20×20×140 + mica 200×160×5 + mặt bàn | **thớt gỗ tròn `tho_go()` Ø350 × dày 40** (`THO_DK`/`THO_DAY`) |
+| `Z_KHOP_1` (= `d1`) | 190.5 | **45.5** = `DE_DAY + TAM_DAY + SV_CAO` |
+| `Z_DE` | 145.0 | **0.0** |
+| Gốc `base_link` | mặt bàn | **MẶT TRÊN thớt gỗ** (thớt chiếm z ∈ [−40, 0]) |
+| Số chi tiết xuất STEP/STL | 24 | **23** (bỏ `cot_nhom` + `mica`, thêm `tho_go`) |
+| Mặt bàn trong world Gazebo | z = 0 | z = **−40** (= đáy thớt gỗ) |
+
+⚠️ **Ø350 × 40 mới là SỐ TẠM** — chờ bạn đo thật rồi sửa, xem `docs/HUONG_DAN_XEM_VA_SUA_KICH_THUOC.md`.
+
+⚠️ **Hệ quả vật lý phải biết**: bỏ 145 mm (cột nhôm 140 + mica 5) làm toàn bộ cánh tay **tụt xuống
+145 mm**. Tại home (q = 0, tay nằm ngang dọc −Y) mọi mốc cũ đều trừ 145:
+
+| Khối | z cũ | z mới |
+|---|---|---|
+| khớp 1 (`link_1`, `servo_1`) | 190.5 | **45.5** |
+| khớp 2/3/4 (`link_4`…`link_6`) | 206 | **61** |
+| khớp 5 (`link_8`, `link_9`), `tool0` | 182 | **37** |
+| `tool0` khi q1 = 90 | (541.75, 0, 190.5) | (541.75, 0, **45.5**) |
+| đáy thân `servo_6` | 147.25 (tâm) | **2.25** (tâm) → **đáy ở −18** |
+
+→ Thân servo 6 cao 40.5 mm nên đáy nó ở **z ≈ −18 mm, tức THẤP HƠN mặt thớt 18 mm**. Nghĩa là trên
+robot thật, với đế bắt thẳng lên thớt, **cánh tay KHÔNG duỗi ngang được ở q = 0** — kìm sẽ đụng mặt
+thớt. Đây là ràng buộc thật của cơ cấu, không phải lỗi mô hình; con số −18 mm đã được **ghim thành
+test** (`test_gripper_cham_mat_thot_tai_home`) để không ai quên. Muốn duỗi ngang được thì phải kê
+lại một đoạn nâng (~20–30 mm, hoặc ~145 mm nếu muốn vẽ lại trên mặt bàn) — chờ quyết định.
+
+## Khung v5 (theo SỐ ĐO THỰC TẾ, 9/2026 — bản cũ, giữ để tham chiếu)
 
 Đo trên robot thật, thay toàn bộ số ước lượng của v4:
 
 | Số đo | Hằng | Giá trị |
 |---|---|---|
-| Mặt bàn → tâm vòng trắng motor 2 = 20.6 cm | `Z_KHOP_1` | **190.5** (cột nhôm `Z_MICA` = **140**) |
+| Mặt bàn → tâm vòng trắng motor 2 = 20.6 cm | `Z_KHOP_1` | **190.5** (cột nhôm `Z_MICA` = **140**) — *v6 đã thay bằng 45.5, xem trên* |
 | Tâm đầu motor 1 lệch ngang khỏi đường dọc cánh tay = 2.1 cm | `A3` | **21.0** (hàng 3 bảng DH) |
 | Tâm đầu motor 2 → motor 3 = 10.4 cm | `DAI_DOT_23` | **104.0** |
 | Tâm đầu motor 3 → motor 4 = 9.8 cm | `DAI_DOT_34` | **98.0** |
@@ -71,8 +104,8 @@ cao hơn mép dưới cánh U rộng 1 mm (vì `A7 = 24` thay vì 25). Cần ki�
   Lưu ý: trong CAD `ngon_link`/`thanh_link` dựng trong frame G (trục bản lề = z), còn URDF dùng frame tool0 (trục bản lề = −x).
 
 ## Xuất file
-`KHUNG_MAIN=1 freecad.cmd cad/khung_robot/xuat.py` → `cad/xuat/step/<chi tiết>.step` (24 chi tiết: v4 bỏ `but` + `cup_5`,
-thêm `treo_5` + `coi`) và `cad/xuat/stl/<link>.stl` (13 link, mm, toạ độ trong frame của link đúng như URDF; `link_8` rỗng
+`KHUNG_MAIN=1 freecad.cmd cad/khung_robot/xuat.py` → `cad/xuat/step/<chi tiết>.step` (23 chi tiết: v4 bỏ `but` + `cup_5`,
+thêm `treo_5` + `coi`; v6 bỏ `cot_nhom` + `mica`, thêm `tho_go`) và `cad/xuat/stl/<link>.stl` (13 link, mm, toạ độ trong frame của link đúng như URDF; `link_8` rỗng
 nên không xuất). Script **không tự dọn** thư mục — xoá `cad/xuat/step`, `cad/xuat/stl` trước nếu muốn bỏ file của bản cũ.
 Thư mục `cad/xuat/` không commit.
 STL được lưới hoá bằng `Part.Shape.exportStl(đường_dẫn, 0.05)` (độ lệch 0.05 mm) — không phụ thuộc module `MeshPart`

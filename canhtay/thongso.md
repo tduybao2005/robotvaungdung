@@ -1,12 +1,16 @@
 thông số robot hiện tại: 
-- điểm base nằm ở vị trí (0,0,0)   [đơn vị mét, đo tại tư thế home q = 0]
-- điểm base khớp 1: (0, 0, 0.1905)
-- điểm base khớp 2: (0.021, 0, 0.206)
-- điểm base khớp 3: (0.021, -0.104, 0.206)
-- điểm base khớp 4: (0.021, -0.202, 0.206)
-- điểm base khớp 5: (0.021, -0.202, 0.182)
-- điểm base khớp 6: (0.021, -0.202, 0.182)   [trùng khớp 5: khớp 6 là trục đóng/mở kìm, không nằm trên chuỗi tới tool0]
-- điểm đầu gripper (tool0 = tâm má kẹp): (0.021, -0.370, 0.182)
+- điểm base nằm ở vị trí (0,0,0) = MẶT TRÊN THỚT GỖ   [đơn vị mét, đo tại tư thế home q = 0]
+- điểm base khớp 1: (0, 0, 0.0455)
+- điểm base khớp 2: (0.021, 0, 0.061)
+- điểm base khớp 3: (0.021, -0.104, 0.061)
+- điểm base khớp 4: (0.021, -0.202, 0.061)
+- điểm base khớp 5: (0.021, -0.202, 0.037)
+- điểm base khớp 6: (0.021, -0.202, 0.037)   [trùng khớp 5: khớp 6 là trục đóng/mở kìm, không nằm trên chuỗi tới tool0]
+- điểm đầu gripper (tool0 = tâm má kẹp): (0.021, -0.370, 0.037)
+
+KHUNG v6 (17/09/2026): robot bắt thẳng lên THỚT GỖ TRÒN Ø350 × dày 40, đã bỏ bàn + cột nhôm 140
++ mica 5. Gốc toạ độ chuyển từ mặt bàn sang MẶT TRÊN thớt gỗ (thớt chiếm z ∈ [−0.040, 0]), nên
+mọi số z ở trên đều bằng số cũ TRỪ 0.145.
 
 QUY ƯỚC DẤU (khớp 2, 3, 4 — ba khớp song song): góc DƯƠNG = nâng tay LÊN, góc ÂM = hạ XUỐNG.
 Trần dưới -25 độ của khớp 2 là CHẶN VA CHẠM (ở -29 độ tay chạm mặt bàn), không phải giới hạn servo

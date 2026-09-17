@@ -9,7 +9,7 @@ robot nao. Ba quy dao kiem chung tren mat ban: so 6, doan thang, duong tron - co
 
 | i | alpha(i-1) | a(i-1) |  d_i | theta_i | Y nghia |
 |---|---|---|---|---|---|
-| 1 | 0 | 0 | 0.1905 | q1 | KHOP 1 (base) - do thuc te: mat ban -> truc motor 1 |
+| 1 | 0 | 0 | 0.0455 | q1 | KHOP 1 (base) - mat tren thot go + tam vuong 3 + day U 2 + servo 40.5 |
 | 2 | 0 | 0 | 0.0155 | 0 | co dinh - horn 1 + tam ngang + nua than servo 2 nam ngang |
 | 3 | 0 | **+0.021** | 0 | +90 do | co dinh - Rz(90) + **LECH NGANG 21 mm** (do thuc te) |
 | 4 | +90 do | 0 | 0 | q2 | KHOP 2 (vai) - **da MO KHOA -25..+90 do** (lap lai 9/2026); IK van dat q2 = 0 |
@@ -25,7 +25,7 @@ Nguon su that duy nhat cua bang tren la `canhtay_arm/dong_hoc_v2.py` (copy nguye
 (moi hang DH = 1 joint URDF), nen TF trong ROS trung khit voi ket qua tinh bang numpy
 (kiem chung boi `test/test_dong_hoc_v2.py::test_urdf_trung_bang_dh`).
 Khop 1-2 sat nhau (servo 2 nam ngang trong cup); servo 5 treo NGAY DUOI servo 4 - xem muc Khung co khi v4.
-Tai q = 0: J2 (0.021, 0, 0.206), J3 (0.021, -0.104, 0.206), J4 (0.021, -0.202, 0.206), J5 (0.021, -0.202, 0.182), tool0 (0.021, -0.370, 0.182).
+Tai q = 0: J2 (0.021, 0, 0.061), J3 (0.021, -0.104, 0.061), J4 (0.021, -0.202, 0.061), J5 (0.021, -0.202, 0.037), tool0 (0.021, -0.370, 0.037).
 
 ## Thuật toán động học
 
@@ -43,7 +43,7 @@ mọi hằng số **suy ra từ `DH_ROWS`** (không chép tay số nào). Ba nh�
    buộc vị trí, `q5` tự do (xoay dụng cụ quanh trục của nó).
 
 ⇒ Bài toán **2R phẳng** gốc tại J3: `L1 = 0.098` (J3→J4), `L2 = hypot(d10, a8) = 0.169706`
-(J4→tool0, lệch góc `PHI0 = −8.1301°`), gốc J3 tại `(0.104, 0)`, vai cao `S_Z = 0.206`.
+(J4→tool0, lệch góc `PHI0 = −8.1301°`), gốc J3 tại `(0.104, 0)`, vai cao `S_Z = 0.061`.
 
 **Mặt phẳng cánh tay LỆCH NGANG `OFF = 0.021` khỏi trục khớp 1** (hàng 3 có `a = 0.021`, đo
 trên robot thật). Nó **không chứa** trục khớp 1 mà tiếp tuyến hình trụ bán kính 21 mm quanh
@@ -52,13 +52,13 @@ trục đó, nên `q1` phải giải từ ràng buộc `p · n(q1) = OFF` (bài 
 **vùng chết hình trụ** — không mặt phẳng nào chứa được, luôn vô nghiệm. Khi `OFF = 0` công
 thức rút về đúng `atan2(px, −py)` của bản cũ.
 
-Tầm với: `R_MIN = 0.0717`, `R_MAX = 0.2677` quanh J3 ⇒ tại mặt bàn (z = 0.015) vươn xa nhất
+Tầm với: `R_MIN = 0.0717`, `R_MAX = 0.2677` quanh J3 ⇒ tại mặt phẳng vẽ (z = −0.130) vươn xa nhất
 `s = 0.2916 m`.
 
 ```
 u    = (sin q1, -cos q1, 0)               huong "tien" cua tay trong mat phang
 q1   = atan2(py, px) +- acos(OFF/R)       R = hypot(px,py); 2 nhanh mat phang
-ws   = p.u - 0.104 , wh = pz - 0.206      vi tri tool0 so voi J3 trong mat phang
+ws   = p.u - 0.104 , wh = pz - 0.061      vi tri tool0 so voi J3 trong mat phang
 cosd = (ws^2 + wh^2 - L1^2 - L2^2) / (2 L1 L2)     |cosd| > 1 -> ngoai tam voi
 d    = +-acos(cosd)                       2 nhanh khuyu
 a    = atan2(wh, ws) - atan2(L2 sin d, L1 + L2 cos d)
@@ -75,12 +75,19 @@ Sai số `FK(IK(p)) − p` đo trên 2000 điểm ngẫu nhiên: **< 1e-9 m** (t
 `ikine_LM` cũ khoảng **350×** và **không bao giờ thất bại do hội tụ**. Gói vì thế **chỉ còn
 phụ thuộc numpy** — không cần `roboticstoolbox`/`spatialmath`, chạy thẳng bằng `ros2 run`.
 
-**Mặt phẳng vẽ `Z_VE = 0.015 m`** (không phải 0): `tool0` là **tâm má kẹp**, mép dưới má kẹp
-thấp hơn 7 mm. Đo thật trong Gazebo ở `z = 0.008`: tay bám hoàn hảo tới đúng lúc hạ xuống vẽ
-rồi **đứng cứng** (q4 ghim 80.4°). Đo lại sau khi đã sửa độ lợi cho hết rung: `z = 0.008` →
-434 mm còn `z = 0.015` → 0.013 mm, tức đây đúng là va chạm chứ không phải lỗi điều khiển.
+**Mặt phẳng vẽ `Z_VE = −0.130 m`** (bản cũ: `0.015`). Khung v6 dời gốc `base_link` từ mặt bàn
+lên **mặt trên thớt gỗ**, cả cánh tay tụt 145 mm nên mọi mốc z trừ `0.145`; **tư thế khớp giữ
+nguyên y hệt bản cũ**, chỉ đổi mốc đo.
+Vì sao không phải 0: `tool0` là **tâm má kẹp**, mép dưới má kẹp thấp hơn 7 mm. Đo thật trong
+Gazebo ở `z_cũ = 0.008`: tay bám hoàn hảo tới đúng lúc hạ xuống vẽ rồi **đứng cứng** (q4 ghim
+80.4°). Đo lại sau khi đã sửa độ lợi cho hết rung: `z_cũ = 0.008` → 434 mm còn `z_cũ = 0.015`
+(= `Z_VE` mới) → 0.013 mm, tức đây đúng là va chạm chứ không phải lỗi điều khiển.
 Vùng với tới trên mặt phẳng cao hơn thì hẹp lại nên hình được thu nhỏ: **tròn r = 0.05**,
-**số 6 0.10 × 0.10** (cả 3 hình giải được hết, còn dư tới `z = 0.017`).
+**số 6 0.10 × 0.10** (cả 3 hình giải được hết, còn dư tới `z = −0.128`).
+
+⚠️ **Cảnh báo vật lý (v6)**: mặt bàn thật giờ ở `z = −0.040` (= đáy thớt gỗ), còn mặt phẳng vẽ ở
+`−0.130` — **thấp hơn mặt bàn 90 mm**. Với đế bắt thẳng lên thớt gỗ, cánh tay **không còn vẽ được
+trên mặt bàn**; muốn vẽ thật phải kê lại một đoạn nâng ~145 mm như bản cũ.
 
 ## Ten frame / joint
 
@@ -121,7 +128,7 @@ chuoi 3R phang du bac, can chien luoc chon nghiem). Khop 5 moi la khop dang khoa
   `joint_ngon_1` (finger_link→ngon_link_1 tại P1, ×−1), `joint_thanh_1` (tool0→thanh_link_1 tại B2, ×+1), `joint_ngon_2` (×+1),
   `joint_thanh_2` (×−1). Trong `<ros2_control>` mimic joint chỉ khai state interface; gz_ros2_control tự điều khiển (servo vận tốc).
   Khối lượng finger/ngón/thanh đặt 50/50/20 g (lớn hơn thực) vì với 5–10 g LCP của DART bị điều kiện xấu, cả `joint_6` đứng im.
-- **Đế**: tấm vuông đen 12×12 cm (thuộc robot) + U bracket ôm servo 1, đặt trên tấm mica; cột nhôm đỡ mica bên dưới.
+- **Đế**: tấm vuông đen 12×12 cm (thuộc robot) + U bracket ôm servo 1, bắt thẳng lên **thớt gỗ tròn Ø350 × dày 40** (`ct_tho_go`, z ∈ [−0.040, 0]).
 - Mọi kích thước là `<xacro:property>` ở đầu `urdf/canhtay_khung.xacro` (mục "Bố trí đã tính" trong plan khung v3 ghi công thức).
   Link phụ `ct_*` nối bằng joint fixed `ct_*_fix`, Gazebo gộp vào link cha; `test/test_khung.py` (43 test) kiểm `check_urdf`, `gz sdf`,
   collision, tâm khối tại q = 0, H-bracket, bạc đạn lộ, servo 2/5 nằm ngang, kìm hình bình hành, 5 mimic.
@@ -155,7 +162,7 @@ python3 -m pytest src/canhtay_arm/test -v      # hoac canhtay/venv/bin/python -m
 ros2 launch canhtay_arm display.launch.py
 ```
 Kéo slider trong `joint_state_publisher_gui` để kiểm tra từng khớp; `joint_5` gần như không
-nhúc nhích (khoá). Kiểm tra số: `ros2 run tf2_ros tf2_echo base_link tool0` → `[0.021, -0.370, 0.182]`
+nhúc nhích (khoá). Kiểm tra số: `ros2 run tf2_ros tf2_echo base_link tool0` → `[0.021, -0.370, 0.037]`
 khi mọi slider = 0.
 
 **2. Gazebo + ros2_control:**
@@ -177,7 +184,7 @@ sai lệch giữa FK numpy và TF của `robot_state_publisher` (~1e-6 m ⇒ URD
 **4. Dong hoc nguoc (IK) toi 1 diem:**
 ```bash
 ros2 run canhtay_arm ik_node --ros-args -p use_sim_time:=true
-ros2 topic pub --once /target_point geometry_msgs/msg/PointStamped "{point: {x: 0.06, y: -0.42, z: 0.015}}"
+ros2 topic pub --once /target_point geometry_msgs/msg/PointStamped "{point: {x: 0.06, y: -0.42, z: -0.130}}"
 ```
 → log `2 nghiem hop le, chon q (do) = [8.1 0. 17.6 48.9 -3.8]`. Điểm ngoài vùng, ví dụ
 `{x: 0.0, y: -0.60, z: 0.0}`, bị từ chối kèm lý do: `xa qua tam voi (can 0.454 m <= 0.344 m tinh tu J3)`
@@ -189,7 +196,7 @@ ros2 run canhtay_arm ve_hinh --ros-args -p use_sim_time:=true -p hinh:=so_6   # 
 ```
 Node giải IK cả quỹ đạo (HOME → vẽ → HOME), gửi **một** `JointTrajectory`, publish đường tham
 chiếu `/quy_dao_tham_chieu` (màu cam) để so với `/tool_trace` (xanh, từ `fk_node`), rồi tự ghi
-`/joint_states` và in bảng sai số. Tham số: `hinh`, `dt` (0.08 s/bước), `z` (0.015), `n_chuyen`
+`/joint_states` và in bảng sai số. Tham số: `hinh`, `dt` (0.08 s/bước), `z` (−0.130), `n_chuyen`
 (40 bước đi/về), `do_sai_so`.
 
 **6. Bảng chỉnh từng khớp (tkinter) + ô toạ độ điểm cuối:**
@@ -232,7 +239,7 @@ sai lệch FK ↔ TF cỡ **1e-16 m**; còn khi bị nhiễu thì lệch tới h
 
 ### So lieu do duoc tren Gazebo
 
-`position_proportional_gain = 1.0`, `dt = 0.08`, `z = 0.015`, Gazebo Sim 8.15 + gz_ros2_control 1.2.20:
+`position_proportional_gain = 1.0`, `dt = 0.08`, `z = −0.130` (bằng `0.015` của bản cũ), Gazebo Sim 8.15 + gz_ros2_control 1.2.20:
 
 | hình | hình học: max / RMS | bám trong cửa sổ vẽ (bù trễ): max / RMS | bám cả hành trình: max / RMS |
 |---|---|---|---|
