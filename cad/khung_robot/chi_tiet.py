@@ -103,24 +103,9 @@ def tam(x, y, lo_xy=()):
 
 
 # ===== De =====
-def cot_nhom():
-    """Cot nhom dinh hinh 20x20 cao Z_MICA, day tai z=0, 4 ranh T (mieng 6 rong, sau 6) doc 4 mat."""
-    h = ts.Z_MICA
-    c = ts.COT_CANH
-    s = Part.makeBox(c, c, h, V(-c / 2, -c / 2, 0))
-    ranh = 6.0
-    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-        # hop ranh nam sat mat ngoai, keo dai suot chieu cao
-        if dx:
-            s = s.cut(Part.makeBox(ranh, ranh, h + 0.2, V(dx * c / 2 - (ranh if dx > 0 else 0), -ranh / 2, -0.1)))
-        else:
-            s = s.cut(Part.makeBox(ranh, ranh, h + 0.2, V(-ranh / 2, dy * c / 2 - (ranh if dy > 0 else 0), -0.1)))
-    return s.removeSplitter()
-
-
-def mica():
-    """Tam mica 200x160x5, tam (0, 30, Z_MICA + 2.5) - da dat dung vi tri trong base_link."""
-    return _hop_tam(200, 160, ts.MICA_DAY, (0, 30, ts.Z_MICA + ts.MICA_DAY / 2))
+def tho_go():
+    """Thot go tron: tru duong kinh THO_DK, day THO_DAY, MAT TREN tai z = 0 (= mat lap de robot)."""
+    return _tru_z(ts.THO_DK / 2, ts.THO_DAY, (0, 0, -ts.THO_DAY))
 
 
 def de_vuong():

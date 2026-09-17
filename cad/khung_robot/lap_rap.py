@@ -20,7 +20,7 @@ import chi_tiet as ct
 
 PI2 = ts.PI2
 MAU = {'den': (0.12, 0.12, 0.12), 'den_nham': (0.2, 0.2, 0.2), 'bac': (0.8, 0.8, 0.82), 'trang': (0.92, 0.92, 0.92),
-       'mica': (0.85, 0.92, 1.0), 'xanh': (0.15, 0.35, 0.9), 'vang': (0.9, 0.8, 0.2)}
+       'go': (0.72, 0.52, 0.30), 'xanh': (0.15, 0.35, 0.9), 'vang': (0.9, 0.8, 0.2)}
 
 
 def container(doc, cha, ten, placement=None):
@@ -68,8 +68,7 @@ def dung_tai_lieu(doc):
     # ---------- base_link ----------
     base = container(doc, None, 'base_link')
     ob['base_link'] = base
-    chi_tiet_vao(doc, base, 'cot_nhom', ct.cot_nhom(), mau='bac')
-    chi_tiet_vao(doc, base, 'mica', ct.mica(), mau='mica')
+    chi_tiet_vao(doc, base, 'tho_go', ct.tho_go(), mau='go')
     chi_tiet_vao(doc, base, 'de_vuong', ct.de_vuong(), (0, 0, ts.Z_DE + ts.DE_DAY / 2))
     g = ts.DE_CANH / 2 - 10
     for i, (x, y) in enumerate(((g, g), (-g, g), (g, -g), (-g, -g)), 1):

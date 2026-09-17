@@ -14,11 +14,12 @@ LO_R = 1.6            # lo vit M3
 LO_TAM_R = 1.75       # lo tam horn
 LO_HORN_BK = 8.0      # 4 lo horn nam tren ban kinh 8
 OC_DAU_R, OC_DAU_H, OC_THAN_R, OC_THAN_H = 2.75, 2.0, 1.5, 6.0
-# De
-COT_CANH, MICA_DAY, DE_CANH, DE_DAY = 20.0, 5.0, 120.0, 3.0
-Z_KHOP_1 = 190.5                              # DO THUC TE: mat ban -> mat truc servo 1 (cot nhom 140)
-Z_DE = Z_KHOP_1 - SV_CAO - TAM_DAY - DE_DAY   # 145.0: mat tren mica = day tam de
-Z_MICA = Z_DE - MICA_DAY                      # 140.0: = chieu cao cot nhom
+# De: THOT GO TRON (da bo mica + cot nhom + ban)
+DE_CANH, DE_DAY = 120.0, 3.0
+THO_DK = 350.0    # TAM THOI - duong kinh thot go, do lai roi sua o DAY (xem docs/HUONG_DAN_XEM_VA_SUA_KICH_THUOC.md)
+THO_DAY = 40.0    # TAM THOI - day thot go
+Z_KHOP_1 = DE_DAY + TAM_DAY + SV_CAO          # 45.5: MAT TREN THOT GO -> mat truc servo 1
+Z_DE = Z_KHOP_1 - SV_CAO - TAM_DAY - DE_DAY   # 0.0: mat tren thot go = day tam de
 # Khoang cach DH v5 (SO DO THUC TE tren robot that)
 DAI_DOT_23 = 104.0                             # tam dau motor 2 -> motor 3 (do truc tiep)
 DAI_DOT_34 = 98.0                              # tam dau motor 3 -> motor 4 (do truc tiep)
