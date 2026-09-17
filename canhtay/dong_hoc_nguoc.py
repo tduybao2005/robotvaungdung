@@ -43,7 +43,7 @@ import numpy as np
 from dong_hoc_v2 import DH_ROWS, GIOI_HAN, DAU_KHOP
 
 # --- hang so rut gon, SUY TU BANG DH (so trong comment chi de doi chieu) ---
-S_Z = DH_ROWS[0][2] + DH_ROWS[1][2]          # 0.206   - cao vai J2 (d1 + d2)
+S_Z = DH_ROWS[0][2] + DH_ROWS[1][2]          # 0.061   - cao vai J2 (d1 + d2), tinh tu MAT TREN THOT GO
 OFF = DH_ROWS[2][1]                          # 0.021   - mat phang tay LECH NGANG khoi truc khop 1
 S_J3 = -DH_ROWS[4][1]                        # 0.2     - J3 cach truc quay (q2 khoa nen co dinh)
 L1 = -DH_ROWS[5][1]                          # 0.2     - J3 -> J4
