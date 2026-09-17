@@ -4,7 +4,7 @@
   - servo LD-25MG: than den 40x20x40.5, 2 tai bat vit, boss truc ra, oc
   - bracket nhom den: canh 2 mm, dau bo tron, co oc; cup bracket om servo 2/5 nam ngang; H-bracket (U rong + U cup
     bat day vao nhau) giua khop 2-3, 3-4; bac dan trang lo ngoai canh U rong o khop 2/3/4
-  - de: tam vuong den (thuoc robot) dat tren tam mica (mat dat), duoi mica la cot nhom do
+  - de: tam vuong den (thuoc robot) bat thang len THOT GO TRON (mat tren thot go = goc base_link, z = 0)
   - gripper theo kit: de phang + tai gap (bat horn 5) + servo 6 treo duoi de (truc len); moi ngon = banh rang lien tay quay
     + thanh theo + thanh ngon mang ma kep (hinh binh hanh -> ma kep luon song song; 5 mimic joint)
   Moi chi tiet co goc rieng (servo, canh) duoc dat trong LINK PHU noi bang joint fixed ten "ct_*_fix"
@@ -43,11 +43,11 @@
   <xacro:property name="z_horn_5" value="${x_mat_servo_5}"/>
   <xacro:property name="oc_r"     value="0.002"/>
   <xacro:property name="oc_h"     value="0.001"/>
-  <!-- De -->
-  <xacro:property name="cot_canh" value="0.020"/>
-  <xacro:property name="mica_day" value="0.005"/>
-  <xacro:property name="de_canh"  value="0.120"/>
-  <xacro:property name="de_day"   value="0.003"/>
+  <!-- De: THOT GO TRON (da bo mica + cot nhom + ban) -->
+  <xacro:property name="tho_dk"  value="0.350"/>   <!-- TAM THOI: duong kinh thot go, do lai roi sua -->
+  <xacro:property name="tho_day" value="0.040"/>   <!-- TAM THOI: day thot go -->
+  <xacro:property name="de_canh" value="0.120"/>
+  <xacro:property name="de_day"  value="0.003"/>
   <!-- Gripper (frame G: goc = giua 2 banh rang, x_G = huong ra ma kep = z_tool, y_G = y_tool, z_G = -x_tool = len).
        Goc G = tool0 + (kim_cao, 0, -kim_lui). Diem G (xg, yg, zg) -> tool0 (kim_cao - zg, yg, -kim_lui + xg).
        BO BUT: tool0 = TAM MA KEP -> kim_lui = 0.080 va ma_dx = kim_lui - p1x. -->
@@ -74,7 +74,7 @@
   <material name="den_nham"><color rgba="0.20 0.20 0.20 1"/></material>
   <material name="bac"><color rgba="0.80 0.80 0.82 1"/></material>
   <material name="trang"><color rgba="0.92 0.92 0.92 1"/></material>
-  <material name="mica"><color rgba="0.85 0.92 1.0 0.5"/></material>
+  <material name="go"><color rgba="0.72 0.52 0.30 1"/></material>
 
   <!--
     RGBA phai ghi TRUC TIEP trong tung <visual>: urdfdom (RViz dung) chi tra ten -> mau cho visual DAU TIEN
@@ -87,7 +87,7 @@
       <xacro:if value="${mau == 'den_nham'}"><color rgba="0.20 0.20 0.20 1"/></xacro:if>
       <xacro:if value="${mau == 'bac'}"><color rgba="0.80 0.80 0.82 1"/></xacro:if>
       <xacro:if value="${mau == 'trang'}"><color rgba="0.92 0.92 0.92 1"/></xacro:if>
-      <xacro:if value="${mau == 'mica'}"><color rgba="0.85 0.92 1.0 0.5"/></xacro:if>
+      <xacro:if value="${mau == 'go'}"><color rgba="0.72 0.52 0.30 1"/></xacro:if>
     </material>
   </xacro:macro>
 

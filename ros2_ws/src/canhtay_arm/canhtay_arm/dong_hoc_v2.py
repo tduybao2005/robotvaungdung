@@ -7,7 +7,7 @@ PHIEN BAN 5: moi so deu la SO DO THUC TE tren robot that (thang 9/2026).
 
  i | alpha  |   a    |  d   | theta | Y nghia
 ---+--------+--------+------+-------+------------------------------------------------
- 1 |   0    |   0    |0.1905|  q1   | KHOP 1 (base), truc z huong len (cot nhom 140 + mica 5 + tam 3 + day U 2 + servo 40.5)
+ 1 |   0    |   0    |0.0455|  q1   | KHOP 1 (base), truc z huong len (mat tren thot go + tam vuong 3 + day U 2 + servo 40.5)
  2 |   0    |   0    |0.0155|  0    | co dinh - horn 1 (3.5) + tam ngang (2) + nua than servo 2 nam ngang (10)
  3 |   0    | +0.021 |  0   |  90   | co dinh - Rz(90) + LECH NGANG 21 mm (do duoc)
  4 |  90    |   0    |  0   |  q2   | KHOP 2 (vai), truc z = +X the gioi  (ROBOT THAT: KHOA CUNG = 0)
@@ -18,9 +18,9 @@ PHIEN BAN 5: moi so deu la SO DO THUC TE tren robot that (thang 9/2026).
  9 |  90    |   0    |  0   |  q5   | KHOP 5 (co tay roll), truc z doc theo dung cu
 10 |   0    |   0    |0.168 |  0    | KHOP 6 + gripper: tool0 = TAM MA KEP (bo but)
 
-Tai q = 0:  J1 (0,0,0.1905)  J2 (0.021,0,0.206)  J3 (0.021,-0.104,0.206)
-            J4 (0.021,-0.202,0.206)  J5 (0.021,-0.202,0.182)
-            tool0 = tam ma kep (0.021,-0.370,0.182), truc z dung cu = (0,-1,0) -> tay nam ngang doc theo -Y.
+Tai q = 0:  J1 (0,0,0.0455)  J2 (0.021,0,0.061)  J3 (0.021,-0.104,0.061)
+            J4 (0.021,-0.202,0.061)  J5 (0.021,-0.202,0.037)
+            tool0 = tam ma kep (0.021,-0.370,0.037), truc z dung cu = (0,-1,0) -> tay nam ngang doc theo -Y.
 LUU Y so do: 2 dot KHONG bang nhau (104 va 98). Tong 202 mm nay lech 17 mm so voi so do
        "diem vuong goc -> tam vong bi motor 4 = 219 mm" do truoc do; lay theo so do TUNG DOT.
 Khop 1-2 sat nhau (servo 2 nam ngang trong cup) -> d2 nho; servo 5 treo NGAY DUOI servo 4 -> a7 = +0.024.
@@ -38,7 +38,7 @@ D2R = np.pi / 180
 
 # (alpha_{i-1}, a_{i-1}, d_i, theta_offset_i, chi_so_khop)   chi_so_khop = None -> hang co dinh
 DH_ROWS = [
-    (0,    0,     0.1905, 0,   0),     # hang 1  - KHOP 1 (cot nhom 140 + mica 5 + tam vuong 3 + day U 2 + servo 40.5)
+    (0,    0,     0.0455, 0,   0),     # hang 1  - KHOP 1 (mat tren thot go + tam vuong 3 + day U 2 + servo 40.5)
     (0,    0,     0.0155, 0,   None),  # hang 2  - co dinh: horn 1 (3.5) + tam ngang (2) + nua than servo 2 nam ngang (10)
     (0,    0.021, 0,      PI2, None),  # hang 3  - co dinh Rz(90) + LECH NGANG 21 mm (tam dau motor 1 -> mat phang tay)
     (PI2,  0,     0,      0,   1),     # hang 4  - KHOP 2

@@ -41,7 +41,7 @@ def test_fk_cua_ik_tra_ve_dung_diem():
 def test_moi_nghiem_nam_trong_gioi_han():
     rng = np.random.default_rng(2)
     for _ in range(500):
-        p = np.array([rng.uniform(-0.15, 0.15), rng.uniform(-0.30, -0.15), rng.uniform(0.0, 0.15)])
+        p = np.array([rng.uniform(-0.15, 0.15), rng.uniform(-0.30, -0.15), rng.uniform(-0.145, 0.005)])
         for q in dhn.ik_tat_ca(p):
             assert q[1] == 0.0
             for j in range(5):
@@ -61,7 +61,7 @@ def test_q5_khong_doi_vi_tri():
 
 def test_khop_5_bi_khoa_nen_ik_tu_choi_q5_khac_0():
     """thongso.md: khop 5 co dinh o xung 500 (= goc 0) -> IK chi chap nhan q5 = 0."""
-    p = np.array([0.0, -0.24, 0.008])
+    p = np.array([0.0, -0.24, -0.137])
     assert dhn.ik(p, q5=0.0)[4] == 0.0
     assert dhn.ik_tat_ca(p, q5=1.2) == []
     with pytest.raises(RuntimeError):
@@ -69,17 +69,17 @@ def test_khop_5_bi_khoa_nen_ik_tu_choi_q5_khac_0():
 
 
 def test_diem_ngoai_vung_tra_ve_rong():
-    for p in ([0.0, -0.45, 0.0], [0.0, -0.02, 0.10], [0.0, -0.24, 0.30]):
+    for p in ([0.0, -0.45, -0.145], [0.0, -0.02, -0.045], [0.0, -0.24, 0.155]):
         assert dhn.ik_tat_ca(np.array(p)) == []
         assert not dhn.voi_toi(np.array(p))
         with pytest.raises(RuntimeError):
             dhn.ik(np.array(p))
-    assert 'xa qua tam voi' in dhn.ly_do_khong_voi(np.array([0.0, -0.45, 0.0]))
+    assert 'xa qua tam voi' in dhn.ly_do_khong_voi(np.array([0.0, -0.45, -0.145]))
 
 
 def test_chon_nhanh_lien_tuc_tren_quy_dao():
     """Quy dao phai lien tuc: khong duoc nhay nhanh khuyu giua chung."""
-    duong = np.array([[0.04 * np.sin(a), -0.24 + 0.04 * np.cos(a), 0.008]
+    duong = np.array([[0.04 * np.sin(a), -0.24 + 0.04 * np.cos(a), -0.137]
                       for a in np.linspace(0, 2 * np.pi, 60)])
     Q = dhn.giai_quy_dao(duong)
     assert Q.shape == (60, 5)
@@ -88,7 +88,7 @@ def test_chon_nhanh_lien_tuc_tren_quy_dao():
 
 
 def test_giai_quy_dao_bao_loi_kem_chi_so_diem():
-    duong = np.array([[0.0, -0.24, 0.008], [0.0, -0.45, 0.008]])
+    duong = np.array([[0.0, -0.24, -0.137], [0.0, -0.45, -0.137]])
     with pytest.raises(RuntimeError, match=r'diem 1'):
         dhn.giai_quy_dao(duong)
 

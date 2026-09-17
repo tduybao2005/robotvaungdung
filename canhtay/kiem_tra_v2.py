@@ -14,8 +14,8 @@ def test_bang_dh_co_10_hang():
 def test_fk_tai_home():
     frames = joint_frames(np.zeros(5))
     assert len(frames) == 6
-    mong_doi = [(0, 0, 0.1905), (0.021, 0, 0.206), (0.021, -0.104, 0.206),
-                (0.021, -0.202, 0.206), (0.021, -0.202, 0.182), (0.021, -0.370, 0.182)]
+    mong_doi = [(0, 0, 0.0455), (0.021, 0, 0.061), (0.021, -0.104, 0.061),
+                (0.021, -0.202, 0.061), (0.021, -0.202, 0.037), (0.021, -0.370, 0.037)]
     for T, p in zip(frames, mong_doi):
         assert np.allclose(T[:3, 3], p, atol=1e-9), (T[:3, 3], p)
     T_tool = fk(np.zeros(5))
@@ -77,7 +77,7 @@ def test_ik_dung_voi_mat_phang_lech_truc():
     n = 0
     for x in np.linspace(-0.12, 0.12, 9):
         for y in np.linspace(-0.28, -0.14, 8):
-            for z in (0.015, 0.06, 0.10, 0.15):
+            for z in (-0.130, -0.085, -0.045, 0.005):   # = (0.015, 0.06, 0.10, 0.15) cu - 0.145
                 p = np.array([x, y, z])
                 for q in dhn.ik_tat_ca(p):
                     assert np.allclose(fk(q)[:3, 3], p, atol=1e-9), (p, q, fk(q)[:3, 3])

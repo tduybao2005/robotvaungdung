@@ -40,10 +40,10 @@ def test_kep_do_cat_gia_tri_ngoai_han():
 
 
 def test_chuoi_diem_cuoi_tai_home():
-    """q = 0 -> tool0 = (0.021, -0.370, 0.182) m = (2.1, -37.0, 18.2) cm."""
+    """q = 0 -> tool0 = (0.021, -0.370, 0.037) m = (2.1, -37.0, 3.7) cm."""
     s = chuoi_diem_cuoi(np.zeros(5))
     so = [float(x) for x in re.findall(r'[-+]\d+\.\d+', s)]
-    assert so == pytest.approx([2.1, -37.0, 18.2], abs=1e-2)
+    assert so == pytest.approx([2.1, -37.0, 3.7], abs=1e-2)
 
 
 def test_chuoi_diem_cuoi_doi_khi_xoay_khop_1():
@@ -51,7 +51,7 @@ def test_chuoi_diem_cuoi_doi_khi_xoay_khop_1():
     q = np.zeros(5)
     q[0] = np.pi / 2
     so = [float(x) for x in re.findall(r'[-+]\d+\.\d+', chuoi_diem_cuoi(q))]
-    assert so == pytest.approx([37.0, 2.1, 18.2], abs=1e-2)
+    assert so == pytest.approx([37.0, 2.1, 3.7], abs=1e-2)
 
 
 def test_khop_5_khong_doi_vi_tri_diem_cuoi():

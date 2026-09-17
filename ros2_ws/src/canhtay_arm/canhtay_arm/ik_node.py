@@ -2,7 +2,7 @@
 Node dong hoc NGUOC: nhan diem muc tieu (x,y,z) trong base_link tren /target_point,
 giai bang THUAT TOAN GIAI TICH (dong_hoc_nguoc.py - nghiem dong, khong lap), chon nghiem
 gan tu the hien tai nhat, gui JointTrajectory 1 diem toi /arm_controller/joint_trajectory.
-Thu:  ros2 topic pub --once /target_point geometry_msgs/msg/PointStamped "{point: {x: 0.0, y: -0.39, z: 0.008}}"
+Thu:  ros2 topic pub --once /target_point geometry_msgs/msg/PointStamped "{point: {x: 0.0, y: -0.39, z: -0.137}}"
 """
 import numpy as np
 import rclpy

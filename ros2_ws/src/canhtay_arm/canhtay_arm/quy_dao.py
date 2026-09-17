@@ -2,20 +2,28 @@
 Quy dao Descartes de kiem chung dong hoc + noi suy khop. Thuan numpy (khong dung thu vien
 robot nao). Ba hinh: so 6 (quy_dao_so_6.py), doan thang, duong tron.
 
-Mat phang ve Z_VE = 0.015 m CHU KHONG PHAI 0: tool0 la TAM MA KEP, ma kep cao 14 mm nen
-mep duoi thap hon tool0 7 mm. Ve qua thap se lam ma kep DAM MAT BAN trong Gazebo: da do
-duoc o z = 0.008 (ho 1 mm) tay bam hoan hao toi luc ha xuong ve roi DUNG CUNG (q4 ghim
-80.4 do). Do lai voi gain da on dinh (1.0): z = 0.008 -> 434 mm, z = 0.015 -> 0.013 mm,
-tuc day dung la va cham chu khong phai loi dieu khien. z = 0.015 cho ma kep ho 8 mm.
+Mat phang ve Z_VE = -0.130 m (ban cu: 0.015). GOC base_link da doi tu MAT BAN sang MAT TREN
+THOT GO, ca canh tay tut xuong 145 mm -> moi so z trong khung nay deu tru 0.145. TU THE KHOP
+va do chinh xac da hieu chinh tren robot that GIU NGUYEN Y HET ban cu, chi doi moc do z.
 
-Vung voi toi tren mat phang ngang rat mong nen len cao phai thu nho hinh: o z = 0.015 ca
-3 hinh (thang 0.18, tron r 0.05, so 6 0.10 x 0.10) deu giai duoc het, con du toi z = 0.017.
+Vi sao khong phai 0: tool0 la TAM MA KEP, ma kep cao 14 mm nen mep duoi thap hon tool0 7 mm.
+Ve qua thap se lam ma kep DAM MAT BAN trong Gazebo: da do duoc o z_cu = 0.008 (ho 1 mm) tay
+bam hoan hao toi luc ha xuong ve roi DUNG CUNG (q4 ghim 80.4 do). Do lai voi gain da on dinh
+(1.0): z_cu = 0.008 -> 434 mm, z_cu = 0.015 -> 0.013 mm, tuc day dung la va cham chu khong
+phai loi dieu khien. z_cu = 0.015 (= Z_VE moi) cho ma kep ho 8 mm.
+
+Vung voi toi tren mat phang ngang rat mong nen len cao phai thu nho hinh: o Z_VE ca 3 hinh
+(thang 0.18, tron r 0.05, so 6 0.10 x 0.10) deu giai duoc het, con du toi z = -0.128.
+
+CANH BAO VAT LY (khung v6): mat ban that gio nam o z = -0.040 (= day thot go), con mat phang
+ve lai o -0.130 - THAP HON MAT BAN 90 mm. Voi de bat THANG len thot go, canh tay KHONG con
+ve duoc tren mat ban; muon ve that phai ke lai mot doan nang ~145 mm nhu ban cu.
 """
 import numpy as np
 
 from canhtay_arm.dong_hoc_nguoc import giai_quy_dao
 
-Z_VE = 0.015          # do cao mat phang ve (m) - xem docstring
+Z_VE = -0.130         # do cao mat phang ve (m) = 0.015 cu - 0.145 (goc doi sang mat tren thot go) - xem docstring
 
 
 def noi_suy(P, buoc=0.01):
