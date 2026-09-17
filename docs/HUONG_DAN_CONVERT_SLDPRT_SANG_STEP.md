@@ -1,5 +1,13 @@
 # Hướng dẫn convert file SolidWorks (.SLDPRT / .SLDASM) sang STEP
 
+> ## ✅ ĐÃ XONG (17/09/2026)
+>
+> File STEP đã có tại `canhtay/2. 6 DOF ARM ASSEMBLY.step` (904 KB, Onshape xuất, STEP AP242).
+> Bản vẽ kích thước 16 chi tiết đã sinh xong trong **`canhtay/ban_ve_kit/`** — mở
+> `canhtay/ban_ve_kit/BANG_DO_DAC.md` để bắt đầu đo. Cách chạy lại: `cad/kit/README.md`.
+>
+> Giữ file này để tham chiếu nếu sau này cần convert thêm file SolidWorks khác.
+
 Bạn đã tải về thư mục `canhtay/arm-kit-1.snapshot.1/` gồm **26 file SolidWorks** của bộ kit cánh tay 6 DOF.
 Mình không đọc trực tiếp được các file này. Tài liệu này chỉ cho bạn cách tự convert chúng sang định dạng
 **STEP** — định dạng trung gian mà FreeCAD (và mọi phần mềm CAD khác) đều đọc được.
