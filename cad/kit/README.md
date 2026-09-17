@@ -83,3 +83,25 @@ các bracket. Mô hình `cad/khung_robot/` có sẵn chi tiết `oc()` nếu c�
 
 Sửa hằng `FILE_STEP` trong `doc_kit.py` rồi chạy lại cả 2 stage. Script gom chi tiết trùng tên
 bằng `ten_goc()` (bỏ hậu tố `-1`, `-003`, `<2>`), nên mỗi loại chỉ vẽ 1 lần kèm số lượng dùng.
+
+## Lap lai canh tay tu chi tiet that (`lap_kit.py`) — ĐANG DỞ
+
+```bash
+KIT_MAIN=1 freecad.cmd cad/kit/lap_kit.py   # -> cad/kit_canhtay.FCStd
+freecad cad/kit_canhtay.FCStd               # mở xem
+KIT_MAIN=1 freecad.cmd cad/kit/xem_lap.py   # -> JSON để vẽ ảnh kiểm tra
+```
+
+**Đã đúng:** cây khớp DH khớp chính xác số đo thực tế — `link_1 (0,0,45.5)`, `link_4 (21,0,61)`,
+`link_5 (21,−104,61)`, `link_6 (21,−202,61)`, `link_9 (21,−202,37)`. Có Spreadsheet `goc_khop`
+nên **xoay khớp được**. 26 chi tiết thật của kit đều tìm được lỗ mốc và đặt vào.
+
+**Chưa đúng:** hướng xoay của một số chi tiết quanh trục khớp. Cần soi mắt và chỉnh `huong_xoay`.
+
+### Hai cái bẫy đã gỡ (ghi lại kẻo quên)
+
+1. **`GeomCylinder.Center` KHÔNG phải tâm lỗ** — nó là điểm gốc tham số của mặt trụ, nằm tuỳ ý
+   trên trục. Bằng chứng: horn dày 3.5 mm (z = 0..3.5) báo tâm lỗ Ø6 ở z = −6.70, tức ngoài cả
+   chi tiết. Phải chiếu `Face.CenterOfMass` lên đường trục mới ra điểm giữa lỗ.
+2. **Đặt theo 1 lỗ còn thừa 1 bậc tự do** (xoay quanh chính trục đó) → chi tiết quay lung tung.
+   Khoá bằng lỗ thứ hai: servo dùng lỗ Ø15.84 ở đầu đối diện lỗ trục Ø13.5 để biết thân nằm bên nào.
