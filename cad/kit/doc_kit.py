@@ -8,6 +8,12 @@ CHAY TU GOC REPO:  KIT_MAIN=1 freecad.cmd cad/kit/doc_kit.py
 Vi sao phai reset Placement: trong file STEP moi chi tiet dang o TU THE LAP RAP, nen BoundBox
 toan cuc KHONG phai kich thuoc that cua mon do (cung 1 cai horn ra 3 bbox khac nhau). Dat
 Placement = identity dua shape ve he truc goc cua chinh no.
+
+CAU TRUC FILE STEP (ban xuat day du 18/09/2026): Import.insert tra ve 246 Part::Feature PHANG,
+KHONG co App::Part nao. Quan he cha-con nam trong NHAN, dang:
+    'Servo assembly 1-5/Servo 3-1-solid9'  =  cum / ten chi tiet - so instance - so solid
+    'pan cross head_am 1-36-solid1'        =  (khong cum) ten - instance - solid
+Nen phai gom lai bang RX_NHAN: 246 solid -> 198 instance -> 23 loai chi tiet.
 """
 import json
 import os
@@ -21,12 +27,14 @@ import TechDraw
 FILE_STEP = 'canhtay/2. 6 DOF ARM ASSEMBLY.step'
 FILE_JSON = 'cad/kit/du_lieu_kit.json'
 DO_LECH = 0.12          # do lech khi roi rac hoa cung thanh doan thang (mm)
-# 4 huong nhin: ten, vector chieu, nhan truc ngang/doc sau khi chieu
+# 4 huong nhin: ten, vector tu vat HUONG RA MAY ANH, vector chi huong LEN tren anh.
+# Phai ghi ca 'len': TechDraw.projectEx co he 2D rieng, chieu theo Y ra 2D = (Z, X) -
+# tuc lech 90 do. Do duoc bang hop 10x20x30 (xem chieu() ben duoi).
 HUONG = [
-    ('truoc', (0, -1, 0)),
-    ('tren',  (0, 0, 1)),
-    ('phai',  (1, 0, 0)),
-    ('iso',   (1, -1, 0.8)),
+    ('truoc', (0, -1, 0), (0, 0, 1)),
+    ('tren',  (0, 0, 1),  (0, 1, 0)),
+    ('phai',  (1, 0, 0),  (0, 0, 1)),
+    ('iso',   (1, -1, 0.8), (0, 0, 1)),
 ]
 
 
@@ -93,6 +101,57 @@ def ve_goc_toa_do(shape, can_truc=True):
     return s
 
 
+RX_NHAN = re.compile(r'^(?:(?P<cum>.+?)/)?(?P<ten>.+?)(?:-(?P<sn>\d+))?(?:-solid(?P<sol>\d+))?$')
+
+
+def _truc_lo(shape):
+    """[(duong_kinh, huong_truc_chuan_hoa, diem_tren_truc)] - moi LO 1 muc, da gop mat tru trung."""
+    ra = []
+    for f in shape.Faces:
+        m = f.Surface
+        if m.TypeId != 'Part::GeomCylinder':
+            continue
+        ax = App.Vector(m.Axis)
+        if ax.Length < 1e-9:
+            continue
+        ax.normalize()
+        if (ax.z, ax.y, ax.x) < (0, 0, 0):        # chuan hoa chieu truc de 2 nua lo gop duoc
+            ax = ax.multiply(-1)
+        goc = App.Vector(m.Center)
+        cm = f.CenterOfMass
+        # GeomCylinder.Center la goc THAM SO, khong phai tam lo -> chieu trong tam mat len truc
+        p = goc.add(App.Vector(ax).multiply(cm.sub(goc).dot(ax)))
+        d = round(m.Radius * 2, 2)
+        for dd, aa, pp in ra:                      # da co lo nay chua?
+            if dd == d and abs(aa.dot(ax)) > 0.999:
+                v = p.sub(pp)
+                if v.sub(App.Vector(aa).multiply(v.dot(aa))).Length < 0.05:
+                    break
+        else:
+            ra.append((d, ax, p))
+    return ra
+
+
+def khoang_cach_lo(shape, toi_da=4):
+    """{duong_kinh: [khoang cach tam-tam]} - so DE DO NHAT bang thuoc kep sau duong kinh lo.
+    Chi tinh giua cac lo SONG SONG truc (khoang cach vuong goc giua 2 duong truc)."""
+    lo = _truc_lo(shape)
+    ra = {}
+    for i in range(len(lo)):
+        d1, a1, p1 = lo[i]
+        for j in range(i + 1, len(lo)):
+            d2, a2, p2 = lo[j]
+            if d1 != d2 or abs(a1.dot(a2)) < 0.999:
+                continue
+            v = p2.sub(p1)
+            kc = round(v.sub(App.Vector(a1).multiply(v.dot(a1))).Length, 2)
+            # 2 lo tron cung co, song song truc, khong long nhau -> tam cach nhau >= 1 duong kinh.
+            # Nho hon la 2 mat tru cua CUNG 1 lo (vat mep, ren, khoet bac) chua gop het.
+            if kc >= d1 * 0.9:
+                ra.setdefault(d1, set()).add(kc)
+    return {d: sorted(v)[:toi_da] for d, v in sorted(ra.items(), key=lambda x: -x[0]) if v}
+
+
 def do_lo(shape):
     """Dem lo tron: gom cac mat tru theo ban kinh (lam tron 0.05 mm)."""
     dem = {}
@@ -106,10 +165,38 @@ def do_lo(shape):
     return sorted(([d, max(1, n // 2)] for d, n in dem.items()), key=lambda x: -x[0])[:8]
 
 
-def chieu(shape, huong):
-    """Chieu shape theo huong -> list polyline 2D [[(x,y), ...], ...] (chi canh THAY DUOC)."""
+def chieu(shape, huong, len_tren=(0, 0, 1)):
+    """
+    Chieu shape -> list polyline 2D [[(x,y), ...], ...] (chi canh THAY DUOC, da khu net khuat).
+
+    `huong` = vector tu vat huong ra may anh, `len_tren` = huong muon thay LEN TREN anh.
+
+    BAY: TechDraw.projectEx tu chon he 2D theo huong chieu, khong theo y minh. Do bang hop
+    10(X) x 20(Y) x 30(Z):
+        chieu theo (0,0,1) -> 2D = (X, Y)     <- duy nhat dung y minh
+        chieu theo (0,1,0) -> 2D = (Z, X)     <- lech 90 do
+        chieu theo (1,0,0) -> 2D = (Z, Y)
+    Nen o day XOAY HINH ve tu the mong muon truoc, roi luon chieu theo (0,0,1).
+    """
+    ra_ngoai = App.Vector(*huong)
+    if ra_ngoai.Length < 1e-9:
+        return []
+    ra_ngoai.normalize()
+    len_ = App.Vector(*len_tren)
+    len_ = len_.sub(App.Vector(ra_ngoai).multiply(len_.dot(ra_ngoai)))
+    if len_.Length < 1e-9:                      # 'len' trung truc nhin -> chon tam
+        len_ = App.Vector(0, 1, 0) if abs(ra_ngoai.z) > 0.9 else App.Vector(0, 0, 1)
+        len_ = len_.sub(App.Vector(ra_ngoai).multiply(len_.dot(ra_ngoai)))
+    len_.normalize()
+    phai = len_.cross(ra_ngoai)                 # phai x len = ra_ngoai (thuan tay phai)
+    m = App.Matrix(phai.x, phai.y, phai.z, 0,
+                   len_.x, len_.y, len_.z, 0,
+                   ra_ngoai.x, ra_ngoai.y, ra_ngoai.z, 0,
+                   0, 0, 0, 1)
     try:
-        nhom = TechDraw.projectEx(shape, App.Vector(*huong))
+        s = shape.copy()
+        s.transformShape(m)
+        nhom = TechDraw.projectEx(s, App.Vector(0, 0, 1))
     except Exception:
         return []
     if not nhom or nhom[0] is None or nhom[0].isNull():
@@ -129,35 +216,105 @@ def chieu(shape, huong):
 
 
 TEN_CUM = '0. TOAN BO CANH TAY (cum lap rap)'
+# 6 cum servo cua 6 bac tu do - dat ten theo khop de doi chieu voi bang DH
+KHOP_CUA_SERVO = {
+    'Servo assembly 1-1': 'khop 1 (xoay than)',
+    'Servo assembly 1-2': 'khop 2 (vai)',
+    'Servo assembly 1-3': 'khop 3 (khuyu)',
+    'Servo assembly 1-5': 'khop 4 (co tay 1)',
+    'Servo 3-2':          'khop 5 (co tay 2)',
+    'Servo 3-3':          'khop 6 (kim kep)',
+}
 
 
-def gom_chi_tiet(doc):
-    """{ten_goc: {'shape': Shape trong he truc rieng, 'so_luong': n}} - servo gom ca cum 9 mon.
-    Them 1 muc dac biet TEN_CUM = ca bo lap rap, GIU NGUYEN tu the (khong can truc)."""
+def he_truc_robot(inst):
+    """
+    File STEP xuat tu SolidWorks nen he truc cua no KHONG phai he truc robot: do duoc
+    truc quay khop 1 chay doc truc Y cua file, con mat day de thi vuong goc Y. Tuc la
+    ca canh tay dang NAM NGHIENG - mo GUI ra thi "nhin truoc/nhin tren" deu sai huong.
+
+    Ham nay DO LAI tu hinh hoc (khong chep so cung) roi tra ve ma tran dua ve he chuan:
+        goc  = giao diem cua truc khop 1 voi MAT DAY DE
+        +Z   = huong len theo truc khop 1
+        X, Y = mat phang lap de
+    -> (ma_tran, {so lieu do duoc}) de in ra kiem chung.
+    """
+    dia = Part.Compound([ss for (c, t, sn), ss in inst.items() if t == '1. Disk'][0])
+    lo = sorted(_truc_lo(dia), key=lambda x: -x[0])
+    if not lo:
+        raise RuntimeError("khong tim duoc lo nao tren '1. Disk' de lay truc khop 1")
+    z = App.Vector(lo[0][1])                   # lo lon nhat = truc quay horn servo 1
+
+    de = Part.Compound([s for (c, t, sn), ss in inst.items() if t == '2. Base' for s in ss])
+    tat_ca = Part.Compound([s for ss in inst.values() for s in ss])
+    # CHIEU +Z: tu de HUONG LEN phia canh tay. Phai chot dau TRUOC khi do mat day,
+    # neu khong thi min() ra mat TREN cua de (loi da mac: goc len y = 67.8 thay vi 38.8).
+    if z.dot(tat_ca.BoundBox.Center.sub(de.BoundBox.Center)) < 0:
+        z = z.multiply(-1)
+
+    mat = [f for f in de.Faces if f.Surface.TypeId == 'Part::GeomPlane'
+           and abs(abs(App.Vector(f.Surface.Axis).dot(z)) - 1) < 1e-6]
+    if not mat:
+        raise RuntimeError("khong co mat phang nao cua '2. Base' vuong goc truc khop 1")
+    muc_day = min(f.CenterOfMass.dot(z) for f in mat)          # mat THAP nhat theo +Z
+    dt = sum(f.Area for f in mat if abs(f.CenterOfMass.dot(z) - muc_day) < 1e-6)
+
+    x = App.Vector(1, 0, 0) if abs(z.x) < 0.9 else App.Vector(0, 1, 0)
+    x = x.sub(App.Vector(z).multiply(x.dot(z))).normalize()
+    y = z.cross(x)
+    diem = App.Vector(lo[0][2])                                 # 1 diem tren truc khop 1
+    goc = diem.sub(App.Vector(z).multiply(diem.dot(z) - muc_day))
+
+    m = App.Matrix(x.x, x.y, x.z, -x.dot(goc),
+                   y.x, y.y, y.z, -y.dot(goc),
+                   z.x, z.y, z.z, -z.dot(goc),
+                   0, 0, 0, 1)
+    return m, {'truc_khop_1': (round(z.x, 4), round(z.y, 4), round(z.z, 4)),
+               'goc_he_robot': (round(goc.x, 3), round(goc.y, 3), round(goc.z, 3)),
+               'dien_tich_mat_de': round(dt, 1)}
+
+
+def gom_instance(doc):
+    """246 Part::Feature phang -> {(cum, ten, sn): [Shape]}. Moi instance la 1 mon do THAT."""
     ra = {}
-    trong_servo = set()
     for o in doc.Objects:
-        if o.TypeId == 'App::Part' and 'ASSEMBLY' in o.Label.upper():
-            ra[TEN_CUM] = {'shape': ve_goc_toa_do(o.Shape, can_truc=False),
-                           'so_luong': 1, 'cum': len(o.Shape.Solids)}
-            break
-    for o in doc.Objects:
-        if o.TypeId != 'App::Part' or not o.Label.startswith('Servo'):
-            continue
-        for k in o.Group:
-            trong_servo.add(k.Name)
-        ten = ten_goc(o.Label)
-        muc = ra.setdefault(ten, {'shape': ve_goc_toa_do(o.Shape), 'so_luong': 0, 'cum': len(o.Group)})
-        muc['so_luong'] += 1
-    for o in doc.Objects:
-        if o.TypeId != 'Part::Feature' or o.Name in trong_servo:
+        if o.TypeId != 'Part::Feature':
             continue
         s = getattr(o, 'Shape', None)
         if s is None or s.isNull() or not s.Solids:
             continue
-        ten = ten_goc(o.Label)
-        muc = ra.setdefault(ten, {'shape': ve_goc_toa_do(s), 'so_luong': 0, 'cum': 1})
+        m = RX_NHAN.match(o.Label)
+        if m is None:
+            continue
+        ra.setdefault((m.group('cum'), m.group('ten'), m.group('sn')), []).append(s)
+    return ra
+
+
+def gom_chi_tiet(doc):
+    """{ten_goc: {'shape', 'so_luong', 'cum', 'dung_o'}}.
+    'cum' = so solid cua 1 instance (servo = 9 mon dinh lien).
+    Them muc dac biet TEN_CUM = ca bo lap rap, GIU NGUYEN tu the lap (khong can truc)."""
+    inst = gom_instance(doc)
+    tat_ca = [s for ss in inst.values() for s in ss]
+    # Cum lap rap: GIU tu the lap (khong can truc tung mon), nhung doi ve HE TRUC ROBOT
+    # (Z len, goc tai tam de) - neu khong thi 'nhin truoc/nhin tren' la huong SolidWorks,
+    # canh tay nam nghieng, nhin khong ra gi.
+    cum = Part.Compound(tat_ca).copy()
+    cum.transformShape(he_truc_robot(inst)[0])
+    ra = {TEN_CUM: {'shape': cum, 'so_luong': 1, 'cum': len(tat_ca), 'dung_o': []}}
+    for (cum, ten, sn), ss in inst.items():
+        muc = ra.get(ten)
+        if muc is None:
+            hinh = ss[0] if len(ss) == 1 else Part.Compound(ss)
+            muc = ra[ten] = {'shape': ve_goc_toa_do(hinh), 'so_luong': 0,
+                             'cum': len(ss), 'dung_o': []}
         muc['so_luong'] += 1
+        nhan = ('%s/' % cum if cum else '') + ('%s-%s' % (ten, sn) if sn else ten)
+        khop = KHOP_CUA_SERVO.get(cum) or KHOP_CUA_SERVO.get('%s-%s' % (ten, sn))
+        # khop dat TRUOC: dong nay hay bi cat cho vua khoi chan, giu lai phan quan trong nhat
+        muc['dung_o'].append(('%s | ' % khop if khop else '') + nhan)
+    for muc in ra.values():
+        muc['dung_o'].sort()
     return ra
 
 
@@ -188,14 +345,19 @@ def main():
             'the_tich': round(s.Volume, 1),
             'so_mat': len(s.Faces),
             'lo': [] if ten == TEN_CUM else do_lo(s),
+            'kc_lo': {} if ten == TEN_CUM else
+                     {str(d): v for d, v in khoang_cach_lo(s).items()},
+            'dung_o': muc['dung_o'],
             'hinh': {},
         }
-        for ten_huong, v in HUONG:
-            ct['hinh'][ten_huong] = chieu(s, v)
+        for ten_huong, v, len_tren in HUONG:
+            ct['hinh'][ten_huong] = chieu(s, v, len_tren)
         n_duong = sum(len(x) for x in ct['hinh'].values())
-        print('CT|%-30s| x%-2d | %7.2f x %7.2f x %7.2f | lo=%-18s | %4d duong'
+        kc = ';'.join('%s:%s' % (d, '/'.join('%g' % x for x in v[:2]))
+                      for d, v in list(ct['kc_lo'].items())[:2])
+        print('CT|%-42s| x%-2d | %7.2f x %7.2f x %7.2f | lo=%-16s | kc=%-18s | %4d duong'
               % (ten, ct['so_luong'], bb.XLength, bb.YLength, bb.ZLength,
-                 ','.join('%gx%d' % (d, n) for d, n in ct['lo'][:3]) or '-', n_duong))
+                 ','.join('%gx%d' % (d, n) for d, n in ct['lo'][:3]) or '-', kc or '-', n_duong))
         ra.append(ct)
 
     duong_json = os.path.join(goc, FILE_JSON)

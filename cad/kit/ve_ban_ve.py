@@ -19,10 +19,11 @@ THU_MUC_RA = 'canhtay/ban_ve_kit'
 FONT_TTF = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
 FONT_TTF_DAM = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 
-W, H = 1480, 1080                 # kich thuoc anh
+W, H = 1480, 1200                 # kich thuoc anh
 LE = 28                           # le ngoai
 CAO_TIEU_DE = 76
-CAO_CHAN = 250                    # khoi thong tin + cho ghi so do
+CAO_CHAN = 340                    # khoi thong tin + cho ghi so do
+CHAN_DAU, CHAN_DONG = 40, 23      # chua tieu de + buoc dong; dung de kiem tran (xem test)
 MAU_NEN = (255, 255, 255)
 MAU_NET = (20, 20, 20)
 MAU_KHUNG = (170, 175, 185)
@@ -124,42 +125,60 @@ def ve_khung_nhin(dr, ct_duong, o, ten, f_nho, f_nhan):
     dr.text((xk - w_t / 2, (tren + duoi) / 2 - 8), t, font=f_nho, fill=MAU_KT)
 
 
+def dong_thong_tin(ct):
+    """Cac dong (nhan, gia tri) trong khoi chan - tach rieng de test duoc."""
+    kt, tu = ct['kich_thuoc'], ct['kich_thuoc_toi_uu']
+    d = [('Kich thuoc bao (he truc rieng)', '%.2f x %.2f x %.2f mm' % tuple(kt)),
+         ('Kich thuoc thuc (bao nho nhat)', '%.2f x %.2f x %.2f mm' % tuple(tu)),
+         ('The tich', '%.1f mm3' % ct['the_tich']),
+         ('So luong trong bo lap rap', '%d cai' % ct['so_luong'])]
+    if ct['lo']:
+        d.append(('Duong kinh lo tron (Ø)', ', '.join('Ø%g (x%d)' % (x[0], x[1]) for x in ct['lo'][:4])))
+        if len(ct['lo']) > 4:
+            d.append(('', ', '.join('Ø%g (x%d)' % (x[0], x[1]) for x in ct['lo'][4:8])))
+    kc = ct.get('kc_lo') or {}
+    if kc:
+        muc = ['Ø%s: %s' % (dk, ' / '.join('%.2f' % x for x in v[:3]))
+               for dk, v in list(kc.items())[:3]]
+        d.append(('Khoang cach tam lo (tam den tam)', ';  '.join(muc[:2])))
+        if len(muc) > 2:
+            d.append(('', ';  '.join(muc[2:])))
+    if ct.get('so_mon_trong_cum', 1) > 1:
+        d.append(('Ghi chu', 'la CUM gom %d chi tiet dinh lien' % ct['so_mon_trong_cum']))
+    if ct.get('dung_o'):
+        d.append(('Lap o vi tri', ct['dung_o'][0]))
+        for x in ct['dung_o'][1:2]:
+            d.append(('', x))
+        if len(ct['dung_o']) > 2:
+            d.append(('', '... va %d cho khac' % (len(ct['dung_o']) - 2)))
+    return d
+
+
 def ve_chan(dr, ct, o, f_nho, f_nhan, f_dam):
     """Khoi thong tin + cho ghi so do thuc te."""
     x0, y0, x1, y1 = o
     dr.rectangle(o, outline=MAU_KHUNG, width=1)
-    kt = ct['kich_thuoc']
-    tu = ct['kich_thuoc_toi_uu']
-    dong = [
-        ('Kich thuoc bao (he truc rieng)', '%.2f x %.2f x %.2f mm' % tuple(kt)),
-        ('Kich thuoc thuc (bao nho nhat)', '%.2f x %.2f x %.2f mm' % tuple(tu)),
-        ('The tich', '%.1f mm3' % ct['the_tich']),
-        ('So luong trong bo lap rap', '%d cai' % ct['so_luong']),
-    ]
-    if ct['lo']:
-        dong.append(('Duong kinh lo tron (Ø)', ', '.join('Ø%g (x%d)' % (d, n) for d, n in ct['lo'][:4])))
-        if len(ct['lo']) > 4:
-            dong.append(('', ', '.join('Ø%g (x%d)' % (d, n) for d, n in ct['lo'][4:8])))
-    if ct.get('so_mon_trong_cum', 1) > 1:
-        dong.append(('Ghi chu', 'la CUM gom %d chi tiet nho' % ct['so_mon_trong_cum']))
+    dong = dong_thong_tin(ct)
 
     y = y0 + 14
     dr.text((x0 + 16, y), 'SO LIEU TU FILE STEP CUA KIT', font=f_dam, fill=MAU_TIEU_DE)
-    y += 26
+    y = y0 + CHAN_DAU
     rong_toi_da = 760 - 292 - 24          # cot trai dung truoc vach ngan
     for nhan, gt in dong:
         while gt and dr.textlength(gt, font=f_nhan) > rong_toi_da:
-            gt = gt.rsplit(',', 1)[0] if ',' in gt else gt[:-2]
+            gt = (gt.rsplit(';', 1)[0] if ';' in gt else
+                  gt.rsplit(',', 1)[0] if ',' in gt else gt[:-2])
         dr.text((x0 + 16, y), nhan, font=f_nho, fill=MAU_NHAN)
         dr.text((x0 + 292, y), gt, font=f_nhan, fill=MAU_NET)
-        y += 23
+        y += CHAN_DONG
 
     # cot phai: cho ghi so do thuc te
     xr = x0 + 760
     dr.line([(xr - 22, y0 + 12), (xr - 22, y1 - 12)], fill=MAU_KHUNG, width=1)
     dr.text((xr, y0 + 14), 'DO THUC TE ROI DIEN VAO DAY', font=f_dam, fill=MAU_KT)
     yy = y0 + 42
-    for nhan in ('Dai  (mm)', 'Rong (mm)', 'Day  (mm)', 'Lo Ø (mm)', 'Khop kit?'):
+    for nhan in ('Dai  (mm)', 'Rong (mm)', 'Day  (mm)', 'Lo Ø (mm)',
+                 'K.cach tam lo', 'Khop kit?'):
         dr.text((xr, yy), nhan, font=f_nho, fill=MAU_NHAN)
         dr.line([(xr + 108, yy + 15), (xr + 300, yy + 15)], fill=(120, 120, 130), width=1)
         yy += 30
@@ -201,15 +220,30 @@ def ten_file(ten):
 def bang_do_dac(ds):
     """Sinh noi dung BANG_DO_DAC.md de user dien so do thuc te."""
     d = ['# Bảng đo đạc thực tế — kit 6 DOF\n',
-         'Sinh tự động từ `canhtay/2. 6 DOF ARM ASSEMBLY.step`. Mỗi chi tiết có 1 ảnh cùng tên trong',
-         'thư mục này. Bạn cầm thước kẹp đo món thật rồi điền vào cột **Đo thực tế**.\n',
+         'Sinh tự động từ `canhtay/2. 6 DOF ARM ASSEMBLY.step` (bản xuất đầy đủ: 246 solid,',
+         '198 món, 23 loại chi tiết, đủ 6 servo và toàn bộ ốc/tán/long đen).\n',
+         'Mỗi chi tiết có 1 ảnh cùng tên trong thư mục này. Bạn cầm thước kẹp đo món thật rồi',
+         'điền vào cột **Đo thực tế**.\n',
          'Cột "Kit" là số lấy từ file STEP — chưa chắc đúng với robot của bạn, đó là việc cần kiểm.\n',
-         '| # | Chi tiết | SL | Kit: Dài × Rộng × Dày (mm) | Lỗ Ø (mm) | Đo thực tế | Khớp? |',
-         '|---|---|---|---|---|---|---|']
+         '| # | Chi tiết | SL | Kit: Dài × Rộng × Dày (mm) | Lỗ Ø (mm) | K.cách tâm lỗ (mm) | Đo thực tế | Khớp? |',
+         '|---|---|---|---|---|---|---|---|']
     for i, ct in enumerate(ds, 1):
         lo = ', '.join('Ø%g' % x[0] for x in ct['lo'][:4]) or '—'
-        d.append('| %d | `%s` | %d | %.2f × %.2f × %.2f | %s |  |  |'
-                 % (i, ct['ten'], ct['so_luong'], *ct['kich_thuoc_toi_uu'], lo))
+        kc = ct.get('kc_lo') or {}
+        skc = '; '.join('Ø%s: %s' % (dk, '/'.join('%.1f' % x for x in v[:2]))
+                        for dk, v in list(kc.items())[:2]) or '—'
+        d.append('| %d | `%s` | %d | %.2f × %.2f × %.2f | %s | %s |  |  |'
+                 % (i, ct['ten'], ct['so_luong'], *ct['kich_thuoc_toi_uu'], lo, skc))
+
+    servo = [c for c in ds if c['ten'] == 'Servo 3']
+    if servo and servo[0].get('dung_o'):
+        d += ['', '## 6 servo ứng với 6 khớp', '',
+              'Cùng một loại servo (`Servo 3`) dùng 6 lần. Tên trong file STEP ↔ khớp trong bảng DH:',
+              '', '| Tên trong file STEP | Khớp |', '|---|---|']
+        for x in sorted(servo[0]['dung_o']):
+            khop, _, ten = x.partition(' | ')
+            d.append('| `%s` | %s |' % (ten or khop, khop if ten else '—'))
+
     d += ['',
           '## Cách đo cho khớp với số trong bảng',
           '',
@@ -217,13 +251,17 @@ def bang_do_dac(ds):
           '  thật của món đó, không phụ thuộc nó nằm nghiêng thế nào trong bộ lắp ráp.',
           '- Đo bằng thước kẹp, lấy tới 0.1 mm. Đo 2–3 lần ở vị trí khác nhau rồi lấy số hay lặp lại nhất.',
           '- Lỗ tròn: đo bằng hàm trong của thước kẹp, hoặc lùa mũi khoan vào thử.',
+          '- **Khoảng cách tâm lỗ** là số dễ đo và quan trọng nhất: đo mép-tới-mép giữa 2 lỗ cùng cỡ',
+          '  rồi cộng 1 đường kính lỗ, hoặc đo trực tiếp từ tâm nếu có mũi nhọn. Số này quyết định',
+          '  chiều dài đốt trong bảng DH, sai 1 mm là lệch cả cánh tay.',
           '- Cột "Khớp?" ghi `OK` nếu lệch dưới 0.5 mm, ghi số lệch nếu khác.',
           '',
           '## Xong rồi thì làm gì',
           '',
           'Nhắn cho Claude bảng này đã điền. Những số lệch sẽ được sửa vào',
           '`cad/khung_robot/thong_so.py` và `ros2_ws/src/canhtay_arm/urdf/canhtay_khung.xacro`',
-          '(xem `docs/HUONG_DAN_XEM_VA_SUA_KICH_THUOC.md`).']
+          '(xem `docs/HUONG_DAN_XEM_VA_SUA_KICH_THUOC.md`), rồi mới sửa bảng DH + số xung khớp',
+          'bên ROS2.']
     return '\n'.join(d) + '\n'
 
 

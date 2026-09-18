@@ -17,6 +17,7 @@ def ct_mau(**kw):
         'ten': '5. mid link servo bracket', 'so_luong': 2, 'so_mon_trong_cum': 1,
         'kich_thuoc': [65.0, 25.0, 57.0], 'kich_thuoc_toi_uu': [65.0, 57.0, 25.0],
         'the_tich': 8500.4, 'so_mat': 40, 'lo': [[25.0, 1], [8.0, 1], [2.0, 6]],
+        'kc_lo': {'2.0': [8.49, 12.0]}, 'dung_o': ['5. mid link servo bracket-2'],
         'hinh': {h: [[[0, 0], [10, 0], [10, 5], [0, 5], [0, 0]]] for h in v.THU_TU},
     }
     ct.update(kw)
@@ -101,7 +102,7 @@ def test_json_that_du_chi_tiet_va_hop_le():
     with open(os.path.join(os.getcwd(), v.JSON_VAO)) as f:
         d = json.load(f)
     ds = d['chi_tiet']
-    assert len(ds) == 17, len(ds)          # 16 loai chi tiet + 1 muc cum lap rap
+    assert len(ds) == 24, len(ds)          # 23 loai chi tiet + 1 muc cum lap rap
     for ct in ds:
         assert ct['ten'] and ct['so_luong'] >= 1
         assert len(ct['kich_thuoc']) == 3 and all(x > 0 for x in ct['kich_thuoc'])
@@ -121,6 +122,97 @@ def test_json_co_muc_cum_lap_rap_giu_nguyen_tu_the():
     cum = [c for c in ds if c['ten'].startswith('0. TOAN BO')]
     assert len(cum) == 1, [c['ten'] for c in ds]
     c = cum[0]
-    assert c['so_mon_trong_cum'] == 47, c['so_mon_trong_cum']
+    assert c['so_mon_trong_cum'] == 246, c['so_mon_trong_cum']
     assert c['lo'] == []                                    # khong dem lo cho ca cum
-    assert c['kich_thuoc'] == pytest.approx([297.79, 260.60, 147.07], abs=0.05)
+    # he ROBOT: cao 261.95 mm theo Z (truoc day la he SolidWorks, canh tay nam nghieng)
+    assert c['kich_thuoc'] == pytest.approx([314.33, 147.07, 261.95], abs=0.05)
+
+
+# ---------- khoang cach tam lo + noi lap ----------
+def test_dong_thong_tin_co_khoang_cach_tam_lo():
+    d = dict(v.dong_thong_tin(ct_mau()))
+    assert 'Khoang cach tam lo (tam den tam)' in d
+    assert '8.49' in d['Khoang cach tam lo (tam den tam)']
+
+
+def test_dong_thong_tin_bo_qua_khi_khong_co_lo():
+    d = dict(v.dong_thong_tin(ct_mau(lo=[], kc_lo={})))
+    assert not any(k.startswith('Khoang cach') or k.startswith('Duong kinh') for k in d)
+
+
+def test_dong_thong_tin_ghi_noi_lap():
+    d = dict(v.dong_thong_tin(ct_mau(dung_o=['khop 1 (xoay than) | Servo assembly 1-1/Servo 3-1'])))
+    assert d['Lap o vi tri'].startswith('khop 1'), d['Lap o vi tri']
+
+
+def test_bang_do_dac_co_cot_khoang_cach_tam_lo():
+    md = v.bang_do_dac([ct_mau()])
+    assert 'K.cách tâm lỗ' in md and '8.5' in md
+
+
+def test_bang_do_dac_liet_ke_6_servo_theo_khop():
+    ct = ct_mau(ten='Servo 3', so_luong=6, dung_o=[
+        'khop %d | Servo assembly 1-%d/Servo 3-1' % (i, i) for i in range(1, 7)])
+    md = v.bang_do_dac([ct])
+    assert '6 servo ứng với 6 khớp' in md
+    for i in range(1, 7):
+        assert 'khớp %d' % i in md or 'khop %d' % i in md
+
+
+@pytest.mark.skipif(not os.path.exists(os.path.join(os.getcwd(), v.JSON_VAO)),
+                    reason='chua chay stage 1 (doc_kit.py)')
+def test_json_that_du_6_servo_va_du_oc_vit():
+    """File STEP moi phai co DU 6 servo va co oc/tan/long den - ban cu thieu."""
+    with open(os.path.join(os.getcwd(), v.JSON_VAO)) as f:
+        ds = json.load(f)['chi_tiet']
+    theo_ten = {c['ten']: c for c in ds}
+    assert theo_ten['Servo 3']['so_luong'] == 6, theo_ten['Servo 3']['so_luong']
+    assert theo_ten['Servo 3']['so_mon_trong_cum'] == 9   # 1 servo = 9 solid dinh lien
+    for ten in ('hex nut style 1_am', 'pan cross head_am', 'flat washer regular_am'):
+        assert theo_ten[ten]['so_luong'] >= 3, ten
+    assert sum(c['so_luong'] for c in ds if c['ten'] != '0. TOAN BO CANH TAY (cum lap rap)') == 198
+
+
+@pytest.mark.skipif(not os.path.exists(os.path.join(os.getcwd(), v.JSON_VAO)),
+                    reason='chua chay stage 1 (doc_kit.py)')
+def test_json_that_khoang_cach_tam_lo_hop_ly():
+    """K.cach tam lo phai < duong cheo chi tiet (bat loi chieu nham truc)."""
+    import math
+    with open(os.path.join(os.getcwd(), v.JSON_VAO)) as f:
+        ds = json.load(f)['chi_tiet']
+    co_kc = 0
+    for ct in ds:
+        cheo = math.dist((0, 0, 0), ct['kich_thuoc'])
+        for dk, v_ in (ct.get('kc_lo') or {}).items():
+            co_kc += 1
+            for x in v_:
+                assert 0.5 <= x <= cheo + 0.01, (ct['ten'], dk, x, cheo)
+    assert co_kc >= 10, co_kc
+
+
+def test_dong_thong_tin_dung_ky_hieu_duong_kinh():
+    d = dict(v.dong_thong_tin(ct_mau()))
+    assert 'Ø' in d['Duong kinh lo tron (Ø)']
+    assert 'Ø' in d['Khoang cach tam lo (tam den tam)']
+
+
+def test_khoi_chan_du_cho_dong_dai_nhat():
+    """Chi tiet nhieu thong tin nhat (servo: 6 lo + 3 co k.cach + la cum + lap 6 cho)
+    van phai lot trong CAO_CHAN - truoc day bi cat mat dong cuoi."""
+    ct = ct_mau(ten='Servo 3', so_luong=6, so_mon_trong_cum=9,
+                lo=[[19, 1], [15.84, 1], [13.5, 1], [10, 1], [6, 12], [4.4, 2], [4, 2], [3.3, 2]],
+                kc_lo={'4.4': [10, 48, 49.03], '4.0': [16, 36, 39.4], '3.3': [16, 36, 39.4]},
+                dung_o=['khop %d | Servo assembly 1-%d/Servo 3-1' % (i, i) for i in range(1, 7)])
+    n = len(v.dong_thong_tin(ct))
+    cao = v.CHAN_DAU + n * v.CHAN_DONG
+    assert cao <= v.CAO_CHAN - 16, (n, cao, v.CAO_CHAN)
+
+
+def test_json_that_moi_chi_tiet_deu_lot_khoi_chan():
+    import json as _j
+    duong = os.path.join(os.getcwd(), v.JSON_VAO)
+    if not os.path.exists(duong):
+        pytest.skip('chua chay stage 1')
+    for ct in _j.load(open(duong))['chi_tiet']:
+        cao = v.CHAN_DAU + len(v.dong_thong_tin(ct)) * v.CHAN_DONG
+        assert cao <= v.CAO_CHAN - 16, (ct['ten'], cao)

@@ -1,38 +1,96 @@
 # Bản vẽ kích thước từ file STEP của kit 6 DOF
 
-Sinh bản vẽ kỹ thuật (4 hình chiếu + kích thước) cho **từng chi tiết** trong
-`canhtay/2. 6 DOF ARM ASSEMBLY.step`, để đối chiếu với robot thật trước khi sửa số vào ROS2.
+Đọc `canhtay/2. 6 DOF ARM ASSEMBLY.step`, dựng lại cánh tay trong FreeCAD và sinh bản vẽ kỹ thuật
+(4 hình chiếu + kích thước) cho **từng chi tiết**, để đối chiếu với robot thật trước khi sửa số
+vào ROS2.
 
 ## Chạy
 
-Luôn chạy từ gốc repo (`cd /home/ncd/learnspaces/robot`), hai bước:
+Luôn chạy từ gốc repo (`cd /home/ncd/learnspaces/robot`):
 
 ```bash
-# Stage 1 - doc STEP, do kich thuoc, chieu hinh -> JSON   (can FreeCAD)
+# Dung tai lieu FreeCAD tu STEP (da lap san) -> cad/kit_canhtay.FCStd
+KIT_MAIN=1 freecad.cmd cad/kit/dung_kit.py
+
+# Stage 1 - doc STEP, do kich thuoc, chieu hinh -> JSON        (can FreeCAD)
 KIT_MAIN=1 freecad.cmd cad/kit/doc_kit.py
 
-# Stage 2 - JSON -> PNG + bang do dac                     (chi can Pillow)
+# Stage 2 - JSON -> PNG + bang do dac                          (chi can Pillow)
 canhtay/venv/bin/python cad/kit/ve_ban_ve.py
 
-# Test stage 2
-canhtay/venv/bin/python -m pytest cad/kit/test_ve_ban_ve.py -q
+# To mau + chup anh GUI (~20 giay)
+KIT_MAIN=1 DISPLAY=:1 freecad cad/kit/chup_gui.py
+
+# Test
+KIEM_KIT=1 freecad.cmd cad/kit/kiem_tra_kit.py                 # 8 test phia FreeCAD
+canhtay/venv/bin/python -m pytest cad/kit/test_ve_ban_ve.py -q # 24 test phia Pillow
 ```
 
-Kết quả: `canhtay/ban_ve_kit/<tên chi tiết>.png` (16 file) + `canhtay/ban_ve_kit/BANG_DO_DAC.md`.
+Kết quả: `canhtay/ban_ve_kit/<tên chi tiết>.png` (24 file) + `BANG_DO_DAC.md` + `gui_*.png`,
+và `cad/kit_canhtay.FCStd` để mở xem/xoay.
+
+## Bản STEP đầy đủ (18/09/2026) — thay hẳn cách làm cũ
+
+Bản xuất trước từ Onshape bị thiếu (0.9 MB, 47 solid, 2/6 servo, không ốc vít), nên phải lắp tay
+bằng datum lỗ — sai số, và 15 chi tiết ngón kìm không bao giờ nối được. **Bản mới xuất đủ**:
+
+| | Bản cũ | Bản mới |
+|---|---|---|
+| Kích thước file | 0.9 MB | **10.3 MB** |
+| Solid | 47 | **246** |
+| Món (instance) | — | **198** |
+| Loại chi tiết | 16 | **23** |
+| Servo | 2 | **6** (đủ 6 bậc tự do) |
+| Ốc / tán / long đen | gần như không | **62 ốc + 55 tán + 22 long đen + 20 ốc vai** |
+| Cụm rời rạc | 5–8 | **1** (cả cánh tay liền khối) |
+
+Vì mọi chi tiết đã nằm đúng tư thế lắp ráp, **không còn lắp tay nữa**: `dung_kit.py` chỉ đọc vào,
+gom solid thành món, xoay về hệ trục robot rồi tô màu. Các script lắp tay cũ (`lap_kit.py`,
+`kiem_lap.py`, `xem_lap.py`, `datum.py`) đã bỏ.
+
+## Hệ trục: file STEP nằm nghiêng, phải xoay về hệ robot
+
+File xuất từ SolidWorks nên trục của nó không phải trục robot — đo được:
+
+- trục quay khớp 1 chạy dọc **trục Y** của file (không phải Z)
+- mặt đáy đế (2 tấm `2. Base`) là mặt phẳng `y = 38.809`, tổng diện tích 6545.8 mm²
+
+`doc_kit.he_truc_robot()` **đo lại hai thứ đó từ hình học** (không chép số cứng) rồi trả về ma trận
+đưa về hệ chuẩn: gốc = giao của trục khớp 1 với mặt đáy đế, **+Z hướng lên** dọc trục khớp 1.
+Không xoay thì mở GUI ra cánh tay nằm ngang và "nhìn trước / nhìn trên" đều sai hướng.
 
 ## Vì sao tách 2 stage
 
 FreeCAD bản snap không có Pillow, còn Python hệ thống không có FreeCAD. Stage 1 chỉ trích số ra
 JSON, stage 2 vẽ ảnh — nhờ vậy phần vẽ **test được bằng pytest thường**, không phải bật FreeCAD.
 
-## Hai cái bẫy đã xử lý
+## Số liệu mỗi bản vẽ có
 
-1. **Chi tiết trong STEP nằm ở tư thế lắp ráp**, nên `BoundBox` toàn cục KHÔNG phải kích thước
-   thật (cùng một cái horn cho ra 3 bbox khác nhau: 15.43×19.30×21.27 / 21.24×21.09×8.30 / …).
-   `ve_goc_toa_do()` đưa mỗi chi tiết về hệ trục riêng và **căn trục**: z = pháp tuyến mặt phẳng
-   lớn nhất, x = cạnh thẳng dài nhất trên mặt đó. Không căn thì 3 hình chiếu vỡ vụn.
-2. **Cụm servo** là `App::Part` gom 9 solid, `Placement` của nó là identity nên reset không có
-   tác dụng — phải gỡ theo hệ trục của chi tiết con. Sau khi căn: 57.88 × 20.00 × 44.75.
+Ngoài 4 hình chiếu và kích thước bao, mỗi bản vẽ ghi thêm:
+
+- **Kích thước bao nhỏ nhất** (oriented bbox) — dài/rộng/dày thật, không phụ thuộc tư thế lắp
+- **Đường kính lỗ tròn** kèm số lượng
+- **Khoảng cách tâm lỗ** (`khoang_cach_lo`) — số đo dễ nhất bằng thước kẹp và là số **quyết định
+  chiều dài đốt trong bảng DH**
+- **Lắp ở vị trí** — tên trong file STEP, có ghi khớp nào nếu là chi tiết của cụm servo
+
+## Sáu servo ↔ sáu khớp
+
+`doc_kit.KHOP_CUA_SERVO` gán theo tên trong file STEP. Việc gán này **đã đối chiếu lại bằng hình
+học** (`test_gan_servo_dung_khop_theo_hinh_hoc`), đo trong hệ robot:
+
+| Khớp | Tên trong STEP | Cách đế (mm) | Cách kìm (mm) |
+|---|---|---|---|
+| 1 (xoay thân) | `Servo assembly 1-1` | 4.5 | 191.5 |
+| 2 (vai) | `Servo assembly 1-2` | 53.6 | 159.0 |
+| 3 (khuỷu) | `Servo assembly 1-3` | 141.5 | 173.9 |
+| 4 (cổ tay 1) | `Servo assembly 1-5` | 183.4 | 51.8 |
+| 5 (cổ tay 2) | `Servo 3-2` | 203.2 | 2.5 |
+| 6 (kìm kẹp) | `Servo 3-3` | 182.6 | **0.0** |
+
+Cặp kề nhau dính rất sát: 1–2 = 4.3 mm, 4–5 = 4.2 mm, 5–6 = 17.0 mm. Tư thế trong file là tư thế
+**gập**, nên cụm cổ tay 4/5/6 dồn cục lại — vì vậy test chỉ kiểm thứ tự theo khoảng cách đến đế cho
+khớp 1..5, còn khớp 6 nhận ra bằng việc nó chạm cụm kìm.
 
 ## Đối chiếu sơ bộ với robot thật
 
@@ -50,94 +108,36 @@ JSON, stage 2 vẽ ảnh — nhờ vậy phần vẽ **test được bằng pyte
 Bốn số **dày 25 / dày 2 / horn 3.5 / servo rộng 20** trùng khít → kit đúng là dòng robot của bạn.
 Các số lệch 1–4 mm là chỗ cần đo tay để chốt.
 
-## ⚠️ File STEP KHÔNG chứa cánh tay hoàn chỉnh (đã kiểm chứng)
+## Các cái bẫy đã gỡ (ghi lại kẻo quên)
 
-File có giữ vị trí lắp ráp của cả 47 solid, nhưng **chúng không nối thành một cánh tay liền**.
-Nhóm 47 solid theo khoảng cách (coi là dính nhau nếu cách < 1.5 mm) cho ra **5 cụm rời rạc**:
-
-| Cụm | Số solid | Bao (mm) |
-|---|---|---|
-| 1 | 35 | 194 × 52 × 114 |
-| 2 | 5 | 107 × 77 × 46 |
-| 3 | 4 | 108 × 102 × 79 |
-| 4 | 2 | 82 × 29 × 90 |
-| 5 | 1 | 21 × 4 × 21 (một cái horn lẻ) |
-
-Cộng thêm: đếm được **8 horn nhưng chỉ 2 cụm servo** (tay 6 DOF phải có 6 servo).
-
-**Không thể tự ghép lại thành cánh tay hoàn chỉnh** từ file này: định dạng STEP chỉ lưu *vị trí*
-chứ không lưu *ràng buộc lắp ráp* (mặt nào áp mặt nào, lỗ nào trùng lỗ nào), nên không có thông
-tin để suy ra cách ghép các cụm còn thiếu.
-
-**Cánh tay hoàn chỉnh nằm ở `cad/khung_robot/`** — mô hình tham số dựng từ số đo thực tế, đủ 6
-khớp, xoay được. Dùng file STEP này **chỉ để đối chiếu kích thước từng món**, và **đừng** dùng nó
-suy khoảng cách giữa các khớp — số đó đã đo thật (`DAI_DOT_23 = 104`, `DAI_DOT_34 = 98`).
-
-## Ốc vít
-
-Trong file gần như **không có ốc vít**. Chỉ 6 con ốc tí hon (2.00 × 2.66 × 5.22 mm, thể tích
-8.8 mm³) nằm bên trong 2 cụm servo — là ốc bắt horn vào trục. Không có bu-lông/đai ốc nào để nối
-các bracket. Mô hình `cad/khung_robot/` có sẵn chi tiết `oc()` nếu cần vẽ ốc.
-
-## Thêm chi tiết mới / đổi file STEP
-
-Sửa hằng `FILE_STEP` trong `doc_kit.py` rồi chạy lại cả 2 stage. Script gom chi tiết trùng tên
-bằng `ten_goc()` (bỏ hậu tố `-1`, `-003`, `<2>`), nên mỗi loại chỉ vẽ 1 lần kèm số lượng dùng.
-
-## Lap lai canh tay tu chi tiet that (`lap_kit.py`) — ĐANG DỞ
-
-```bash
-KIT_MAIN=1 freecad.cmd cad/kit/lap_kit.py   # -> cad/kit_canhtay.FCStd
-freecad cad/kit_canhtay.FCStd               # mở xem
-KIT_MAIN=1 freecad.cmd cad/kit/xem_lap.py   # -> JSON để vẽ ảnh kiểm tra
-```
-
-**Kiểm chứng bằng số** (`kiem_lap.py`, rẻ hơn nhìn ảnh ~15 lần):
-
-```
-LECH TRUNG BINH: 0.7 mm tren 12 chi tiet
-servo_1..6  0.0 mm   horn_1 1.8   horn_2/3/4 0.0   horn_5 1.8   de_kim 4.9
-```
-
-Cây khớp DH khớp chính xác số đo thực tế — `link_1 (0,0,45.5)`, `link_4 (21,0,61)`,
-`link_5 (21,−104,61)`, `link_6 (21,−202,61)`, `link_9 (21,−202,37)`. Có Spreadsheet `goc_khop`
-nên **xoay khớp được**. 26 chi tiết thật của kit đều đặt vào.
-
-**Bù chi tiết kit không có** (`bu_tu_chuan`): file STEP thiếu HẲN ốc vít (nằm trong "24 dependent
-files not found" của GrabCAD) và thiếu các chữ U bắc cầu giữa các khớp → không bù thì cánh tay rời
-từng khúc (đo được: 8 cụm rời rạc). Nay copy 56 chi tiết từ mô hình chuẩn sang, **tô màu CAM/BẠC**
-để nhìn phát biết món nào là hàng kit (đen/tím), món nào là đồ vá vào.
-
-Kết quả: **77 chi tiết, 37 ốc vít + chốt, cụm chính dính liền 62 món** (trước khi bù: 9).
-
-**Đã tắt 5 chi tiết kit** (`bracket_1/2/3`, `ong_noi`, `flange`) — đặt bằng datum đoán, không đối
-chiếu được với mô hình chuẩn nên trôi lơ lửng. Code vẫn còn, đang comment trong `lap_kit.py`.
-
-**Còn rời:** 15 chi tiết của cơ cấu ngón kìm (`ngon_*`, `theo_*`, `chot_*`). Tâm đặt đúng 0.0 mm so
-với mô hình chuẩn, nhưng hình học kit (`5. holder`, `6. link1`) khác hình đơn giản hoá bên chuẩn nên
-khớp bản lề không chạm chốt. Cần chỉnh tay hoặc lấy STEP export đầy đủ.
-
-### Hai cái bẫy đã gỡ (ghi lại kẻo quên)
-
-1. **`GeomCylinder.Center` KHÔNG phải tâm lỗ** — nó là điểm gốc tham số của mặt trụ, nằm tuỳ ý
+1. **Chi tiết trong STEP nằm ở tư thế lắp ráp**, nên `BoundBox` toàn cục KHÔNG phải kích thước
+   thật (cùng một cái horn cho ra 3 bbox khác nhau). `ve_goc_toa_do()` đưa mỗi chi tiết về hệ trục
+   riêng và **căn trục**: z = pháp tuyến mặt phẳng lớn nhất, x = cạnh thẳng dài nhất trên mặt đó.
+   Cụm lắp ráp thì **không** căn trục — nó dùng ma trận hệ robot ở trên.
+2. **`Import.insert` trả về 246 `Part::Feature` phẳng, không có `App::Part` nào.** Quan hệ cha–con
+   nằm trong NHÃN: `'Servo assembly 1-5/Servo 3-1-solid9'`. `RX_NHAN` tách ra để gom
+   246 solid → 198 món → 23 loại.
+3. **`GeomCylinder.Center` KHÔNG phải tâm lỗ** — nó là điểm gốc tham số của mặt trụ, nằm tuỳ ý
    trên trục. Bằng chứng: horn dày 3.5 mm (z = 0..3.5) báo tâm lỗ Ø6 ở z = −6.70, tức ngoài cả
    chi tiết. Phải chiếu `Face.CenterOfMass` lên đường trục mới ra điểm giữa lỗ.
-2. **Đặt theo 1 lỗ còn thừa 1 bậc tự do** (xoay quanh chính trục đó) → chi tiết quay lung tung.
-   Khoá bằng lỗ thứ hai: servo dùng lỗ Ø15.84 ở đầu đối diện lỗ trục Ø13.5 để biết thân nằm bên nào.
-3. **Dò tay từng số là ngõ cụt** — sửa được servo_2 thì servo_3/4 tệ đi (15.8 → 31.5 mm vì đoán sai
-   dấu). Cách đúng: `dat_nhu_chuan()` lấy thẳng hướng quay + tâm bbox của chi tiết tương ứng trong
-   `cad/khung_robot/` (đã hiệu chỉnh theo robot thật). Sai số tụt 12.8 → 0.7 mm ngay.
-4. **`dat_nhu_chuan` trả toạ độ TOÀN CỤC** nhưng chi tiết bỏ vào container link → FreeCAD nhân
-   thêm Placement của container, biến đổi HAI LẦN (lệch tới 321 mm). Phải truyền `cha=` để gỡ
-   `cha.getGlobalPlacement().inverse()` ra trước.
+4. **`TechDraw.projectEx` tự chọn hệ 2D theo hướng chiếu.** Đo bằng hộp 10(X) × 20(Y) × 30(Z):
+   chiếu theo `(0,0,1)` ra 2D = (X, Y) — đúng ý; chiếu theo `(0,1,0)` ra 2D = **(Z, X)**, lệch 90°;
+   chiếu theo `(1,0,0)` ra (Z, Y). Nên `chieu()` **xoay hình về tư thế mong muốn trước rồi luôn
+   chiếu theo `(0,0,1)`**. Ghim bằng `test_chieu_dung_huong_khong_lech_90_do`.
+5. **Khoảng cách tâm lỗ phải lọc rác**: hai mặt trụ của CÙNG một lỗ (vát mép, ren, khoét bậc) cho
+   ra khoảng cách 0.5 mm vô nghĩa. Lọc bằng ràng buộc vật lý: hai lỗ cùng cỡ, song song trục, không
+   lồng nhau thì tâm phải cách nhau **≥ 1 đường kính**.
+6. **`freecad.cmd` đặt `__name__` = tên file**, nên các script dùng biến môi trường làm guard
+   (`KIT_MAIN`, `KIEM_KIT`). Import một module như vậy khi biến đang bật sẽ **chạy lại `main()`
+   của nó** — phải `os.environ.pop()` trước khi import.
+7. **`freecad.cmd` nuốt stdout nếu không `flush()`** trước khi thoát — `kiem_tra_kit.py` in ra
+   không thấy gì cho tới khi thêm `sys.stdout.flush()`.
+8. **`freecad.cmd` in `Exception while processing file:` nhưng vẫn trả exit code 0** — phải grep
+   output, đừng tin `$?`.
+9. **Snap FreeCAD không đọc được `/tmp` và thư mục ẩn** (`~/.cache`) → script phải nằm trong `$HOME`
+   không ẩn, chạy từ gốc repo.
 
 ## Chụp ảnh bằng GUI (`chup_gui.py`)
-
-```bash
-cd /home/ncd/learnspaces/robot
-KIT_MAIN=1 DISPLAY=:1 freecad cad/kit/chup_gui.py   # ~18 giay
-```
-→ `canhtay/ban_ve_kit/gui_iso.png` + `gui_truoc/tren/phai.png`
 
 Cần GUI thật (không phải `freecad.cmd`) vì `saveImage` đòi có 3D view.
 
@@ -147,7 +147,13 @@ Cần GUI thật (không phải `freecad.cmd`) vì `saveImage` đòi có 3D view
    bật hiển thị, nên tài liệu bị đánh dấu đã sửa → lúc thoát FreeCAD hỏi, và **treo luôn ở modal**
    (người dùng thấy hộp thoại lạ nhảy ra). Nay `doc.save()` lại SAU khi đã có ViewObject.
 2. **`Gui.getMainWindow().close()` không kết thúc tiến trình** — đo được: treo tới hết timeout,
-   `exit=124`, phải `kill`. Nay đã `save()` rồi nên `os._exit(0)` thẳng là an toàn. 400s → 18s.
+   `exit=124`, phải `kill`. Nay đã `save()` rồi nên `os._exit(0)` thẳng là an toàn. 400s → 20s.
 3. **Lưu sau khi có ViewObject còn chữa luôn lỗi "mở lên trắng màn hình"**: file lưu từ
-   `freecad.cmd` không có `GuiDocument.xml`. Kiểm chứng: `kit_canhtay.FCStd` nay có 222
-   ViewProvider, còn `khung_robot.FCStd` (dựng bằng `freecad.cmd`) thì không có file đó.
+   `freecad.cmd` không có `GuiDocument.xml`. Kiểm chứng: `kit_canhtay.FCStd` nay có ViewProvider
+   cho cả 198 món, còn `khung_robot.FCStd` (dựng bằng `freecad.cmd`) thì không có file đó.
+
+## Đổi file STEP khác
+
+Sửa hằng `FILE_STEP` trong `doc_kit.py` và `dung_kit.py` rồi chạy lại. Các con số ghim trong
+`kiem_tra_kit.py` (198 món, 23 loại, 6 servo, 55 tán…) sẽ đỏ ngay nếu file mới khác — **đó là cố ý**,
+nó ép bạn xác nhận lại bộ số mới thay vì âm thầm vẽ ra bản vẽ sai.

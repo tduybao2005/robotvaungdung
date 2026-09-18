@@ -1,5 +1,5 @@
 """
-Mo FreeCAD GUI, dung lai ban lap kit, chup anh 4 goc nhin roi thoat.
+Mo FreeCAD GUI, dung tai lieu kit tu file STEP (dung_kit.py), to mau, chup anh 4 goc roi thoat.
 CHAY: KIT_MAIN=1 DISPLAY=:1 freecad cad/kit/chup_gui.py
   -> canhtay/ban_ve_kit/gui_*.png
 Can GUI that (khong phai freecad.cmd) vi saveImage yeu cau co 3D view.
@@ -17,15 +17,12 @@ sys.path.insert(0, os.path.join(GOC, 'cad', 'kit'))
 
 
 def chup():
-    os.environ['KIT_MAIN'] = '1'
-    import lap_kit
-    lap_kit.main()
-    doc = App.getDocument('kit_canhtay')
+    import dung_kit
+    doc = dung_kit.dung_tai_lieu()[0]
     Gui.activeDocument().activeView().setAnimationEnabled(False)
-    for o in doc.Objects:
-        if o.TypeId == 'Part::Feature' and o.ViewObject:
-            o.ViewObject.Visibility = True
+    print('TO MAU: %d mon' % dung_kit.to_mau(doc))
     Gui.updateGui()
+    doc.saveAs(os.path.join(GOC, dung_kit.FILE_RA))
     # Luu LAI sau khi da co ViewObject (mau + visibility). Hai cai loi mot lan sua:
     #   1) khong con hop thoai "Save changes before closing?" luc thoat (truoc day script
     #      saveAs() TRUOC roi moi doi mau -> tai lieu bi danh dau da sua -> FreeCAD hoi)
