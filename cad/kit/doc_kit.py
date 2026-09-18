@@ -16,6 +16,7 @@ KHONG co App::Part nao. Quan he cha-con nam trong NHAN, dang:
 Nen phai gom lai bang RX_NHAN: 246 solid -> 198 instance -> 23 loai chi tiet.
 """
 import json
+import math
 import os
 import re
 import sys
@@ -274,6 +275,80 @@ def he_truc_robot(inst):
                'dien_tich_mat_de': round(dt, 1)}
 
 
+def _lo_giua_tam_de(inst, khoa, m):
+    """Tam lo O8 O GIUA (trong 3 lo) cua 1 tam nhom de, da doi ve he robot."""
+    s = Part.Compound(list(inst[khoa])).copy()
+    s.transformShape(m)
+    lo = sorted([p for d, a, p in _truc_lo(s) if abs(d - 8) < 0.1], key=lambda p: p.y)
+    if len(lo) != 3:
+        raise RuntimeError('tam de %s co %d lo O8, mong doi 3' % (khoa[1], len(lo)))
+    return lo[1]
+
+
+def doi_cho_khop_1(inst, m, goc=-90.0):
+    """
+    Dat lai cum khop 1: XOAY `goc` do quanh TRUC DUNG (tam xoay = lo giua dang bat),
+    roi doi sang LO GIUA cua tam nhom con lai.
+
+    Khong doi kich thuoc chi tiet nao - day la phep bien doi CUNG, chi doi cho lap.
+    Truc khop 1 van thang dung nen bang DH giu nguyen dang, chi doi toa do goc.
+
+    Ap cho MOI mon TRU 2 tam nhom de (ca canh tay phai di theo, neu khong thi roi ra).
+    Tra ve (ma_tran, {so lieu do duoc}).
+    """
+    de = [k for k in inst if k[1] == '2. Base']
+    if len(de) != 2:
+        raise RuntimeError('mong doi 2 tam de, thay %d' % len(de))
+    lo = {k: _lo_giua_tam_de(inst, k, m) for k in de}
+    # tam dang mang khop 1 = tam co lo giua NAM TREN truc khop 1 (goc he robot, x = y = 0)
+    dang, kia = sorted(de, key=lambda k: lo[k].Length)
+    A, B = lo[dang], lo[kia]
+
+    # p -> Rz(goc) * (p - A) + B   (chi trong mat phang ngang, z giu nguyen)
+    c, sn = math.cos(math.radians(goc)), math.sin(math.radians(goc))
+    m2 = App.Matrix(c, -sn, 0, B.x - c * A.x + sn * A.y,
+                    sn, c, 0, B.y - sn * A.x - c * A.y,
+                    0, 0, 1, 0,
+                    0, 0, 0, 1)
+    return m2, {'goc': goc, 'tam_dang_lap': dang[1] + '-' + (dang[2] or ''),
+                'tam_chuyen_sang': kia[1] + '-' + (kia[2] or ''),
+                'lo_cu': (round(A.x, 2), round(A.y, 2), round(A.z, 2)),
+                'lo_moi': (round(B.x, 2), round(B.y, 2), round(B.z, 2)),
+                'doi_cho': round(B.sub(A).Length, 2)}
+
+
+GOC_XOAY_KHOP_1 = 90.0     # chot 18/09/2026: xoay +90 (bracket chi thua 8.5 mm thay vi 28.5)
+
+
+def bien_doi_lap(inst, dat_lai_khop_1=True, goc=GOC_XOAY_KHOP_1):
+    """
+    Ma tran dua bo lap rap ve he robot chuan, co ke ca viec DAT LAI cum khop 1.
+
+    Tra ve (m_de, m_khac, so_lieu):
+      m_de   ap cho 2 tam nhom de
+      m_khac ap cho moi mon con lai
+    Hai ma tran chi khac nhau khi dat_lai_khop_1=True (luc do ca canh tay xoay + doi cho,
+    con 2 tam de dung yen tai cho cu tren ban).
+
+    Sau khi dat lai, GOC HE TRUC DUOC DOI theo trục khop 1 MOI: goc luon nam tren truc
+    khop 1, cao do z = 0 tai mat day de. Nho vay bang DH ben ROS2 dung thang duoc,
+    khong phai cong tru toa do.
+    """
+    m = he_truc_robot(inst)[0]
+    if not dat_lai_khop_1:
+        return m, m, {'dat_lai': False}
+    m2, so_lieu = doi_cho_khop_1(inst, m, goc)
+
+    m_de, m_khac = m, m2.multiply(m)
+    # do lai truc khop 1 SAU khi dat lai, roi doi goc he truc ve dung do
+    dia = Part.Compound(list([v for (c, t, sn), v in inst.items() if t == '1. Disk'][0])).copy()
+    dia.transformShape(m_khac)
+    _, _, p = sorted(_truc_lo(dia), key=lambda x: -x[0])[0]
+    doi = App.Matrix(1, 0, 0, -p.x, 0, 1, 0, -p.y, 0, 0, 1, 0, 0, 0, 0, 1)
+    so_lieu.update({'dat_lai': True, 'truc_khop_1_truoc_khi_doi_goc': (round(p.x, 2), round(p.y, 2))})
+    return doi.multiply(m_de), doi.multiply(m_khac), so_lieu
+
+
 def gom_instance(doc):
     """246 Part::Feature phang -> {(cum, ten, sn): [Shape]}. Moi instance la 1 mon do THAT."""
     ra = {}
@@ -290,6 +365,12 @@ def gom_instance(doc):
     return ra
 
 
+def _dat(shape, m):
+    s = shape.copy()
+    s.transformShape(m)
+    return s
+
+
 def gom_chi_tiet(doc):
     """{ten_goc: {'shape', 'so_luong', 'cum', 'dung_o'}}.
     'cum' = so solid cua 1 instance (servo = 9 mon dinh lien).
@@ -299,8 +380,9 @@ def gom_chi_tiet(doc):
     # Cum lap rap: GIU tu the lap (khong can truc tung mon), nhung doi ve HE TRUC ROBOT
     # (Z len, goc tai tam de) - neu khong thi 'nhin truoc/nhin tren' la huong SolidWorks,
     # canh tay nam nghieng, nhin khong ra gi.
-    cum = Part.Compound(tat_ca).copy()
-    cum.transformShape(he_truc_robot(inst)[0])
+    m_de, m_khac, _ = bien_doi_lap(inst)
+    cum = Part.Compound([_dat(s, m_de if t == '2. Base' else m_khac)
+                         for (c, t, sn), ss in inst.items() for s in ss]).copy()
     ra = {TEN_CUM: {'shape': cum, 'so_luong': 1, 'cum': len(tat_ca), 'dung_o': []}}
     for (cum, ten, sn), ss in inst.items():
         muc = ra.get(ten)

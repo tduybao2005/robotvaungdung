@@ -1,6 +1,6 @@
 """Chup can canh cum de + khop 1 (an het phan tren z > 95 mm).
-CHAY: KIT_MAIN=1 DISPLAY=:1 freecad cad/kit/chup_de.py               -> de_khop1_*.png
-      KIT_MAIN=1 KIT_XOAY_KHOP1=1 DISPLAY=:1 freecad cad/kit/chup_de.py -> de_khop1_xoay_*.png
+CHAY: KIT_MAIN=1 DISPLAY=:1 freecad cad/kit/chup_de.py                  -> de_khop1_*.png
+      KIT_MAIN=1 KIT_NGUYEN_BAN=1 DISPLAY=:1 freecad cad/kit/chup_de.py -> de_khop1_nguyen_ban_*.png
 """
 import os, sys
 import FreeCAD as App, FreeCADGui as Gui
@@ -13,11 +13,10 @@ sys.path.insert(0, os.path.join(GOC, 'cad', 'kit'))
 
 def chup():
     import dung_kit
-    xoay = bool(os.environ.get('KIT_XOAY_KHOP1'))
-    goc = float(os.environ.get('KIT_GOC_KHOP1', -90))
-    doc = dung_kit.dung_tai_lieu(xoay_khop_1=xoay, goc=goc)[0]
+    nguyen_ban = bool(os.environ.get('KIT_NGUYEN_BAN'))
+    doc = dung_kit.dung_tai_lieu(dat_lai_khop_1=not nguyen_ban)[0]
     dung_kit.to_mau(doc)
-    dau = ('de_khop1_xoay%+.0f_' % goc) if xoay else 'de_khop1_'
+    dau = 'de_khop1_nguyen_ban_' if nguyen_ban else 'de_khop1_'
     n = 0
     for o in doc.Objects:
         if o.TypeId != 'Part::Feature' or not o.ViewObject:

@@ -124,8 +124,8 @@ def test_json_co_muc_cum_lap_rap_giu_nguyen_tu_the():
     c = cum[0]
     assert c['so_mon_trong_cum'] == 246, c['so_mon_trong_cum']
     assert c['lo'] == []                                    # khong dem lo cho ca cum
-    # he ROBOT: cao 261.95 mm theo Z (truoc day la he SolidWorks, canh tay nam nghieng)
-    assert c['kich_thuoc'] == pytest.approx([314.33, 147.07, 261.95], abs=0.05)
+    # he ROBOT sau khi dat lai khop 1 (+90, sang tam Base-2): cao 261.95 mm theo Z
+    assert c['kich_thuoc'] == pytest.approx([171.57, 314.33, 261.95], abs=0.05)
 
 
 # ---------- khoang cach tam lo + noi lap ----------

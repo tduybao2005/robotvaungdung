@@ -9,7 +9,7 @@ vào ROS2.
 Luôn chạy từ gốc repo (`cd /home/ncd/learnspaces/robot`):
 
 ```bash
-# Dung tai lieu FreeCAD tu STEP (da lap san) -> cad/kit_canhtay.FCStd
+# Dung tai lieu FreeCAD tu STEP -> cad/kit_canhtay.FCStd
 KIT_MAIN=1 freecad.cmd cad/kit/dung_kit.py
 
 # Stage 1 - doc STEP, do kich thuoc, chieu hinh -> JSON        (can FreeCAD)
@@ -19,15 +19,21 @@ KIT_MAIN=1 freecad.cmd cad/kit/doc_kit.py
 canhtay/venv/bin/python cad/kit/ve_ban_ve.py
 
 # To mau + chup anh GUI (~20 giay)
-KIT_MAIN=1 DISPLAY=:1 freecad cad/kit/chup_gui.py
+KIT_MAIN=1 DISPLAY=:1 freecad cad/kit/chup_gui.py    # ca canh tay -> gui_*.png
+KIT_MAIN=1 DISPLAY=:1 freecad cad/kit/chup_de.py     # can canh cum de -> de_khop1_*.png
+
+# Ban doi chieu: lap Y NHU file STEP goc (khop 1 chua doi cho)
+KIT_MAIN=1 KIT_NGUYEN_BAN=1 freecad.cmd cad/kit/dung_kit.py
+KIT_MAIN=1 KIT_NGUYEN_BAN=1 DISPLAY=:1 freecad cad/kit/chup_de.py
 
 # Test
-KIEM_KIT=1 freecad.cmd cad/kit/kiem_tra_kit.py                 # 8 test phia FreeCAD
+KIEM_KIT=1 freecad.cmd cad/kit/kiem_tra_kit.py                 # 12 test phia FreeCAD
 canhtay/venv/bin/python -m pytest cad/kit/test_ve_ban_ve.py -q # 24 test phia Pillow
 ```
 
-Kết quả: `canhtay/ban_ve_kit/<tên chi tiết>.png` (24 file) + `BANG_DO_DAC.md` + `gui_*.png`,
-và `cad/kit_canhtay.FCStd` để mở xem/xoay.
+Kết quả: `canhtay/ban_ve_kit/<tên chi tiết>.png` (24 file) + `BANG_DO_DAC.md` + `gui_*.png` +
+`de_khop1_*.png`, và `cad/kit_canhtay.FCStd` để mở xem/xoay
+(`cad/kit_canhtay_nguyen_ban.FCStd` là bản đối chiếu, lắp y như file STEP gốc).
 
 ## Bản STEP đầy đủ (18/09/2026) — thay hẳn cách làm cũ
 
@@ -59,34 +65,36 @@ File xuất từ SolidWorks nên trục của nó không phải trục robot —
 đưa về hệ chuẩn: gốc = giao của trục khớp 1 với mặt đáy đế, **+Z hướng lên** dọc trục khớp 1.
 Không xoay thì mở GUI ra cánh tay nằm ngang và "nhìn trước / nhìn trên" đều sai hướng.
 
-## Đặt lại cụm khớp 1 sang tấm nhôm kia (`doi_cho_khop_1`)
+## Đặt lại cụm khớp 1 — ĐÃ CHỐT: xoay +90°, sang tấm Base-2
 
-Mặc định cụm khớp 1 bắt trên tấm **Base-1**, lỗ Ø8 ở giữa `(1.25, −0.53, 28)` — chỉ cách trục
-khớp 1 **1.36 mm**. Tấm **Base-2** (lỗ giữa `(59.25, 0.46, 28)`) đang trống.
-
-```bash
-# xoay -90 quanh truc dung roi doi sang lo giua tam kia
-KIT_MAIN=1 KIT_XOAY_KHOP1=1 KIT_GOC_KHOP1=-90 freecad.cmd cad/kit/dung_kit.py
-# -> cad/kit_canhtay_khop1_xoay-90.FCStd
-KIT_MAIN=1 KIT_XOAY_KHOP1=1 KIT_GOC_KHOP1=-90 DISPLAY=:1 freecad cad/kit/chup_de.py
-# -> canhtay/ban_ve_kit/de_khop1_xoay-90_*.png
-```
+**Đây là cách lắp chính của mô hình** (`doc_kit.GOC_XOAY_KHOP_1 = 90.0`, `bien_doi_lap()` mặc
+định bật). Trong file STEP gốc, cụm khớp 1 bắt trên tấm **Base-1**, lỗ Ø8 ở giữa
+`(1.25, −0.53, 28)` — chỉ cách trục khớp 1 **1.36 mm**. Nay dời sang lỗ giữa tấm **Base-2**
+`(59.25, 0.46, 28)` và xoay **+90° quanh trục đứng**.
 
 Đây là **phép biến đổi cứng**: dời + xoay cả cánh tay như một khối, **không đổi kích thước chi
 tiết nào**. Hai tấm nhôm đế đứng yên, mọi món còn lại đi theo (không đi theo thì cánh tay rời ra).
-Ghim bằng `test_doi_cho_khop_1_la_phep_bien_doi_CUNG` (thể tích từng món không đổi) và
+Ghim bằng `test_doi_cho_khop_1_la_phep_bien_doi_CUNG` (thể tích từng món khớp bản nguyên gốc) và
 `test_doi_cho_khop_1_giu_truc_dung_va_de_dung_yen`.
 
-**Chiều xoay ảnh hưởng thật** — bracket chữ U dài 60 mm mà mặt tấm nhôm chỉ rộng 41 mm theo X:
+**Gốc hệ trục đi theo trục khớp 1 mới.** Sau khi đặt lại, trục khớp 1 rơi vào `(58.72, −0.79)`;
+`bien_doi_lap()` dời tiếp gốc về đúng đó, nên **gốc luôn nằm trên trục khớp 1, z = 0 tại mặt đáy
+đế** — giống hệt quy ước `base_link` bên ROS2, bảng DH dùng thẳng không phải cộng trừ toạ độ.
 
-| | Trục khớp 1 | Bracket thừa ra ngoài mép đế | Tầm với |
+**Vì sao +90 chứ không phải −90** — bracket chữ U dài 60 mm mà mặt tấm nhôm chỉ rộng 41 mm theo X,
+và lỗ giữa không nằm chính giữa bracket (19.5 mm một bên, 40.5 mm bên kia):
+
+| | Trục khớp 1 trước khi dời gốc | Bracket thừa ra ngoài mép đế | Tầm với |
 |---|---|---|---|
-| Hiện tại (Base-1) | (0.00, 0.00) | **0.6 mm** | 207.4 mm |
+| Nguyên bản STEP (Base-1) | (0.00, 0.00) | 0.6 mm | 207.4 mm |
 | Xoay −90 → Base-2 | (59.79, 1.71) | **28.5 mm** (gần nửa bracket lơ lửng) | 207.4 mm |
-| Xoay +90 → Base-2 | (58.72, −0.79) | **8.5 mm** | 207.4 mm |
+| **Xoay +90 → Base-2 (đang dùng)** | (58.72, −0.79) | **8.5 mm** | 207.4 mm |
 
-Trục khớp 1 **vẫn thẳng đứng** ở cả 3 trường hợp → dạng bảng DH giữ nguyên, chỉ đổi toạ độ gốc.
-Tầm với không đổi (207.4 mm) — đúng như mong đợi của một phép biến đổi cứng.
+Trục khớp 1 **vẫn thẳng đứng** ở cả 3 trường hợp → dạng bảng DH giữ nguyên. Tầm với không đổi
+(207.4 mm) — đúng như mong đợi của một phép biến đổi cứng. Ghim bằng
+`test_bracket_thua_ra_ngoai_de_dung_8_5_mm` và `test_ban_chinh_la_ban_da_dat_lai_khop_1`.
+
+Đổi sang góc khác để thử: `KIT_GOC_KHOP1=-90 KIT_MAIN=1 freecad.cmd cad/kit/dung_kit.py`.
 
 ## Vì sao tách 2 stage
 

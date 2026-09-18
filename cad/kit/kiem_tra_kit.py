@@ -158,12 +158,12 @@ def test_canh_tay_lien_khoi_khong_con_cum_roi():
 
 def test_doi_cho_khop_1_la_phep_bien_doi_CUNG():
     """Dat lai cum khop 1 sang tam nhom kia KHONG duoc doi kich thuoc chi tiet nao:
-    the tich va kich thuoc bao nho nhat cua tung mon phai y het."""
+    the tich va kich thuoc bao nho nhat cua tung mon phai y het ban nguyen goc."""
     doc, _ = tai()
     cu = {o.Label: (round(o.Shape.Volume, 6), sorted(round(v, 6) for v in
                     (o.Shape.BoundBox.XLength, o.Shape.BoundBox.YLength, o.Shape.BoundBox.ZLength)))
           for o in mon(doc)}
-    d2 = dg.dung_tai_lieu(xoay_khop_1=True)[0]
+    d2 = dg.dung_tai_lieu(dat_lai_khop_1=False)[0]
     moi = {o.Label: (round(o.Shape.Volume, 6), o.Shape) for o in mon(d2)}
     assert set(cu) == set(moi), set(cu) ^ set(moi)
     for ten, (tt, kt) in cu.items():
@@ -180,26 +180,53 @@ def test_doi_cho_khop_1_la_phep_bien_doi_CUNG():
 def test_doi_cho_khop_1_giu_truc_dung_va_de_dung_yen():
     """Sau khi dat lai: 2 tam nhom de KHONG nhuc nhich, truc khop 1 VAN thang dung
     (nen bang DH giu nguyen dang, chi doi toa do goc), va servo doi sang tam kia."""
-    goc_de = {}
-    for xoay in (False, True):
-        d = dg.dung_tai_lieu(xoay_khop_1=xoay)[0]
+    for dat_lai in (False, True):
+        d = dg.dung_tai_lieu(dat_lai_khop_1=dat_lai)[0]
         m = {o.Label: o.Shape for o in mon(d)}
-        for t in m:
-            if t.startswith('2. Base'):
-                bb = m[t].BoundBox
-                goc_de.setdefault(t, []).append((round(bb.XMin, 3), round(bb.YMin, 3), round(bb.ZMin, 3)))
         dia = [s for t, s in m.items() if t.startswith('1. Disk-')][0]
         _, truc, diem = sorted(dk._truc_lo(dia), key=lambda x: -x[0])[0]
-        assert gan(abs(truc.z), 1.0, 1e-6), (xoay, truc.x, truc.y, truc.z)
+        assert gan(abs(truc.z), 1.0, 1e-6), (dat_lai, truc.x, truc.y, truc.z)
+        # goc he truc luon nam tren truc khop 1, ca truoc lan sau khi dat lai
+        assert gan(diem.x, 0.0, 0.02) and gan(diem.y, 0.0, 0.02), (dat_lai, diem.x, diem.y)
         sv = [s for t, s in m.items() if 'Servo assembly 1-1/Servo 3-' in t][0]
         b1 = [s for t, s in m.items() if t.startswith('2. Base-1')][0]
         b2 = [s for t, s in m.items() if t.startswith('2. Base-2')][0]
         gan_hon = 'Base-1' if b1.distToShape(sv)[0] < b2.distToShape(sv)[0] else 'Base-2'
-        assert gan_hon == ('Base-2' if xoay else 'Base-1'), (xoay, gan_hon)
-        if xoay:
+        assert gan_hon == ('Base-2' if dat_lai else 'Base-1'), (dat_lai, gan_hon)
+        de = Part.Compound([b1, b2])
+        assert gan(de.BoundBox.ZMin, 0.0, 0.02), de.BoundBox.ZMin
+        if not dat_lai:
             App.closeDocument(d.Name)
-    for t, v in goc_de.items():
-        assert v[0] == v[1], (t, v)          # tam de dung yen
+
+
+def test_ban_chinh_la_ban_da_dat_lai_khop_1():
+    """Mo hinh chinh (dung_tai_lieu mac dinh) phai la ban XOAY +90, sang tam Base-2."""
+    doc, _ = tai()
+    assert dk.GOC_XOAY_KHOP_1 == 90.0, dk.GOC_XOAY_KHOP_1
+    m = {o.Label: o.Shape for o in mon(doc)}
+    sv = [s for t, s in m.items() if 'Servo assembly 1-1/Servo 3-' in t][0]
+    bb = sv.BoundBox
+    # sau khi xoay 90 quanh truc dung: than servo dai theo X (truoc kia dai theo Y)
+    assert bb.XLength > bb.YLength, (bb.XLength, bb.YLength)
+    assert gan(bb.ZLength, 44.75, 0.05), bb.ZLength          # chieu cao servo khong doi
+    b2 = [s for t, s in m.items() if t.startswith('2. Base-2')][0]
+    assert b2.distToShape(sv)[0] < 10, b2.distToShape(sv)[0]
+
+
+def test_bracket_thua_ra_ngoai_de_dung_8_5_mm():
+    """Ly do chon +90 thay vi -90: bracket chu U dai 60 mm, mat tam nhom chi rong 41 mm.
+    Do duoc: -90 thua 28.5 mm (gan nua bracket lo lung), +90 chi thua 8.5 mm."""
+    def thua(goc):
+        d = dg.dung_tai_lieu(goc=goc)[0]
+        m = {o.Label: o.Shape for o in mon(d)}
+        de = Part.Compound([s for t, s in m.items() if t.startswith('2. Base')]).BoundBox
+        cum = Part.Compound([s for t, s in m.items()
+                             if not t.startswith('2. Base') and s.BoundBox.ZMin < 70]).BoundBox
+        App.closeDocument(d.Name)
+        return (max(0, de.XMin - cum.XMin) + max(0, cum.XMax - de.XMax) +
+                max(0, de.YMin - cum.YMin) + max(0, cum.YMax - de.YMax))
+    assert gan(thua(90.0), 8.5, 0.2), thua(90.0)
+    assert gan(thua(-90.0), 28.5, 0.2), thua(-90.0)
 
 
 def main():
