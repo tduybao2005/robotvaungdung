@@ -23,9 +23,12 @@ canhtay_moi/
 │   ├── ve_ban_ve.py          JSON → PNG bản vẽ + bảng đo
 │   ├── chup_gui.py           chụp ảnh cả cánh tay
 │   ├── chup_de.py            chụp cận cảnh cụm đế + khớp 1
+│   ├── phan_tich_khop.py     dựng đồ thị tiếp xúc + tìm 6 trục khớp
+│   ├── xuat_ros2.py          tách link, xuất STL, sinh URDF cho ROS2
 │   ├── kiem_tra_kit.py       12 test (chạy trong FreeCAD)
 │   ├── test_ve_ban_ve.py     24 test (pytest thường)
-│   └── du_lieu_kit.json      dữ liệu trung gian giữa 2 stage
+│   ├── du_lieu_kit.json      dữ liệu trung gian giữa 2 stage
+│   └── do_thi_tiep_xuc.json  đồ thị tiếp xúc 198 món (tính 1 lần, dùng lại)
 ├── mo_hinh/
 │   ├── canhtay.FCStd             ← MỞ FILE NÀY để xem
 │   └── canhtay_nguyen_ban.FCStd  bản đối chiếu, lắp y như file STEP gốc
@@ -82,6 +85,28 @@ KIT_MAIN=1 KIT_NGUYEN_BAN=1 DISPLAY=:1 freecad canhtay_moi/script/chup_de.py
 KIEM_KIT=1 freecad.cmd canhtay_moi/script/kiem_tra_kit.py
 canhtay/venv/bin/python -m pytest canhtay_moi/script/test_ve_ban_ve.py -q
 ```
+
+## Đưa sang ROS2
+
+Cánh tay đã có mặt trong ROS2 dưới dạng **mesh lấy thẳng từ file CAD** (không phải hình khối
+xấp xỉ), nên hình dạng trong RViz đúng y bản vẽ FreeCAD:
+
+```bash
+cd /home/ncd/learnspaces/robot/ros2_ws
+colcon build --packages-select canhtay_arm && . install/setup.bash
+ros2 launch canhtay_arm kit.launch.py
+```
+
+`canhtay_moi/script/xuat_ros2.py` tách 198 món thành 7 link (base + link_1..6), xuất 1 STL mỗi
+link rồi sinh `ros2_ws/src/canhtay_arm/urdf/canhtay_kit.urdf.xacro`. Gốc mỗi link nằm **trên trục
+khớp dẫn động nó**, hướng trục trùng hệ thế giới — nhờ vậy `q = 0` cho ra **đúng tư thế trong file
+CAD**, và mỗi joint trong URDF chỉ là một phép tịnh tiến.
+
+Kiểm chứng bằng `ros2_ws/src/canhtay_arm/test/test_kit_urdf.py`: ghép lại 7 file STL tại `q = 0`
+rồi so bao với bản CAD — khớp trong 1.5 mm. Ảnh RViz: `ban_ve/rviz_kit.png`.
+
+Chưa mô hình hoá: cơ cấu ngón kìm (hình bình hành 4 khâu) đang gộp thành 1 khối cứng trong
+`link_6`, nên `q6` xoay cả cụm ngón — chỉ đúng tại `q6 = 0`.
 
 ## Việc tiếp theo
 

@@ -1,0 +1,302 @@
+"""
+Dua canh tay tu FreeCAD sang ROS2: tach 198 mon thanh 7 link dong hoc, xuat 1 file STL
+cho moi link (trong he truc RIENG cua link do), roi sinh URDF mesh.
+
+CHAY TU GOC REPO:  KIT_MAIN=1 freecad.cmd canhtay_moi/script/xuat_ros2.py
+  -> ros2_ws/src/canhtay_arm/meshes/kit/*.stl
+  -> ros2_ws/src/canhtay_arm/urdf/canhtay_kit.urdf.xacro
+
+CACH TACH LINK (doc ra tu do thi tiep xuc, xem GHI_CHU_KY_THUAT.md):
+  Moi horn servo BAT VAO PHIA XA cua khop no (do duoc: H1->bracket 18 qua 1 oc,
+  H2->bracket 23 qua 1 oc, H6->gear_link qua 2 oc, con H3/H4/H5 cham truc tiep).
+  Dua tren do chia 39 mon KET CAU vao 7 link; 159 oc/tan/long den thi gan theo mon
+  ket cau gan nhat ma no cham.
+
+HE TRUC LINK: goc = diem tren TRUC KHOP dan dong link do, huong truc = TRUNG he the gioi.
+Nho vay moi joint trong URDF chi la 1 phep TINH TIEN (rpy = 0) va q = 0 tai dung tu the
+trong file CAD - khong phai suy bang DH. Chuyen sang DH la viec rieng, lam sau.
+"""
+import json
+import os
+import struct
+import sys
+
+import FreeCAD as App
+import Part
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+_CHAY = bool(os.environ.pop('KIT_MAIN', None))
+import doc_kit as dk
+import dung_kit as dg
+
+THU_MUC_MESH = 'ros2_ws/src/canhtay_arm/meshes/kit'
+FILE_URDF = 'ros2_ws/src/canhtay_arm/urdf/canhtay_kit.urdf.xacro'
+# mm - do lech khi luoi hoa. Part.Shape.exportStl() dung mac dinh RAT min: ca bo ra 1.5 GB
+# (159/198 mon la oc vit CO REN, ren an het tam giac). Tu tessellate + ghi STL nhi phan de
+# kiem soat: chi tiet KET CAU min, oc vit tho (o ty le nhin trong RViz khong ai thay ren).
+DO_LECH_KET_CAU = 0.8
+DO_LECH_OC_VIT = 2.5
+
+# 39 mon KET CAU -> link. Khoa la nhan trong tai lieu FreeCAD (bo tien to 'khop N (...) | ').
+# Thu tu trong danh sach khong quan trong; kiem_tra_kit kiem du 39 mon va moi link lien khoi.
+KHUNG_XUONG = {
+    'base_link': ['2. Base-1', '2. Base-2',
+                  'Servo assembly 1-1/4. intermidiate servo holder- independent-1',
+                  'Servo assembly 1-1/Servo 3-1'],
+    'link_1': ['1. Disk-1',
+               'Servo assembly 1-2/4. intermidiate servo holder- independent-1',
+               'Servo assembly 1-2/Servo 3-1'],
+    'link_2': ['1. Disk 1 (edited)-1', '1. Disk 1 (edited)-4',
+               '5. mid link servo bracket-2', '5. mid link servo bracket-3'],
+    'link_3': ['Servo assembly 1-3/4. intermidiate servo holder- independent-1',
+               'Servo assembly 1-3/Servo 3-1',
+               'Servo assembly 1-5/4. intermidiate servo holder- independent-1',
+               'Servo assembly 1-5/Servo 3-1',
+               '3. Angle bracket-1', '3. Angle bracket-2',
+               '1. Disk 1 (edited)-5', '1. Disk 1 (edited)-8', '1-1'],
+    'link_4': ['1. Disk 1 (edited)-9', '7. top link servo bracket-1', 'Servo 3-2'],
+    'link_5': ['1. Disk 1 (edited)-10', 'Flange 2-1', '9. gripper_new_base 2-1',
+               '1. cylinder-1', '1. cylinder-2', 'Servo 3-3',
+               '8. gear link holder-1', '8. gear link holder-2', '8. gear link holder-3'],
+    'link_6': ['1. Disk 1 (edited)-11', '3. gear_link-2', '4. gear link smal hole-2',
+               '5. holder-1', '5. holder-2', '6. link1-1', '6. link1-2'],
+}
+CHA = {'link_1': 'base_link', 'link_2': 'link_1', 'link_3': 'link_2',
+       'link_4': 'link_3', 'link_5': 'link_4', 'link_6': 'link_5'}
+KHOP_CUA_LINK = {'link_1': 'khop 1 (xoay than)', 'link_2': 'khop 2 (vai)',
+                 'link_3': 'khop 3 (khuyu)', 'link_4': 'khop 4 (co tay 1)',
+                 'link_5': 'khop 5 (co tay 2)', 'link_6': 'khop 6 (kim kep)'}
+# dia horn dan dong tung link (do: moi dia nay cham dung servo cua khop tuong ung)
+HORN_CUA_LINK = {'link_1': '1. Disk-1', 'link_2': '1. Disk 1 (edited)-1',
+                 'link_3': '1. Disk 1 (edited)-4', 'link_4': '1. Disk 1 (edited)-9',
+                 'link_5': '1. Disk 1 (edited)-10', 'link_6': '1. Disk 1 (edited)-11'}
+OC = ('hex nut', 'hex flange', 'pan cross head', 'flat washer')
+MAU = {'base_link': (0.55, 0.57, 0.60), 'link_1': (0.78, 0.80, 0.83),
+       'link_2': (0.90, 0.45, 0.10), 'link_3': (0.78, 0.80, 0.83),
+       'link_4': (0.90, 0.45, 0.10), 'link_5': (0.78, 0.80, 0.83),
+       'link_6': (0.20, 0.55, 0.85)}
+
+
+def ten_ngan(label):
+    """'khop 3 (khuyu) | Servo assembly 1-3/Servo 3-1' -> 'Servo assembly 1-3/Servo 3-1'."""
+    return label.split(' | ')[-1]
+
+
+def la_oc(label):
+    return ten_ngan(label).split('/')[-1].startswith(OC)
+
+
+def chia_link(doc):
+    """{ten_link: [Part::Feature]} - 39 mon ket cau theo bang, 159 oc vit theo mon gan nhat."""
+    obj = [o for o in doc.Objects if o.TypeId == 'Part::Feature']
+    theo_ten = {}
+    for o in obj:
+        theo_ten.setdefault(ten_ngan(o.Label), []).append(o)
+
+    link = {k: [] for k in KHUNG_XUONG}
+    cua_mon = {}
+    for k, ds in KHUNG_XUONG.items():
+        for t in ds:
+            if t not in theo_ten:
+                raise RuntimeError('khong tim thay chi tiet %r trong tai lieu' % t)
+            for o in theo_ten[t]:
+                link[k].append(o)
+                cua_mon[o.Name] = k
+
+    con = [o for o in obj if o.Name not in cua_mon]
+    thieu = [o for o in con if not la_oc(o.Label)]
+    if thieu:
+        raise RuntimeError('con %d mon KET CAU chua gan link: %s'
+                           % (len(thieu), [ten_ngan(o.Label) for o in thieu]))
+    # oc vit: gan theo mon KET CAU gan nhat (chi xet cac mon bbox cham nhau cho nhanh)
+    xuong = [o for o in obj if o.Name in cua_mon]
+    for o in con:
+        bb = o.Shape.BoundBox
+        ung_vien = [x for x in xuong if x.Shape.BoundBox.intersect(
+            App.BoundBox(bb.XMin - 3, bb.YMin - 3, bb.ZMin - 3,
+                         bb.XMax + 3, bb.YMax + 3, bb.ZMax + 3))]
+        if not ung_vien:
+            ung_vien = xuong
+        gan = min(ung_vien, key=lambda x: o.Shape.distToShape(x.Shape)[0])
+        link[cua_mon[gan.Name]].append(o)
+    return link
+
+
+def truc_khop(doc):
+    """{ten_link: (diem tren truc, huong truc)} - truc quay dan dong link do.
+
+    Truc lay tu LO LON NHAT cua dia horn (O21). Anh xa horn <-> khop doc ra tu do thi
+    tiep xuc (moi horn cham dung 1 servo); o day ghim thanh bang va KIEM LAI bang hinh hoc:
+    horn phai cach servo cua khop do duoi 1 mm."""
+    theo_ten = {ten_ngan(o.Label): o for o in doc.Objects if o.TypeId == 'Part::Feature'}
+    servo = {o.Label.split(' | ')[0]: o for o in doc.Objects
+             if o.TypeId == 'Part::Feature' and ' | ' in o.Label and 'Servo 3-' in o.Label}
+    ra = {}
+    for link, ten_horn in HORN_CUA_LINK.items():
+        o = theo_ten.get(ten_horn)
+        if o is None:
+            raise RuntimeError('khong tim thay horn %r' % ten_horn)
+        khop = KHOP_CUA_LINK[link]
+        kc = o.Shape.distToShape(servo[khop].Shape)[0]
+        if kc > 1.0:
+            raise RuntimeError('horn %s cach servo %s toi %.2f mm - gan sai khop?'
+                               % (ten_horn, khop, kc))
+        d, a, p = sorted(dk._truc_lo(o.Shape), key=lambda x: -x[0])[0]
+        if abs(d - 21.0) > 0.5:
+            raise RuntimeError('lo lon nhat cua %s la O%g, mong doi O21' % (ten_horn, d))
+        ra[link] = (p, App.Vector(a))
+    return ra
+
+
+def goc_link(truc):
+    """{ten_link: App.Vector} - goc he truc cua moi link (= diem tren truc khop dan dong no).
+    base_link lay goc the gioi (da la tam de, tren truc khop 1)."""
+    ra = {'base_link': App.Vector(0, 0, 0)}
+    for link, (p, _) in truc.items():
+        ra[link] = App.Vector(p)
+    return ra
+
+
+def ghi_stl_nhi_phan(duong, cap_hinh):
+    """cap_hinh = [(shape, dung_sai)] -> 1 file STL nhi phan. Tra ve so tam giac.
+
+    Khong dung Part.Shape.exportStl(): no khong nhan tham so do min, ra file to gap ~100 lan
+    (ca bo 1.5 GB). Cho phep moi nhom 1 do min rieng de oc vit khong an het tam giac.
+    """
+    tam_giac = []
+    for shape, dung_sai in cap_hinh:
+        if shape is None:
+            continue
+        diem, mat = shape.tessellate(dung_sai)
+        for a, b, c in mat:
+            tam_giac.append((diem[a], diem[b], diem[c]))
+    with open(duong, 'wb') as f:
+        f.write(b'canhtay kit - sinh tu canhtay_moi/script/xuat_ros2.py'.ljust(80, b' '))
+        f.write(struct.pack('<I', len(tam_giac)))
+        for p, q, r in tam_giac:
+            n = q.sub(p).cross(r.sub(p))
+            if n.Length > 1e-12:
+                n.normalize()
+            f.write(struct.pack('<12fH', n.x, n.y, n.z, p.x, p.y, p.z,
+                                q.x, q.y, q.z, r.x, r.y, r.z, 0))
+    return len(tam_giac)
+
+
+def _cum(ds, loc, goc_link):
+    """Gom cac mon thoa `loc` roi DOI ve he truc rieng cua link.
+
+    BAY: App.Vector.multiply() SUA NGAY tren vector goc roi tra ve chinh no. Ham nay
+    duoc goi 2 lan moi link (ket cau + oc vit), nen dung goc_link.multiply(-1) se lat dau
+    2 lan -> nhom thu hai bi dich sai 2*goc. Phai tao vector moi.
+    """
+    hinh = [o.Shape for o in ds if loc(o.Label)]
+    if not hinh:
+        return None
+    h = Part.Compound(hinh).copy()
+    h.translate(App.Vector(-goc_link.x, -goc_link.y, -goc_link.z))
+    return h
+
+
+def xuat_stl(link_mon, goc, thu_muc):
+    """1 STL cho moi link, trong HE TRUC RIENG cua link (da tru goc). Don vi mm."""
+    os.makedirs(thu_muc, exist_ok=True)
+    ra = {}
+    for link, ds in sorted(link_mon.items()):
+        duong = os.path.join(thu_muc, '%s.stl' % link)
+        n = ghi_stl_nhi_phan(duong, [
+            (_cum(ds, lambda t: not la_oc(t), goc[link]), DO_LECH_KET_CAU),
+            (_cum(ds, la_oc, goc[link]), DO_LECH_OC_VIT)])
+        ra[link] = (len(ds), os.path.getsize(duong), n)
+        print('STL %-10s %3d mon  %7d tam giac  %6.0f KB'
+              % (link, len(ds), n, ra[link][1] / 1024))
+    print('    TONG %.1f MB' % (sum(v[1] for v in ra.values()) / 1048576))
+    return ra
+
+
+def sinh_urdf(truc, goc, duong_mesh):
+    """URDF mesh: moi link 1 mesh, moi joint 1 phep tinh tien + 1 truc quay."""
+    d = ['<?xml version="1.0"?>',
+         '<!--',
+         '  Canh tay 6 DOF dung TU FILE CAD THAT cua kit (canhtay_moi/mo_hinh/canhtay.FCStd).',
+         '  Sinh tu dong boi canhtay_moi/script/xuat_ros2.py - DUNG SUA TAY, chay lai script.',
+         '',
+         '  Khac canhtay.urdf.xacro: file kia dung hinh khoi co ban sinh tu bang DH; file nay',
+         '  dung MESH tu chinh file CAD cua nha san xuat, nen hinh dang dung y that.',
+         '',
+         '  He truc: goc moi link nam TREN TRUC KHOP dan dong no, huong truc TRUNG he the gioi.',
+         '  Vi vay moi joint chi la 1 phep TINH TIEN (rpy = 0) va q = 0 cho ra DUNG tu the dang',
+         '  luu trong file CAD (tu the gap). Day KHONG phai bang DH - chuyen sang DH lam sau.',
+         '',
+         '  CHUA MO HINH HOA: co cau ngon kim (hinh binh hanh 4 khau) dang gop chung thanh 1',
+         '  khoi cung trong link_6, nen q6 xoay ca cum ngon quanh truc servo 6 - chi dung tai q6 = 0.',
+         '-->',
+         '<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="canhtay_kit">',
+         '',
+         '  <xacro:property name="mesh" value="package://canhtay_arm/meshes/kit"/>',
+         '  <xacro:property name="gh" value="${pi/2}"/>   <!-- gioi han khop: TAM THOI +-90 do -->',
+         '',
+         '  <xacro:macro name="than" params="ten mau_r mau_g mau_b">',
+         '    <link name="${ten}">',
+         '      <visual>',
+         '        <geometry><mesh filename="${mesh}/${ten}.stl" scale="0.001 0.001 0.001"/></geometry>',
+         '        <material name="mau_${ten}"><color rgba="${mau_r} ${mau_g} ${mau_b} 1"/></material>',
+         '      </visual>',
+         '      <collision>',
+         '        <geometry><mesh filename="${mesh}/${ten}.stl" scale="0.001 0.001 0.001"/></geometry>',
+         '      </collision>',
+         '      <inertial><mass value="0.1"/><origin xyz="0 0 0"/>',
+         '        <inertia ixx="1e-4" ixy="0" ixz="0" iyy="1e-4" iyz="0" izz="1e-4"/></inertial>',
+         '    </link>',
+         '  </xacro:macro>',
+         '',
+         '  <link name="world"/>',
+         '  <joint name="world_fixed" type="fixed"><parent link="world"/><child link="base_link"/></joint>',
+         '']
+    for link in ['base_link'] + list(CHA):
+        r, g, b = MAU[link]
+        d.append('  <xacro:than ten="%s" mau_r="%g" mau_g="%g" mau_b="%g"/>' % (link, r, g, b))
+    d.append('')
+    for i, link in enumerate(CHA, 1):
+        cha = CHA[link]
+        v = goc[link].sub(goc[cha])
+        _, a = truc[link]
+        d += ['  <!-- %s: %s -->' % (KHOP_CUA_LINK[link], link),
+              '  <joint name="joint_%d" type="revolute">' % i,
+              '    <parent link="%s"/><child link="%s"/>' % (cha, link),
+              '    <origin xyz="%.6f %.6f %.6f" rpy="0 0 0"/>' % (v.x / 1000, v.y / 1000, v.z / 1000),
+              '    <axis xyz="%.6f %.6f %.6f"/>' % (a.x, a.y, a.z),
+              '    <limit lower="${-gh}" upper="${gh}" effort="5" velocity="2"/>',
+              '  </joint>', '']
+    d.append('</robot>')
+    return '\n'.join(d) + '\n'
+
+
+def main():
+    doc, _ = dg.dung_tai_lieu()
+    link_mon = chia_link(doc)
+    print('CHIA LINK:')
+    for k in ['base_link'] + list(CHA):
+        ds = link_mon[k]
+        n_x = sum(1 for o in ds if not la_oc(o.Label))
+        print('  %-10s %3d mon (%2d ket cau + %3d oc vit)' % (k, len(ds), n_x, len(ds) - n_x))
+    tong = sum(len(v) for v in link_mon.values())
+    print('  TONG %d mon' % tong)
+
+    truc = truc_khop(doc)
+    goc = goc_link(truc)
+    print()
+    print('TRUC 6 KHOP (he robot, mm):')
+    for link in CHA:
+        p, a = truc[link]
+        print('  %-8s %-20s qua (%7.2f,%7.2f,%7.2f)  huong (%6.3f,%6.3f,%6.3f)'
+              % (link, KHOP_CUA_LINK[link], p.x, p.y, p.z, a.x, a.y, a.z))
+    print()
+    xuat_stl(link_mon, goc, THU_MUC_MESH)
+    with open(FILE_URDF, 'w') as f:
+        f.write(sinh_urdf(truc, goc, THU_MUC_MESH))
+    print('DA GHI %s' % FILE_URDF)
+    sys.stdout.flush()
+
+
+if _CHAY:
+    main()
