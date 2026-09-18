@@ -64,7 +64,7 @@ nhóm rồi bấm **Space** để ẩn/hiện (tắt 55 con tán với 62 con �
 | Cách lắp khớp 1 | đã chốt: **xoay +90°, bắt vào lỗ giữa tấm Base-2** |
 | Tầm với | 207.4 mm |
 | Cao tổng | 261.95 mm |
-| Test | 12 (FreeCAD) + 24 (pytest) — tất cả đạt |
+| Test | 12 (FreeCAD) + 24 (bản vẽ) + 11 (ROS2) + 27 (robot thật) — tất cả đạt |
 
 ## Chạy lại
 
@@ -113,12 +113,12 @@ Chi tiết gói ROS2 và bảng chỉnh khớp: `ros2/canhtay_kit/README.md`.
 Ảnh: `ban_ve/rviz_kit.png`, `ban_ve/gazebo_kit.png`.
 
 `canhtay_moi/script/xuat_ros2.py` tách 198 món thành 7 link (base + link_1..6), xuất 1 STL mỗi
-link rồi sinh `ros2_ws/src/canhtay_arm/urdf/canhtay_kit.urdf.xacro`. Gốc mỗi link nằm **trên trục
-khớp dẫn động nó**, hướng trục trùng hệ thế giới — nhờ vậy `q = 0` cho ra **đúng tư thế trong file
-CAD**, và mỗi joint trong URDF chỉ là một phép tịnh tiến.
+link rồi sinh `ros2/canhtay_kit/urdf/canhtay.urdf.xacro`. Gốc mỗi link nằm **trên trục khớp dẫn
+động nó**, hướng trục trùng hệ thế giới — nhờ vậy `q = 0` cho ra **đúng tư thế trong file CAD**,
+và mỗi joint trong URDF chỉ là một phép tịnh tiến.
 
-Kiểm chứng bằng `ros2_ws/src/canhtay_arm/test/test_kit_urdf.py`: ghép lại 7 file STL tại `q = 0`
-rồi so bao với bản CAD — khớp trong 1.5 mm. Ảnh RViz: `ban_ve/rviz_kit.png`.
+Kiểm chứng bằng `ros2/canhtay_kit/test/test_urdf.py`: ghép lại 7 file STL tại `q = 0` rồi so bao
+với bản CAD — khớp trong 1.5 mm.
 
 Chưa mô hình hoá: cơ cấu ngón kìm (hình bình hành 4 khâu) đang gộp thành 1 khối cứng trong
 `link_6`, nên `q6` xoay cả cụm ngón — chỉ đúng tại `q6 = 0`.
