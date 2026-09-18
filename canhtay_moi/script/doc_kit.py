@@ -2,8 +2,8 @@
 STAGE 1: doc file STEP cua kit 6 DOF, gom chi tiet trung nhau, do kich thuoc trong HE TRUC RIENG
 cua tung chi tiet, chieu ra 4 hinh (truoc / tren / phai / iso) roi ghi JSON.
 
-CHAY TU GOC REPO:  KIT_MAIN=1 freecad.cmd cad/kit/doc_kit.py
-  -> cad/kit/du_lieu_kit.json   (stage 2 `ve_ban_ve.py` doc file nay de ve PNG)
+CHAY TU GOC REPO:  KIT_MAIN=1 freecad.cmd canhtay_moi/script/doc_kit.py
+  -> canhtay_moi/script/du_lieu_kit.json   (stage 2 `ve_ban_ve.py` doc file nay de ve PNG)
 
 Vi sao phai reset Placement: trong file STEP moi chi tiet dang o TU THE LAP RAP, nen BoundBox
 toan cuc KHONG phai kich thuoc that cua mon do (cung 1 cai horn ra 3 bbox khac nhau). Dat
@@ -25,8 +25,8 @@ import FreeCAD as App
 import Part
 import TechDraw
 
-FILE_STEP = 'canhtay/2. 6 DOF ARM ASSEMBLY.step'
-FILE_JSON = 'cad/kit/du_lieu_kit.json'
+FILE_STEP = 'canhtay_moi/nguon/2. 6 DOF ARM ASSEMBLY.step'
+FILE_JSON = 'canhtay_moi/script/du_lieu_kit.json'
 DO_LECH = 0.12          # do lech khi roi rac hoa cung thanh doan thang (mm)
 # 4 huong nhin: ten, vector tu vat HUONG RA MAY ANH, vector chi huong LEN tren anh.
 # Phai ghi ca 'len': TechDraw.projectEx co he 2D rieng, chieu theo Y ra 2D = (Z, X) -

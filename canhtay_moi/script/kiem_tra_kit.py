@@ -1,6 +1,6 @@
 """
 Test cho ban dung kit tu file STEP.
-CHAY TU GOC REPO:  KIT_MAIN=1 freecad.cmd cad/kit/kiem_tra_kit.py
+CHAY TU GOC REPO:  KIT_MAIN=1 freecad.cmd canhtay_moi/script/kiem_tra_kit.py
 
 Test o day chay TRONG FreeCAD (can Part/Import) - khac test_ve_ban_ve.py thuan Pillow.
 """

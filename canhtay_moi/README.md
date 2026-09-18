@@ -1,0 +1,96 @@
+# Cánh tay robot mới (kit 6 DOF)
+
+Toàn bộ phần **cánh tay mới** nằm gọn trong thư mục này: file CAD gốc của kit, script dựng lại
+trong FreeCAD, mô hình đã lắp, và bản vẽ kích thước từng chi tiết để đo đối chiếu với robot thật.
+
+Phần cũ **không** nằm ở đây: mô hình tham số `cad/khung_robot/` và gói ROS2
+`ros2_ws/src/canhtay_arm/` vẫn ở chỗ cũ — đó là bản dựng bằng tay theo số đo, còn thư mục này
+là bản dựng từ file CAD thật của nhà sản xuất.
+
+## Thư mục có gì
+
+```
+canhtay_moi/
+├── README.md                 ← đang đọc: tổng quan + cách chạy
+├── GHI_CHU_KY_THUAT.md       ← chi tiết kỹ thuật + các cái bẫy đã gỡ
+├── nguon/                    ← nguyên liệu đầu vào
+│   ├── 2. 6 DOF ARM ASSEMBLY.step        (10.3 MB, 246 solid — nguồn duy nhất)
+│   ├── arm-kit-1.snapshot.1/             (26 file SolidWorks gốc, KHÔNG đọc được)
+│   └── HUONG_DAN_CONVERT_SLDPRT_SANG_STEP.md
+├── script/                   ← code
+│   ├── dung_kit.py           dựng tài liệu FreeCAD từ STEP
+│   ├── doc_kit.py            đo kích thước + chiếu hình → JSON
+│   ├── ve_ban_ve.py          JSON → PNG bản vẽ + bảng đo
+│   ├── chup_gui.py           chụp ảnh cả cánh tay
+│   ├── chup_de.py            chụp cận cảnh cụm đế + khớp 1
+│   ├── kiem_tra_kit.py       12 test (chạy trong FreeCAD)
+│   ├── test_ve_ban_ve.py     24 test (pytest thường)
+│   └── du_lieu_kit.json      dữ liệu trung gian giữa 2 stage
+├── mo_hinh/
+│   ├── canhtay.FCStd             ← MỞ FILE NÀY để xem
+│   └── canhtay_nguyen_ban.FCStd  bản đối chiếu, lắp y như file STEP gốc
+└── ban_ve/                   ← 24 bản vẽ chi tiết + BANG_DO_DAC.md + ảnh chụp
+```
+
+## Mở xem
+
+```bash
+cd /home/ncd/learnspaces/robot && freecad canhtay_moi/mo_hinh/canhtay.FCStd
+```
+
+Xoay 3D: giữ **chuột giữa** rồi bấm thêm **chuột trái**, kéo. Hoặc kéo khối lập phương góc trên
+phải. Phím `1`–`6` về hướng chuẩn, `0` phối cảnh. Cây bên trái chia theo loại chi tiết — chọn
+nhóm rồi bấm **Space** để ẩn/hiện (tắt 55 con tán với 62 con ốc đi thì nhìn khung rõ hơn).
+
+## Tình trạng hiện tại
+
+| | |
+|---|---|
+| Nguồn | file STEP đầy đủ, **246 solid → 198 món → 23 loại chi tiết** |
+| Servo | **6** (đủ 6 bậc tự do), đã đối chiếu servo ↔ khớp bằng hình học |
+| Ốc vít | **62 ốc + 55 tán + 22 long đen + 20 ốc vai** |
+| Liên kết | cả cánh tay là **1 khối liền**, không còn cụm rời |
+| Hệ trục | gốc nằm trên **trục khớp 1**, `z = 0` tại mặt đáy đế, **+Z hướng lên** |
+| Cách lắp khớp 1 | đã chốt: **xoay +90°, bắt vào lỗ giữa tấm Base-2** |
+| Tầm với | 207.4 mm |
+| Cao tổng | 261.95 mm |
+| Test | 12 (FreeCAD) + 24 (pytest) — tất cả đạt |
+
+## Chạy lại
+
+Luôn chạy từ gốc repo (`cd /home/ncd/learnspaces/robot`):
+
+```bash
+# 1) Dung tai lieu FreeCAD tu STEP -> canhtay_moi/mo_hinh/canhtay.FCStd
+KIT_MAIN=1 freecad.cmd canhtay_moi/script/dung_kit.py
+
+# 2) Stage 1 - doc STEP, do kich thuoc, chieu hinh -> JSON      (can FreeCAD)
+KIT_MAIN=1 freecad.cmd canhtay_moi/script/doc_kit.py
+
+# 3) Stage 2 - JSON -> PNG + bang do dac                        (chi can Pillow)
+canhtay/venv/bin/python canhtay_moi/script/ve_ban_ve.py
+
+# 4) To mau + chup anh (~20 giay moi lenh, can GUI that)
+KIT_MAIN=1 DISPLAY=:1 freecad canhtay_moi/script/chup_gui.py   # ca canh tay
+KIT_MAIN=1 DISPLAY=:1 freecad canhtay_moi/script/chup_de.py    # can canh cum de
+
+# Ban doi chieu: lap Y NHU file STEP goc (khop 1 chua doi cho)
+KIT_MAIN=1 KIT_NGUYEN_BAN=1 freecad.cmd canhtay_moi/script/dung_kit.py
+KIT_MAIN=1 KIT_NGUYEN_BAN=1 DISPLAY=:1 freecad canhtay_moi/script/chup_de.py
+
+# Test
+KIEM_KIT=1 freecad.cmd canhtay_moi/script/kiem_tra_kit.py
+canhtay/venv/bin/python -m pytest canhtay_moi/script/test_ve_ban_ve.py -q
+```
+
+## Việc tiếp theo
+
+1. **Đo robot thật** theo `ban_ve/BANG_DO_DAC.md` — mỗi chi tiết có 1 ảnh cùng tên trong `ban_ve/`
+   với 4 hình chiếu, kích thước bao, đường kính lỗ và **khoảng cách tâm lỗ**.
+   Khoảng cách tâm lỗ là số quan trọng nhất: nó quyết định chiều dài đốt trong bảng DH.
+2. **Báo số nào lệch** → sửa vào `cad/khung_robot/thong_so.py` (mm) và
+   `ros2_ws/src/canhtay_arm/urdf/canhtay_khung.xacro` (m) — hai nơi, phải sửa cả hai.
+   Xem `docs/HUONG_DAN_XEM_VA_SUA_KICH_THUOC.md`.
+3. **Sau khi kích thước khớp rồi** mới sang ROS2: sửa bảng DH và số xung mỗi khớp.
+
+Chi tiết kỹ thuật, lý do từng quyết định và các cái bẫy đã gỡ: **`GHI_CHU_KY_THUAT.md`**.

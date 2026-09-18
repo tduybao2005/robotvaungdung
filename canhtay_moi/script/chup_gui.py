@@ -1,7 +1,7 @@
 """
 Mo FreeCAD GUI, dung tai lieu kit tu file STEP (dung_kit.py), to mau, chup anh 4 goc roi thoat.
-CHAY: KIT_MAIN=1 DISPLAY=:1 freecad cad/kit/chup_gui.py
-  -> canhtay/ban_ve_kit/gui_*.png
+CHAY: KIT_MAIN=1 DISPLAY=:1 freecad canhtay_moi/script/chup_gui.py
+  -> canhtay_moi/ban_ve/gui_*.png
 Can GUI that (khong phai freecad.cmd) vi saveImage yeu cau co 3D view.
 """
 import os
@@ -11,9 +11,9 @@ import FreeCAD as App
 import FreeCADGui as Gui
 
 GOC = '/home/ncd/learnspaces/robot'
-RA = os.path.join(GOC, 'canhtay/ban_ve_kit')
+RA = os.path.join(GOC, 'canhtay_moi/ban_ve')
 os.chdir(GOC)
-sys.path.insert(0, os.path.join(GOC, 'cad', 'kit'))
+sys.path.insert(0, os.path.join(GOC, 'canhtay_moi', 'script'))
 
 
 def chup():

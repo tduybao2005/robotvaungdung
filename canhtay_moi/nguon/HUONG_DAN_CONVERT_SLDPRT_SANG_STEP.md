@@ -2,13 +2,13 @@
 
 > ## ✅ ĐÃ XONG (17/09/2026)
 >
-> File STEP đã có tại `canhtay/2. 6 DOF ARM ASSEMBLY.step` (904 KB, Onshape xuất, STEP AP242).
-> Bản vẽ kích thước 16 chi tiết đã sinh xong trong **`canhtay/ban_ve_kit/`** — mở
-> `canhtay/ban_ve_kit/BANG_DO_DAC.md` để bắt đầu đo. Cách chạy lại: `cad/kit/README.md`.
+> File STEP đã có tại `canhtay_moi/nguon/2. 6 DOF ARM ASSEMBLY.step` (904 KB, Onshape xuất, STEP AP242).
+> Bản vẽ kích thước 16 chi tiết đã sinh xong trong **`canhtay_moi/ban_ve/`** — mở
+> `canhtay_moi/ban_ve/BANG_DO_DAC.md` để bắt đầu đo. Cách chạy lại: `canhtay_moi/README.md`.
 >
 > Giữ file này để tham chiếu nếu sau này cần convert thêm file SolidWorks khác.
 
-Bạn đã tải về thư mục `canhtay/arm-kit-1.snapshot.1/` gồm **26 file SolidWorks** của bộ kit cánh tay 6 DOF.
+Bạn đã tải về thư mục `canhtay_moi/nguon/arm-kit-1.snapshot.1/` gồm **26 file SolidWorks** của bộ kit cánh tay 6 DOF.
 Mình không đọc trực tiếp được các file này. Tài liệu này chỉ cho bạn cách tự convert chúng sang định dạng
 **STEP** — định dạng trung gian mà FreeCAD (và mọi phần mềm CAD khác) đều đọc được.
 
@@ -81,15 +81,15 @@ Tạo thư mục mới trong repo:
 
 ```bash
 cd /home/ncd/learnspaces/robot
-mkdir -p canhtay/arm-kit-step
+mkdir -p canhtay_moi/nguon
 ```
 
 Rồi đổ tất cả file `.step` vào đó. **Giữ nguyên tên file gốc, chỉ đổi phần đuôi.** Ví dụ:
 
 | File gốc | File STEP đặt vào |
 |---|---|
-| `2. Base.SLDPRT` | `canhtay/arm-kit-step/2. Base.step` |
-| `2. 6 DOF ARM ASSEMBLY.SLDASM` | `canhtay/arm-kit-step/2. 6 DOF ARM ASSEMBLY.step` |
+| `2. Base.SLDPRT` | `canhtay_moi/nguon/2. Base.step` |
+| `2. 6 DOF ARM ASSEMBLY.SLDASM` | `canhtay_moi/nguon/2. 6 DOF ARM ASSEMBLY.step` |
 
 Giữ nguyên tên (kể cả dấu cách và dấu chấm) để mình đối chiếu được với danh sách file gốc.
 
@@ -137,8 +137,8 @@ Chạy ngay các lệnh này để chắc chắn file STEP hợp lệ:
 
 ```bash
 cd /home/ncd/learnspaces/robot
-ls -la canhtay/arm-kit-step/
-head -c 200 "canhtay/arm-kit-step/2. Base.step"   # phai thay ISO-10303-21
+ls -la canhtay_moi/nguon/
+head -c 200 "canhtay_moi/nguon/2. Base.step"   # phai thay ISO-10303-21
 ```
 
 File STEP hợp lệ **luôn** bắt đầu bằng dòng:
@@ -154,7 +154,7 @@ Kiểm tra nhanh toàn bộ thư mục:
 
 ```bash
 cd /home/ncd/learnspaces/robot
-for f in canhtay/arm-kit-step/*.step; do
+for f in canhtay_moi/nguon/*.step; do
   head -c 13 "$f" | grep -q "ISO-10303-21" && echo "OK   $f" || echo "HONG $f"
 done
 ```

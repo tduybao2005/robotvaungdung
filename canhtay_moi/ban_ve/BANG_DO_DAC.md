@@ -1,6 +1,6 @@
 # Bảng đo đạc thực tế — kit 6 DOF
 
-Sinh tự động từ `canhtay/2. 6 DOF ARM ASSEMBLY.step` (bản xuất đầy đủ: 246 solid,
+Sinh tự động từ `canhtay_moi/nguon/2. 6 DOF ARM ASSEMBLY.step` (bản xuất đầy đủ: 246 solid,
 198 món, 23 loại chi tiết, đủ 6 servo và toàn bộ ốc/tán/long đen).
 
 Mỗi chi tiết có 1 ảnh cùng tên trong thư mục này. Bạn cầm thước kẹp đo món thật rồi

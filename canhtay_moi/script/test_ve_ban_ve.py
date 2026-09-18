@@ -1,6 +1,6 @@
 """
 Test stage 2 (ve_ban_ve.py) - thuan Pillow, KHONG can FreeCAD.
-Chay tu goc repo:  canhtay/venv/bin/python -m pytest cad/kit/test_ve_ban_ve.py -v
+Chay tu goc repo:  canhtay/venv/bin/python -m pytest canhtay_moi/script/test_ve_ban_ve.py -v
 """
 import json
 import os

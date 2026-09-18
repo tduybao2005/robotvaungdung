@@ -6,9 +6,9 @@ khong cai nao o goc toa do. Nen KHONG con lap tay nua (script lap_kit.py cu da b
 chi doc vao, gom solid thanh mon, xep vao thu muc theo loai, to mau roi luu.
 
 CHAY TU GOC REPO:
-    KIT_MAIN=1 freecad.cmd cad/kit/dung_kit.py        # dung file, khong co mau GUI
-    KIT_MAIN=1 DISPLAY=:1 freecad cad/kit/chup_gui.py # dung + to mau + chup anh
-  -> cad/kit_canhtay.FCStd
+    KIT_MAIN=1 freecad.cmd canhtay_moi/script/dung_kit.py        # dung file, khong co mau GUI
+    KIT_MAIN=1 DISPLAY=:1 freecad canhtay_moi/script/chup_gui.py # dung + to mau + chup anh
+  -> canhtay_moi/mo_hinh/canhtay.FCStd
 """
 import math
 import os
@@ -18,9 +18,9 @@ import FreeCAD as App
 import Part
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-FILE_STEP = 'canhtay/2. 6 DOF ARM ASSEMBLY.step'
-FILE_RA = 'cad/kit_canhtay.FCStd'
-FILE_RA_GOC = 'cad/kit_canhtay_nguyen_ban.FCStd'   # ban lap y nhu file STEP xuat ra
+FILE_STEP = 'canhtay_moi/nguon/2. 6 DOF ARM ASSEMBLY.step'
+FILE_RA = 'canhtay_moi/mo_hinh/canhtay.FCStd'
+FILE_RA_GOC = 'canhtay_moi/mo_hinh/canhtay_nguyen_ban.FCStd'   # ban lap y nhu file STEP xuat ra
 
 # mau theo vai tro, de nhin ra ngay cai gi la cai gi
 MAU = {

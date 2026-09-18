@@ -1,9 +1,9 @@
 """
-STAGE 2: doc cad/kit/du_lieu_kit.json -> ve 1 file PNG cho MOI chi tiet, dat ten dung ten chi tiet.
+STAGE 2: doc canhtay_moi/script/du_lieu_kit.json -> ve 1 file PNG cho MOI chi tiet, dat ten dung ten chi tiet.
 Thuan Pillow (khong can FreeCAD), nen test duoc bang pytest binh thuong.
 
-CHAY TU GOC REPO:  canhtay/venv/bin/python cad/kit/ve_ban_ve.py
-  -> canhtay/ban_ve_kit/<ten chi tiet>.png  +  canhtay/ban_ve_kit/BANG_DO_DAC.md
+CHAY TU GOC REPO:  canhtay/venv/bin/python canhtay_moi/script/ve_ban_ve.py
+  -> canhtay_moi/ban_ve/<ten chi tiet>.png  +  canhtay_moi/ban_ve/BANG_DO_DAC.md
 
 Moi PNG gom 4 khung nhin (truoc / tren / phai / iso), moi khung co kich thuoc rong x cao (mm)
 ghi ngay tren hinh, cong 1 bang tom tat + cho trong de ghi so do thuc te.
@@ -14,8 +14,8 @@ import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
-JSON_VAO = 'cad/kit/du_lieu_kit.json'
-THU_MUC_RA = 'canhtay/ban_ve_kit'
+JSON_VAO = 'canhtay_moi/script/du_lieu_kit.json'
+THU_MUC_RA = 'canhtay_moi/ban_ve'
 FONT_TTF = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
 FONT_TTF_DAM = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 
@@ -220,7 +220,7 @@ def ten_file(ten):
 def bang_do_dac(ds):
     """Sinh noi dung BANG_DO_DAC.md de user dien so do thuc te."""
     d = ['# Bảng đo đạc thực tế — kit 6 DOF\n',
-         'Sinh tự động từ `canhtay/2. 6 DOF ARM ASSEMBLY.step` (bản xuất đầy đủ: 246 solid,',
+         'Sinh tự động từ `canhtay_moi/nguon/2. 6 DOF ARM ASSEMBLY.step` (bản xuất đầy đủ: 246 solid,',
          '198 món, 23 loại chi tiết, đủ 6 servo và toàn bộ ốc/tán/long đen).\n',
          'Mỗi chi tiết có 1 ảnh cùng tên trong thư mục này. Bạn cầm thước kẹp đo món thật rồi',
          'điền vào cột **Đo thực tế**.\n',

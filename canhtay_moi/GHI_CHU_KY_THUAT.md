@@ -1,39 +1,7 @@
-# Bản vẽ kích thước từ file STEP của kit 6 DOF
+# Ghi chú kỹ thuật — cánh tay robot mới
 
-Đọc `canhtay/2. 6 DOF ARM ASSEMBLY.step`, dựng lại cánh tay trong FreeCAD và sinh bản vẽ kỹ thuật
-(4 hình chiếu + kích thước) cho **từng chi tiết**, để đối chiếu với robot thật trước khi sửa số
-vào ROS2.
-
-## Chạy
-
-Luôn chạy từ gốc repo (`cd /home/ncd/learnspaces/robot`):
-
-```bash
-# Dung tai lieu FreeCAD tu STEP -> cad/kit_canhtay.FCStd
-KIT_MAIN=1 freecad.cmd cad/kit/dung_kit.py
-
-# Stage 1 - doc STEP, do kich thuoc, chieu hinh -> JSON        (can FreeCAD)
-KIT_MAIN=1 freecad.cmd cad/kit/doc_kit.py
-
-# Stage 2 - JSON -> PNG + bang do dac                          (chi can Pillow)
-canhtay/venv/bin/python cad/kit/ve_ban_ve.py
-
-# To mau + chup anh GUI (~20 giay)
-KIT_MAIN=1 DISPLAY=:1 freecad cad/kit/chup_gui.py    # ca canh tay -> gui_*.png
-KIT_MAIN=1 DISPLAY=:1 freecad cad/kit/chup_de.py     # can canh cum de -> de_khop1_*.png
-
-# Ban doi chieu: lap Y NHU file STEP goc (khop 1 chua doi cho)
-KIT_MAIN=1 KIT_NGUYEN_BAN=1 freecad.cmd cad/kit/dung_kit.py
-KIT_MAIN=1 KIT_NGUYEN_BAN=1 DISPLAY=:1 freecad cad/kit/chup_de.py
-
-# Test
-KIEM_KIT=1 freecad.cmd cad/kit/kiem_tra_kit.py                 # 12 test phia FreeCAD
-canhtay/venv/bin/python -m pytest cad/kit/test_ve_ban_ve.py -q # 24 test phia Pillow
-```
-
-Kết quả: `canhtay/ban_ve_kit/<tên chi tiết>.png` (24 file) + `BANG_DO_DAC.md` + `gui_*.png` +
-`de_khop1_*.png`, và `cad/kit_canhtay.FCStd` để mở xem/xoay
-(`cad/kit_canhtay_nguyen_ban.FCStd` là bản đối chiếu, lắp y như file STEP gốc).
+Chi tiết kỹ thuật, lý do từng quyết định và các cái bẫy đã gỡ trong lúc dựng lại cánh tay từ
+file STEP của kit. Tổng quan và cách chạy: `canhtay_moi/README.md`.
 
 ## Bản STEP đầy đủ (18/09/2026) — thay hẳn cách làm cũ
 
@@ -94,7 +62,7 @@ Trục khớp 1 **vẫn thẳng đứng** ở cả 3 trường hợp → dạng 
 (207.4 mm) — đúng như mong đợi của một phép biến đổi cứng. Ghim bằng
 `test_bracket_thua_ra_ngoai_de_dung_8_5_mm` và `test_ban_chinh_la_ban_da_dat_lai_khop_1`.
 
-Đổi sang góc khác để thử: `KIT_GOC_KHOP1=-90 KIT_MAIN=1 freecad.cmd cad/kit/dung_kit.py`.
+Đổi sang góc khác để thử: `KIT_GOC_KHOP1=-90 KIT_MAIN=1 freecad.cmd canhtay_moi/script/dung_kit.py`.
 
 ## Vì sao tách 2 stage
 
@@ -186,7 +154,7 @@ Cần GUI thật (không phải `freecad.cmd`) vì `saveImage` đòi có 3D view
 2. **`Gui.getMainWindow().close()` không kết thúc tiến trình** — đo được: treo tới hết timeout,
    `exit=124`, phải `kill`. Nay đã `save()` rồi nên `os._exit(0)` thẳng là an toàn. 400s → 20s.
 3. **Lưu sau khi có ViewObject còn chữa luôn lỗi "mở lên trắng màn hình"**: file lưu từ
-   `freecad.cmd` không có `GuiDocument.xml`. Kiểm chứng: `kit_canhtay.FCStd` nay có ViewProvider
+   `freecad.cmd` không có `GuiDocument.xml`. Kiểm chứng: `canhtay_moi/mo_hinh/canhtay.FCStd` nay có ViewProvider
    cho cả 198 món, còn `khung_robot.FCStd` (dựng bằng `freecad.cmd`) thì không có file đó.
 
 ## Đổi file STEP khác

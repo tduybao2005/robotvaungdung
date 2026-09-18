@@ -1,5 +1,9 @@
 # CAD khung cánh tay (FreeCAD)
 
+> Đây là mô hình **tham số** dựng bằng tay theo số đo (dùng cho ROS2/RViz).
+> Cánh tay **mới** dựng từ file CAD thật của kit nằm ở **`canhtay_moi/`** — xem
+> `canhtay_moi/README.md`.
+
 Cài: `sudo snap install freecad --channel=latest/candidate` (FreeCAD 1.1.1, rev 2741). Lệnh headless: `freecad.cmd`, GUI: `freecad`.
 Lưu ý: bản `latest/stable` rev 2337 đóng gói lỗi (GUI báo PySide6 lệch Qt, nhiều workbench không nạp; `MeshPart` thiếu `libcurl.so.4`)
 → nếu lỡ cài stable: `sudo snap refresh freecad --channel=latest/candidate`.

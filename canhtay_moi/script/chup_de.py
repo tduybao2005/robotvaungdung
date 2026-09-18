@@ -1,14 +1,14 @@
 """Chup can canh cum de + khop 1 (an het phan tren z > 95 mm).
-CHAY: KIT_MAIN=1 DISPLAY=:1 freecad cad/kit/chup_de.py                  -> de_khop1_*.png
-      KIT_MAIN=1 KIT_NGUYEN_BAN=1 DISPLAY=:1 freecad cad/kit/chup_de.py -> de_khop1_nguyen_ban_*.png
+CHAY: KIT_MAIN=1 DISPLAY=:1 freecad canhtay_moi/script/chup_de.py                  -> de_khop1_*.png
+      KIT_MAIN=1 KIT_NGUYEN_BAN=1 DISPLAY=:1 freecad canhtay_moi/script/chup_de.py -> de_khop1_nguyen_ban_*.png
 """
 import os, sys
 import FreeCAD as App, FreeCADGui as Gui
 
 GOC = '/home/ncd/learnspaces/robot'
-RA = os.path.join(GOC, 'canhtay/ban_ve_kit')
+RA = os.path.join(GOC, 'canhtay_moi/ban_ve')
 os.chdir(GOC)
-sys.path.insert(0, os.path.join(GOC, 'cad', 'kit'))
+sys.path.insert(0, os.path.join(GOC, 'canhtay_moi', 'script'))
 
 
 def chup():
