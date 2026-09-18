@@ -149,9 +149,12 @@
     </model>
 
     <!-- Ban ve: mat ban 1.2 x 0.8 x 0.03, mat tren tai z = -0.040 = day thot go; canh tay dat tai (0, 0), so 6 ve o y ~ -0.33 -->
+    <!-- Tam ban dat TRUNG goc the gioi = tam de robot, de robot dung giua mat ban.
+         Truoc day tam ban o y = -0.2 nen robot nam lech han ve mep +Y. Dich BAN chu khong
+         dich robot: robot phai o dung goc toa do, moi so do trong he robot deu neo vao do. -->
     <model name="ban_ve">
       <static>true</static>
-      <pose>0 -0.2 0 0 0 0</pose>
+      <pose>0 0 0 0 0 0</pose>
       <link name="mat_ban">
         <pose>0 0 -0.055 0 0 0</pose>
         <collision name="collision"><geometry><box><size>1.2 0.8 0.03</size></box></geometry></collision>
