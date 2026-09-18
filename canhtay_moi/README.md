@@ -147,15 +147,22 @@ servo lồng vào nhau. Muốn theo CAD thì phải **thiết kế lại cổ ta
 **Hệ quả tốt:** `d1` tăng 31.7 mm nên đoạn nâng cần thêm để bút chạm mặt thớt giảm từ
 **130 mm xuống 59 mm** (`quy_dao.DOAN_NANG_CAN`).
 
-⚠️ Hai số lệch lớn (`d1` +31.7, `a_dot_34` +32.5) là **của bộ kit trong CAD** — hãy đo lại
-trên robot thật để xác nhận trước khi tin tuyệt đối.
+✅ **ĐÃ XÁC NHẬN 18/09/2026:** user đối chiếu từng chi tiết trong FreeCAD với robot thật và
+báo *"giống y đúc"*. Nên hai số lệch lớn (`d1` +31.7, `a_dot_34` +32.5) là **đúng**, không phải
+sai số của bộ kit — số cũ (45.5 / 98) mới là số đo tay sai.
+
+Hệ quả: `a7 = 0` cũng là **thật** — trục khớp 4 và khớp 5 trên robot thật cắt nhau. Mô hình
+hình-khối cũ (`canhtay.urdf.xacro`) vẽ servo 5 treo dưới servo 4 là **vẽ sai cổ tay**; muốn
+dùng tiếp thì phải thiết kế lại chỗ đó. Mô hình mesh (`ros2/canhtay_kit/`) không vướng.
 
 ## Việc tiếp theo
 
-1. **Đo robot thật** theo `ban_ve/BANG_DO_DAC.md` — mỗi chi tiết có 1 ảnh cùng tên trong `ban_ve/`
-   với 4 hình chiếu, kích thước bao, đường kính lỗ và **khoảng cách tâm lỗ**.
-   Khoảng cách tâm lỗ là số quan trọng nhất: nó quyết định chiều dài đốt trong bảng DH.
-2. **Báo số nào lệch** → sửa vào `cad/khung_robot/thong_so.py` (mm) và
+1. ~~Đo robot thật theo `ban_ve/BANG_DO_DAC.md`~~ — **XONG 18/09/2026**, kích thước khớp hết.
+2. **Đang chờ:** user dò xung servo trên robot thật (`robot_that/bang_xung.py`) để lấy
+   **xung base** và **xung min/max** của từng khớp. Có số rồi thì:
+   - `xung_base.json` tự nối vào bảng chỉnh khớp ROS2 (không phải sửa code)
+   - min/max đổi sang rad để thay giới hạn khớp TẠM THỜI ±90° trong URDF mesh
+3. ~~Báo số nào lệch~~ → nếu sau này còn lệch thì sửa vào `cad/khung_robot/thong_so.py` (mm) và
    `ros2_ws/src/canhtay_arm/urdf/canhtay_khung.xacro` (m) — hai nơi, phải sửa cả hai.
    Xem `docs/HUONG_DAN_XEM_VA_SUA_KICH_THUOC.md`.
 3. **Sau khi kích thước khớp rồi** mới sang ROS2: sửa bảng DH và số xung mỗi khớp.
