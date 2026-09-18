@@ -156,6 +156,52 @@ def test_canh_tay_lien_khoi_khong_con_cum_roi():
     assert so_cum == 1, 'canh tay bi tach thanh %d cum roi' % so_cum
 
 
+def test_doi_cho_khop_1_la_phep_bien_doi_CUNG():
+    """Dat lai cum khop 1 sang tam nhom kia KHONG duoc doi kich thuoc chi tiet nao:
+    the tich va kich thuoc bao nho nhat cua tung mon phai y het."""
+    doc, _ = tai()
+    cu = {o.Label: (round(o.Shape.Volume, 6), sorted(round(v, 6) for v in
+                    (o.Shape.BoundBox.XLength, o.Shape.BoundBox.YLength, o.Shape.BoundBox.ZLength)))
+          for o in mon(doc)}
+    d2 = dg.dung_tai_lieu(xoay_khop_1=True)[0]
+    moi = {o.Label: (round(o.Shape.Volume, 6), o.Shape) for o in mon(d2)}
+    assert set(cu) == set(moi), set(cu) ^ set(moi)
+    for ten, (tt, kt) in cu.items():
+        tt2, s2 = moi[ten]
+        assert abs(tt - tt2) < 1e-6, (ten, tt, tt2)       # the tich khong doi
+    # xoay quanh truc DUNG nen kich thuoc theo Z cua tung mon giu nguyen
+    for ten, (tt, kt) in cu.items():
+        assert abs(sorted(kt)[0] - sorted(
+            round(v, 6) for v in (moi[ten][1].BoundBox.XLength, moi[ten][1].BoundBox.YLength,
+                                  moi[ten][1].BoundBox.ZLength))[0]) < 1e-6, ten
+    App.closeDocument(d2.Name)
+
+
+def test_doi_cho_khop_1_giu_truc_dung_va_de_dung_yen():
+    """Sau khi dat lai: 2 tam nhom de KHONG nhuc nhich, truc khop 1 VAN thang dung
+    (nen bang DH giu nguyen dang, chi doi toa do goc), va servo doi sang tam kia."""
+    goc_de = {}
+    for xoay in (False, True):
+        d = dg.dung_tai_lieu(xoay_khop_1=xoay)[0]
+        m = {o.Label: o.Shape for o in mon(d)}
+        for t in m:
+            if t.startswith('2. Base'):
+                bb = m[t].BoundBox
+                goc_de.setdefault(t, []).append((round(bb.XMin, 3), round(bb.YMin, 3), round(bb.ZMin, 3)))
+        dia = [s for t, s in m.items() if t.startswith('1. Disk-')][0]
+        _, truc, diem = sorted(dk._truc_lo(dia), key=lambda x: -x[0])[0]
+        assert gan(abs(truc.z), 1.0, 1e-6), (xoay, truc.x, truc.y, truc.z)
+        sv = [s for t, s in m.items() if 'Servo assembly 1-1/Servo 3-' in t][0]
+        b1 = [s for t, s in m.items() if t.startswith('2. Base-1')][0]
+        b2 = [s for t, s in m.items() if t.startswith('2. Base-2')][0]
+        gan_hon = 'Base-1' if b1.distToShape(sv)[0] < b2.distToShape(sv)[0] else 'Base-2'
+        assert gan_hon == ('Base-2' if xoay else 'Base-1'), (xoay, gan_hon)
+        if xoay:
+            App.closeDocument(d.Name)
+    for t, v in goc_de.items():
+        assert v[0] == v[1], (t, v)          # tam de dung yen
+
+
 def main():
     ten = [k for k in sorted(globals()) if k.startswith('test_')]
     hong = 0

@@ -59,6 +59,35 @@ File xuất từ SolidWorks nên trục của nó không phải trục robot —
 đưa về hệ chuẩn: gốc = giao của trục khớp 1 với mặt đáy đế, **+Z hướng lên** dọc trục khớp 1.
 Không xoay thì mở GUI ra cánh tay nằm ngang và "nhìn trước / nhìn trên" đều sai hướng.
 
+## Đặt lại cụm khớp 1 sang tấm nhôm kia (`doi_cho_khop_1`)
+
+Mặc định cụm khớp 1 bắt trên tấm **Base-1**, lỗ Ø8 ở giữa `(1.25, −0.53, 28)` — chỉ cách trục
+khớp 1 **1.36 mm**. Tấm **Base-2** (lỗ giữa `(59.25, 0.46, 28)`) đang trống.
+
+```bash
+# xoay -90 quanh truc dung roi doi sang lo giua tam kia
+KIT_MAIN=1 KIT_XOAY_KHOP1=1 KIT_GOC_KHOP1=-90 freecad.cmd cad/kit/dung_kit.py
+# -> cad/kit_canhtay_khop1_xoay-90.FCStd
+KIT_MAIN=1 KIT_XOAY_KHOP1=1 KIT_GOC_KHOP1=-90 DISPLAY=:1 freecad cad/kit/chup_de.py
+# -> canhtay/ban_ve_kit/de_khop1_xoay-90_*.png
+```
+
+Đây là **phép biến đổi cứng**: dời + xoay cả cánh tay như một khối, **không đổi kích thước chi
+tiết nào**. Hai tấm nhôm đế đứng yên, mọi món còn lại đi theo (không đi theo thì cánh tay rời ra).
+Ghim bằng `test_doi_cho_khop_1_la_phep_bien_doi_CUNG` (thể tích từng món không đổi) và
+`test_doi_cho_khop_1_giu_truc_dung_va_de_dung_yen`.
+
+**Chiều xoay ảnh hưởng thật** — bracket chữ U dài 60 mm mà mặt tấm nhôm chỉ rộng 41 mm theo X:
+
+| | Trục khớp 1 | Bracket thừa ra ngoài mép đế | Tầm với |
+|---|---|---|---|
+| Hiện tại (Base-1) | (0.00, 0.00) | **0.6 mm** | 207.4 mm |
+| Xoay −90 → Base-2 | (59.79, 1.71) | **28.5 mm** (gần nửa bracket lơ lửng) | 207.4 mm |
+| Xoay +90 → Base-2 | (58.72, −0.79) | **8.5 mm** | 207.4 mm |
+
+Trục khớp 1 **vẫn thẳng đứng** ở cả 3 trường hợp → dạng bảng DH giữ nguyên, chỉ đổi toạ độ gốc.
+Tầm với không đổi (207.4 mm) — đúng như mong đợi của một phép biến đổi cứng.
+
 ## Vì sao tách 2 stage
 
 FreeCAD bản snap không có Pillow, còn Python hệ thống không có FreeCAD. Stage 1 chỉ trích số ra
