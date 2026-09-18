@@ -28,7 +28,7 @@ from sensor_msgs.msg import JointState
 from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
 
 from canhtay_kit import xung as xg
-from canhtay_kit.tu_the import DUOI_THANG
+from canhtay_kit.tu_the import BASE, DUOI_THANG
 
 R2D = 180.0 / math.pi
 NHIP_MS = 50
@@ -100,7 +100,7 @@ class GiaoDien:
 
         for i, (ten, lo, hi) in enumerate(node.khop, start=1):
             tk.Label(root, text=ten, anchor='w', width=9).grid(row=i, column=0, padx=4)
-            v = tk.DoubleVar(value=0.0)
+            v = tk.DoubleVar(value=BASE.get(ten, 0.0))
             self.bien[ten] = v
             tk.Scale(root, from_=lo * R2D, to=hi * R2D, resolution=0.5, length=260,
                      orient=tk.HORIZONTAL, variable=v, showvalue=True).grid(row=i, column=1)
@@ -110,9 +110,11 @@ class GiaoDien:
             self.o_xung[ten].grid(row=i, column=3)
 
         n = len(node.khop) + 1
-        tk.Button(root, text='Ve 0 het', command=self.ve_khong).grid(row=n, column=0, pady=6)
-        tk.Button(root, text='DUOI THANG NGANG', command=self.duoi_thang,
+        tk.Button(root, text='VE BASE', command=self.ve_base, bg='#060', fg='white',
+                  font=('TkDefaultFont', 10, 'bold')).grid(row=n, column=0, pady=6)
+        tk.Button(root, text='Duoi thang ngang', command=self.duoi_thang,
                   fg='#0050b0').grid(row=n, column=1, pady=6)
+        tk.Button(root, text='Ve 0 het', command=self.ve_khong).grid(row=n, column=2, pady=6)
         self.o_tin = tk.Label(root, text='', anchor='w', justify='left')
         self.o_tin.grid(row=n + 1, column=0, columnspan=4, sticky='w', padx=4)
         thieu = xg.thieu_khop(node.base, len(node.khop))
@@ -124,6 +126,11 @@ class GiaoDien:
     def ve_khong(self):
         for v in self.bien.values():
             v.set(0.0)
+
+    def ve_base(self):
+        """Ve DIEM BASE - tu the ung voi xung base cua robot that."""
+        for ten, v in self.bien.items():
+            v.set(BASE.get(ten, 0.0))
 
     def duoi_thang(self):
         """Ve tu the duoi thang ngang - de so voi robot that tai diem base."""
