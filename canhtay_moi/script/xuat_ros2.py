@@ -214,6 +214,30 @@ def xuat_stl(link_mon, goc, thu_muc):
     return ra
 
 
+# Goc (DO) cua tung khop tai DIEM BASE cua robot that, do tren tu the CAD goc.
+# Dua vao <origin rpy> cua moi joint de q = 0 cua URDF CHINH LA base, thay vi la tu the
+# gap ma nha san xuat luu san trong file CAD. Nho vay:
+#   - Gazebo spawn ra dung hinh dang robot that
+#   - phep quy goc <-> xung tro lai dang don gian base_us + q * us_moi_do
+# Tung con so den tu dau: xem canhtay_kit/tu_the.py.
+GOC_BASE = {1: -75.53, 2: -43.20, 3: 11.42, 4: -31.37, 5: 5.55, 6: 0.0}
+
+
+def _rpy_quanh_truc(truc, goc_do):
+    """rpy (chuan URDF: R = Rz(y).Ry(p).Rx(r)) cua phep quay `goc_do` quanh `truc`."""
+    import math
+    k = [truc.x, truc.y, truc.z]
+    n = math.sqrt(sum(x * x for x in k))
+    k = [x / n for x in k]
+    c, s, C = math.cos(math.radians(goc_do)), math.sin(math.radians(goc_do)), None
+    C = 1 - c
+    R = [[k[0]*k[0]*C + c,      k[0]*k[1]*C - k[2]*s, k[0]*k[2]*C + k[1]*s],
+         [k[1]*k[0]*C + k[2]*s, k[1]*k[1]*C + c,      k[1]*k[2]*C - k[0]*s],
+         [k[2]*k[0]*C - k[1]*s, k[2]*k[1]*C + k[0]*s, k[2]*k[2]*C + c]]
+    p = math.atan2(-R[2][0], math.hypot(R[0][0], R[1][0]))
+    return (math.atan2(R[2][1], R[2][2]), p, math.atan2(R[1][0], R[0][0]))
+
+
 def sinh_urdf(truc, goc, quan_tinh):
     """URDF mesh: moi link 1 mesh, moi joint 1 phep tinh tien + 1 truc quay."""
     d = ['<?xml version="1.0"?>',
@@ -224,9 +248,10 @@ def sinh_urdf(truc, goc, quan_tinh):
          '  Khac canhtay.urdf.xacro: file kia dung hinh khoi co ban sinh tu bang DH; file nay',
          '  dung MESH tu chinh file CAD cua nha san xuat, nen hinh dang dung y that.',
          '',
-         '  He truc: goc moi link nam TREN TRUC KHOP dan dong no, huong truc TRUNG he the gioi.',
-         '  Vi vay moi joint chi la 1 phep TINH TIEN (rpy = 0) va q = 0 cho ra DUNG tu the dang',
-         '  luu trong file CAD (tu the gap). Day KHONG phai bang DH - chuyen sang DH lam sau.',
+         '  He truc: goc moi link nam TREN TRUC KHOP dan dong no. Moi joint la 1 phep TINH TIEN',
+         '  cong 1 phep QUAY SAN bang goc base (xuat_ros2.GOC_BASE), nen q = 0 cho ra dung',
+         '  DIEM BASE cua robot that chu khong phai tu the gap luu trong file CAD.',
+         '  Day KHONG phai bang DH - chuyen sang DH lam sau.',
          '',
          '  CHUA MO HINH HOA: co cau ngon kim (hinh binh hanh 4 khau) dang gop chung thanh 1',
          '  khoi cung trong link_6, nen q6 xoay ca cum ngon quanh truc servo 6 - chi dung tai q6 = 0.',
@@ -273,10 +298,13 @@ def sinh_urdf(truc, goc, quan_tinh):
         cha = CHA[link]
         v = goc[link].sub(goc[cha])
         _, a = truc[link]
-        d += ['  <!-- %s: %s -->' % (KHOP_CUA_LINK[link], link),
+        r, pi_, y = _rpy_quanh_truc(a, GOC_BASE[i])
+        d += ['  <!-- %s: %s   (rpy = quay san %.2f do ve DIEM BASE) -->'
+              % (KHOP_CUA_LINK[link], link, GOC_BASE[i]),
               '  <joint name="joint_%d" type="revolute">' % i,
               '    <parent link="%s"/><child link="%s"/>' % (cha, link),
-              '    <origin xyz="%.6f %.6f %.6f" rpy="0 0 0"/>' % (v.x / 1000, v.y / 1000, v.z / 1000),
+              '    <origin xyz="%.6f %.6f %.6f" rpy="%.9f %.9f %.9f"/>'
+              % (v.x / 1000, v.y / 1000, v.z / 1000, r, pi_, y),
               '    <axis xyz="%.6f %.6f %.6f"/>' % (a.x, a.y, a.z),
               '    <limit lower="${-gh}" upper="${gh}" effort="5" velocity="2"/>',
               '  </joint>', '']
@@ -307,7 +335,10 @@ def main():
         print('  %-8s %-20s qua (%7.2f,%7.2f,%7.2f)  huong (%6.3f,%6.3f,%6.3f)'
               % (link, KHOP_CUA_LINK[link], p.x, p.y, p.z, a.x, a.y, a.z))
     print()
-    xuat_stl(link_mon, goc, THU_MUC_MESH)
+    if os.environ.get('CHI_URDF'):
+        print('CHI_URDF=1 -> bo qua buoc xuat mesh (mesh cu van dung: hinh hoc link khong doi)')
+    else:
+        xuat_stl(link_mon, goc, THU_MUC_MESH)
     with open(FILE_URDF, 'w') as f:
         f.write(sinh_urdf(truc, goc, json.load(open(FILE_QUAN_TINH))))
     print('DA GHI %s' % FILE_URDF)

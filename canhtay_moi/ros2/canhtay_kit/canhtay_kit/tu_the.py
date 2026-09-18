@@ -33,8 +33,10 @@ Tach rieng khoi bang_khop.py de test import duoc ma khong can rclpy/tkinter.
 #                    khong san bang han duoc). User tu mo ra +6.5 -> khop, chot.
 #   khop 6 = 0       kim mo.
 # ---------------------------------------------------------------------------
-BASE = {'joint_1': -75.53, 'joint_2': -43.20, 'joint_3': 11.42,
-        'joint_4': -31.37, 'joint_5': 5.55, 'joint_6': 0.0}
+# TU 19/09/2026 cac goc tren DA DUOC NUONG THANG VAO URDF (xuat_ros2.GOC_BASE -> <origin rpy>
+# cua tung joint), nen q = 0 CHINH LA base. Giu dict nay bang 0 het de moi cho goi BASE van
+# chay dung, va de thay ro rang moc da doi.
+BASE = {'joint_%d' % i: 0.0 for i in range(1, 7)}
 
 # Tu the DUOI THANG NGANG: doan J2->J3->J4->J5 thang hang va VUONG GOC truc Z khop 1.
 # Day la base CU (da bo), giu lai vi no la moc de quy chieu: chinh viec di tu tu the nay
@@ -44,5 +46,7 @@ BASE = {'joint_1': -75.53, 'joint_2': -43.20, 'joint_3': 11.42,
 # song nhau (phap tuyen n = 0.9683, -0.2499, 0) nen J2->J5 la chuoi phang; tai q = 0
 # (tu the luu trong file CAD) ba doan nghieng 133.20 / 34.78 / 3.56 do, phai xoay het ve
 # 180 do. Khop 1 de 0 vi no chi quyet dinh tay chia ve HUONG NAO.
-DUOI_THANG = {'joint_1': 0.0, 'joint_2': 46.80, 'joint_3': 98.42,
-              'joint_4': -31.37, 'joint_5': 0.0, 'joint_6': 0.0}
+# Da quy ve goc MOI (tru di goc base cu). Hai so tron la dau hieu phep tru dung:
+# khop 2 = 90.00 (ngang cach dung dung 90 do), khop 3 = 87.00 (dung luong be khuyu user do).
+DUOI_THANG = {'joint_1': 75.53, 'joint_2': 90.00, 'joint_3': 87.00,
+              'joint_4': 0.0, 'joint_5': -5.55, 'joint_6': 0.0}

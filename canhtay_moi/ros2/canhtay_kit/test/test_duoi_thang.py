@@ -19,20 +19,36 @@ FILE_URDF = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file_
 def _khop():
     txt = open(FILE_URDF).read()
     ra = []
-    for m in re.finditer(r'<joint name="(joint_\d)".*?origin xyz="([^"]+)".*?axis xyz="([^"]+)"',
-                         txt, re.S):
+    for m in re.finditer(r'<joint name="(joint_\d)".*?origin xyz="([^"]+)" rpy="([^"]+)"'
+                         r'.*?axis xyz="([^"]+)"', txt, re.S):
         ra.append((m.group(1),
                    np.array([float(x) for x in m.group(2).split()]),
-                   np.array([float(x) for x in m.group(3).split()])))
+                   np.array([float(x) for x in m.group(3).split()]),
+                   np.array([float(x) for x in m.group(4).split()])))
     return ra
 
 
+def _R_rpy(rpy):
+    """R = Rz(yaw).Ry(pitch).Rx(roll) - dung chuan URDF."""
+    r, p, y = rpy
+    cr, sr, cp, sp, cy, sy = (math.cos(r), math.sin(r), math.cos(p),
+                              math.sin(p), math.cos(y), math.sin(y))
+    return np.array([[cy * cp, cy * sp * sr - sy * cr, cy * sp * cr + sy * sr],
+                     [sy * cp, sy * sp * sr + cy * cr, sy * sp * cr - cy * sr],
+                     [-sp, cp * sr, cp * cr]])
+
+
 def _vi_tri(q, khop):
-    """[P1..P6] (m). q = 6 goc rad. Moi joint rpy = 0 nen chi tinh tien + xoay quanh axis."""
+    """[P1..P6] (m). q = 6 goc rad.
+
+    <origin rpy> khac 0: no nuong san goc BASE vao URDF nen q = 0 ra dung diem base.
+    Thu tu BAT BUOC la tinh tien -> ap rpy -> xoay q; lam khac la sai het tu the.
+    """
     R, p, ra = np.eye(3), np.zeros(3), []
-    for i, (_, o, a) in enumerate(khop):
+    for i, (_, o, rpy, a) in enumerate(khop):
         p = p + R @ o
         ra.append(p.copy())
+        R = R @ _R_rpy(rpy)
         k = a / np.linalg.norm(a)
         K = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
         R = R @ (np.eye(3) + math.sin(q[i]) * K + (1 - math.cos(q[i])) * K @ K)
@@ -43,6 +59,19 @@ def _q(bang):
     return np.deg2rad([bang['joint_%d' % i] for i in range(1, 7)])
 
 
+def _truc_the_gioi(khop, q, so_khop):
+    """Huong truc quay cua khop `so_khop` (1..6) trong he the gioi, tai tu the q."""
+    R = np.eye(3)
+    for i, (_, o, rpy, a) in enumerate(khop):
+        R = R @ _R_rpy(rpy)
+        if i == so_khop - 1:
+            return R @ (a / np.linalg.norm(a))
+        k = a / np.linalg.norm(a)
+        K = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
+        R = R @ (np.eye(3) + math.sin(q[i]) * K + (1 - math.cos(q[i])) * K @ K)
+    raise ValueError(so_khop)
+
+
 def test_duoi_thang_lam_j2_den_j5_nam_ngang():
     """Tai tu the DUOI_THANG, 4 truc khop 2..5 phai cung mot do cao."""
     P = _vi_tri(_q(DUOI_THANG), _khop())
@@ -51,32 +80,41 @@ def test_duoi_thang_lam_j2_den_j5_nam_ngang():
 
 
 def test_duoi_thang_lam_j2_den_j5_thang_hang():
-    """Ba doan J2->J3, J3->J4, J4->J5 phai cung PHUONG (thang hang khi chieu len mp quay)."""
+    """Ba doan J2->J3, J3->J4, J4->J5 phai CUNG MOT PHUONG NGANG (thang hang).
+
+    Khong ghim chieu +u hay -u nua: chieu do phu thuoc goc khop 1, ma khop 1 gio da co
+    goc base nuong san trong <origin rpy>. Cai thuc su phai dung la 3 doan song song
+    nhau va deu nam ngang.
+    """
     khop = _khop()
-    n = khop[1][2] / np.linalg.norm(khop[1][2])
+    q = _q(DUOI_THANG)
+    # Do TRONG MAT PHANG QUAY: doan J2->J3 lech co dinh 49.5 mm ra ngoai mat phang (cau
+    # tao that cua kit), nen huong 3 chieu cua no KHAC hai doan kia toi 26 do du ba doan
+    # van "thang hang" theo nghia co hoc. Chi thanh phan trong mat phang moi so duoc.
+    n = _truc_the_gioi(khop, q, 2)
     u = np.cross([0, 0, 1.0], n)
     u /= np.linalg.norm(u)
-    P = _vi_tri(_q(DUOI_THANG), khop)
+    P = _vi_tri(q, khop)
+    dau = []
     for a, b in [(1, 2), (2, 3), (3, 4)]:
         d = P[b] - P[a]
-        assert d @ u < 0, 'doan J%d->J%d khong cung chieu -u' % (a + 1, b + 1)
         assert abs(d @ [0, 0, 1.0]) < 1e-4, 'doan J%d->J%d con nghieng' % (a + 1, b + 1)
+        dau.append(np.sign(d @ u))
+    assert dau[0] == dau[1] == dau[2], 'ba doan khong cung chieu trong mat phang: %s' % dau
 
 
-def test_tu_the_cad_KHONG_phai_duoi_thang():
-    """Chot su that goc: q = 0 (tu the file CAD) la tu the GAP, khong phai duoi thang.
-
-    Neu mot ngay test nay do, nghia la ai do da bake lai goc 0 cua URDF -> luc do
-    DUOI_THANG phai ve gan 0 het va phai doi lai test nay cho khop.
-    """
+def test_q0_la_DIEM_BASE_chu_khong_phai_duoi_thang():
+    """q = 0 gio la DIEM BASE (canh tren dung, khuyu be 87 do), khong phai duoi thang."""
     P = _vi_tri(np.zeros(6), _khop())
     z = [p[2] for p in P[1:5]]
     assert max(z) - min(z) > 0.10, 'q = 0 da nam ngang roi? z = %s' % [round(x, 5) for x in z]
 
 
-def test_khop_3_can_qua_90_do_nen_gioi_han_phai_rong_hon():
-    """Ly do da noi gioi han: khop 3 can 98.4 do, +-90 do cu chan mat 8.4 do."""
-    assert DUOI_THANG['joint_3'] > 90.0
+def test_gioi_han_du_rong_de_voi_toi_tu_the_duoi_thang():
+    """+-90 do KHONG du: tu BASE ra tu the duoi thang, khop 2 phai di dung 90.00 do -
+    tuc cham dung mep - va khop 1 di 75.5 do. Nen gioi han tam phai la +-180."""
+    can = max(abs(v) for v in DUOI_THANG.values())
+    assert can >= 90.0, can
     txt = open(FILE_URDF).read()
     gh = re.search(r'<xacro:property name="gh" value="\$\{([^}]+)\}"', txt).group(1)
     assert gh == 'pi', 'gioi han khop phai la pi (+-180 do), dang la %s' % gh
@@ -99,8 +137,9 @@ def _momen_khop_2(bang):
     khop = _khop()
     q = _q(bang)
     R, p, F = np.eye(3), np.zeros(3), []
-    for i, (_, o, a) in enumerate(khop):
+    for i, (_, o, rpy, a) in enumerate(khop):
         p = p + R @ o
+        R = R @ _R_rpy(rpy)
         k = a / np.linalg.norm(a)
         K = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
         # BAY: phai xoay TRUOC roi moi ghi lai. F[i] la he cua LINK CON (link_i+1), tuc
@@ -129,11 +168,9 @@ def test_base_co_canh_tren_dung_thang():
     phan NGANG NAM TRONG mat phang.
     """
     khop = _khop()
-    # BAY: khop[1][2] la truc khop 2 trong he THAN cua link_1. O BASE thi khop 1 da quay
-    # -81.44 do nen phap tuyen mat phang trong he THE GIOI da khac han. Phai quay no theo.
-    c, s = math.cos(math.radians(BASE['joint_1'])), math.sin(math.radians(BASE['joint_1']))
-    a = khop[1][2] / np.linalg.norm(khop[1][2])
-    n = np.array([c * a[0] - s * a[1], s * a[0] + c * a[1], a[2]])
+    # Truc khop 2 trong he THE GIOI: phai lan theo ca chuoi (gom <origin rpy> cua khop 1)
+    # chu khong duoc lay thang khop[1][3] - do moi la truc trong he THAN cua link_1.
+    n = _truc_the_gioi(khop, _q(BASE), 2)
     u = np.cross([0, 0, 1.0], n)
     u /= np.linalg.norm(u)
     P = _vi_tri(_q(BASE), khop)

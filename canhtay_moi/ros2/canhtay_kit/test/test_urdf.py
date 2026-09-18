@@ -83,11 +83,44 @@ def test_truc_khop_dung_nhu_trong_freecad():
         assert np.allclose(p, p_cad, atol=0.02), (ten, p, p_cad)
         a = np.array([float(x) for x in j.find('axis').get('xyz').split()])
         assert np.allclose(a, a_cad, atol=0.002), (ten, a, a_cad)
-        assert j.find('origin').get('rpy') == '0 0 0', ten   # he trục link // he the gioi
+
+
+def _R_rpy(rpy):
+    r, p, y = rpy
+    cr, sr, cp, sp, cy, sy = (np.cos(r), np.sin(r), np.cos(p),
+                              np.sin(p), np.cos(y), np.sin(y))
+    return np.array([[cy * cp, cy * sp * sr - sy * cr, cy * sp * cr + sy * sr],
+                     [sy * cp, sy * sp * sr + cy * cr, sy * sp * cr - cy * sr],
+                     [-sp, cp * sr, cp * cr]])
+
+
+def test_rpy_cua_joint_la_phep_quay_QUANH_CHINH_TRUC_KHOP():
+    """<origin rpy> nuong san goc base vao URDF, nen q = 0 ra DIEM BASE chu khong phai
+    tu the gap cua file CAD.
+
+    Phep quay do BAT BUOC phai quanh dung truc cua khop ay: neu khong, truc khai bao
+    trong <axis> se khong con la truc that sau khi ap origin, va moi goc khop deu lech.
+    """
+    r = _urdf()
+    for j in r.findall('joint'):
+        if j.get('name') not in CAD_TRUC:
+            continue
+        rpy = np.array([float(x) for x in j.find('origin').get('rpy').split()])
+        a = np.array([float(x) for x in j.find('axis').get('xyz').split()])
+        R = _R_rpy(rpy)
+        assert np.allclose(R @ a, a, atol=1e-5), (j.get("name"), R @ a, a)   # 1e-5: axis trong file lam tron 6 chu so
+        goc = np.degrees(np.arccos(np.clip((np.trace(R) - 1) / 2, -1, 1)))
+        assert goc < 90.0, (j.get('name'), goc)   # goc base deu nho hon 90 do
 
 
 def test_gop_7_link_lai_dung_bang_ban_lap_trong_freecad():
-    """q = 0 phai dung sinh lai TU THE trong file CAD: bao cua ca cum phai trung."""
+    """Bao cua ca cum phai trung so do tu FreeCAD.
+
+    _goc_link() cong don RIENG xyz, bo qua rpy - co y: xyz la vector giua 2 truc khop do
+    trong he THAN cua link cha, ma o TU THE CAD moi he than deu trung he the gioi. Nen
+    phep cong don nay van tai dung tu the CAD, du q = 0 cua URDF gio la DIEM BASE.
+    Mesh cung van duoc ve trong he CAD, nen hai thu khop nhau.
+    """
     d = _thu_muc()
     goc = _goc_link()
     diem = []

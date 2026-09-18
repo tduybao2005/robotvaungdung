@@ -6,9 +6,10 @@
   Khac canhtay.urdf.xacro: file kia dung hinh khoi co ban sinh tu bang DH; file nay
   dung MESH tu chinh file CAD cua nha san xuat, nen hinh dang dung y that.
 
-  He truc: goc moi link nam TREN TRUC KHOP dan dong no, huong truc TRUNG he the gioi.
-  Vi vay moi joint chi la 1 phep TINH TIEN (rpy = 0) va q = 0 cho ra DUNG tu the dang
-  luu trong file CAD (tu the gap). Day KHONG phai bang DH - chuyen sang DH lam sau.
+  He truc: goc moi link nam TREN TRUC KHOP dan dong no. Moi joint la 1 phep TINH TIEN
+  cong 1 phep QUAY SAN bang goc base (xuat_ros2.GOC_BASE), nen q = 0 cho ra dung
+  DIEM BASE cua robot that chu khong phai tu the gap luu trong file CAD.
+  Day KHONG phai bang DH - chuyen sang DH lam sau.
 
   CHUA MO HINH HOA: co cau ngon kim (hinh binh hanh 4 khau) dang gop chung thanh 1
   khoi cung trong link_6, nen q6 xoay ca cum ngon quanh truc servo 6 - chi dung tai q6 = 0.
@@ -46,50 +47,50 @@
   <xacro:than ten="link_5" mau_r="0.78" mau_g="0.8" mau_b="0.83" m="0.05479" cx="0.024156" cy="0.021217" cz="-0.008909" ixx="0.000018060" ixy="-0.000002529" ixz="0.000003154" iyy="0.000029827" iyz="0.000000424" izz="0.000028278"/>
   <xacro:than ten="link_6" mau_r="0.2" mau_g="0.55" mau_b="0.85" m="0.02165" cx="-0.006304" cy="0.030242" cz="0.002065" ixx="0.000015263" ixy="0.000000313" ixz="-0.000000517" iyy="0.000006571" iyz="-0.000000259" izz="0.000021463"/>
 
-  <!-- khop 1 (xoay than): link_1 -->
+  <!-- khop 1 (xoay than): link_1   (rpy = quay san -75.53 do ve DIEM BASE) -->
   <joint name="joint_1" type="revolute">
     <parent link="base_link"/><child link="link_1"/>
-    <origin xyz="-0.000000 -0.000000 0.077200" rpy="0 0 0"/>
+    <origin xyz="-0.000000 -0.000000 0.077200" rpy="0.000000000 0.000000000 -1.318247184"/>
     <axis xyz="-0.000000 -0.000000 1.000000"/>
     <limit lower="${-gh}" upper="${gh}" effort="5" velocity="2"/>
   </joint>
 
-  <!-- khop 2 (vai): link_2 -->
+  <!-- khop 2 (vai): link_2   (rpy = quay san -43.20 do ve DIEM BASE) -->
   <joint name="joint_2" type="revolute">
     <parent link="link_1"/><child link="link_2"/>
-    <origin xyz="0.033434 -0.019797 0.015397" rpy="0 0 0"/>
+    <origin xyz="0.033434 -0.019797 0.015397" rpy="-0.737911248 0.171916729 -0.066613257"/>
     <axis xyz="0.968271 -0.249904 0.000000"/>
     <limit lower="${-gh}" upper="${gh}" effort="5" velocity="2"/>
   </joint>
 
-  <!-- khop 3 (khuyu): link_3 -->
+  <!-- khop 3 (khuyu): link_3   (rpy = quay san 11.42 do ve DIEM BASE) -->
   <joint name="joint_3" type="revolute">
     <parent link="link_2"/><child link="link_3"/>
-    <origin xyz="-0.065376 -0.055227 0.074347" rpy="0 0 0"/>
+    <origin xyz="-0.065376 -0.055227 0.074347" rpy="0.193150980 -0.049501104 -0.004796482"/>
     <axis xyz="0.968271 -0.249904 0.000000"/>
     <limit lower="${-gh}" upper="${gh}" effort="5" velocity="2"/>
   </joint>
 
-  <!-- khop 4 (co tay 1): link_4 -->
+  <!-- khop 4 (co tay 1): link_4   (rpy = quay san -31.37 do ve DIEM BASE) -->
   <joint name="joint_4" type="revolute">
     <parent link="link_3"/><child link="link_4"/>
-    <origin xyz="0.026790 0.103790 0.074453" rpy="0 0 0"/>
+    <origin xyz="0.026790 0.103790 0.074453" rpy="0.535895791 -0.117014165 -0.047453597"/>
     <axis xyz="-0.972404 0.231707 0.027232"/>
     <limit lower="${-gh}" upper="${gh}" effort="5" velocity="2"/>
   </joint>
 
-  <!-- khop 5 (co tay 2): link_5 -->
+  <!-- khop 5 (co tay 2): link_5   (rpy = quay san 5.55 do ve DIEM BASE) -->
   <joint name="joint_5" type="revolute">
     <parent link="link_4"/><child link="link_5"/>
-    <origin xyz="0.048996 0.056485 0.004166" rpy="0 0 0"/>
+    <origin xyz="0.048996 0.056485 0.004166" rpy="0.023000164 0.093809476 0.008519312"/>
     <axis xyz="0.233143 0.969409 0.076744"/>
     <limit lower="${-gh}" upper="${gh}" effort="5" velocity="2"/>
   </joint>
 
-  <!-- khop 6 (kim kep): link_6 -->
+  <!-- khop 6 (kim kep): link_6   (rpy = quay san 0.00 do ve DIEM BASE) -->
   <joint name="joint_6" type="revolute">
     <parent link="link_5"/><child link="link_6"/>
-    <origin xyz="0.018816 0.024080 0.006780" rpy="0 0 0"/>
+    <origin xyz="0.018816 0.024080 0.006780" rpy="-0.000000000 -0.000000000 0.000000000"/>
     <axis xyz="-0.117713 -0.050205 0.991778"/>
     <limit lower="${-gh}" upper="${gh}" effort="5" velocity="2"/>
   </joint>
