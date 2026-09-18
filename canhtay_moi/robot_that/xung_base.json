@@ -1,0 +1,29 @@
+{
+  "ghi_chu": "base_us = xung ung voi goc 0 do cua tung khop. us_moi_do = so micro giay cho moi do; de SO AM neu khop lap nguoc chieu.",
+  "khop": {
+    "1": {
+      "base_us": 1690.0,
+      "us_moi_do": 11.11111111111111
+    },
+    "2": {
+      "base_us": 1200.0,
+      "us_moi_do": 11.11111111111111
+    },
+    "3": {
+      "base_us": 1465.0,
+      "us_moi_do": 11.11111111111111
+    },
+    "4": {
+      "base_us": 1175.0,
+      "us_moi_do": 11.11111111111111
+    },
+    "5": {
+      "base_us": 1570.0,
+      "us_moi_do": 11.11111111111111
+    },
+    "6": {
+      "base_us": 1500.0,
+      "us_moi_do": 11.11111111111111
+    }
+  }
+}

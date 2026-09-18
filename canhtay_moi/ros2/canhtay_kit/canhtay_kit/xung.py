@@ -1,8 +1,8 @@
 """
 Doi qua lai giua GOC KHOP (rad) va DO RONG XUNG servo (us).
 
-Doc CHUNG mot file voi canhtay/bang_xung.py - cong cu ban dung de do xung base tren robot
-that - nen chi co MOT nguon so. Dinh dang file (canhtay/xung_base.json):
+Doc CHUNG mot file voi canhtay_moi/robot_that/bang_xung.py - cong cu ban dung de do xung base
+tren robot that - nen chi co MOT nguon so. Dinh dang file (canhtay_moi/robot_that/xung_base.json):
 
     {"khop": {"1": {"base_us": 1500.0, "us_moi_do": 11.11}, ...}}
 
@@ -23,7 +23,7 @@ US_MOI_DO_MAC_DINH = 2000.0 / 180.0
 R2D = 180.0 / math.pi
 
 DUONG_MAC_DINH = os.path.join(os.path.expanduser('~'), 'learnspaces', 'robot',
-                              'canhtay', 'xung_base.json')
+                              'canhtay_moi', 'robot_that', 'xung_base.json')
 
 
 def kep_xung(us):

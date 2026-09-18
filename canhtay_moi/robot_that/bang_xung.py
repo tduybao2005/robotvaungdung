@@ -4,7 +4,7 @@ Keo thanh truot hoac bam +/- la servo chay NGAY, khong co nut SET.
 Dung de do tim xung dung voi diem base (goc 0 do) cua tung khop, roi bam
 "LUU MOC HIEN TAI LAM BASE" - lan sau mo app robot tu ve base.
 
-Chay:  canhtay/venv/bin/python canhtay/bang_xung.py
+Chay:  canhtay/venv/bin/python canhtay_moi/robot_that/bang_xung.py
 """
 import json
 import math
@@ -21,7 +21,7 @@ XUNG_MAX = 2500
 XUNG_GIUA = 1500
 
 # Servo tieu chuan: 500..2500us trai deu tren 180 do -> 11.11us moi do.
-# Day chi la so TAM TINH; do duoc moc that thi sua lai trong canhtay/xung_base.json.
+# Day chi la so TAM TINH; do duoc moc that thi sua lai trong canhtay_moi/robot_that/xung_base.json.
 US_MOI_DO_MAC_DINH = 2000.0 / 180.0
 
 # Khop 1..6 cam vao kenh 0..5 cua PCA9685.

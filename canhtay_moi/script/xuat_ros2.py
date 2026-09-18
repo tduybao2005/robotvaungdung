@@ -235,7 +235,7 @@ def sinh_urdf(truc, goc, quan_tinh):
          '',
          '  <xacro:arg name="use_gazebo" default="false"/>',
          '  <xacro:property name="mesh" value="package://canhtay_kit/meshes"/>',
-         '  <xacro:property name="gh" value="${pi/2}"/>   <!-- gioi han khop: TAM THOI +-90 do -->',
+         '  <xacro:property name="gh" value="${pi}"/>   <!-- gioi han khop: TAM THOI +-180 do, cho du de duoi thang (khop 3 can +98.4). Thay bang min/max THAT khi user do xong -->',
          '',
          '  <xacro:macro name="than" params="ten mau_r mau_g mau_b m cx cy cz ixx ixy ixz iyy iyz izz">',
          '    <link name="${ten}">',

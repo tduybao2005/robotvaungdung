@@ -3,8 +3,8 @@ BANG CHINH TUNG KHOP cho ban MESH (canhtay.urdf.xacro).
 
 Khac bang_khop.py: file kia gan chat vao bang DH 5 khop cua ban hinh khoi. Bang nay DOC
 THANG ten khop + gioi han TU URDF, nen doi mo hinh khong phai sua code. No cung hien
-DO RONG XUNG tuong ung moi khop - lay tu canhtay/xung_base.json, chinh la file ma
-canhtay/bang_xung.py ghi ra khi ban do xung base tren robot that.
+DO RONG XUNG tuong ung moi khop - lay tu canhtay_moi/robot_that/xung_base.json, chinh la file
+ma canhtay_moi/robot_that/bang_xung.py ghi ra khi ban do xung base tren robot that.
 
 Keo thanh truot -> gui JointTrajectory toi /arm_controller (khop 1..5) va
 /gripper_controller (khop 6). Cot "do duoc" doc tu /joint_states.
@@ -13,7 +13,7 @@ Chay:  ros2 launch canhtay_kit gazebo.launch.py           # da tu mo bang nay
        ros2 run canhtay_kit bang_khop --ros-args -p use_sim_time:=true
 Tham so ROS:
        thoi_gian     (giay de toi goc moi, mac dinh 0.5)
-       duong_xung    (duong file xung_base.json; de trong = ~/learnspaces/robot/canhtay/)
+       duong_xung    (duong file xung_base.json; de trong = canhtay_moi/robot_that/)
 """
 import math
 import os
@@ -28,11 +28,13 @@ from sensor_msgs.msg import JointState
 from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
 
 from canhtay_kit import xung as xg
+from canhtay_kit.tu_the import DUOI_THANG
 
 R2D = 180.0 / math.pi
 NHIP_MS = 50
 KHOP_TAY = ('joint_1', 'joint_2', 'joint_3', 'joint_4', 'joint_5')
 KHOP_KIM = ('joint_6',)
+
 
 
 def doc_khop_tu_urdf():
@@ -109,17 +111,24 @@ class GiaoDien:
 
         n = len(node.khop) + 1
         tk.Button(root, text='Ve 0 het', command=self.ve_khong).grid(row=n, column=0, pady=6)
+        tk.Button(root, text='DUOI THANG NGANG', command=self.duoi_thang,
+                  fg='#0050b0').grid(row=n, column=1, pady=6)
         self.o_tin = tk.Label(root, text='', anchor='w', justify='left')
-        self.o_tin.grid(row=n, column=1, columnspan=3, sticky='w')
+        self.o_tin.grid(row=n + 1, column=0, columnspan=4, sticky='w', padx=4)
         thieu = xg.thieu_khop(node.base, len(node.khop))
         if thieu:
-            self.o_tin.config(text='Chua co xung base cho khop %s - chay canhtay/bang_xung.py de do.'
+            self.o_tin.config(text='Chua co xung base cho khop %s - chay robot_that/bang_xung.py de do.'
                                    % ', '.join(str(k) for k in thieu), fg='#b03000')
         self.da_gui = None
 
     def ve_khong(self):
         for v in self.bien.values():
             v.set(0.0)
+
+    def duoi_thang(self):
+        """Ve tu the duoi thang ngang - de so voi robot that tai diem base."""
+        for ten, v in self.bien.items():
+            v.set(DUOI_THANG.get(ten, 0.0))
 
     def goc_dat(self):
         return {ten: self.bien[ten].get() / R2D for ten, _, _ in self.node.khop}
