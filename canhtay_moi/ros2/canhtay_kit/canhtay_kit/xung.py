@@ -1,0 +1,69 @@
+"""
+Doi qua lai giua GOC KHOP (rad) va DO RONG XUNG servo (us).
+
+Doc CHUNG mot file voi canhtay/bang_xung.py - cong cu ban dung de do xung base tren robot
+that - nen chi co MOT nguon so. Dinh dang file (canhtay/xung_base.json):
+
+    {"khop": {"1": {"base_us": 1500.0, "us_moi_do": 11.11}, ...}}
+
+base_us   = do rong xung ung voi goc 0 (diem base) cua khop do
+us_moi_do = so us moi 1 do quay
+
+CHUA DO XONG thi file khong co (hoac thieu khop): moi ham o day deu phai chay duoc,
+tra ve None cho khop chua co so - KHONG duoc doan bua, vi doan sai la servo dam co khi.
+"""
+import json
+import math
+import os
+
+XUNG_MIN = 500.0
+XUNG_MAX = 2500.0
+# Servo tieu chuan trai 500..2500us tren 180 do. Chi la so TAM TINH khi file chua ghi do rieng.
+US_MOI_DO_MAC_DINH = 2000.0 / 180.0
+R2D = 180.0 / math.pi
+
+DUONG_MAC_DINH = os.path.join(os.path.expanduser('~'), 'learnspaces', 'robot',
+                              'canhtay', 'xung_base.json')
+
+
+def kep_xung(us):
+    return float(min(max(us, XUNG_MIN), XUNG_MAX))
+
+
+def doc_base(duong_dan=None):
+    """{so_khop: {'base_us', 'us_moi_do'}}. Thieu file / file hong -> {} (khong nem loi)."""
+    duong_dan = duong_dan or DUONG_MAC_DINH
+    try:
+        with open(duong_dan) as f:
+            noi_dung = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(noi_dung, dict):
+        return {}
+    ra = {}
+    for khoa, gt in (noi_dung.get('khop') or {}).items():
+        try:
+            ra[int(khoa)] = {'base_us': kep_xung(float(gt['base_us'])),
+                             'us_moi_do': float(gt.get('us_moi_do', US_MOI_DO_MAC_DINH))}
+        except (TypeError, ValueError, KeyError):
+            continue
+    return ra
+
+
+def goc_sang_xung(goc_rad, base_khop):
+    """rad -> us. base_khop = {'base_us','us_moi_do'} hoac None -> tra None."""
+    if not base_khop:
+        return None
+    return kep_xung(base_khop['base_us'] + goc_rad * R2D * base_khop['us_moi_do'])
+
+
+def xung_sang_goc(us, base_khop):
+    """us -> rad. base_khop None -> None."""
+    if not base_khop:
+        return None
+    return (us - base_khop['base_us']) / base_khop['us_moi_do'] / R2D
+
+
+def thieu_khop(base, so_khop=6):
+    """Danh sach khop CHUA co so xung base - de bao nguoi dung biet con phai do gi."""
+    return [k for k in range(1, so_khop + 1) if k not in base]

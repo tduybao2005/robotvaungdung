@@ -25,6 +25,8 @@ canhtay_moi/
 │   ├── chup_de.py            chụp cận cảnh cụm đế + khớp 1
 │   ├── phan_tich_khop.py     dựng đồ thị tiếp xúc + tìm 6 trục khớp
 │   ├── xuat_ros2.py          tách link, xuất STL, sinh URDF cho ROS2
+│   ├── tinh_quan_tinh.py     khối lượng + quán tính mỗi link (cho Gazebo)
+│   ├── do_bang_dh.py         đo thông số dài của bảng DH từ CAD
 │   ├── kiem_tra_kit.py       12 test (chạy trong FreeCAD)
 │   ├── test_ve_ban_ve.py     24 test (pytest thường)
 │   ├── du_lieu_kit.json      dữ liệu trung gian giữa 2 stage
@@ -32,8 +34,13 @@ canhtay_moi/
 ├── mo_hinh/
 │   ├── canhtay.FCStd             ← MỞ FILE NÀY để xem
 │   └── canhtay_nguyen_ban.FCStd  bản đối chiếu, lắp y như file STEP gốc
-└── ban_ve/                   ← 24 bản vẽ chi tiết + BANG_DO_DAC.md + ảnh chụp
+├── ban_ve/                   ← 24 bản vẽ chi tiết + BANG_DO_DAC.md + ảnh chụp
+├── ros2/canhtay_kit/         ← gói ROS2 riêng: URDF mesh, RViz, Gazebo, bảng chỉnh khớp
+└── robot_that/               ← điều khiển servo thật: bang_xung.py, pca9685.py
 ```
+
+Ba mảng — **FreeCAD**, **ROS2/Gazebo**, **robot thật** — đều nằm trong thư mục này.
+`ros2_ws/src/canhtay_kit` chỉ là symlink trỏ về `ros2/canhtay_kit` để `colcon build` thấy.
 
 ## Mở xem
 
@@ -86,16 +93,24 @@ KIEM_KIT=1 freecad.cmd canhtay_moi/script/kiem_tra_kit.py
 canhtay/venv/bin/python -m pytest canhtay_moi/script/test_ve_ban_ve.py -q
 ```
 
-## Đưa sang ROS2
+## ROS2 + Gazebo
 
-Cánh tay đã có mặt trong ROS2 dưới dạng **mesh lấy thẳng từ file CAD** (không phải hình khối
-xấp xỉ), nên hình dạng trong RViz đúng y bản vẽ FreeCAD:
+Cánh tay có mặt trong ROS2 dưới dạng **mesh lấy thẳng từ file CAD** (không phải hình khối
+xấp xỉ), nên hình trong RViz và Gazebo đúng y bản vẽ FreeCAD:
 
 ```bash
 cd /home/ncd/learnspaces/robot/ros2_ws
-colcon build --packages-select canhtay_arm && . install/setup.bash
-ros2 launch canhtay_arm kit.launch.py
+colcon build --packages-select canhtay_kit && . install/setup.bash
+ros2 launch canhtay_kit rviz.launch.py       # chi xem hinh
+ros2 launch canhtay_kit gazebo.launch.py     # Gazebo (co vat ly) + bang chinh khop
 ```
+
+Khối lượng và quán tính lấy từ chính hình học CAD (`tinh_quan_tinh.py`): **tổng 0.550 kg**,
+khối lượng riêng đặt theo vai trò (servo 1.15, nhôm 2.70, thép 7.85 g/cm³). Nhờ vậy tay đứng
+vững ở `q = 0` trong Gazebo (sai số 1e-13 rad) chứ không nhũn xuống.
+
+Chi tiết gói ROS2 và bảng chỉnh khớp: `ros2/canhtay_kit/README.md`.
+Ảnh: `ban_ve/rviz_kit.png`, `ban_ve/gazebo_kit.png`.
 
 `canhtay_moi/script/xuat_ros2.py` tách 198 món thành 7 link (base + link_1..6), xuất 1 STL mỗi
 link rồi sinh `ros2_ws/src/canhtay_arm/urdf/canhtay_kit.urdf.xacro`. Gốc mỗi link nằm **trên trục

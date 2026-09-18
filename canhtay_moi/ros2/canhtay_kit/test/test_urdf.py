@@ -1,5 +1,5 @@
 """
-Kiem chung canh tay mesh (canhtay_kit.urdf.xacro) DUNG BANG thiet ke trong FreeCAD.
+Kiem chung canh tay mesh (canhtay.urdf.xacro) DUNG BANG thiet ke trong FreeCAD.
 
 Y tuong: doc 7 file STL, dat lai theo dung origin cua tung joint o q = 0, roi so
 bao (bounding box) cua ca cum voi so do TRUC TIEP tu file CAD. Trung nhau nghia la
@@ -13,7 +13,7 @@ import numpy as np
 import pytest
 import xacro
 
-GOI = 'canhtay_arm'
+GOI = 'canhtay_kit'
 # Bao cua ca bo lap rap do TRUC TIEP tu canhtay_moi/mo_hinh/canhtay.FCStd (mm), he robot.
 # Sinh boi canhtay_moi/script/doc_kit.py -> muc '0. TOAN BO CANH TAY (cum lap rap)'.
 CAD_BAO = np.array([171.57, 314.33, 261.95])
@@ -31,14 +31,14 @@ CAD_TRUC = {
 def _thu_muc():
     for goc in os.environ.get('AMENT_PREFIX_PATH', '').split(':'):
         d = os.path.join(goc, 'share', GOI)
-        if os.path.isdir(os.path.join(d, 'meshes', 'kit')):
+        if os.path.isdir(os.path.join(d, 'meshes')):
             return d
     pytest.skip('chua colcon build canhtay_arm')
 
 
 def _urdf():
     d = _thu_muc()
-    return ET.fromstring(xacro.process_file(os.path.join(d, 'urdf', 'canhtay_kit.urdf.xacro')).toxml())
+    return ET.fromstring(xacro.process_file(os.path.join(d, 'urdf', 'canhtay.urdf.xacro')).toxml())
 
 
 def _doc_stl(duong):
@@ -92,7 +92,7 @@ def test_gop_7_link_lai_dung_bang_ban_lap_trong_freecad():
     goc = _goc_link()
     diem = []
     for ten, g in goc.items():
-        p = os.path.join(d, 'meshes', 'kit', '%s.stl' % ten)
+        p = os.path.join(d, 'meshes', '%s.stl' % ten)
         if os.path.exists(p):
             diem.append(_doc_stl(p) + g)
     assert len(diem) == 7, len(diem)
@@ -109,6 +109,6 @@ def test_moi_link_co_mesh_va_khong_link_nao_rong():
     ten = [l.get('name') for l in r.findall('link') if l.get('name') != 'world']
     assert ten == ['base_link'] + ['link_%d' % i for i in range(1, 7)], ten
     for t in ten:
-        p = os.path.join(d, 'meshes', 'kit', '%s.stl' % t)
+        p = os.path.join(d, 'meshes', '%s.stl' % t)
         assert os.path.exists(p), p
         assert len(_doc_stl(p)) > 3000, (t, len(_doc_stl(p)))

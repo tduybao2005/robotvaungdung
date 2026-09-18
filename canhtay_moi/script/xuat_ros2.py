@@ -3,8 +3,8 @@ Dua canh tay tu FreeCAD sang ROS2: tach 198 mon thanh 7 link dong hoc, xuat 1 fi
 cho moi link (trong he truc RIENG cua link do), roi sinh URDF mesh.
 
 CHAY TU GOC REPO:  KIT_MAIN=1 freecad.cmd canhtay_moi/script/xuat_ros2.py
-  -> ros2_ws/src/canhtay_arm/meshes/kit/*.stl
-  -> ros2_ws/src/canhtay_arm/urdf/canhtay_kit.urdf.xacro
+  -> canhtay_moi/ros2/canhtay_kit/meshes/*.stl
+  -> canhtay_moi/ros2/canhtay_kit/urdf/canhtay.urdf.xacro
 
 CACH TACH LINK (doc ra tu do thi tiep xuc, xem GHI_CHU_KY_THUAT.md):
   Moi horn servo BAT VAO PHIA XA cua khop no (do duoc: H1->bracket 18 qua 1 oc,
@@ -29,8 +29,9 @@ _CHAY = bool(os.environ.pop('KIT_MAIN', None))
 import doc_kit as dk
 import dung_kit as dg
 
-THU_MUC_MESH = 'ros2_ws/src/canhtay_arm/meshes/kit'
-FILE_URDF = 'ros2_ws/src/canhtay_arm/urdf/canhtay_kit.urdf.xacro'
+THU_MUC_MESH = 'canhtay_moi/ros2/canhtay_kit/meshes'
+FILE_URDF = 'canhtay_moi/ros2/canhtay_kit/urdf/canhtay.urdf.xacro'
+FILE_QUAN_TINH = 'canhtay_moi/script/quan_tinh.json'
 # mm - do lech khi luoi hoa. Part.Shape.exportStl() dung mac dinh RAT min: ca bo ra 1.5 GB
 # (159/198 mon la oc vit CO REN, ren an het tam giac). Tu tessellate + ghi STL nhi phan de
 # kiem soat: chi tiet KET CAU min, oc vit tho (o ty le nhin trong RViz khong ai thay ren).
@@ -213,7 +214,7 @@ def xuat_stl(link_mon, goc, thu_muc):
     return ra
 
 
-def sinh_urdf(truc, goc, duong_mesh):
+def sinh_urdf(truc, goc, quan_tinh):
     """URDF mesh: moi link 1 mesh, moi joint 1 phep tinh tien + 1 truc quay."""
     d = ['<?xml version="1.0"?>',
          '<!--',
@@ -232,10 +233,11 @@ def sinh_urdf(truc, goc, duong_mesh):
          '-->',
          '<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="canhtay_kit">',
          '',
-         '  <xacro:property name="mesh" value="package://canhtay_arm/meshes/kit"/>',
+         '  <xacro:arg name="use_gazebo" default="false"/>',
+         '  <xacro:property name="mesh" value="package://canhtay_kit/meshes"/>',
          '  <xacro:property name="gh" value="${pi/2}"/>   <!-- gioi han khop: TAM THOI +-90 do -->',
          '',
-         '  <xacro:macro name="than" params="ten mau_r mau_g mau_b">',
+         '  <xacro:macro name="than" params="ten mau_r mau_g mau_b m cx cy cz ixx ixy ixz iyy iyz izz">',
          '    <link name="${ten}">',
          '      <visual>',
          '        <geometry><mesh filename="${mesh}/${ten}.stl" scale="0.001 0.001 0.001"/></geometry>',
@@ -244,8 +246,10 @@ def sinh_urdf(truc, goc, duong_mesh):
          '      <collision>',
          '        <geometry><mesh filename="${mesh}/${ten}.stl" scale="0.001 0.001 0.001"/></geometry>',
          '      </collision>',
-         '      <inertial><mass value="0.1"/><origin xyz="0 0 0"/>',
-         '        <inertia ixx="1e-4" ixy="0" ixz="0" iyy="1e-4" iyz="0" izz="1e-4"/></inertial>',
+         '      <inertial>',
+         '        <mass value="${m}"/><origin xyz="${cx} ${cy} ${cz}"/>',
+         '        <inertia ixx="${ixx}" ixy="${ixy}" ixz="${ixz}" iyy="${iyy}" iyz="${iyz}" izz="${izz}"/>',
+         '      </inertial>',
          '    </link>',
          '  </xacro:macro>',
          '',
@@ -254,7 +258,16 @@ def sinh_urdf(truc, goc, duong_mesh):
          '']
     for link in ['base_link'] + list(CHA):
         r, g, b = MAU[link]
-        d.append('  <xacro:than ten="%s" mau_r="%g" mau_g="%g" mau_b="%g"/>' % (link, r, g, b))
+        q = quan_tinh.get(link)
+        if q is None:
+            raise RuntimeError('thieu quan tinh cho %s - chay tinh_quan_tinh.py truoc' % link)
+        c = [v / 1000.0 for v in q['tam_khoi']]          # mm -> m
+        I = q['quan_tinh']
+        d.append('  <xacro:than ten="%s" mau_r="%g" mau_g="%g" mau_b="%g" m="%.5f"'
+                 ' cx="%.6f" cy="%.6f" cz="%.6f"'
+                 ' ixx="%.9f" ixy="%.9f" ixz="%.9f" iyy="%.9f" iyz="%.9f" izz="%.9f"/>'
+                 % (link, r, g, b, q['khoi_luong'], c[0], c[1], c[2],
+                    I[0][0], I[0][1], I[0][2], I[1][1], I[1][2], I[2][2]))
     d.append('')
     for i, link in enumerate(CHA, 1):
         cha = CHA[link]
@@ -267,7 +280,10 @@ def sinh_urdf(truc, goc, duong_mesh):
               '    <axis xyz="%.6f %.6f %.6f"/>' % (a.x, a.y, a.z),
               '    <limit lower="${-gh}" upper="${gh}" effort="5" velocity="2"/>',
               '  </joint>', '']
-    d.append('</robot>')
+    d += ['  <xacro:if value="$(arg use_gazebo)">',
+          '    <xacro:include filename="$(find canhtay_kit)/urdf/ros2_control.xacro"/>',
+          '  </xacro:if>',
+          '</robot>']
     return '\n'.join(d) + '\n'
 
 
@@ -293,7 +309,7 @@ def main():
     print()
     xuat_stl(link_mon, goc, THU_MUC_MESH)
     with open(FILE_URDF, 'w') as f:
-        f.write(sinh_urdf(truc, goc, THU_MUC_MESH))
+        f.write(sinh_urdf(truc, goc, json.load(open(FILE_QUAN_TINH))))
     print('DA GHI %s' % FILE_URDF)
     sys.stdout.flush()
 

@@ -15,10 +15,11 @@
 -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="canhtay_kit">
 
-  <xacro:property name="mesh" value="package://canhtay_arm/meshes/kit"/>
+  <xacro:arg name="use_gazebo" default="false"/>
+  <xacro:property name="mesh" value="package://canhtay_kit/meshes"/>
   <xacro:property name="gh" value="${pi/2}"/>   <!-- gioi han khop: TAM THOI +-90 do -->
 
-  <xacro:macro name="than" params="ten mau_r mau_g mau_b">
+  <xacro:macro name="than" params="ten mau_r mau_g mau_b m cx cy cz ixx ixy ixz iyy iyz izz">
     <link name="${ten}">
       <visual>
         <geometry><mesh filename="${mesh}/${ten}.stl" scale="0.001 0.001 0.001"/></geometry>
@@ -27,21 +28,23 @@
       <collision>
         <geometry><mesh filename="${mesh}/${ten}.stl" scale="0.001 0.001 0.001"/></geometry>
       </collision>
-      <inertial><mass value="0.1"/><origin xyz="0 0 0"/>
-        <inertia ixx="1e-4" ixy="0" ixz="0" iyy="1e-4" iyz="0" izz="1e-4"/></inertial>
+      <inertial>
+        <mass value="${m}"/><origin xyz="${cx} ${cy} ${cz}"/>
+        <inertia ixx="${ixx}" ixy="${ixy}" ixz="${ixz}" iyy="${iyy}" iyz="${iyz}" izz="${izz}"/>
+      </inertial>
     </link>
   </xacro:macro>
 
   <link name="world"/>
   <joint name="world_fixed" type="fixed"><parent link="world"/><child link="base_link"/></joint>
 
-  <xacro:than ten="base_link" mau_r="0.55" mau_g="0.57" mau_b="0.6"/>
-  <xacro:than ten="link_1" mau_r="0.78" mau_g="0.8" mau_b="0.83"/>
-  <xacro:than ten="link_2" mau_r="0.9" mau_g="0.45" mau_b="0.1"/>
-  <xacro:than ten="link_3" mau_r="0.78" mau_g="0.8" mau_b="0.83"/>
-  <xacro:than ten="link_4" mau_r="0.9" mau_g="0.45" mau_b="0.1"/>
-  <xacro:than ten="link_5" mau_r="0.78" mau_g="0.8" mau_b="0.83"/>
-  <xacro:than ten="link_6" mau_r="0.2" mau_g="0.55" mau_b="0.85"/>
+  <xacro:than ten="base_link" mau_r="0.55" mau_g="0.57" mau_b="0.6" m="0.15255" cx="-0.021321" cy="0.000608" cz="0.028121" ixx="0.000135856" ixy="0.000000299" ixz="-0.000026722" iyy="0.000152898" iyz="0.000000697" izz="0.000153605"/>
+  <xacro:than ten="link_1" mau_r="0.78" mau_g="0.8" mau_b="0.83" m="0.05745" cx="0.007372" cy="-0.004586" cz="0.013908" ixx="0.000018066" ixy="-0.000000012" ixz="-0.000000579" iyy="0.000013090" iyz="0.000000342" izz="0.000025205"/>
+  <xacro:than ten="link_2" mau_r="0.9" mau_g="0.45" mau_b="0.1" m="0.05637" cx="-0.032944" cy="-0.027785" cz="0.037200" ixx="0.000090015" ixy="-0.000009745" ixz="0.000012705" iyy="0.000074814" iyz="0.000028174" izz="0.000071655"/>
+  <xacro:than ten="link_3" mau_r="0.78" mau_g="0.8" mau_b="0.83" m="0.14597" cx="0.038840" cy="0.039657" cz="0.030225" ixx="0.000528760" ixy="-0.000080928" ixz="-0.000056851" iyy="0.000223451" iyz="-0.000222463" izz="0.000390513"/>
+  <xacro:than ten="link_4" mau_r="0.9" mau_g="0.45" mau_b="0.1" m="0.06090" cx="0.031551" cy="0.025854" cz="0.001947" ixx="0.000030010" ixy="-0.000004706" ixz="-0.000000298" iyy="0.000025770" iyz="-0.000000718" izz="0.000049115"/>
+  <xacro:than ten="link_5" mau_r="0.78" mau_g="0.8" mau_b="0.83" m="0.05479" cx="0.024156" cy="0.021217" cz="-0.008909" ixx="0.000018060" ixy="-0.000002529" ixz="0.000003154" iyy="0.000029827" iyz="0.000000424" izz="0.000028278"/>
+  <xacro:than ten="link_6" mau_r="0.2" mau_g="0.55" mau_b="0.85" m="0.02165" cx="-0.006304" cy="0.030242" cz="0.002065" ixx="0.000015263" ixy="0.000000313" ixz="-0.000000517" iyy="0.000006571" iyz="-0.000000259" izz="0.000021463"/>
 
   <!-- khop 1 (xoay than): link_1 -->
   <joint name="joint_1" type="revolute">
@@ -91,4 +94,7 @@
     <limit lower="${-gh}" upper="${gh}" effort="5" velocity="2"/>
   </joint>
 
+  <xacro:if value="$(arg use_gazebo)">
+    <xacro:include filename="$(find canhtay_kit)/urdf/ros2_control.xacro"/>
+  </xacro:if>
 </robot>

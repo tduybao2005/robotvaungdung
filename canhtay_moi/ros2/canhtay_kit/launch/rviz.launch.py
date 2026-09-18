@@ -1,6 +1,6 @@
 """Hien canh tay dung TU FILE CAD THAT cua kit (mesh) trong RViz.
 
-    ros2 launch canhtay_arm kit.launch.py
+    ros2 launch canhtay_kit rviz.launch.py
 
 Khac display.launch.py: file kia hien mo hinh sinh tu bang DH bang hinh khoi co ban,
 file nay hien mesh lay thang tu canhtay_moi/mo_hinh/canhtay.FCStd.
@@ -14,10 +14,10 @@ import xacro
 
 
 def generate_launch_description():
-    pkg = get_package_share_directory('canhtay_arm')
-    xacro_file = os.path.join(pkg, 'urdf', 'canhtay_kit.urdf.xacro')
+    pkg = get_package_share_directory('canhtay_kit')
+    xacro_file = os.path.join(pkg, 'urdf', 'canhtay.urdf.xacro')
     robot_description = xacro.process_file(xacro_file).toxml()
-    rviz_config = os.path.join(pkg, 'rviz', 'canhtay_kit.rviz')
+    rviz_config = os.path.join(pkg, 'rviz', 'canhtay.rviz')
 
     return LaunchDescription([
         Node(package='robot_state_publisher', executable='robot_state_publisher',
