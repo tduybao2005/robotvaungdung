@@ -44,24 +44,41 @@ def doc_base(duong_dan=None):
     for khoa, gt in (noi_dung.get('khop') or {}).items():
         try:
             ra[int(khoa)] = {'base_us': kep_xung(float(gt['base_us'])),
-                             'us_moi_do': float(gt.get('us_moi_do', US_MOI_DO_MAC_DINH))}
+                             'us_moi_do': float(gt.get('us_moi_do', US_MOI_DO_MAC_DINH)),
+                             'da_do': bool(gt.get('da_do', False))}
         except (TypeError, ValueError, KeyError):
             continue
     return ra
 
 
-def goc_sang_xung(goc_rad, base_khop):
-    """rad -> us. base_khop = {'base_us','us_moi_do'} hoac None -> tra None."""
-    if not base_khop:
+def goc_sang_xung(goc_rad, base_khop, goc_base_do=0.0):
+    """rad -> us.  None neu chua co so, hoac he so chua duoc DO that.
+
+    `goc_base_do` la goc URDF (DO) tai DIEM BASE - xem canhtay_kit.tu_the.BASE.
+
+    BAY DA MAC: ban dau ham nay tinh base_us + goc*us_moi_do, tuc ngam dinh base ung voi
+    goc URDF = 0. Sai: q = 0 cua URDF la tu the GAP luu trong file CAD, con base that
+    nam o goc khac han (vi du khop 2 o -43.20 do). Phai tru goc base di.
+
+    us_moi_do o day tinh theo GOC URDF va CO DAU: am neu servo lap nguoc chieu truc URDF.
+    """
+    if not base_khop or not base_khop.get('da_do'):
         return None
-    return kep_xung(base_khop['base_us'] + goc_rad * R2D * base_khop['us_moi_do'])
+    return kep_xung(base_khop['base_us']
+                    + (goc_rad * R2D - goc_base_do) * base_khop['us_moi_do'])
 
 
-def xung_sang_goc(us, base_khop):
-    """us -> rad. base_khop None -> None."""
-    if not base_khop:
+def xung_sang_goc(us, base_khop, goc_base_do=0.0):
+    """us -> rad. None neu chua co so hoac he so chua do that."""
+    if not base_khop or not base_khop.get('da_do'):
         return None
-    return (us - base_khop['base_us']) / base_khop['us_moi_do'] / R2D
+    return (goc_base_do + (us - base_khop['base_us']) / base_khop['us_moi_do']) / R2D
+
+
+def thieu_he_so(base, so_khop=6):
+    """Khop da co base_us nhung he so us_moi_do VAN LA SO DOAN, chua do bang thuoc."""
+    return [k for k in range(1, so_khop + 1)
+            if k in base and not base[k].get('da_do')]
 
 
 def thieu_khop(base, so_khop=6):

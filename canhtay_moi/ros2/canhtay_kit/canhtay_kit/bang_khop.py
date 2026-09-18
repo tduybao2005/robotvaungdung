@@ -118,9 +118,14 @@ class GiaoDien:
         self.o_tin = tk.Label(root, text='', anchor='w', justify='left')
         self.o_tin.grid(row=n + 1, column=0, columnspan=4, sticky='w', padx=4)
         thieu = xg.thieu_khop(node.base, len(node.khop))
+        chua_he_so = xg.thieu_he_so(node.base, len(node.khop))
         if thieu:
             self.o_tin.config(text='Chua co xung base cho khop %s - chay robot_that/bang_xung.py de do.'
                                    % ', '.join(str(k) for k in thieu), fg='#b03000')
+        elif chua_he_so:
+            self.o_tin.config(
+                text='Khop %s chua do he so us/do nen cot xung de trong. Cac khop khac da co so that.'
+                     % ', '.join(str(k) for k in chua_he_so), fg='#a06000')
         self.da_gui = None
 
     def ve_khong(self):
@@ -149,7 +154,7 @@ class GiaoDien:
         for i, (ten, _, _) in enumerate(self.node.khop, start=1):
             do = self.node.q_do.get(ten)
             self.o_do[ten].config(text='--' if do is None else '%.1f' % (do * R2D))
-            us = xg.goc_sang_xung(g[ten], self.node.base.get(i))
+            us = xg.goc_sang_xung(g[ten], self.node.base.get(i), BASE.get(ten, 0.0))
             self.o_xung[ten].config(text='chua do' if us is None else '%.0f' % us)
         if not self.node.q_do and not self.o_tin.cget('text'):
             self.o_tin.config(text='(chua co /joint_states - da chay gazebo_kit.launch.py chua?)')

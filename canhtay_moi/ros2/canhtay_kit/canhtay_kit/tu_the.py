@@ -9,13 +9,12 @@ Tach rieng khoi bang_khop.py de test import duoc ma khong can rclpy/tkinter.
 #
 # Day la moc 0 do cua robot THAT. Tung con so den tu dau:
 #
-#   khop 1 = -81.44  Hang 3 lo O8 tren tam de chay DOC TRUC Y (do tu CAD, xem
+#   khop 1 = -75.53  Hang 3 lo O8 tren tam de chay DOC TRUC Y (do tu CAD, xem
 #                    canhtay_moi/script/huong_de.py). Canh tay phai vuong goc voi hang
-#                    lo do, tuc chia theo truc X. Canh tay KHONG phai duong thang qua
-#                    truc khop 1 (lech ngang 49.5 mm o J2->J3) nen "vuong goc" co 3 dap
-#                    an; lay dap an can theo duong TAM KHOP 1 -> DAU KIM vi no khop voi
-#                    uoc luong "-8x do" cua user va dau kim roi dung len truc X.
-#                    CHUA DUOC USER XAC NHAN DUT KHOAT.
+#                    lo do. Canh tay KHONG phai duong thang qua truc khop 1 (lech ngang
+#                    49.5 mm o J2->J3) nen "vuong goc" co 3 dap an: -72.65 (than tay),
+#                    -75.53 (MAT PHANG QUAY), -81.44 (tam khop 1 -> dau kim).
+#                    User tu mo trong Gazebo ra -76.0 -> chot dap an MAT PHANG QUAY.
 #
 #   khop 2 = -43.20  Canh tren dung THANG. User do: 1200 -> 2345 us cho dung 90.00 do
 #                    tu tu the nam ngang. Chon tu the nay lam base vi momen khop 2 chi
@@ -29,11 +28,13 @@ Tach rieng khoi bang_khop.py de test import duoc ma khong can rclpy/tkinter.
 #                    Khop 3 dang o SAT DAY tam xung (500 us) - con 0 us du tru.
 #
 #   khop 4 = -31.37  Giu nguyen, user khong doi xung khop nay (1175 us ca 2 lan).
-#   khop 5 = 0       CHUA CHOT - user se tu chinh trong Gazebo.
+#   khop 5 = +5.55   Cum kim la co cau PHANG (day chi +-2.8 mm); gia tri nay lam MAT
+#                    PHANG do nam ngang nhat (con nghieng 2.42 do - khop 5 mot minh
+#                    khong san bang han duoc). User tu mo ra +6.5 -> khop, chot.
 #   khop 6 = 0       kim mo.
 # ---------------------------------------------------------------------------
-BASE = {'joint_1': -81.44, 'joint_2': -43.20, 'joint_3': 11.42,
-        'joint_4': -31.37, 'joint_5': 0.0, 'joint_6': 0.0}
+BASE = {'joint_1': -75.53, 'joint_2': -43.20, 'joint_3': 11.42,
+        'joint_4': -31.37, 'joint_5': 5.55, 'joint_6': 0.0}
 
 # Tu the DUOI THANG NGANG: doan J2->J3->J4->J5 thang hang va VUONG GOC truc Z khop 1.
 # Day la base CU (da bo), giu lai vi no la moc de quy chieu: chinh viec di tu tu the nay

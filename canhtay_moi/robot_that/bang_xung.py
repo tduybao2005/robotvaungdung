@@ -72,18 +72,31 @@ def doc_base(duong_dan):
 
 
 def ghi_base(duong_dan, base):
-    """Ghi file base ra JSON co xuong dong de nguoi dung mo ra sua tay duoc."""
+    """Ghi file base ra JSON co xuong dong de nguoi dung mo ra sua tay duoc.
+
+    GIU LAI cac truong file dang co ma bang nay khong quan ly (da_do, nguon_so, ...):
+    phia ROS2 dung chung file nay va ghi them thong tin vao do, ghi de mat la hong.
+    """
+    try:
+        with open(duong_dan) as f:
+            cu = json.load(f)
+        cu_khop = cu.get('khop') or {}
+    except (OSError, ValueError):
+        cu, cu_khop = {}, {}
     noi_dung = {
         'ghi_chu': 'base_us = xung ung voi goc 0 do cua tung khop. '
                    'us_moi_do = so micro giay cho moi do; de SO AM neu khop lap nguoc chieu.',
         'khop': {
-            str(khop): {
+            str(khop): dict(cu_khop.get(str(khop), {}), **{
                 'base_us': kep_xung(float(so['base_us'])),
                 'us_moi_do': float(so.get('us_moi_do', US_MOI_DO_MAC_DINH)),
-            }
+            })
             for khop, so in sorted(base.items())
         },
     }
+    for khoa, gt in cu.items():
+        if khoa not in noi_dung:
+            noi_dung[khoa] = gt
     with open(duong_dan, 'w') as f:
         json.dump(noi_dung, f, indent=2, ensure_ascii=True)
         f.write('\n')

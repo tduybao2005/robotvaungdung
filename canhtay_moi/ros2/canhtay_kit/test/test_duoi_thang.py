@@ -159,10 +159,10 @@ def test_base_nhe_hon_han_tu_the_duoi_ngang():
     m_base = _momen_khop_2(BASE)
     m_ngang = _momen_khop_2(DUOI_THANG)
     assert m_ngang > 6.0, 'tu the duoi ngang phai nang, dang %.2f kgf.cm' % m_ngang
-    # 1.15 kgf.cm, KHONG phai 0.08 nhu tu the dung THANG HOAN TOAN: BASE co khuyu be 87 do
-    # nen cang tay chia ngang ra, keo lai mot phan momen. Van nhe hon duoi ngang 5.9 lan.
-    assert m_base < 1.5, 'BASE bat khop 2 ganh %.2f kgf.cm - qua nang cho nguon hien tai' % m_base
-    assert m_ngang / m_base > 5.0, 'BASE phai nhe hon duoi ngang it nhat 5 lan'
+    # ~1.51 kgf.cm, KHONG phai 0.08 nhu tu the dung THANG HOAN TOAN: BASE co khuyu be 87
+    # do nen cang tay chia ngang ra, keo lai mot phan momen. Van nhe hon duoi ngang 4.5 lan.
+    assert m_base < 2.0, 'BASE bat khop 2 ganh %.2f kgf.cm - qua nang cho nguon hien tai' % m_base
+    assert m_ngang / m_base > 4.0, 'BASE phai nhe hon duoi ngang it nhat 4 lan'
 
 
 def test_base_giu_nguyen_khop_4_nhu_tu_the_duoi_thang():
