@@ -108,6 +108,12 @@ def tho_go():
     return _tru_z(ts.THO_DK / 2, ts.THO_DAY, (0, 0, -ts.THO_DAY))
 
 
+def chan_de():
+    """Chan de cua kit: 2 tam nhom chu U cao DE_CHAN, ve gop thanh 1 khoi 82x90.
+    Hinh chi tiet that xem canhtay_moi/mo_hinh/canhtay.FCStd."""
+    return _hop_tam(82.0, 90.0, ts.DE_CHAN)
+
+
 def de_vuong():
     """Tam de vuong den 120x120x3 tam goc (z +-1.5): 4 lo goc (+-50) + 4 lo bat U bracket (+-20)."""
     s = _hop_tam(ts.DE_CANH, ts.DE_CANH, ts.DE_DAY)

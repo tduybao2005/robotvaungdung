@@ -38,14 +38,16 @@ D2R = np.pi / 180
 
 # (alpha_{i-1}, a_{i-1}, d_i, theta_offset_i, chi_so_khop)   chi_so_khop = None -> hang co dinh
 DH_ROWS = [
-    (0,    0,     0.0455, 0,   0),     # hang 1  - KHOP 1 (mat tren thot go + tam vuong 3 + day U 2 + servo 40.5)
-    (0,    0,     0.0155, 0,   None),  # hang 2  - co dinh: horn 1 (3.5) + tam ngang (2) + nua than servo 2 nam ngang (10)
-    (0,    0.021, 0,      PI2, None),  # hang 3  - co dinh Rz(90) + LECH NGANG 21 mm (tam dau motor 1 -> mat phang tay)
-    (PI2,  0,     0,      0,   1),     # hang 4  - KHOP 2
-    (0,   -0.104, 0,      0,   2),     # hang 5  - KHOP 3: tam dau motor 2 -> motor 3 = 104 mm (do truc tiep)
-    (0,   -0.098, 0,      0,   3),     # hang 6  - KHOP 4: tam dau motor 3 -> motor 4 = 98 mm (do truc tiep)
-    (0,    0,     0,     -PI2, None),  # hang 7  - co dinh Rz(-90)
-    (0,    0.024, 0,      0,   None),  # hang 8  - co dinh: khop 5 THAP hon khop 4 24 mm (x7 = -Z)
+    (0,    0,       0.0772, 0,   0),     # hang 1  - KHOP 1 (chan de kit 31.7 + tam vuong 3 + day U 2 + servo 40.5)
+    (0,    0,       0.0155, 0,   None),  # hang 2  - co dinh: horn 1 + tam ngang + nua than servo 2 (CAD do 15.40)
+    (0,    0.01081, 0,      PI2, None),  # hang 3  - co dinh Rz(90) + LECH NGANG 10.81 mm (khop 1 -> mat phang tay)
+    (PI2,  0,       0,      0,   1),     # hang 4  - KHOP 2
+    (0,   -0.10199, 0,      0,   2),     # hang 5  - KHOP 3: tam dau motor 2 -> motor 3 = 101.99 mm
+    (0,   -0.13051, 0,      0,   3),     # hang 6  - KHOP 4: tam dau motor 3 -> motor 4 = 130.51 mm
+    (0,    0,       0,     -PI2, None),  # hang 7  - co dinh Rz(-90)
+    (0,    0.024,   0,      0,   None),  # hang 8  - co dinh: khop 5 THAP hon khop 4 24 mm
+                                       #           (CAD do 0 - truc cat nhau - nhung mo hinh hinh khoi
+                                       #            chua theo duoc, xem ghi chu trong canhtay.urdf.xacro)
     (PI2,  0,     0,      0,   4),     # hang 9  - KHOP 5
     (0,    0,     0.168,  0,   None),  # hang 10 - KHOP 6 + gripper: tool0 = tam ma kep
 ]

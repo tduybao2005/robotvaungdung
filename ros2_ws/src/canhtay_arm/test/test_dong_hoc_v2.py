@@ -12,8 +12,8 @@ from canhtay_arm.quy_dao_so_6 import diem_so_6
 
 def test_fk_tai_home():
     frames = joint_frames(np.zeros(5))
-    mong_doi = [(0, 0, 0.0455), (0.021, 0, 0.061), (0.021, -0.104, 0.061),
-                (0.021, -0.202, 0.061), (0.021, -0.202, 0.037), (0.021, -0.370, 0.037)]
+    mong_doi = [(0, 0, 0.0772), (0.01081, 0, 0.0927), (0.01081, -0.10199, 0.0927),
+                (0.01081, -0.2325, 0.0927), (0.01081, -0.2325, 0.0687), (0.01081, -0.4005, 0.0687)]
     for T, p in zip(frames, mong_doi):
         assert np.allclose(T[:3, 3], p, atol=1e-9)
     assert np.allclose(fk(np.zeros(5))[:3, 2], [0, -1, 0])

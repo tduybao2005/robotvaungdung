@@ -18,19 +18,20 @@ Vung voi toi tren mat phang ngang rat mong nen len cao phai thu nho hinh: o Z_VE
 CANH BAO (khung v6, da xac nhan voi chu robot): de bat THANG len thot go, KHONG ke gi.
 He qua: KHONG CO mat phang ve vat ly nao con voi toi - ca mat thot (z = 0) lan mat ban
 (z = -0.040) deu ngoai vung. Z_VE duoi day la MAT PHANG AO chi de kiem chung dong hoc.
-Muon ve that tren mat thot: ke them DOAN_NANG_CAN = 130 mm giua thot va tam nhom den.
+Muon ve that tren mat thot: ke them DOAN_NANG_CAN = 59 mm giua thot va tam nhom den
+(do lai 18/09/2026 sau khi lay so DH tu CAD; truoc do la 130 mm).
 """
 import numpy as np
 
 from canhtay_arm.dong_hoc_nguoc import giai_quy_dao
 
 # ===== MAT PHANG VE =====
-# KHUNG V6: tam nhom den bat THANG len thot go, KHONG co doan nang -> khop 1 chi cao 45.5 mm.
-# Do bang IK (khong phai uoc luong): tai (0, -0.24) voi but THANG DUNG, vung voi toi chi la
-#   z in [-0.158, -0.072];  z = 0 (mat tren thot) va z = -0.040 (mat ban) DEU NGOAI vung.
+# KHUNG V6: tam nhom den bat THANG len thot go -> khop 1 cao 77.2 mm (da tinh chan de cua kit).
+# Do bang IK (khong phai uoc luong) sau khi lay so DH tu CAD 18/09/2026: tai (0, -0.24) voi but
+# THANG DUNG van con phai ke them 59 mm nua moi cham duoc mat thot (z = 0).
 # => KHONG CON mat phang ve VAT LY nao. Muon ve that phai ke them DOAN_NANG_CAN.
 VE_DUOC_TREN_MAT_THAT = False
-DOAN_NANG_CAN = 0.130   # (m) doan ke can them giua mat thot go va day tam nhom den de ve duoc tren mat thot
+DOAN_NANG_CAN = 0.059   # (m) doan ke can them giua mat thot go va day tam nhom den (do lai 18/09/2026 theo DH tu CAD) de ve duoc tren mat thot
 Z_VE = -0.130           # MAT PHANG AO - chi de kiem chung dong hoc + noi suy, KHONG phai mat ve.
                         # No lo lung duoi mat ban 90 mm. Dung tin day la be mat that.
 

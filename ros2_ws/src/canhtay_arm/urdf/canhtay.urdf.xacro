@@ -22,12 +22,28 @@
 
   <xacro:property name="PI2" value="${pi/2}"/>
   <xacro:property name="D2R" value="${pi/180}"/>
-  <xacro:property name="d1" value="${de_day + tam_day + sv_cao}"/>   <!-- 0.0455: MAT TREN THOT GO -> truc motor 1 (tam vuong 3 + day U 2 + servo 40.5) -->
-  <xacro:property name="d2" value="0.0155"/>     <!-- hang 2: horn 1 + tam ngang + nua than servo 2 nam ngang -->
-  <xacro:property name="a3" value="0.021"/>      <!-- hang 3: LECH NGANG tam dau motor 1 -> mat phang canh tay (do thuc te) -->
-  <xacro:property name="a_dot_23" value="0.104"/> <!-- hang 5: tam dau motor 2 -> motor 3 (do truc tiep) -->
-  <xacro:property name="a_dot_34" value="0.098"/> <!-- hang 6: tam dau motor 3 -> motor 4 (do truc tiep) -->
-  <xacro:property name="a7" value="0.024"/>      <!-- hang 8: khop 5 THAP hon khop 4 24 mm (x7 = -Z; servo 5 treo ngay duoi servo 4) -->
+  <!--
+    CAC SO DAI DUOI DAY DO TRUC TIEP TU MO HINH CAD cua kit (canhtay_moi/mo_hinh/canhtay.FCStd),
+    bang canhtay_moi/script/do_bang_dh.py - KHONG con la so uoc luong. Chay lai script do de
+    kiem chung. Cot "cu" la gia tri truoc 18/09/2026 (do tay tren robot).
+      d1        45.5  -> 77.20   (CAD co them 2 tam nhom chu U cao 29 mm lam chan de)
+      d2        15.5  -> 15.40  (giu 15.5: lech 0.1 mm, la gia tri suy ra tu chi tiet)
+      a3        21.0  -> 10.81
+      a_dot_23 104.0  -> 101.99
+      a_dot_34  98.0  -> 130.51  &lt;&lt; doi nhieu nhat: can tay truoc CAD dai hon 32.5 mm
+      a7        24.0  ->   0.00  &lt;&lt; CHUA AP DUNG, xem ghi chu o dong a7 ben duoi
+  -->
+  <xacro:property name="de_chan" value="0.0317"/> <!-- chan de cua kit: d1 - servo - day U - tam vuong -->
+  <xacro:property name="d1" value="${de_chan + de_day + tam_day + sv_cao}"/>   <!-- 0.0772: MAT TREN THOT GO -> truc motor 1 -->
+  <xacro:property name="d2" value="${horn_h + tam_day + sv_rong/2}"/>  <!-- 0.0155; CAD do 15.40 - lech 0.1 mm la nhieu, giu gia tri SUY RA -->
+  <xacro:property name="a3" value="0.01081"/>    <!-- hang 3: LECH NGANG tam dau motor 1 -> mat phang canh tay -->
+  <xacro:property name="a_dot_23" value="0.10199"/> <!-- hang 5: tam dau motor 2 -> motor 3 -->
+  <xacro:property name="a_dot_34" value="0.13051"/> <!-- hang 6: tam dau motor 3 -> motor 4 -->
+  <!-- a7 GIU 24 mm: CAD do duoc 0 (truc khop 4 va 5 CAT NHAU) nhung mo hinh hinh khoi nay
+         duoc dung quanh gia dinh 'servo 5 treo duoi servo 4' - dat a7 = 0 lam tam treo co tu
+         48.5 xuong 24.5 mm (mat cho bat bu-long) va 2 than servo long vao nhau. Muon theo CAD
+         phai THIET KE LAI co tay. Mo hinh MESH (canhtay_kit.urdf.xacro) da dung san. -->
+  <xacro:property name="a7" value="0.024"/>      <!-- hang 8: khop 5 THAP hon khop 4 24 mm -->
   <xacro:property name="d10" value="${z_horn_5 + horn_h + kim_tai + kim_lui}"/>   <!-- 0.14175: hang 10, tool0 = tam ma kep -->
 
   <!--
@@ -51,12 +67,15 @@
 
   <!-- ===== De ===== -->
   <!-- Tu duoi len: thot go tron (-tho_day -> 0) | tam de vuong den (thuoc robot) | day U bracket | than servo 1 (mat truc ra tai z = d1) -->
-  <xacro:property name="z_de" value="${d1 - sv_cao - tam_day - de_day}"/>   <!-- 0: mat tren thot go = day tam de -->
+  <xacro:property name="z_de" value="${d1 - sv_cao - tam_day - de_day}"/>   <!-- 0.0317: day tam de, tren chan de cua kit -->
 
   <link name="world"/>
   <joint name="world_fixed" type="fixed"><parent link="world"/><child link="base_link"/></joint>
 
   <link name="base_link">
+    <!-- Chan de cua kit: 2 tam nhom chu U dat song song, cao de_chan. Ve gop thanh 1 khoi
+         cho don gian - mo hinh chi tiet that xem canhtay_moi/mo_hinh/canhtay.FCStd. -->
+    <xacro:hop ten="chan_de" x="0.082" y="0.090" z="${de_chan}" xyz="0 0 ${de_chan/2}"/>
     <xacro:hop ten="de_vuong" x="${de_canh}" y="${de_canh}" z="${de_day}" xyz="0 0 ${z_de + de_day/2}"/>
     <xacro:oc ten="oc_de_1" xyz="${ de_canh/2 - 0.01} ${ de_canh/2 - 0.01} ${z_de + de_day + oc_h/2}"/>
     <xacro:oc ten="oc_de_2" xyz="${-de_canh/2 + 0.01} ${ de_canh/2 - 0.01} ${z_de + de_day + oc_h/2}"/>

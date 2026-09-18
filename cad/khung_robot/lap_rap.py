@@ -69,6 +69,7 @@ def dung_tai_lieu(doc):
     base = container(doc, None, 'base_link')
     ob['base_link'] = base
     chi_tiet_vao(doc, base, 'tho_go', ct.tho_go(), mau='go')
+    chi_tiet_vao(doc, base, 'chan_de', ct.chan_de(), (0, 0, ts.DE_CHAN / 2), mau='bac')
     chi_tiet_vao(doc, base, 'de_vuong', ct.de_vuong(), (0, 0, ts.Z_DE + ts.DE_DAY / 2))
     g = ts.DE_CANH / 2 - 10
     for i, (x, y) in enumerate(((g, g), (-g, g), (g, -g), (-g, -g)), 1):

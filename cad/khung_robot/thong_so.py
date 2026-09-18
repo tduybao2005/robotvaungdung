@@ -18,14 +18,16 @@ OC_DAU_R, OC_DAU_H, OC_THAN_R, OC_THAN_H = 2.75, 2.0, 1.5, 6.0
 DE_CANH, DE_DAY = 120.0, 3.0
 THO_DK = 350.0    # TAM THOI - duong kinh thot go, do lai roi sua o DAY (xem docs/HUONG_DAN_XEM_VA_SUA_KICH_THUOC.md)
 THO_DAY = 40.0    # TAM THOI - day thot go
-Z_KHOP_1 = DE_DAY + TAM_DAY + SV_CAO          # 45.5: MAT TREN THOT GO -> mat truc servo 1
-Z_DE = Z_KHOP_1 - SV_CAO - TAM_DAY - DE_DAY   # 0.0: mat tren thot go = day tam de
+DE_CHAN = 31.7    # chan de cua kit (2 tam nhom chu U), do tu CAD
+Z_KHOP_1 = DE_CHAN + DE_DAY + TAM_DAY + SV_CAO   # 77.2: MAT TREN THOT GO -> mat truc servo 1
+Z_DE = Z_KHOP_1 - SV_CAO - TAM_DAY - DE_DAY      # 31.7: day tam de, tren chan de
 # Khoang cach DH v5 (SO DO THUC TE tren robot that)
-DAI_DOT_23 = 104.0                             # tam dau motor 2 -> motor 3 (do truc tiep)
-DAI_DOT_34 = 98.0                              # tam dau motor 3 -> motor 4 (do truc tiep)
-A3 = 21.0                                      # lech ngang: tam dau motor 1 -> mat phang canh tay
+DAI_DOT_23 = 101.99                            # tam dau motor 2 -> motor 3 (do tu CAD 18/09/2026)
+DAI_DOT_34 = 130.51                            # tam dau motor 3 -> motor 4 (do tu CAD 18/09/2026)
+A3 = 10.81                                     # lech ngang khop 1 -> mat phang tay (do tu CAD)
 D2 = HORN_H + TAM_DAY + SV_RONG / 2            # 15.5: horn 1 + tam ngang + nua than servo 2 nam ngang
-A7 = 24.0                                      # DO THUC TE: khop 5 THAP hon khop 4 24 mm (a7 doc x7 = -Z).
+A7 = 24.0                                      # khop 5 THAP hon khop 4 24 mm. CAD do 0 (truc cat nhau)
+                                               # nhung chua ap dung - xem ghi chu trong canhtay.urdf.xacro.
                                                # Khong con = (TAM_RONG + SV_RONG)/2 = 25, nen than servo 5
                                                # cao hon mep duoi canh U rong 1 mm.
 # Cup bracket & U rong

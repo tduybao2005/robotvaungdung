@@ -108,6 +108,33 @@ rồi so bao với bản CAD — khớp trong 1.5 mm. Ảnh RViz: `ban_ve/rviz_k
 Chưa mô hình hoá: cơ cấu ngón kìm (hình bình hành 4 khâu) đang gộp thành 1 khối cứng trong
 `link_6`, nên `q6` xoay cả cụm ngón — chỉ đúng tại `q6 = 0`.
 
+## Bảng DH đã sửa theo số đo từ CAD
+
+`canhtay_moi/script/do_bang_dh.py` đo trực tiếp 6 trục khớp từ mô hình CAD rồi đối chiếu với
+bảng DH đang dùng. Kết quả (mm), đã áp vào `dong_hoc_v2.py` + `canhtay.urdf.xacro` +
+`cad/khung_robot/thong_so.py`:
+
+| Thông số | Cũ (đo tay) | Từ CAD | Đã áp? |
+|---|---|---|---|
+| `d1` cao khớp 1 | 45.50 | **77.20** | ✅ (CAD có 2 tấm nhôm chữ U cao 29 mm làm chân đế) |
+| `d2` khớp 1 → mp khớp 2 | 15.50 | 15.40 | ❌ giữ 15.5 — lệch 0.1 mm là nhiễu, số này suy ra từ kích thước chi tiết |
+| `a3` lệch ngang | 21.00 | **10.81** | ✅ |
+| `a_dot_23` khớp 2→3 | 104.00 | **101.99** | ✅ |
+| `a_dot_34` khớp 3→4 | 98.00 | **130.51** | ✅ — lệch nhiều nhất, cẳng tay CAD dài hơn 32.5 mm |
+| `a7` khớp 4→5 | 24.00 | 0.00 | ❌ **chưa áp** — xem bên dưới |
+
+**Vì sao `a7` chưa áp.** Trong CAD, trục khớp 4 và khớp 5 **cắt nhau** (a7 = 0). Nhưng mô hình
+hình-khối cũ (`canhtay.urdf.xacro`) được dựng quanh giả định *"servo 5 treo ngay dưới servo 4"*:
+đặt `a7 = 0` làm tấm treo servo 5 co từ 48.5 xuống 24.5 mm (mất chỗ bắt bu-lông) và hai thân
+servo lồng vào nhau. Muốn theo CAD thì phải **thiết kế lại cổ tay** của mô hình đó. Mô hình
+**mesh** (`canhtay_kit.urdf.xacro`) không vướng gì vì nó là hình thật.
+
+**Hệ quả tốt:** `d1` tăng 31.7 mm nên đoạn nâng cần thêm để bút chạm mặt thớt giảm từ
+**130 mm xuống 59 mm** (`quy_dao.DOAN_NANG_CAN`).
+
+⚠️ Hai số lệch lớn (`d1` +31.7, `a_dot_34` +32.5) là **của bộ kit trong CAD** — hãy đo lại
+trên robot thật để xác nhận trước khi tin tuyệt đối.
+
 ## Việc tiếp theo
 
 1. **Đo robot thật** theo `ban_ve/BANG_DO_DAC.md` — mỗi chi tiết có 1 ảnh cùng tên trong `ban_ve/`
