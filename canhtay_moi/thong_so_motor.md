@@ -6,30 +6,56 @@
 
 ## Kết quả đã chốt
 
-| khớp | base (xung) | us mỗi độ (theo góc URDF) | tầm góc URDF | ghi chú |
+**Quy tắc tính (đã sửa 19/09/2026):** `base_us` **neo vào số bạn đo trực tiếp**, chỉ có
+độ dốc là khớp bình phương tối thiểu qua điểm đó.
+
+Lý do tách đôi như vậy, đúng như bạn chỉ ra: `base_us` phụ thuộc **lần lắp horn vào trục
+răng** — nó là đặc tính LẮP RÁP, chỉ đo trực tiếp mới biết, không suy ra được. Còn độ dốc
+là đặc tính của chính servo, lắp lại horn không làm nó đổi — nên khớp nó từ các cặp
+(góc, xung) mới là đúng chỗ.
+
+| khớp | base (xung) | us mỗi độ (góc URDF) | tầm góc URDF | sai số lớn nhất |
 |---|---|---|---|---|
-| 1 | 1690 | −11.4131 | −71.0 … +104.3 | **còn lệch 6°, xem dưới** |
-| 2 | 2245 | +12.1699 | −129.0 … +21.0 | bảng đo sạch nhất (sai số 0.1°) |
-| 3 | 500 | +10.7778 | 0 … +185.6 | base nằm ngay đáy thang xung |
-| 4 | 1135 | +11.7667 | −54.0 … +116.0 | dấu lật vì trục URDF ngược chiều |
-| 5 | 1570 | *không cần* | — | **cố định, đã khoá** |
-| 6 | 1660 | *không cần* | — | **cố định, đã khoá** |
+| 1 | 1690 | −11.7331 | −69.0 … +101.4 | **8.0°** |
+| 2 | 2245 | +12.0807 | −130.0 … +21.1 | 1.1° |
+| 3 | 500 | +11.1778 | 0 … +178.9 | 2.1° |
+| 4 | 1135 | +11.9487 | −53.1 … +114.2 | **6.9°** |
+| 5 | 1570 | *không cần* | — | cố định, đã khoá |
+| 6 | 1660 | *không cần* | — | cố định, đã khoá |
 
-## Ba chỗ tôi phải diễn giải lại số của bạn
+## Lệch nằm ở số đo nào
 
-1. **Motor 2, dòng min: bạn ghi `130 độ`, tôi hiểu là `−130 độ`.** Chỉ với dấu âm thì ba
-   điểm (675, 2245, 2500) mới thẳng hàng — sai số còn 1 µs. Và nó mới khớp với chính câu
-   bạn viết: xuống 675 thì đụng thớt gỗ, tức xung giảm là tay **hạ xuống**, nên góc phải
-   âm. Để nguyên dấu dương thì bảng tự mâu thuẫn (cả +130 lẫn −90 đều ra xung nhỏ hơn base).
+Lấy từng số đo một, hỏi "riêng nó thì base phải là bao nhiêu":
 
-2. **Motor 4, dòng `max (2500): -77 độ` — tôi bỏ dòng này.** Nó là rác còn sót từ motor 1
-   (bốn dòng của motor 4/5/6 trước đây copy y hệt motor 1: `97 / -77 / 610`). Giữ lại thì
-   bảng hết đơn điệu: 2265 µs = −90° mà 2500 µs = −77°, tức góc tăng mà xung cũng tăng,
-   ngược với phần còn lại. Nếu đây thật sự là số bạn đo thì báo tôi, tôi tính lại.
+| khớp | min | max | ±90° |
+|---|---|---|---|
+| 1 | −4.4° | **−8.0°** | −2.0° |
+| 2 | +0.0° | +1.1° | +0.2° |
+| 3 | *= base* | −1.1° | +2.1° |
+| 4 | **+6.9°** | *(dòng rác, đã bỏ)* | +4.6° |
 
-3. **Motor 2 đã bị sai DẤU trong json cũ** (−12.64, giờ là +12.17). Lần trước tôi tưởng
-   1200 µs là tư thế duỗi thẳng ngang (q2 = +90). Thật ra 1200 µs là q2 ≈ −94, tức tay
-   chúi xuống trước. Hệ quả của lỗi này: servo thật sẽ chạy **ngược hướng** so với Gazebo.
+Đọc ra: chỗ lệch **không phải số đo ±90°** mà là **hai đầu min/max**. Với khớp 1, số
++90° chỉ lệch 2.0° trong khi max lệch 8.0°.
+
+Hợp lý về mặt vật lý: ở 500/2500 µs servo đang nằm sát đáy/trần thang xung, chỗ mà xung
+ra lệnh và góc thật bắt đầu rời nhau — servo có thể đã chạm chặn trong rồi mà xung vẫn
+tăng. Chính bạn cũng ghi khớp 2 bị **thớt gỗ** chặn ở min chứ không phải hết xung.
+
+**Nên đo lại:** khớp 1 dòng `max (2500) = −77 độ`, và khớp 4 dòng `min (500) = +60 độ`.
+Khớp 2 và 3 không cần đụng tới.
+
+## Vì sao KHÔNG đổi base khớp 1 sang 1620
+
+Khớp fit tự do (để base làm ẩn) cho khớp 1 ra base = 1621.8 µs, lệch 6° so với 1690.
+Nhưng nó **không đủ tin cậy để lật** base đo trực tiếp:
+
+- Khớp 1 có 3 điểm → **1 bậc tự do** → khoảng tin cậy 95% của base fit là
+  **[1450 … 1794] µs**. 1690 nằm gọn bên trong.
+- Khớp 4 chỉ có 2 điểm → **0 bậc tự do** → fit khớp khít tuyệt đối nhưng **không nói
+  được gì** về sai số.
+- **Khớp 3 là mốc đối chiếu:** base của nó là đáy thang xung (500 µs) nên không thể sai.
+  Vậy mà fit tự do vẫn kéo base ra 560 µs. Chứng tỏ "base fit lệch vài độ" là **đặc tính
+  của phép fit ít điểm**, không phải bằng chứng base sai.
 
 ## Khớp 5 và 6: cố định, đã khoá
 

@@ -152,19 +152,33 @@ def test_base_us_khop_nao_cung_dung_y_file_thong_so_motor():
         assert b[k]['base_us'] == pytest.approx(us), (k, b[k]['base_us'], us)
 
 
-def test_DOC_DOC_us_moi_do_khop_voi_do_doc_trong_bang_do():
-    """Do doc (us moi do) la thu duoc khop tu bang do - phai trung trong 1%.
+def test_do_doc_la_khop_LSQ_NEO_vao_base_da_do():
+    """Quy tac chot: base neo vao so DO TRUC TIEP, chi co do doc la khop tu bang do.
 
-    Kiem bang HIEU giua cac diem do nen khong phu thuoc base: base la an so rieng.
+    Ly do tach doi nhu vay - user chi ra: base_us phu thuoc lan lap HORN vao truc rang,
+    tuc no la dac tinh LAP RAP, do truc tiep moi biet. Con do doc la dac tinh cua chinh
+    servo, khong doi khi lap lai horn - nen khop tu cac cap (goc, xung) la dung cho.
     """
     b = _he_so()
     for k, (s, diem) in BANG_DO.items():
-        if len(diem) < 2:
-            continue
         th = np.array([float(x) for x, _ in diem])
-        us = np.array([float(y) for _, y in diem])
-        doc_do = float(np.polyfit(th, us, 1)[0]) * s      # us tren mot do URDF
-        assert b[k]['us_moi_do'] == pytest.approx(doc_do, rel=0.01), (k, b[k], doc_do)
+        us = np.array([float(y) for _, y in diem]) - b[k]['base_us']
+        doc_do = float(th @ us / (th @ th)) * s           # LSQ qua goc toa do
+        assert b[k]['us_moi_do'] == pytest.approx(doc_do, rel=1e-3), (k, b[k], doc_do)
+
+
+def test_khop_3_chung_minh_base_dang_tin_hon_base_fit():
+    """Moc doi chieu: base khop 3 la DAY TAM XUNG (500us) nen khong the sai.
+
+    Vay ma khop tu do van keo base ra 560us. Do la dac tinh cua phep fit it diem, khong
+    phai bang chung base sai. Ghim lai de khong ai lay "base fit lech vai do" lam co doi
+    base cua khop 1 va 4.
+    """
+    th = np.array([180.0, 90.0])
+    us = np.array([2500.0, 1530.0])
+    _, base_fit = np.polyfit(th, us, 1)
+    assert base_fit == pytest.approx(560.0, abs=1.0)
+    assert _he_so()[3]['base_us'] == xg.XUNG_MIN
 
 
 def test_DAU_us_moi_do_dung_voi_quy_uoc_nang_tay_len_cua_user():
@@ -244,16 +258,33 @@ def test_tam_goc_URDF_khop_voi_tam_xung_servo():
         assert np.allclose(tu_xung, tu_urdf, atol=0.1), (k, tu_xung, tu_urdf)
 
 
-def test_GHIM_do_lech_base_con_ton_dong_cua_khop_1():
-    """Khop 1: ba so doc suy ra base 1621.8us nhung base dang luu la 1690us - lech 6 do.
+def test_GHIM_so_do_nao_dang_lech_va_lech_bao_nhieu():
+    """Ghim du sai tung SO DO mot, de biet chinh xac phai do lai cai nao.
 
-    Giu test nay DO... khong, giu no XANH nhung ghim dung con so, de khi user do lai tren
-    canh tay DA DUOC GIU CUNG thi so moi lam test nay do -> nhac phai cap nhat ky vong.
+    Doc ra: cai lech nhat KHONG phai so doc +-90 do ma la hai dau MIN/MAX. Hop ly - o
+    500/2500us servo dang o day/tran tam xung, cho do xung ra lenh va goc that de roi
+    nhau; con khop 2 thi chinh user ghi la min bi THOT GO chan chu khong phai het xung.
+    Test do = user da do lai -> cap nhat lai bang nay.
     """
-    th, us = np.array([97.0, -77.0, 90.0]), np.array([500.0, 2500.0, 610.0])
-    doc, base_suy = np.polyfit(th, us, 1)
-    assert base_suy == pytest.approx(1621.8, abs=1.0)
-    lech_do = (_he_so()[1]['base_us'] - base_suy) / abs(doc)
-    assert lech_do == pytest.approx(6.0, abs=0.3), (
-        'do lech base khop 1 da doi (%.1f do) - user do lai roi? Cap nhat xung_base.json.'
-        % lech_do)
+    ky_vong = {                       # (so do, du sai tinh bang DO)
+        1: [('min', -4.4), ('max', -8.0), ('90do', -2.0)],
+        2: [('min', +0.0), ('max', +1.1), ('90do', +0.2)],
+        3: [('max', -1.1), ('90do', +2.1)],
+        4: [('min', +6.9), ('90do', +4.6)],
+    }
+    b = _he_so()
+    for k, (s, diem) in BANG_DO.items():
+        doc = b[k]['us_moi_do'] * s               # us tren mot do THEO GOC USER
+        for (nhan, cho), (th, us) in zip(ky_vong[k], diem):
+            lech = ((us - th * doc) - b[k]['base_us']) / abs(doc)
+            assert lech == pytest.approx(cho, abs=0.15), (k, nhan, lech, cho)
+
+
+def test_hai_khop_do_TOT_van_phai_giu_duoc_do_chinh_xac_duoi_2_5_do():
+    """Khop 2 va 3 la hai bang do sach - neu ai do lam hong thi phai biet ngay."""
+    b = _he_so()
+    for k in (2, 3):
+        s, diem = BANG_DO[k]
+        doc = b[k]['us_moi_do'] * s
+        for th, us in diem:
+            assert abs(((us - th * doc) - b[k]['base_us']) / abs(doc)) < 2.5, (k, th, us)

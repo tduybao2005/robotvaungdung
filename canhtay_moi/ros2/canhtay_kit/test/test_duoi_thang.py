@@ -126,7 +126,7 @@ def test_gioi_han_da_la_so_THAT_chu_khong_con_tam_180():
     """
     gh = _gioi_han_urdf()
     assert len(gh) == 6, gh
-    mong = {1: (-71.0, 104.3), 2: (-129.0, 21.0), 3: (0.0, 185.6), 4: (-54.0, 116.0)}
+    mong = {1: (-69.0, 101.4), 2: (-130.0, 21.1), 3: (0.0, 178.9), 4: (-53.1, 114.2)}
     for i, (lo, hi) in mong.items():
         assert abs(gh[i][0] - lo) < 0.1 and abs(gh[i][1] - hi) < 0.1, (i, gh[i], (lo, hi))
     for i in (5, 6):
