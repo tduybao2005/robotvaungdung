@@ -176,9 +176,11 @@ class GiaoDien:
                                  fg='#0050b0')
         self.o_tcp_do.grid(row=1, column=1, sticky='w', padx=6)
         tk.Label(ktcp, fg='#666', anchor='w', justify='left',
-                 text='Goc toa do = tam mat de robot, truc nhu URDF. Do ngoai doi: diem '
-                      'giua hai dau ham kim.').grid(row=2, column=0, columnspan=2, sticky='w',
-                                                    pady=(4, 0))
+                 text='x, y, z la TOA DO tren ba truc - KHONG phai khoang cach. Muon biet '
+                      'dau kim xa goc bao nhieu thi xem hai so trong ngoac.\n'
+                      'Goc toa do = truc khop 1 cat MAT TREN thot. Do ngoai doi: trung diem '
+                      'hai dau ham kim.').grid(row=2, column=0, columnspan=2, sticky='w',
+                                               pady=(4, 0))
 
         # Da BO hai nut cu: "Duoi thang ngang" dat khop 2 = +90 do, NGOAI tam that (+21.1)
         # nen chi bi kep lai thanh mot tu the vo nghia; con "Ve 0 het" thi y het VE BASE,
@@ -311,6 +313,17 @@ class GiaoDien:
             ra.append(g)
         return np.array(ra)
 
+    def _chu_tcp(self, q):
+        """Toa do TCP + hai khoang cach.
+
+        Khoang cach de canh toa do vi da co lan nham: nhin thay y = -18.6 roi tuong dau
+        kim chi cach goc 18 mm, trong khi no dang chia ra 297 mm theo truc x. x, y, z la
+        toa do tren ba truc chu khong phai khoang cach.
+        """
+        p = dh.tcp(q, self.node.khop_dh) * 1000.0
+        return ('x %+8.1f   y %+8.1f   z %+8.1f   mm     (ngang %.1f | xa goc %.1f)'
+                % (p[0], p[1], p[2], math.hypot(p[0], p[1]), float(np.linalg.norm(p))))
+
     def nhip(self):
         rclpy.spin_once(self.node, timeout_sec=0)
         g = dict(self.goc)
@@ -328,14 +341,12 @@ class GiaoDien:
 
         q_dat = self._vec(lambda t: g.get(t))
         if q_dat is not None:
-            p = dh.tcp(q_dat, self.node.khop_dh) * 1000.0
-            self.o_tcp_dat.config(text='x %+8.1f   y %+8.1f   z %+8.1f   mm' % tuple(p))
+            self.o_tcp_dat.config(text=self._chu_tcp(q_dat))
         q_thuc = self._vec(lambda t: self.node.q_do.get(t))
         if q_thuc is None:
             self.o_tcp_do.config(text='(chua co /joint_states)')
         else:
-            p = dh.tcp(q_thuc, self.node.khop_dh) * 1000.0
-            self.o_tcp_do.config(text='x %+8.1f   y %+8.1f   z %+8.1f   mm' % tuple(p))
+            self.o_tcp_do.config(text=self._chu_tcp(q_thuc))
 
         if not self.node.q_do and not self.o_tin.cget('text'):
             self.o_tin.config(text='(chua co /joint_states - da chay gazebo.launch.py chua?)')
