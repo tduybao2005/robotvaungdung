@@ -27,6 +27,33 @@ G = 9.81
 R2D = 180.0 / math.pi
 D2R = math.pi / 180.0
 
+# ---------------------------------------------------------------------------
+# BANG DH (Craig / Modified) - NGUON TINH TOA DO DAU KIM.
+#
+#     T(i-1 -> i) = Rot(x, alpha) . Tx(a) . Rot(z, theta + q) . Tz(d)
+#
+# Day dung la bang nhap vao DHViz: chay tu GOC THE GIOI (truc khop 1 cat mat tren thot)
+# toi thang DIEM TCP, khong can them phep bien doi nao hai dau. Hang 1 da nuot phep dat
+# de; hai hang cuoi co dinh, dua tu khung khop 6 ra dau kim.
+#
+# SINH TU DONG, DUNG SUA TAY:
+#     python3 -c "from canhtay_kit import bang_dh; print(bang_dh.in_bang_dhviz())"
+# va bang_dh.bang_dhviz() suy no ra tu chinh <origin>/<axis> cua URDF. Test
+# test_BANG_DH_van_khop_URDF sinh lai roi doi chieu - URDF doi ma quen cap nhat bang nay
+# thi test do ngay, khong de hai nguon lech nhau am tham.
+#
+# (alpha, theta: RADIAN | a, d: MET | phan tu cuoi: so khop, None = hang co dinh)
+BANG_DH = (
+    (+0.000000000000, +0.000000000000, +0.092597005368, +3.141560726675, 1),
+    (-1.570796470619, +0.010813564530, +0.037320508935, -1.570825485702, 2),
+    (+0.000000025127, +0.101986508250, -0.023717052992, -1.524878929100, 3),
+    (-3.108579185552, +0.130508974736, -0.008647698018, -1.594346210667, 4),
+    (-1.570796766205, +0.000000472766, +0.094750396429, +1.537454632283, 5),
+    (+1.570796456767, +0.013071789128, +0.000000000000, +0.000000000000, 6),
+    (-1.527334940699, -0.016908291241, +0.083539122780, +0.103333321716, None),
+    (+1.450746010914, +0.000000000000, +0.000000000000, +0.231522932876, None),
+)
+
 # DIEM CHAP HANH CUOI (TCP), he truc link_6, met.
 #
 # Lay = TRUNG DIEM hai dau ham kim, do thang tu meshes/link_6.stl: ham A (x<0) dau o
@@ -127,16 +154,43 @@ def khung(q, khop=None):
     return P, RL, TR
 
 
-def tcp(q, khop=None):
-    """Vi tri DIEM CHAP HANH CUOI trong he the gioi (met), goc = tam de robot."""
+def _hang_dh(alpha, a, theta, d):
+    """Mot hang Craig: Rot(x,alpha) . Tx(a) . Rot(z,theta) . Tz(d)."""
+    ca, sa, ct, st = math.cos(alpha), math.sin(alpha), math.cos(theta), math.sin(theta)
+    return np.array([[ct, -st, 0.0, a],
+                     [st * ca, ct * ca, -sa, -sa * d],
+                     [st * sa, ct * sa, ca, ca * d],
+                     [0.0, 0.0, 0.0, 1.0]])
+
+
+def khung_tcp(q, bang=None):
+    """(vi_tri_m, R_3x3) cua dau kim - TINH BANG BANG DH.
+
+    Nhan ca bang DH khac qua `bang` de thu nghiem, mac dinh dung BANG_DH.
+    """
+    T = np.eye(4)
+    for alpha, a, d, theta, bien in (bang if bang is not None else BANG_DH):
+        T = T @ _hang_dh(alpha, a, theta + (0.0 if bien is None else q[bien - 1]), d)
+    return T[:3, 3], T[:3, :3]
+
+
+def tcp(q, bang=None):
+    """Vi tri DIEM CHAP HANH CUOI trong he the gioi (met), goc = tam de robot.
+
+    Di qua BANG_DH chu khong qua khung(). Hai duong cho ket qua lech duoi 1e-8 m -
+    test_tcp_di_bang_DH_trung_duong_URDF chan neu chung roi nhau.
+    """
+    return khung_tcp(q, bang)[0]
+
+
+def tcp_urdf(q, khop=None):
+    """TCP tinh THANG TU CHUOI URDF - duong doc lap, de doi chieu voi tcp().
+
+    Giu lai lam moc kiem chung: bang DH la thu SUY RA tu URDF, nen phai co mot duong
+    khong di qua no thi moi phat hien duoc luc hai ben lech nhau.
+    """
     P, RL, _ = khung(q, khop)
     return P[5] + RL[5] @ DIEM_TCP
-
-
-def khung_tcp(q, khop=None):
-    """(vi_tri_m, R_3x3) cua TCP - them huong de sau nay lam dong hoc nguoc."""
-    P, RL, _ = khung(q, khop)
-    return P[5] + RL[5] @ DIEM_TCP, RL[5]
 
 
 def gioi_han(khop=None):

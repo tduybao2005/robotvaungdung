@@ -30,7 +30,7 @@ def bang(base=None, khop=None):
         us = [xg.goc_sang_xung(q[i - 1], base.get(i), BASE['joint_%d' % i])
               for i in KHOP_DUNG]
         ra.append((ten, [goc.get('joint_%d' % i, 0.0) for i in KHOP_DUNG],
-                   us, dh.tcp(q, khop) * 1000.0))
+                   us, dh.tcp(q) * 1000.0))
     return ra
 
 

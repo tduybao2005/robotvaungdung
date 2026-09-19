@@ -23,7 +23,7 @@ def test_FK_duong_DH_trung_FK_duong_URDF(bang):
 
 
 def test_FK_DH_dung_ca_o_tu_the_base(bang):
-    assert np.allclose(bd.fk(np.zeros(6), bang)[:3, 3], dh.tcp(np.zeros(6)), atol=1e-9)
+    assert np.allclose(bd.fk(np.zeros(6), bang)[:3, 3], dh.tcp_urdf(np.zeros(6)), atol=1e-9)
 
 
 def test_do_dai_khau_trung_so_do_TAY_cua_bang_DH_cu():
@@ -69,7 +69,7 @@ def test_bang_dhviz_tu_no_du_dung_ca_canh_tay():
     r = np.random.default_rng(0)
     for _ in range(200):
         q = r.uniform(-math.pi, math.pi, dh.SO_KHOP)
-        assert np.linalg.norm(bd.fk_dhviz(q, h)[:3, 3] - dh.tcp(q)) < 1e-6
+        assert np.linalg.norm(bd.fk_dhviz(q, h)[:3, 3] - dh.tcp_urdf(q)) < 1e-6
 
 
 def test_bang_dhviz_bat_dau_tu_GOC_THE_GIOI():

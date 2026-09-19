@@ -223,12 +223,12 @@ def test_khoa_khop_5_6_lam_bai_toan_con_dung_4_bien():
     thi chi con 4 bien, va bon bien do deu la khop DA DO he so.
     """
     khop = dh.doc_khop()
-    t0 = dh.tcp(np.zeros(6), khop)
+    t0 = dh.tcp(np.zeros(6))
     doi = []
     for j in range(6):
         q = np.zeros(6)
         q[j] = 0.30
-        doi.append(float(np.linalg.norm(dh.tcp(q, khop) - t0)))
+        doi.append(float(np.linalg.norm(dh.tcp(q) - t0)))
     for j, d in enumerate(doi, 1):
         assert d > 1e-4, 'khop %d khong lam TCP nhuc nhich (%.2e m)?' % (j, d)
     b = _he_so()
@@ -240,11 +240,11 @@ def test_khoa_khop_5_6_lam_bai_toan_con_dung_4_bien():
 def test_moi_khop_tu_do_deu_lam_TCP_di_chuyen_dang_ke():
     """Khong khop nao trong 4 khop con lai la thua - moi khop deu doi TCP tren 10 mm/rad."""
     khop = dh.doc_khop()
-    t0 = dh.tcp(np.zeros(6), khop)
+    t0 = dh.tcp(np.zeros(6))
     for j in range(4):
         q = np.zeros(6)
         q[j] = 0.10
-        assert np.linalg.norm(dh.tcp(q, khop) - t0) > 0.001, j + 1
+        assert np.linalg.norm(dh.tcp(q) - t0) > 0.001, j + 1
 
 
 def test_tam_goc_URDF_khop_voi_tam_xung_servo():
@@ -341,3 +341,48 @@ def test_phieu_doi_chieu_dung_bo_tu_the_va_he_so_dang_luu():
     assert np.allclose(p, [297.1, -18.6, 216.3], atol=0.5), p
     for ten, goc, us, p in b:
         assert all(u is not None for u in us), ten
+
+
+# ------------------------------------------- BANG_DH la nguon tinh toa do dau kim
+
+def test_tcp_di_bang_DH_trung_duong_URDF():
+    """tcp() gio di qua BANG_DH. Phai trung duong URDF - neu khong, mot trong hai sai.
+
+    Nguong 1e-6 m: phan du that la ~1.3e-8 m, den tu viec ep truc khop 2 // khop 3
+    tuyet doi khi dua chuoi URDF ve khuon DH.
+    """
+    r = np.random.default_rng(3)
+    for _ in range(300):
+        q = r.uniform(-math.pi, math.pi, dh.SO_KHOP)
+        assert np.linalg.norm(dh.tcp(q) - dh.tcp_urdf(q)) < 1e-6
+
+
+def test_BANG_DH_van_khop_URDF():
+    """Chan kieu loi nguy hiem nhat: sinh lai URDF ma quen cap nhat BANG_DH.
+
+    BANG_DH la hang so go san trong dong_hoc.py cho nhanh va cho doc duoc. Neu CAD doi
+    (chay lai xuat_ros2.py) thi no thanh so cu, va tcp() se lech khoi Gazebo AM THAM.
+    Test nay sinh lai bang tu URDF roi doi chieu tung o.
+    """
+    from canhtay_kit import bang_dh as bd
+    moi = bd.bang_dhviz()
+    assert len(moi) == len(dh.BANG_DH), (len(moi), len(dh.BANG_DH))
+    for i, (a, b) in enumerate(zip(dh.BANG_DH, moi)):
+        assert a[4] == b[4], 'hang %d: bien khop khac nhau' % (i + 1)
+        for j, ten in enumerate(('alpha', 'a', 'd', 'theta')):
+            assert abs(a[j] - b[j]) < 1e-9, (
+                'hang %d cot %s lech %+.3e - sinh lai URDF ma quen cap nhat BANG_DH? '
+                'Chay: python3 -c "from canhtay_kit import bang_dh; '
+                'print(bang_dh.in_bang_dhviz())"' % (i + 1, ten, a[j] - b[j]))
+
+
+def test_BANG_DH_dung_8_hang_6_khop():
+    bien = [h[4] for h in dh.BANG_DH]
+    assert bien == [1, 2, 3, 4, 5, 6, None, None], bien
+
+
+def test_khung_VAN_di_duong_URDF_de_dat_mesh_dung_cho():
+    """khung() KHONG duoc chuyen sang DH: khung DH dat goc theo duong vuong goc chung,
+    lech khung link cua URDF toi 34 mm - mesh se dat sai cho."""
+    P, _, _ = dh.khung(np.zeros(6))
+    assert np.allclose(np.array(P[0]) * 1000, [0.0, 0.0, 77.2], atol=0.2), P[0]

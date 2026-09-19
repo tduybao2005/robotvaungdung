@@ -320,7 +320,7 @@ class GiaoDien:
         kim chi cach goc 18 mm, trong khi no dang chia ra 297 mm theo truc x. x, y, z la
         toa do tren ba truc chu khong phai khoang cach.
         """
-        p = dh.tcp(q, self.node.khop_dh) * 1000.0
+        p = dh.tcp(q) * 1000.0
         return ('x %+8.1f   y %+8.1f   z %+8.1f   mm     (ngang %.1f | xa goc %.1f)'
                 % (p[0], p[1], p[2], math.hypot(p[0], p[1]), float(np.linalg.norm(p))))
 

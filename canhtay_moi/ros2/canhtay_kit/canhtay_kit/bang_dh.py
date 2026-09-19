@@ -75,7 +75,7 @@ def tinh(khop=None):
     T_tcp = np.eye(4)
     T_tcp[:3, :3] = RL[-1]
     T_tcp[:3, 3] = P[-1] + RL[-1] @ dh.DIEM_TCP
-    return tinh_tu_truc(P, Z, T_tcp)
+    return tinh_tu_truc(P, Z, T_tcp)          # dung dh.khung, KHONG dung dh.tcp - tranh vong
 
 
 def tinh_tu_truc(P, Z, T_tcp=None):
@@ -151,7 +151,7 @@ def kiem_tra(bang=None, so_lan=200, hat=0):
     lech = 0.0
     for _ in range(so_lan):
         q = r.uniform(-math.pi, math.pi, dh.SO_KHOP)
-        lech = max(lech, float(np.linalg.norm(fk(q, b)[:3, 3] - dh.tcp(q, khop))))
+        lech = max(lech, float(np.linalg.norm(fk(q, b)[:3, 3] - dh.tcp_urdf(q, khop))))
     return lech
 
 
