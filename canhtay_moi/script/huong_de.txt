@@ -1,0 +1,17 @@
+truc khop 1: None
+
+Tam de (None, '2. Base', '1')
+   lo 1: (  -57.47,   -34.75,    28.00)
+   lo 2: (  -57.47,     0.25,    28.00)
+   lo 3: (  -57.47,    35.75,    28.00)
+   buoc lo: 35.00 / 35.50 mm
+   huong hang lo: (0.0000, 1.0000)  = 90.00 do so voi truc +X
+
+Tam de (None, '2. Base', '2')
+   lo 1: (    0.53,    36.25,    28.00)
+   lo 2: (    0.53,     1.25,    28.00)
+   lo 3: (    0.53,   -34.25,    28.00)
+   buoc lo: 35.00 / 35.50 mm
+   huong hang lo: (0.0000, -1.0000)  = 90.00 do so voi truc +X
+
+Da ghi canhtay_moi/script/huong_de.json

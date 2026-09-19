@@ -73,6 +73,7 @@ def doc_base(duong_dan):
                 'base_us': kep_xung(float(gia_tri['base_us'])),
                 'us_moi_do': float(gia_tri.get('us_moi_do', US_MOI_DO_MAC_DINH)),
                 'da_do': bool(gia_tri.get('da_do', False)),
+                'co_dinh': bool(gia_tri.get('co_dinh', False)),
             }
         except (TypeError, ValueError, KeyError):
             continue
@@ -137,6 +138,9 @@ class BangXung:
         self.nut_buoc = {}
         self._hen = {khop: None for khop in KHOP_KENH}
         self._dang_dat = False          # chan vong lap khi tu dat gia tri o / thanh truot
+        # Khop 5 (roll quanh truc dung cu) va khop 6 (dong/mo kim): user chot KHONG dung.
+        # Khoa hang cua chung lai - van phat xung base xuong servo de chung giu nguyen.
+        self.co_dinh = {k for k in KHOP_KENH if self.base.get(k, {}).get('co_dinh')}
         self.bus = None
         self.pca = None
 
@@ -156,35 +160,41 @@ class BangXung:
         hang += 1
 
         for khop, kenh in sorted(KHOP_KENH.items()):
-            tk.Label(khung, text=f'Khop {khop}  (kenh {kenh})', width=15, anchor='w'
-                     ).grid(row=hang, column=0, sticky='w')
+            khoa = khop in self.co_dinh
+            tk.Label(khung, text=f'Khop {khop}  (kenh {kenh})', width=15, anchor='w',
+                     fg='#888' if khoa else 'black').grid(row=hang, column=0, sticky='w')
 
             nut = []
-            for cot, chi_so in ((1, 0), (2, 1)):
-                b = tk.Button(khung, width=5,
-                              command=lambda k=khop, i=chi_so: self.buoc(k, i))
-                b.grid(row=hang, column=cot, padx=1)
-                nut.append(b)
-
             thanh = tk.Scale(khung, from_=XUNG_MIN, to=XUNG_MAX, orient='horizontal',
                              length=260, showvalue=False, resolution=1,
+                             state='disabled' if khoa else 'normal',
                              command=lambda v, k=khop: self.keo(k, v))
             thanh.set(self.xung[khop])
-            thanh.grid(row=hang, column=3, padx=6)
             self.thanh[khop] = thanh
-
-            for cot, chi_so in ((4, 2), (5, 3)):
-                b = tk.Button(khung, width=5,
-                              command=lambda k=khop, i=chi_so: self.buoc(k, i))
-                b.grid(row=hang, column=cot, padx=1)
-                nut.append(b)
+            if khoa:
+                tk.Label(khung, text='CO DINH - khong dung, luon giu o base', fg='#888'
+                         ).grid(row=hang, column=1, columnspan=5)
+            else:
+                for cot, chi_so in ((1, 0), (2, 1)):
+                    b = tk.Button(khung, width=5,
+                                  command=lambda k=khop, i=chi_so: self.buoc(k, i))
+                    b.grid(row=hang, column=cot, padx=1)
+                    nut.append(b)
+                thanh.grid(row=hang, column=3, padx=6)
+                for cot, chi_so in ((4, 2), (5, 3)):
+                    b = tk.Button(khung, width=5,
+                                  command=lambda k=khop, i=chi_so: self.buoc(k, i))
+                    b.grid(row=hang, column=cot, padx=1)
+                    nut.append(b)
             self.nut_buoc[khop] = nut
 
             self.o_nhap[khop] = {}
             for cot, dv, rong in ((6, 'xung', 8), (7, 'do', 9), (8, 'rad', 9)):
                 v = tk.StringVar()
                 o = tk.Entry(khung, textvariable=v, width=rong, justify='right',
-                             font=('TkFixedFont', 10))
+                             font=('TkFixedFont', 10),
+                             state='disabled' if khoa else 'normal',
+                             disabledbackground='#e8e8e8', disabledforeground='#888')
                 o.grid(row=hang, column=cot, padx=2)
                 o.bind('<Return>', lambda e, k=khop, d=dv: self.nhap_xong(k, d))
                 o.bind('<KP_Enter>', lambda e, k=khop, d=dv: self.nhap_xong(k, d))
@@ -199,7 +209,7 @@ class BangXung:
             tk.Radiobutton(khung_dv, text=ten, variable=self.don_vi, value=gia_tri,
                            command=self.doi_don_vi).pack(side='left')
         tk.Label(khung_dv, fg='#a60',
-                 text='   (o nao co dau ~ la khop CHUA do he so us/do - goc chi la uoc luong)'
+                 text='   (o co dau ~ la khop CHUA do he so us/do - goc chi la uoc luong)'
                  ).pack(side='left')
         hang += 1
 
@@ -265,7 +275,12 @@ class BangXung:
         return goc if don_vi == 'do' else goc * D2R
 
     def _dat_tu(self, khop, don_vi, gia_tri):
-        """Dat khop tu mot gia tri theo don vi bat ky -> quy ve xung."""
+        """Dat khop tu mot gia tri theo don vi bat ky -> quy ve xung.
+
+        Khop co dinh thi bo qua: no phai o base, khong thi lech voi Gazebo am tham.
+        """
+        if khop in self.co_dinh:
+            return
         if don_vi == 'xung':
             us = gia_tri
         else:
@@ -277,7 +292,7 @@ class BangXung:
         self.hen_gui(khop)
 
     def keo(self, khop, gia_tri):
-        if self._dang_dat:
+        if self._dang_dat or khop in self.co_dinh:
             return
         self.xung[khop] = kep_xung(float(gia_tri))
         self._ve_lai(khop, tru_thanh=True)
@@ -290,7 +305,14 @@ class BangXung:
         self._dat_tu(khop, dv, self._gia_tri(khop, dv) + (-lon, -nho, nho, lon)[chi_so])
 
     def nhap_xong(self, khop, don_vi):
-        """Doc o nhap. Go bay thi tra lai so cu chu khong nem loi ra man hinh."""
+        """Doc o nhap. Go bay thi tra lai so cu chu khong nem loi ra man hinh.
+
+        Khop co dinh: o da bi disable nen tay nguoi khong go vao duoc, nhung van ve lai
+        cho chac - neu khong thi o co the hien mot so ma servo khong he nhan.
+        """
+        if khop in self.co_dinh:
+            self._ve_lai(khop)
+            return
         _, v = self.o_nhap[khop][don_vi]
         try:
             gt = float(v.get().strip().replace(',', '.').lstrip('~').strip())
@@ -322,10 +344,14 @@ class BangXung:
         try:
             if not tru_thanh:
                 self.thanh[khop].set(round(self.xung[khop]))
-            dau = '' if self.base.get(khop, {}).get('da_do') else '~'
+            # '~' = khop chua do he so nen goc chi la uoc luong. Khop CO DINH thi khong
+            # can danh dau: no luon o base, goc luon dung bang 0.
+            so_khop = self.base.get(khop, {})
+            dau = '' if (so_khop.get('da_do') or so_khop.get('co_dinh')) else '~'
             for dv, mau in (('xung', '%.0f'), ('do', '%+.2f'), ('rad', '%+.4f')):
                 _, v = self.o_nhap[khop][dv]
-                so = mau % self._gia_tri(khop, dv)
+                so = mau % (0.0 if (khop in self.co_dinh and dv != 'xung')
+                            else self._gia_tri(khop, dv))
                 v.set(so if dv == 'xung' else dau + so)
         finally:
             self._dang_dat = False

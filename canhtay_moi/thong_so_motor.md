@@ -12,8 +12,8 @@
 | 2 | 2245 | +12.1699 | −129.0 … +21.0 | bảng đo sạch nhất (sai số 0.1°) |
 | 3 | 500 | +10.7778 | 0 … +185.6 | base nằm ngay đáy thang xung |
 | 4 | 1135 | +11.7667 | −54.0 … +116.0 | dấu lật vì trục URDF ngược chiều |
-| 5 | 1570 | *chưa đo* | — | cố định |
-| 6 | 1660 | *chưa đo* | — | cố định |
+| 5 | 1570 | *không cần* | — | **cố định, đã khoá** |
+| 6 | 1660 | *không cần* | — | **cố định, đã khoá** |
 
 ## Ba chỗ tôi phải diễn giải lại số của bạn
 
@@ -30,6 +30,22 @@
 3. **Motor 2 đã bị sai DẤU trong json cũ** (−12.64, giờ là +12.17). Lần trước tôi tưởng
    1200 µs là tư thế duỗi thẳng ngang (q2 = +90). Thật ra 1200 µs là q2 ≈ −94, tức tay
    chúi xuống trước. Hệ quả của lỗi này: servo thật sẽ chạy **ngược hướng** so với Gazebo.
+
+## Khớp 5 và 6: cố định, đã khoá
+
+Bạn chốt hai khớp này không dùng, nên phần mềm **khoá hẳn** chứ không còn báo "chưa đo
+hệ số" nữa — chúng đâu cần hệ số. Trên cả hai bảng, hai hàng đó xám đi, ô nhập và nút
+`+/-` vô hiệu, và cột xung hiện thẳng **1570 / 1660** (trước đây hiện "chưa đo").
+
+Ba đường vào đều bị chặn: gõ vào ô, bấm nút, kéo thanh trượt — đều không đổi được.
+`bang_xung.py` vẫn phát xung base xuống kênh 4 và 5 để hai servo giữ nguyên vị trí.
+
+Trong URDF chúng **vẫn là `revolute`**, không đổi thành `fixed`. Lý do: khớp 6 chính là
+trục đóng/mở kìm — sau này muốn dùng thì chỉ việc bỏ cờ `co_dinh` trong
+`xung_base.json`, không phải sinh lại mô hình và sửa lại controller.
+
+Hệ quả: bài toán đối chiếu sim ↔ thật giờ chỉ còn **4 biến** (khớp 1–4), và cả bốn đều
+đã có hệ số đo được. Có một test ghim đúng điều này.
 
 ## Lưu ý khi đọc số trên hai bảng
 

@@ -8,6 +8,7 @@ tren robot that - nen chi co MOT nguon so. Dinh dang file (canhtay_moi/robot_tha
 
 base_us   = do rong xung ung voi goc 0 (diem base) cua khop do
 us_moi_do = so us moi 1 do quay
+co_dinh   = khop nay KHONG dung, luon giu nguyen o base (khop 5 va 6)
 
 CHUA DO XONG thi file khong co (hoac thieu khop): moi ham o day deu phai chay duoc,
 tra ve None cho khop chua co so - KHONG duoc doan bua, vi doan sai la servo dam co khi.
@@ -45,7 +46,8 @@ def doc_base(duong_dan=None):
         try:
             ra[int(khoa)] = {'base_us': kep_xung(float(gt['base_us'])),
                              'us_moi_do': float(gt.get('us_moi_do', US_MOI_DO_MAC_DINH)),
-                             'da_do': bool(gt.get('da_do', False))}
+                             'da_do': bool(gt.get('da_do', False)),
+                             'co_dinh': bool(gt.get('co_dinh', False))}
         except (TypeError, ValueError, KeyError):
             continue
     return ra
@@ -61,24 +63,43 @@ def goc_sang_xung(goc_rad, base_khop, goc_base_do=0.0):
     nam o goc khac han (vi du khop 2 o -43.20 do). Phai tru goc base di.
 
     us_moi_do o day tinh theo GOC URDF va CO DAU: am neu servo lap nguoc chieu truc URDF.
+
+    Khop CO DINH (khop 5, 6) luon nam o base nen xung cua no luon la base_us - khong can
+    he so. Giao dien khoa hai khop nay lai nen goc dua vao day luon la goc base.
     """
-    if not base_khop or not base_khop.get('da_do'):
+    if not base_khop:
+        return None
+    if base_khop.get('co_dinh'):
+        return kep_xung(base_khop['base_us'])
+    if not base_khop.get('da_do'):
         return None
     return kep_xung(base_khop['base_us']
                     + (goc_rad * R2D - goc_base_do) * base_khop['us_moi_do'])
 
 
 def xung_sang_goc(us, base_khop, goc_base_do=0.0):
-    """us -> rad. None neu chua co so hoac he so chua do that."""
+    """us -> rad. None neu chua co so hoac he so chua do that.
+
+    Khop CO DINH khong co he so nen cung tra None - nhung no cung khong bao gio roi base.
+    """
     if not base_khop or not base_khop.get('da_do'):
         return None
     return (goc_base_do + (us - base_khop['base_us']) / base_khop['us_moi_do']) / R2D
 
 
 def thieu_he_so(base, so_khop=6):
-    """Khop da co base_us nhung he so us_moi_do VAN LA SO DOAN, chua do bang thuoc."""
+    """Khop da co base_us nhung he so us_moi_do VAN LA SO DOAN, chua do bang thuoc.
+
+    KHONG ke khop CO DINH: no khong quay nen khong can he so, bao "chua do" chi lam
+    nhieu - user da chot khop 5, 6 giu nguyen o base.
+    """
     return [k for k in range(1, so_khop + 1)
-            if k in base and not base[k].get('da_do')]
+            if k in base and not base[k].get('da_do') and not base[k].get('co_dinh')]
+
+
+def khop_co_dinh(base, so_khop=6):
+    """Danh sach khop KHONG dung - luon giu o base. Giao dien khoa cac khop nay lai."""
+    return [k for k in range(1, so_khop + 1) if base.get(k, {}).get('co_dinh')]
 
 
 def thieu_khop(base, so_khop=6):

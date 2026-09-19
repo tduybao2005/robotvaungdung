@@ -188,11 +188,49 @@ def test_khop_3_khong_the_di_xuong_duoi_base():
     assert xg.goc_sang_xung(math.radians(-5), b[3], 0.0) == xg.XUNG_MIN   # bi kep lai
 
 
-def test_khop_5_va_6_van_danh_dau_CHUA_DO():
-    """User moi cho base, chua cho he so us/do nao -> phai tra None chu khong bia so."""
+def test_khop_5_va_6_danh_dau_CO_DINH():
+    """User chot khop 5 (roll dung cu) va khop 6 (dong/mo kim) KHONG dung.
+
+    Khac "chua do he so": o day ta biet chinh xac xung phai phat (base_us), chi la khop
+    khong duoc phep roi cho do. Hai bang deu khoa hai hang nay lai.
+    """
     b = _he_so()
-    assert xg.thieu_he_so(b, 6) == [5, 6]
-    assert xg.goc_sang_xung(0.3, b[5], 0.0) is None
+    assert xg.khop_co_dinh(b, 6) == [5, 6]
+    assert xg.thieu_he_so(b, 6) == [], 'khop co dinh khong duoc bao la thieu he so'
+    assert xg.goc_sang_xung(0.0, b[5], 0.0) == 1570.0
+    assert xg.goc_sang_xung(0.0, b[6], 0.0) == 1660.0
+
+
+def test_khoa_khop_5_6_lam_bai_toan_con_dung_4_bien():
+    """Khoa khop 5, 6 la BAT BUOC chu khong phai tuy chon.
+
+    Ca sau khop deu lam TCP di chuyen - ke ca khop 5 va 6. Nen neu de chung tu do ma
+    quen dong bo giua Gazebo va robot that thi toa do lech ma khong ai thay. Khoa lai
+    thi chi con 4 bien, va bon bien do deu la khop DA DO he so.
+    """
+    khop = dh.doc_khop()
+    t0 = dh.tcp(np.zeros(6), khop)
+    doi = []
+    for j in range(6):
+        q = np.zeros(6)
+        q[j] = 0.30
+        doi.append(float(np.linalg.norm(dh.tcp(q, khop) - t0)))
+    for j, d in enumerate(doi, 1):
+        assert d > 1e-4, 'khop %d khong lam TCP nhuc nhich (%.2e m)?' % (j, d)
+    b = _he_so()
+    tu_do = [k for k in range(1, 7) if k not in xg.khop_co_dinh(b, 6)]
+    assert tu_do == [1, 2, 3, 4], tu_do
+    assert all(b[k]['da_do'] for k in tu_do), 'con khop tu do ma chua do he so'
+
+
+def test_moi_khop_tu_do_deu_lam_TCP_di_chuyen_dang_ke():
+    """Khong khop nao trong 4 khop con lai la thua - moi khop deu doi TCP tren 10 mm/rad."""
+    khop = dh.doc_khop()
+    t0 = dh.tcp(np.zeros(6), khop)
+    for j in range(4):
+        q = np.zeros(6)
+        q[j] = 0.10
+        assert np.linalg.norm(dh.tcp(q, khop) - t0) > 0.001, j + 1
 
 
 def test_tam_goc_URDF_khop_voi_tam_xung_servo():

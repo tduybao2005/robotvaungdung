@@ -109,6 +109,10 @@ class GiaoDien:
         root.title('Bang chinh khop - canh tay kit (goc do/rad + toa do dau kim)')
         self.don_vi = tk.StringVar(value='do')
         self.goc = {ten: BASE.get(ten, 0.0) / R2D for ten, _, _ in node.khop}   # rad
+        # Khop 5 (roll quanh truc dung cu) va khop 6 (dong/mo kim) user chot KHONG dung -
+        # khoa hang cua chung lai de khong lo go nham roi lech voi robot that.
+        self.co_dinh = {'joint_%d' % k
+                        for k in xg.khop_co_dinh(node.base, len(node.khop))}
         self.o_nhap, self.van, self.o_do, self.o_xung, self.nut_buoc = {}, {}, {}, {}, {}
 
         khung = tk.Frame(root, padx=10, pady=8)
@@ -124,8 +128,11 @@ class GiaoDien:
             tk.Label(khung, text=ten, anchor='w', width=9).grid(row=i, column=0, padx=(0, 4))
             v = tk.StringVar()
             self.van[ten] = v
+            khoa = ten in self.co_dinh
             o = tk.Entry(khung, textvariable=v, width=11, justify='right',
-                         font=('TkFixedFont', 11))
+                         font=('TkFixedFont', 11),
+                         state='disabled' if khoa else 'normal',
+                         disabledbackground='#e8e8e8', disabledforeground='#888')
             o.grid(row=i, column=1, padx=2)
             o.bind('<Return>', lambda e, t=ten: self.nhap_xong(t))
             o.bind('<KP_Enter>', lambda e, t=ten: self.nhap_xong(t))
@@ -133,11 +140,15 @@ class GiaoDien:
             self.o_nhap[ten] = o
 
             nut = []
-            for cot, chi_so in ((2, 0), (3, 1), (4, 2), (5, 3)):
-                b = tk.Button(khung, width=4, padx=0,
-                              command=lambda t=ten, k=chi_so: self.buoc(t, k))
-                b.grid(row=i, column=cot, padx=1)
-                nut.append(b)
+            if khoa:
+                tk.Label(khung, text='CO DINH', fg='#888', width=18
+                         ).grid(row=i, column=2, columnspan=4)
+            else:
+                for cot, chi_so in ((2, 0), (3, 1), (4, 2), (5, 3)):
+                    b = tk.Button(khung, width=4, padx=0,
+                                  command=lambda t=ten, k=chi_so: self.buoc(t, k))
+                    b.grid(row=i, column=cot, padx=1)
+                    nut.append(b)
             self.nut_buoc[ten] = nut
 
             self.o_do[ten] = tk.Label(khung, text='--', width=13, relief='sunken')
@@ -188,8 +199,10 @@ class GiaoDien:
     # ---------------- trang thai ----------------
 
     def bao_thieu_so(self):
-        thieu = xg.thieu_khop(self.node.base, len(self.node.khop))
-        chua = xg.thieu_he_so(self.node.base, len(self.node.khop))
+        n = len(self.node.khop)
+        thieu = xg.thieu_khop(self.node.base, n)
+        chua = xg.thieu_he_so(self.node.base, n)
+        khoa = xg.khop_co_dinh(self.node.base, n)
         if thieu:
             self.o_tin.config(fg='#b03000',
                               text='Chua co xung base cho khop %s - chay robot_that/bang_xung.py de do.'
@@ -199,6 +212,11 @@ class GiaoDien:
                               text='Khop %s chua do he so us/do nen cot xung de trong. '
                                    'Cac khop khac da co so DO DUOC.'
                                    % ', '.join(str(k) for k in chua))
+        elif khoa:
+            self.o_tin.config(fg='#555',
+                              text='Khop %s CO DINH tai base (user chot khong dung) - da khoa. '
+                                   'Toa do dau kim chi phu thuoc %d khop con lai.'
+                                   % (', '.join(str(k) for k in khoa), n - len(khoa)))
 
     # ---------------- doi qua lai don vi ----------------
 
@@ -221,7 +239,15 @@ class GiaoDien:
         return -math.pi, math.pi
 
     def _dat(self, ten, goc_rad):
-        """Dat goc (rad), kep vao gioi han URDF va ve lai o nhap."""
+        """Dat goc (rad), kep vao gioi han URDF va ve lai o nhap.
+
+        Khop co dinh thi bo qua moi yeu cau doi - no phai o base, khong thi Gazebo va
+        robot that lech nhau ma khong ai thay.
+        """
+        if ten in self.co_dinh:
+            self.goc[ten] = BASE.get(ten, 0.0) / R2D
+            self._hien(ten)
+            return
         lo, hi = self._gioi_han(ten)
         kep = min(max(goc_rad, lo), hi)
         if abs(kep - goc_rad) > 1e-9:

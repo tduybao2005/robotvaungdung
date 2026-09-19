@@ -1,5 +1,5 @@
 {
-  "ghi_chu": "base_us = xung ung voi DIEM BASE cua khop do; tu 19/09/2026 base CHINH LA goc URDF q = 0. us_moi_do = so micro giay cho moi DO GOC URDF, CO DAU (am neu servo lap nguoc chieu truc URDF). da_do = false nghia la chua do he so, luc do phan mem hien 'chua do' thay vi bia so.",
+  "ghi_chu": "base_us = xung ung voi DIEM BASE cua khop do; tu 19/09/2026 base CHINH LA goc URDF q = 0. us_moi_do = so micro giay cho moi DO GOC URDF, CO DAU (am neu servo lap nguoc chieu truc URDF). da_do = false nghia la chua do he so, luc do phan mem hien 'chua do' thay vi bia so. co_dinh = true nghia la khop KHONG dung, luon giu nguyen o base - giao dien khoa lai, khong can he so us/do.",
   "khop": {
     "1": {
       "base_us": 1690.0,
@@ -23,13 +23,13 @@
     },
     "5": {
       "base_us": 1570.0,
-      "us_moi_do": 11.1111,
-      "da_do": false
+      "da_do": false,
+      "co_dinh": true
     },
     "6": {
       "base_us": 1660.0,
-      "us_moi_do": 11.1111,
-      "da_do": false
+      "da_do": false,
+      "co_dinh": true
     }
   },
   "cach_tinh": "Moi khop: lay cac cap (goc user, xung) trong canhtay_moi/thong_so_motor.md, khop binh phuong toi thieu ra k_user (us tren mot do THEO QUY UOC USER) - KHONG neo vao base, de base lam an so, vi cac so doc goc nhat quan voi nhau hon la voi base. Sau do us_moi_do = s * k_user, voi s = +1 neu goc URDF cung chieu goc user.",
@@ -39,6 +39,6 @@
     "khop_2": "675us=-130do, 2500us=+20do, 1160us=-90do -> k_user = +12.1699, du sai <=1us (0.1 do) - bang do sach nhat trong sau khop. base suy ra 2256us so voi 2245us dang luu: lech 0.9 do, khong dang ke. LUU Y trong file md user viet min la '130 do' nhung phai hieu la -130: chi vay ba diem moi thang hang, va dung voi cau 'xuong 675 thi dung thot go' (xung giam = tay ha). s=+1: xung giam -> tay ha, ma FK cho q2 giam -> TCP xuong, hai ben cung chieu. SUA LOI: ban truoc luu -12.64 (NGUOC DAU) vi ngo rang 1200us la tu the duoi thang ngang q2=+90; that ra 1200us la q2 ~ -94 (tay cui xuong truoc).",
     "khop_3": "500us=0do (base, dung day tam xung), 2500us=+180do, 1530us=+90do -> k_user = +10.7778. s=+1. KIEM CHEO DOC LAP: tu_the.py ghi tu the duoi thang khuyu o 1465us; mo hinh nay cho q3=+87 -> 500+87*10.7778 = 1438us, lech 27us (2.5 do). base suy ra 560us so voi 500us: lech 5.6 do.",
     "khop_4": "1135us=0do (base), 500us=+60do, 2265us=-90do -> k_user = -11.7667. s=-1 (xung giam = tay NANG theo quy uoc user, ma FK cho q4 tang = TCP XUONG). DA BO dong 'max (2500): -77 do' trong file md: do la rac copy tu motor 1 - no lam bang khong don dieu (2265us=-90 nhung 2500us=-77 thi goc tang ma xung cung tang, nguoc voi phan con lai). base suy ra 1206us so voi 1135us: lech 6.0 do.",
-    "khop_5_6": "User chi cho base (1570 va 1660 xung), ghi ro 'co dinh khong doi', chua do he so us/do nao. de da_do=false -> phan mem hien 'chua do', khong bia so. Khop 6 base doi 1500 -> 1660 theo file md."
+    "khop_5_6": "CO DINH, user chot khong dung: khop 5 la roll quanh truc dung cu (khoa no khong lam mat vi tri nao trong vung lam viec vi vi tri TCP doc lap voi q5), khop 6 la truc dong/mo kim. Chi can base: 1570 va 1660 xung. Khong do he so us/do lam gi. Hai bang deu khoa hai hang nay lai - o nhap va nut +/- xam di, xung luon la base_us. Van GIU chung la revolute trong URDF (khong doi thanh fixed) de sau nay muon mo/dong kim thi chi viec mo khoa, khong phai sinh lai mo hinh va sua lai controller."
   }
 }

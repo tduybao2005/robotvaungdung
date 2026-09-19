@@ -22,7 +22,8 @@ def test_doc_dung_dinh_dang_cua_bang_xung(tmp_path):
     p.write_text(json.dumps({'khop': {'1': {'base_us': 1480, 'us_moi_do': 11.0},
                                       '3': {'base_us': 1520}}}))
     b = xung.doc_base(str(p))
-    assert b[1] == {'base_us': 1480.0, 'us_moi_do': 11.0, 'da_do': False}
+    assert b[1] == {'base_us': 1480.0, 'us_moi_do': 11.0, 'da_do': False,
+                    'co_dinh': False}
     assert b[3]['base_us'] == 1520.0
     assert b[3]['us_moi_do'] == pytest.approx(xung.US_MOI_DO_MAC_DINH)
     assert xung.thieu_khop(b) == [2, 4, 5, 6]
@@ -79,3 +80,22 @@ def test_chua_do_thi_tra_None_chu_khong_doan_bua():
     assert xung.goc_sang_xung(0.5, None) is None
     assert xung.goc_sang_xung(0.5, {}) is None
     assert xung.xung_sang_goc(1500.0, None) is None
+
+
+def test_khop_CO_DINH_luon_ra_xung_base_chu_khong_phai_None():
+    """Khop 5, 6 khong dung nhung van phai biet phat xung nao xuong de chung giu nguyen.
+
+    Khac han "chua do he so" (tra None): o day ta BIET chinh xac xung can phat.
+    """
+    b = {'base_us': 1570.0, 'da_do': False, 'co_dinh': True}
+    assert xung.goc_sang_xung(0.0, b) == 1570.0
+    assert xung.khop_co_dinh({5: b}, 6) == [5]
+    # va khong con bi bao la "thieu he so" nua - no dau can he so
+    assert xung.thieu_he_so({5: b}, 6) == []
+
+
+def test_khop_chua_do_van_khac_khop_co_dinh():
+    chua = {'base_us': 1500.0, 'us_moi_do': 11.111, 'da_do': False, 'co_dinh': False}
+    assert xung.goc_sang_xung(0.0, chua) is None
+    assert xung.thieu_he_so({1: chua}, 1) == [1]
+    assert xung.khop_co_dinh({1: chua}, 1) == []
