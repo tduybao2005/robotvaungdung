@@ -72,9 +72,23 @@ def tinh(khop=None):
     """
     khop = khop if khop is not None else dh.doc_khop()
     P, RL, Z = dh.khung(np.zeros(dh.SO_KHOP), khop)
-    P = [np.asarray(p, float) for p in P]
+    T_tcp = np.eye(4)
+    T_tcp[:3, :3] = RL[-1]
+    T_tcp[:3, 3] = P[-1] + RL[-1] @ dh.DIEM_TCP
+    return tinh_tu_truc(P, Z, T_tcp)
+
+
+def tinh_tu_truc(P, Z, T_tcp=None):
+    """Bang DH tu DANH SACH TRUC KHOP - dung cho bat ky robot nao, khong rieng kit nay.
+
+    P[i], Z[i] = mot diem tren truc khop i+1 va huong truc do, trong he the gioi, tai tu
+    the q = 0. Tach ra khoi tinh() de chay duoc CUNG THUAT TOAN len mo hinh khac (vi du
+    bang DHViz cu) roi so hai bang o CUNG MOT DANG CHUAN - khong thi hai cach tham so hoa
+    khac nhau nhin nhu hai robot khac nhau du cung mot co cau.
+    """
+    P = [np.asarray(x, float) for x in P]
     Z = [_chuan(z) for z in Z]
-    n = dh.SO_KHOP
+    n = len(P)
 
     # goc khung va huong x cua tung khung, tai q = 0
     O, X = [None] * n, [None] * n
@@ -107,10 +121,8 @@ def tinh(khop=None):
     T_cuoi[:3, 0], T_cuoi[:3, 2] = X[n - 1], Z[n - 1]
     T_cuoi[:3, 1] = np.cross(Z[n - 1], X[n - 1])
     T_cuoi[:3, 3] = O[n - 1]
-    T_tcp = np.eye(4)
-    T_tcp[:3, :3], T_tcp[:3, 3] = RL[n - 1], P[n - 1] + RL[n - 1] @ dh.DIEM_TCP
-    return {'alpha': alpha, 'a': a, 'd': d, 'theta_lech': theta,
-            'T_de': T_de, 'T_kim': np.linalg.inv(T_cuoi) @ T_tcp}
+    return {'alpha': alpha, 'a': a, 'd': d, 'theta_lech': theta, 'T_de': T_de,
+            'T_kim': np.eye(4) if T_tcp is None else np.linalg.inv(T_cuoi) @ T_tcp}
 
 
 def _hang(alpha, a, theta, d):
@@ -126,7 +138,7 @@ def fk(q, bang=None):
     """Dong hoc thuan DI BANG BANG DH. Tra ve ma tran 4x4 cua TCP trong he the gioi."""
     b = bang if bang is not None else tinh()
     T = b['T_de'].copy()
-    for i in range(dh.SO_KHOP):
+    for i in range(len(b['alpha'])):
         T = T @ _hang(b['alpha'][i], b['a'][i], b['theta_lech'][i] + q[i], b['d'][i])
     return T @ b['T_kim']
 
@@ -145,11 +157,12 @@ def kiem_tra(bang=None, so_lan=200, hat=0):
 
 def in_bang(bang=None):
     b = bang if bang is not None else tinh()
+    n = len(b['alpha'])
     d = ['Bang DH (Craig / Modified) - suy tu URDF boi canhtay_kit/bang_dh.py',
          '',
          ' i | alpha(i-1) |   a(i-1)   |    d(i)    | theta_lech(i) | bien',
          '---+------------+------------+------------+---------------+---------']
-    for i in range(dh.SO_KHOP):
+    for i in range(n):
         d.append(' %d | %+9.4f  | %+10.6f | %+10.6f | %+12.4f  | q%d'
                  % (i + 1, math.degrees(b['alpha'][i]), b['a'][i], b['d'][i],
                     math.degrees(b['theta_lech'][i]), i + 1))
