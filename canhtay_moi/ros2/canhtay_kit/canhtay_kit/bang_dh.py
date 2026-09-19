@@ -177,3 +177,81 @@ if __name__ == '__main__':
     print(in_bang(bang))
     print('\nSai so lon nhat so voi FK tu URDF, 200 tu the ngau nhien: %.3e m'
           % kiem_tra(bang))
+
+
+# ---------------------------------------------------------------- dang DHViz
+
+def _zxz(M):
+    """Tach ma tran quay thanh Rz(t1).Rx(a).Rz(t2) - Euler z-x-z."""
+    a = math.acos(max(-1.0, min(1.0, M[2, 2])))
+    if abs(math.sin(a)) < 1e-9:                  # suy bien: gop hai goc z lam mot
+        return math.atan2(M[1, 0], M[0, 0]), a, 0.0
+    return math.atan2(M[0, 2], -M[1, 2]), a, math.atan2(M[2, 0], M[2, 1])
+
+
+def _go_thanh_hai_hang(T):
+    """Tach mot phep bien doi bat ky thanh HAI hang Craig.
+
+    Mot hang Craig chi mang duoc 2 bac quay (Rot(x,alpha) roi Rot(z,theta)), ma phep
+    quay tong quat can 3 - nen phai hai hang. Hang sau de a = d = 0 (thuan quay) cho
+    he phuong trinh xac dinh.
+    """
+    R, t = T[:3, :3], T[:3, 3]
+    a1 = float(t[0])
+    d1 = float(math.hypot(t[1], t[2]))
+    al1 = math.atan2(-t[1], t[2]) if d1 > 1e-12 else 0.0
+    M = dh.rodrigues([1.0, 0.0, 0.0], -al1) @ R
+    th1, al2, th2 = _zxz(M)
+    return [(al1, a1, th1, d1), (al2, 0.0, th2, 0.0)]
+
+
+def bang_dhviz(bang=None):
+    """Bang DH dang NHAP THANG VAO DHViz: [(alpha, a, theta, d, bien)].
+
+    Khac tinh(): o day KHONG con T_de va T_kim roi ben ngoai. Chuoi bat dau ngay tai
+    GOC THE GIOI (truc khop 1 cat mat tren thot) va ket thuc dung DIEM TCP, nen DHViz
+    chi can bang nay la dung lai duoc ca canh tay.
+
+      - T_de gop luon vao hang 1: truc khop 1 THANG DUNG di qua goc the gioi, nen
+        alpha0 = a0 = 0 va ca T_de chui gon vao (theta1, d1).
+      - T_kim khong gop vao hang 6 duoc (phep quay tong quat can 3 bac, mot hang chi
+        mang 2) nen tra ra them HAI hang co dinh o cuoi.
+
+    bien = so thu tu khop, hoac None neu hang do co dinh.
+    """
+    b = bang if bang is not None else tinh()
+    n = len(b['alpha'])
+    R0, t0 = b['T_de'][:3, :3], b['T_de'][:3, 3]
+    th0 = math.atan2(R0[1, 0], R0[0, 0])
+    if not (abs(R0[2, 2] - 1.0) < 1e-6 and abs(t0[0]) < 1e-9 and abs(t0[1]) < 1e-9):
+        raise RuntimeError('T_de khong phai Rz.Tz nen khong gop vao hang 1 duoc: %s' % b['T_de'])
+    hang = [(b['alpha'][i], b['a'][i], b['theta_lech'][i], b['d'][i], i + 1)
+            for i in range(n)]
+    hang[0] = (hang[0][0], hang[0][1], hang[0][2] + th0, hang[0][3] + float(t0[2]), 1)
+    for al, a, th, d in _go_thanh_hai_hang(b['T_kim']):
+        hang.append((al, a, th, d, None))
+    return hang
+
+
+def fk_dhviz(q, hang=None):
+    """FK di bang bang DHViz - de kiem lai. q = 6 goc khop (rad)."""
+    h = hang if hang is not None else bang_dhviz()
+    T = np.eye(4)
+    for al, a, th, d, bien in h:
+        T = T @ _hang(al, a, th + (0.0 if bien is None else q[bien - 1]), d)
+    return T
+
+
+def in_bang_dhviz(hang=None):
+    h = hang if hang is not None else bang_dhviz()
+    d = ['Bang DH dang DHViz - nhap thang, khong can them gi hai dau',
+         '',
+         ' hang | alpha(i-1) |   a(i-1)   |  theta(i)   |    d(i)    | bien',
+         '------+------------+------------+-------------+------------+-------']
+    for i, (al, a, th, dd, bien) in enumerate(h, 1):
+        d.append('  %2d  | %+9.4f  | %+10.6f | %+10.4f  | %+10.6f | %s'
+                 % (i, math.degrees(al), a, math.degrees(th), dd,
+                    'q%d' % bien if bien else 'co dinh'))
+    d += ['', '(alpha, theta bang DO; a, d bang MET. theta(i) la GOC LECH - goc that',
+          ' la theta(i) + q(i), voi q = 0 la DIEM BASE)']
+    return '\n'.join(d)

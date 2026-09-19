@@ -52,3 +52,35 @@ def test_khong_con_tham_so_vo_ly(bang):
     for ten in ('a', 'd'):
         for i, v in enumerate(bang[ten]):
             assert abs(v) < 0.5, '%s[%d] = %g m - vo ly' % (ten, i, v)
+
+
+# ------------------------------------------------------------- dang DHViz
+
+def test_bang_dhviz_tu_no_du_dung_ca_canh_tay():
+    """Ly do ton tai: nhap thang vao DHViz phai ra dung canh tay, khong can them gi.
+
+    Bang tinh() thieu T_de va T_kim roi ben ngoai - DHViz khong nhan duoc hai thu do
+    nen dung ra thieu doan de va thieu dau kim. bang_dhviz() gop chung thanh cac hang.
+    """
+    import math
+    h = bd.bang_dhviz()
+    r = np.random.default_rng(0)
+    for _ in range(200):
+        q = r.uniform(-math.pi, math.pi, dh.SO_KHOP)
+        assert np.linalg.norm(bd.fk_dhviz(q, h)[:3, 3] - dh.tcp(q)) < 1e-6
+
+
+def test_bang_dhviz_bat_dau_tu_GOC_THE_GIOI():
+    """Hang 1 phai xuat phat ngay tai goc the gioi thi DHViz moi dat robot dung cho."""
+    h = bd.bang_dhviz()
+    assert h[0][0] == 0.0 and h[0][1] == 0.0, 'alpha0 va a0 phai bang 0'
+    assert np.allclose(bd.fk_dhviz(np.zeros(6), h)[:3, 3] * 1000, [297.1, -18.6, 216.3],
+                       atol=0.5)
+
+
+def test_bang_dhviz_dung_6_hang_khop_va_hang_co_dinh_o_CUOI():
+    h = bd.bang_dhviz()
+    bien = [b for *_, b in h]
+    assert bien[:6] == [1, 2, 3, 4, 5, 6], bien
+    assert all(b is None for b in bien[6:]), bien
+    assert len(h) <= 9, 'qua nhieu hang - DHViz go met'
