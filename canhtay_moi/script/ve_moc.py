@@ -54,8 +54,38 @@ def ve(duong):
     ham = [(RL[5] @ np.array(v) / 1000 + P[5]) * 1000
            for v in ((-9.11, 86.64, 3.77), (15.31, 83.26, 6.23))]
 
-    f, (a1, a2) = plt.subplots(1, 2, figsize=(15, 8),
-                               gridspec_kw={'width_ratios': [1.35, 1]})
+    f, (a1, a0, a2) = plt.subplots(1, 3, figsize=(21, 7.5),
+                                   gridspec_kw={'width_ratios': [1.2, 1.2, 0.95]})
+
+    # Panel GIUA: nhin TU TREN + ve han hai truc ra. Da co lan nham chieu: robot CU
+    # (canhtay/dong_hoc_v2.py) cho canh tay chia doc -Y, dau gripper o y = -370 mm;
+    # ban CAD nay lay he truc cua chinh file CAD nen o base tay chia doc +X.
+    a0.add_patch(plt.Circle((-25.22, 0.75), 132.25, fc='#d9a86a', ec='#8a6030', lw=1.5,
+                            zorder=1))
+    for (ten, V), m in zip(cum, MAU):
+        a0.plot(V[:, 0], V[:, 1], '.', color=m, ms=0.9, alpha=0.5, zorder=2)
+    a0.annotate('', (255, 0), (0, 0), arrowprops=dict(arrowstyle='-|>', color='#c00', lw=2.5))
+    a0.annotate('+X  canh tay chia ra\nx = %.1f mm (29.7 cm)' % tcp[0], (255, 0), (96, 12),
+                color='#c00', fontsize=11, fontweight='bold')
+    a0.annotate('', (0, 150), (0, 0), arrowprops=dict(arrowstyle='-|>', color='#087', lw=2.5))
+    a0.annotate('+Y  doc hang 3 lo\ny = %.1f mm (chi 1.9 cm)' % tcp[1], (0, 150), (-150, 120),
+                color='#087', fontsize=11, fontweight='bold')
+    a0.plot([0], [0], 'P', color='#c00', ms=15, mec='black', mew=1.2, zorder=9)
+    a0.plot([tcp[0]], [tcp[1]], 'o', color='#0050b0', ms=13, mec='white', mew=1.6, zorder=9)
+    a0.plot([tcp[0], tcp[0]], [0, tcp[1]], color='#0050b0', lw=1.4, ls=':', zorder=8)
+    a0.annotate('TCP', (tcp[0], tcp[1]), (tcp[0] - 30, tcp[1] - 45), color='#0050b0',
+                fontsize=11, fontweight='bold',
+                arrowprops=dict(arrowstyle='->', color='#0050b0'))
+    a0.annotate('ROBOT CU chia tay doc -Y\n(dau gripper y = -370 mm)', (-95, -120),
+                color='#888', fontsize=10, ha='center')
+    a0.annotate('', (-95, -155), (-95, -60), arrowprops=dict(arrowstyle='-|>', color='#bbb', lw=2))
+    a0.set_xlim(-175, 330)
+    a0.set_ylim(-190, 175)
+    a0.set_aspect('equal')
+    a0.grid(alpha=0.25, ls=':')
+    a0.set_xlabel('X (mm)')
+    a0.set_ylabel('Y (mm)')
+    a0.set_title('Nhin TU TREN - HAI TRUC CHIEU NAO', fontsize=11)
 
     # Panel trai: nhin NGANG (XZ). Panel phai: nhin TU TREN (XY) - phai vay moi thay hai
     # ham kim tach nhau, vi chung mo ra theo Y chu khong phai Z.
