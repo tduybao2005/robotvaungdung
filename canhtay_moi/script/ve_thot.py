@@ -18,6 +18,10 @@ import matplotlib.pyplot as plt          # noqa: E402
 import numpy as np                        # noqa: E402
 from matplotlib.patches import Circle, Rectangle   # noqa: E402
 
+# 4 khoang mep de -> mep thot, user do 19/09/2026 (mm): +X, -X, +Y, -Y.
+# Ve ra de user xac nhan TOI HIEU DUNG cho dat thuoc truoc khi ho do lai.
+DO_USER = (89.5, 83.0, 85.0, 85.0)
+
 from ament_index_python.packages import get_package_share_directory   # noqa: E402
 
 
@@ -73,16 +77,41 @@ def ve(duong):
     ax.annotate('huong canh tay chia ra o BASE (+X)', (118, 72), (74, 78), color='#c00',
                 fontsize=9, ha='center')
 
-    mep_p, mep_a = max(t[1] for t in tam), min(t[0] for t in tam)
-    mep_t, mep_d = max(t[3] for t in tam), min(t[2] for t in tam)
-    for y, a, b, mau, nhan in ((0, mep_p, cx + R, '#0050b0', 'user do 89.5 | mo hinh'),
-                               (-70, cx - R, mep_a, '#666', 'user do 83.0 | mo hinh')):
-        ax.annotate('', (b, y), (a, y),
-                    arrowprops=dict(arrowstyle='<|-|>', color=mau, lw=1.8))
-        ax.plot([a, a], [y, y + (18 if y else -18)], color=mau, lw=0.8, ls=':')
-        ax.plot([b, b], [y, y + (18 if y else -18)], color=mau, lw=0.8, ls=':')
-        ax.annotate('%s: %.1f mm' % (nhan, b - a), ((a + b) / 2, y + 6), color=mau,
-                    fontsize=11, ha='center', fontweight='bold')
+    xb = max(t[1] for t in tam)          # mep de phia +X (huong tay chia ra)
+    xa = min(t[0] for t in tam)          # mep de phia -X
+    yb = max(t[3] for t in tam)          # mep de phia +Y (canh TREN trong hinh)
+    ya = min(t[2] for t in tam)          # mep de phia -Y (canh DUOI trong hinh)
+
+    # 4 diem CUC TRI cua duong tron - "dinh hinh tron" theo tung phia
+    for px, py in ((cx + R, cy), (cx - R, cy), (cx, cy + R), (cx, cy - R)):
+        ax.plot([px], [py], 'o', color='#8a3000', ms=7, zorder=7)
+
+    # duong giong tu 4 mep de ra cho de doi chieu bang mat
+    ax.plot([xb, xb], [ya - 20, cy + R + 22], color='#0050b0', lw=0.9, ls=':', zorder=5)
+    ax.plot([xa, xa], [ya - 20, cy + R + 22], color='#0050b0', lw=0.9, ls=':', zorder=5)
+    ax.plot([xa - 22, cx + R + 22], [yb, yb], color='#0050b0', lw=0.9, ls=':', zorder=5)
+    ax.plot([xa - 22, cx + R + 22], [ya, ya], color='#0050b0', lw=0.9, ls=':', zorder=5)
+
+    # Hai phep do Y ve o giua TAM DE 2 chu khong o dinh duong tron: dinh duong tron nam
+    # trong KHE giua hai tam de nen khong ke thuoc len do duoc. Do thang dung tai tam de 2
+    # cho 84.35 mm, khop so user do (85.0) trong 0.6 mm - con do len dinh tron thi ra
+    # 87.25, lech 2.2 mm. Nen day moi la cho user thuc su dat thuoc.
+    xm = sum(tam[-1][:2]) / 2                       # giua tam de 2 theo X
+    h = float(np.sqrt(R ** 2 - (xm - cx) ** 2))
+    for a, b, ngang, do, ten in (((xb, cy), (cx + R, cy), True, DO_USER[0], '+X: phia tay chia ra'),
+                                 ((cx - R, cy), (xa, cy), True, DO_USER[1], '-X: phia sau'),
+                                 ((xm, yb), (xm, cy + h), False, DO_USER[2], '+Y: canh TREN'),
+                                 ((xm, cy - h), (xm, ya), False, DO_USER[3], '-Y: canh DUOI')):
+        tinh = (b[0] - a[0]) if ngang else (b[1] - a[1])
+        khop = abs(tinh - do) < 2.5
+        mau = '#0a7a24' if khop else '#c00'
+        ax.annotate('', b, a, arrowprops=dict(arrowstyle='<|-|>', color=mau, lw=2.2))
+        tx, ty = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+        ax.annotate('%s\nban do %.1f\nmo hinh %.1f' % (ten, do, tinh),
+                    (tx, ty), (tx, ty + (16 if ngang else 0)),
+                    color=mau, fontsize=9, ha='center',
+                    va='bottom' if ngang else 'center', fontweight='bold',
+                    bbox=dict(boxstyle='round,pad=0.25', fc='white', ec=mau, alpha=0.9))
 
     ax.set_xlim(cx - R - 45, cx + R + 45)
     ax.set_ylim(cy - R - 45, cy + R + 45)
@@ -90,21 +119,20 @@ def ve(duong):
     ax.grid(alpha=0.25, ls=':')
     ax.set_xlabel('X (mm) - huong canh tay chia ra o base ->')
     ax.set_ylabel('Y (mm) - doc theo hang 3 lo')
-    ax.set_title('Nhin TU TREN XUONG: thot go O%.1f va hai tam de\n'
-                 'tam thot lech %.2f mm ve phia -X so voi truc khop 1'
-                 % (2 * R, -cx), fontsize=11)
+    ax.set_title('TOI HIEU 4 PHEP DO CUA BAN NHU THE NAY - dung khong?\n'
+                 'hai mui ten NGANG: do tai y = 0.  hai mui ten DUNG: do thang len tai giua tam de 2\n'
+                 'xanh = khop mo hinh    do = lech qua 2.5 mm', fontsize=10)
     f.tight_layout()
     f.savefig(duong, dpi=110)
     print('da ghi %s' % duong)
     print('  thot: tam (%.2f, %.2f) mm, ban kinh %.2f mm' % (cx, cy, R))
     for i, (x0, x1, y0, y1) in enumerate(tam, 1):
         print('  tam de %d: x %+7.2f..%+7.2f  y %+7.2f..%+7.2f' % (i, x0, x1, y0, y1))
-    mep_t, mep_d = max(t[3] for t in tam), min(t[2] for t in tam)
-    print('  khoang mep de -> mep thot:  mo hinh  /  user do  /  lech')
-    for nhan, tinh, do in (('+X (phia tay chia ra)', cx + R - mep_p, 89.5),
-                           ('-X (phia sau)        ', mep_a - (cx - R), 83.0),
-                           ('+Y (tren hinh)       ', cy + R - mep_t, 85.0),
-                           ('-Y (duoi hinh)       ', mep_d - (cy - R), 85.0)):
+    print('  khoang mep de -> mep thot:          mo hinh  /  ban do  /  lech')
+    for nhan, tinh, do in (('+X (phia tay chia ra)', cx + R - xb, DO_USER[0]),
+                           ('-X (phia sau)        ', xa - (cx - R), DO_USER[1]),
+                           ('+Y (canh TREN)       ', cy + h - yb, DO_USER[2]),
+                           ('-Y (canh DUOI)       ', ya - (cy - h), DO_USER[3])):
         print('    %s  %7.2f  /  %5.1f  /  %+5.2f mm' % (nhan, tinh, do, tinh - do))
 
 
