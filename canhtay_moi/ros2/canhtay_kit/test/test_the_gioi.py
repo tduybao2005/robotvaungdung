@@ -1,11 +1,13 @@
-"""Kiem world Gazebo: robot phai dung GIUA mat ban va mat ban phai do sat day thot go."""
+"""Kiem world Gazebo: canh tay bat thang len THOT GO TRON, mat tren thot la z = 0."""
 import os
 import xml.etree.ElementTree as ET
 
 import pytest
 
 GOI = 'canhtay_kit'
-THO_DAY = 0.040          # day thot go tron - mat tren thot la z = 0 = goc base_link
+# User do 19/09/2026: "day 3.4 gan 3.5 cm, duong kinh 26.4 gan 26.5 cm" -> lay diem giua.
+DAY = 0.0345
+BAN_KINH = 0.13225
 
 
 def _world():
@@ -16,39 +18,118 @@ def _world():
     pytest.skip('chua colcon build canhtay_kit')
 
 
-def _ban():
-    m = _world().find("world/model[@name='ban_ve']")
+def _thot():
+    m = _world().find("world/model[@name='thot_go']")
+    assert m is not None, 'khong tim thay model thot_go'
     pose = [float(x) for x in m.find('pose').text.split()]
-    link = m.find("link[@name='mat_ban']")
+    link = m.find("link[@name='thot']")
     lp = [float(x) for x in link.find('pose').text.split()]
-    kt = [float(x) for x in link.find('visual/geometry/box/size').text.split()]
-    return pose, lp, kt
+    hinh = link.find('visual/geometry/cylinder')
+    return pose, lp, float(hinh.find('radius').text), float(hinh.find('length').text)
 
 
-def test_robot_dung_giua_mat_ban():
-    """Robot luon o goc the gioi, nen tam ban phai la (0, 0) thi robot moi o giua.
+def test_thot_dung_kich_thuoc_user_do():
+    _, _, r, l = _thot()
+    assert r == pytest.approx(BAN_KINH), 'ban kinh thot sai: %.5f' % r
+    assert l == pytest.approx(DAY), 'day thot sai: %.5f' % l
 
-    Truoc day tam ban o y = -0.2 lam robot nam cach mep +Y chi 0.2 m - nhin nhu sap roi
-    khoi ban. Sua bang cach dich BAN, khong duoc dich robot: goc the gioi = goc base_link,
-    moi so do trong he robot (truc khop, hang lo de, bang DH sau nay) deu neo vao do.
+
+def test_mat_tren_thot_dung_bang_z_0():
+    """z = 0 la goc he base_link. Thot lech thi robot lo lung hoac lun vao go."""
+    pose, lp, _, l = _thot()
+    assert abs(pose[2] + lp[2] + l / 2) < 1e-9, 'mat tren thot khong o z = 0'
+
+
+def test_robot_dung_tam_thot():
+    """Robot luon o goc the gioi nen tam thot phai la (0, 0).
+
+    Neu ngoai doi robot KHONG dung tam thot thi dich THOT, dung dich robot: goc the gioi
+    la goc base_link, moi so do trong he robot deu neo vao do.
     """
-    pose, _, kt = _ban()
-    assert abs(pose[0]) < 1e-9 and abs(pose[1]) < 1e-9, 'tam ban khong o goc: %s' % pose[:2]
-    assert min(kt[0] / 2, kt[1] / 2) >= 0.35, 'ban qua nho, mep cach robot %.3f m' % min(kt[:2])
+    pose, lp, _, _ = _thot()
+    for i in (0, 1):
+        assert abs(pose[i] + lp[i]) < 1e-9, 'tam thot khong o goc: %s' % (pose[:2],)
 
 
-def test_mat_ban_do_sat_day_thot_go():
-    """Mat tren cua ban phai o z = -0.040 de thot go day 40 mm tì len vua khit."""
-    pose, lp, kt = _ban()
-    assert abs(pose[2] + lp[2] + kt[2] / 2 + THO_DAY) < 1e-9, 'mat ban khong khop day thot'
+def test_san_nha_do_sat_day_thot():
+    """Thot dat thang xuong san - da bo ban, mica va thanh nhom."""
+    m = _world().find("world/model[@name='san_nha']")
+    z = float(m.find('pose').text.split()[2])
+    assert z == pytest.approx(-DAY), 'san nha o %.4f, phai o %.4f' % (z, -DAY)
 
 
-def test_4_chan_ban_nam_duoi_4_goc_mat_ban():
-    """Doi tam ban ma quen chan ban thi ban se dung mot chan lo lung ngoai khong khi."""
-    m = _world().find("world/model[@name='ban_ve']")
-    _, _, kt = _ban()
-    chan = [[float(x) for x in l.find('pose').text.split()][:2]
-            for l in m.findall('link') if l.get('name').startswith('chan_')]
-    assert len(chan) == 4, len(chan)
-    for x, y in chan:
-        assert abs(x) < kt[0] / 2 and abs(y) < kt[1] / 2, 'chan (%g, %g) thò ra ngoai mat ban' % (x, y)
+def test_da_bo_han_ban_mica_va_thanh_nhom():
+    """User chot ngoai doi khong con nhung thu nay - de lai la mo phong sai hien truong."""
+    ten = {m.get('name') for m in _world().findall('world/model')}
+    assert 'ban_ve' not in ten, 'cai ban van con trong world'
+    assert ten == {'san_nha', 'thot_go'}, ten
+
+
+def test_thot_NHO_HON_tam_voi_cua_tay():
+    """Ghim su that hinh hoc: ban kinh thot 132 mm ma tay vuon 298 mm.
+
+    Tay chia han ra ngoai mep thot - dung nhu ngoai doi. Test do nghia la ai do nhap
+    nham kich thuoc thot thanh to hon ca tam voi.
+    """
+    _, _, r, _ = _thot()
+    assert r < 0.20, 'thot to bat thuong: ban kinh %.3f m' % r
+
+
+# --------------------------------------------- kiem cheo: tay co dung thot dung cho khong
+
+def _dinh_link():
+    """[ndarray(n,3)] dinh mesh cua 6 link, don vi met, da thua bot cho nhanh."""
+    import struct
+
+    import numpy as np
+    d = None
+    for goc in os.environ.get('AMENT_PREFIX_PATH', '').split(':'):
+        t = os.path.join(goc, 'share', GOI, 'meshes')
+        if os.path.isdir(t):
+            d = t
+            break
+    if d is None:
+        pytest.skip('chua colcon build canhtay_kit')
+    ra = []
+    for i in range(1, 7):
+        raw = open(os.path.join(d, 'link_%d.stl' % i), 'rb').read()
+        n = struct.unpack('<I', raw[80:84])[0]
+        v = np.frombuffer(bytearray(raw[84:84 + n * 50]), dtype=np.uint8).reshape(n, 50)[:, 12:48].copy()
+        P = v.view('<f4').reshape(n * 3, 3).astype(float) / 1000.0
+        ra.append(np.unique(P.round(4), axis=0)[::7])
+    return ra
+
+
+def _q2_dung_thot(q3_do, dinh):
+    """Goc khop 2 (do) dau tien lam mot phan canh tay thut xuong duoi mat thot."""
+    import numpy as np
+    from canhtay_kit import dong_hoc as dh
+    kh = dh.doc_khop()
+    for q2 in range(0, -141, -5):
+        P, RL, _ = dh.khung(np.deg2rad([0, q2, q3_do, 0, 0, 0]), kh)
+        for i in range(6):
+            W = (RL[i] @ dinh[i].T).T + P[i]
+            tren = W[np.hypot(W[:, 0], W[:, 1]) <= BAN_KINH]
+            if len(tren) and tren[:, 2].min() < 0.0:
+                return q2
+    return None
+
+
+def test_thot_giai_thich_dung_gioi_han_duoi_cua_khop_2():
+    """KIEM CHEO DOC LAP manh nhat hien co.
+
+    User ghi trong thong_so_motor.md: "min 675 vi se dung thot go, 675 khi khop 3 o 2175,
+    con khong thi se dung thot go TRUOC khi 675". Mo hinh (kich thuoc thot + base/do doc
+    khop 2, 3 + chieu dai khau tu CAD) phai tai lai duoc CA HAI ve cau do.
+
+    Test do nghia la mot trong nhung thu sau da sai: kich thuoc thot, cao do mat thot,
+    hieu chuan khop 2 hoac 3, hay chieu dai khau trong CAD.
+    """
+    from canhtay_kit import xung as xg
+    dinh = _dinh_link()
+    b = xg.doc_base()
+    q3_gap = (2175.0 - b[3]['base_us']) / b[3]['us_moi_do']
+    assert _q2_dung_thot(q3_gap, dinh) == -130, 'khop 3 gap len thi phai dung thot dung o -130 do'
+    q2_base = _q2_dung_thot(0.0, dinh)
+    assert q2_base is not None and q2_base > -130, \
+        'khop 3 o base thi phai dung thot SOM HON -130 do, dang %s' % q2_base
