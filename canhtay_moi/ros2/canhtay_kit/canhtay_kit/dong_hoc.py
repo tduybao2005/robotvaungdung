@@ -13,7 +13,7 @@ BAY DA MAC 3 LAN: thu tu gom khung BAT BUOC la
 va R_link[i] phai GHI LAI SAU khi xoay q[i]. Ghi truoc la lay nham he cua link CHA.
 
 Chuoi URDF khong phai bang DH. Bang DH (Craig) sinh ra tu chinh chuoi nay bang
-bang_dh() - xem canhtay_moi/script/bang_dh.py - nen hai ben khong bao gio lech nhau.
+canhtay_kit/bang_dh.py suy ra tu chinh chuoi nay, nen hai ben khong bao gio lech nhau.
 """
 import math
 import os
