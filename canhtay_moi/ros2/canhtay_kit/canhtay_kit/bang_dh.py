@@ -1,0 +1,166 @@
+"""
+Bang DH (Modified / Craig) SUY TU chuoi URDF - khong go tay con so nao.
+
+Vi sao suy chu khong go: bang DH cu trong canhtay/dong_hoc_v2.py duoc go tay tu thuoc
+day, va no da lac hau tu luc mo hinh chuyen sang dung mesh CAD. Ban nay tinh lai tu
+chinh <origin>/<axis> cua URDF moi lan goi, roi TU KIEM tra bang cach so FK hai duong
+voi nhau (kiem_tra()). Hai ben lech qua 1e-9 m la nem loi ngay.
+
+Quy uoc Craig:   T(i-1 -> i) = Rot(x, alpha[i-1]) . Tx(a[i-1]) . Rot(z, theta[i]) . Tz(d[i])
+
+  z[i]      truc quay cua khop i
+  x[i-1]    duong vuong goc chung tu z[i-1] sang z[i]
+  a[i-1]    khoang cach z[i-1] -> z[i] do doc x[i-1]
+  alpha[i-1] goc z[i-1] -> z[i] do quanh x[i-1]
+  d[i]      khoang cach x[i-1] -> x[i] do doc z[i]
+  theta[i]  goc x[i-1] -> x[i] do quanh z[i]   (= theta_lech[i] + q[i])
+
+Chuoi DH khong tu no om het duoc URDF: con hai phep bien doi co dinh o hai dau -
+T_DE (the gioi -> khung 0) va T_KIM (khung 6 -> TCP). Ca hai deu nam trong ket qua.
+
+TRUC SONG SONG: khop 2 // khop 3 // khop 4 nen tich co huong z[i] x z[i+1] bang 0,
+duong vuong goc chung KHONG duy nhat. Cho truong hop do lay duong noi ngan nhat giua
+hai truc (thanh phan cua p[i+1] - p[i] vuong goc z[i]) - chon nay lam d[i+1] = 0.
+"""
+import math
+
+import numpy as np
+
+from canhtay_kit import dong_hoc as dh
+
+# |z1 x z2| duoi nguong nay coi la hai truc SONG SONG.
+# Do thang tren mo hinh: |z2 x z3| = 4.1e-8 (lech 2.4e-6 do - chi la sai so lam tron 6
+# chu so cua <axis> trong URDF), con cap gan nhat con lai la |z3 x z4| = 3.3e-2 (1.89 do).
+# Nguong 1e-6 nam gon giua hai gia tri do. De qua chat (1e-9) thi cap 2-3 roi vao nhanh
+# giai he gan suy bien: d2 va d3 ra +-1 957 260 m tu triet tieu nhau - FK van dung nhung
+# bang DH thanh vo nghia.
+SONG_SONG = 1e-6
+
+
+def _chuan(v):
+    return np.asarray(v, float) / np.linalg.norm(v)
+
+
+def _vuong_goc_chung(p1, z1, p2, z2):
+    """(diem tren truc 1, diem tren truc 2, huong x) cua duong vuong goc chung.
+
+    Truc song song thi duong vuong goc chung khong duy nhat: lay duong di qua p1.
+    """
+    n = np.cross(z1, z2)
+    if np.linalg.norm(n) < SONG_SONG:
+        w = (p2 - p1) - ((p2 - p1) @ z1) * z1          # phan vuong goc z1
+        if np.linalg.norm(w) < SONG_SONG:
+            return p1.copy(), p1.copy(), _chuan(np.cross(z1, [0.0, 0.0, 1.0])
+                                                if abs(z1[2]) < 0.9
+                                                else np.cross(z1, [1.0, 0.0, 0.0]))
+        return p1.copy(), p1 + w, _chuan(w)
+    # giai p1 + s.z1 + t.n = p2 + u.z2  ->  chan vuong goc tren moi truc
+    s, t, u = np.linalg.solve(np.column_stack([z1, n, -z2]), p2 - p1)
+    c1 = p1 + s * z1
+    return c1, c1 + t * n, _chuan(n) * (1.0 if t >= 0 else -1.0)
+
+
+def _goc_quanh(u, v, truc):
+    """Goc co dau tu u sang v do quanh `truc` (u, v da vuong goc truc)."""
+    return math.atan2(np.cross(u, v) @ truc, u @ v)
+
+
+def tinh(khop=None):
+    """Tra ve dict: bang DH + hai phep bien doi co dinh hai dau.
+
+    {'alpha','a','d','theta_lech': 6 phan tu (rad/met), 'T_de', 'T_kim': ma tran 4x4}
+    """
+    khop = khop if khop is not None else dh.doc_khop()
+    P, RL, Z = dh.khung(np.zeros(dh.SO_KHOP), khop)
+    P = [np.asarray(p, float) for p in P]
+    Z = [_chuan(z) for z in Z]
+    n = dh.SO_KHOP
+
+    # goc khung va huong x cua tung khung, tai q = 0
+    O, X = [None] * n, [None] * n
+    for i in range(n - 1):
+        c1, _, x = _vuong_goc_chung(P[i], Z[i], P[i + 1], Z[i + 1])
+        O[i], X[i] = c1, x
+    # khung cuoi: truc x giu nguyen huong khung truoc -> theta_lech[n-1] = 0
+    X[n - 1] = X[n - 2]
+    O[n - 1] = P[n - 1] + ((O[n - 2] - P[n - 1]) @ Z[n - 1]) * Z[n - 1]
+
+    alpha, a, d, theta = [0.0] * n, [0.0] * n, [0.0] * n, [0.0] * n
+    # khung 0 dat trung khung 1 (cung goc, cung huong) -> alpha[0] = a[0] = d[0] = 0
+    O_truoc, X_truoc, Z_truoc = O[0], X[0], Z[0]
+    for i in range(n):
+        alpha[i] = _goc_quanh(Z_truoc, Z[i], X_truoc)
+        a[i] = (O[i] - O_truoc) @ X_truoc
+        d[i] = (O[i] - O_truoc) @ Z[i]
+        theta[i] = _goc_quanh(X_truoc, X[i], Z[i])
+        O_truoc, X_truoc, Z_truoc = O[i], X[i], Z[i]
+
+    T_de = np.eye(4)
+    T_de[:3, 0], T_de[:3, 2] = X[0], Z[0]
+    T_de[:3, 1] = np.cross(Z[0], X[0])
+    T_de[:3, 3] = O[0]
+    # khung 0 = khung 1 luc q = 0, ma hang DH thu nhat da mang theta[0] roi, nen T_de
+    # phai go phan do ra de khong tinh hai lan
+    T_de = T_de @ np.linalg.inv(_hang(alpha[0], a[0], theta[0], d[0]))
+
+    T_cuoi = np.eye(4)
+    T_cuoi[:3, 0], T_cuoi[:3, 2] = X[n - 1], Z[n - 1]
+    T_cuoi[:3, 1] = np.cross(Z[n - 1], X[n - 1])
+    T_cuoi[:3, 3] = O[n - 1]
+    T_tcp = np.eye(4)
+    T_tcp[:3, :3], T_tcp[:3, 3] = RL[n - 1], P[n - 1] + RL[n - 1] @ dh.DIEM_TCP
+    return {'alpha': alpha, 'a': a, 'd': d, 'theta_lech': theta,
+            'T_de': T_de, 'T_kim': np.linalg.inv(T_cuoi) @ T_tcp}
+
+
+def _hang(alpha, a, theta, d):
+    """Mot hang Craig: Rot(x,alpha).Tx(a).Rot(z,theta).Tz(d)."""
+    ca, sa, ct, st = math.cos(alpha), math.sin(alpha), math.cos(theta), math.sin(theta)
+    return np.array([[ct, -st, 0.0, a],
+                     [st * ca, ct * ca, -sa, -sa * d],
+                     [st * sa, ct * sa, ca, ca * d],
+                     [0.0, 0.0, 0.0, 1.0]])
+
+
+def fk(q, bang=None):
+    """Dong hoc thuan DI BANG BANG DH. Tra ve ma tran 4x4 cua TCP trong he the gioi."""
+    b = bang if bang is not None else tinh()
+    T = b['T_de'].copy()
+    for i in range(dh.SO_KHOP):
+        T = T @ _hang(b['alpha'][i], b['a'][i], b['theta_lech'][i] + q[i], b['d'][i])
+    return T @ b['T_kim']
+
+
+def kiem_tra(bang=None, so_lan=200, hat=0):
+    """So FK duong DH voi FK duong URDF tai `so_lan` tu the ngau nhien. Tra ve sai so max (m)."""
+    b = bang if bang is not None else tinh()
+    khop = dh.doc_khop()
+    r = np.random.default_rng(hat)
+    lech = 0.0
+    for _ in range(so_lan):
+        q = r.uniform(-math.pi, math.pi, dh.SO_KHOP)
+        lech = max(lech, float(np.linalg.norm(fk(q, b)[:3, 3] - dh.tcp(q, khop))))
+    return lech
+
+
+def in_bang(bang=None):
+    b = bang if bang is not None else tinh()
+    d = ['Bang DH (Craig / Modified) - suy tu URDF boi canhtay_kit/bang_dh.py',
+         '',
+         ' i | alpha(i-1) |   a(i-1)   |    d(i)    | theta_lech(i) | bien',
+         '---+------------+------------+------------+---------------+---------']
+    for i in range(dh.SO_KHOP):
+        d.append(' %d | %+9.4f  | %+10.6f | %+10.6f | %+12.4f  | q%d'
+                 % (i + 1, math.degrees(b['alpha'][i]), b['a'][i], b['d'][i],
+                    math.degrees(b['theta_lech'][i]), i + 1))
+    d += ['', '(alpha, theta_lech tinh bang DO; a, d bang MET)', '',
+          'T_de  (the gioi -> khung 0):', str(np.round(b['T_de'], 6)),
+          '', 'T_kim (khung 6 -> TCP dau kim):', str(np.round(b['T_kim'], 6))]
+    return '\n'.join(d)
+
+
+if __name__ == '__main__':
+    bang = tinh()
+    print(in_bang(bang))
+    print('\nSai so lon nhat so voi FK tu URDF, 200 tu the ngau nhien: %.3e m'
+          % kiem_tra(bang))

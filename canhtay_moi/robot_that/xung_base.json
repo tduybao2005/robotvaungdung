@@ -1,25 +1,25 @@
 {
-  "ghi_chu": "base_us = xung ung voi DIEM BASE cua khop do (xem canhtay_kit/tu_the.py BASE - base KHONG phai goc URDF = 0). us_moi_do = so micro giay cho moi DO GOC URDF, mang DAU AM neu servo lap nguoc chieu truc URDF. da_do = false nghia la us_moi_do moi chi la SO DOAN 11.111, chua do bang thuoc; luc do bang ROS2 se hien \"chua do\" thay vi bia ra mot con so.",
+  "ghi_chu": "base_us = xung ung voi DIEM BASE cua khop do; tu 19/09/2026 base CHINH LA goc URDF q = 0. us_moi_do = so micro giay cho moi DO GOC URDF, CO DAU (am neu servo lap nguoc chieu truc URDF). da_do = false nghia la chua do he so, luc do phan mem hien 'chua do' thay vi bia so.",
   "khop": {
     "1": {
       "base_us": 1690.0,
-      "us_moi_do": -11.413,
+      "us_moi_do": -11.4131,
       "da_do": true
     },
     "2": {
-      "base_us": 2345.0,
-      "us_moi_do": -12.64,
+      "base_us": 2245.0,
+      "us_moi_do": 12.1699,
       "da_do": true
     },
     "3": {
       "base_us": 500.0,
-      "us_moi_do": 11.1111,
-      "da_do": false
+      "us_moi_do": 10.7778,
+      "da_do": true
     },
     "4": {
-      "base_us": 1175.0,
-      "us_moi_do": 11.1111,
-      "da_do": false
+      "base_us": 1135.0,
+      "us_moi_do": 11.7667,
+      "da_do": true
     },
     "5": {
       "base_us": 1570.0,
@@ -27,14 +27,18 @@
       "da_do": false
     },
     "6": {
-      "base_us": 1500.0,
+      "base_us": 1660.0,
       "us_moi_do": 11.1111,
       "da_do": false
     }
   },
+  "cach_tinh": "Moi khop: lay cac cap (goc user, xung) trong canhtay_moi/thong_so_motor.md, khop binh phuong toi thieu ra k_user (us tren mot do THEO QUY UOC USER) - KHONG neo vao base, de base lam an so, vi cac so doc goc nhat quan voi nhau hon la voi base. Sau do us_moi_do = s * k_user, voi s = +1 neu goc URDF cung chieu goc user.",
+  "cach_suy_dau_s": "Quy uoc dau cua user nam trong canhtay/thongso.md: 'khop 2, 3, 4 - goc DUONG = nang tay LEN, goc AM = ha XUONG'; khop 1 thi canhtay/dong_hoc_v2.py DAU_KHOP[0] = +1 (quay thuan tay phai quanh +Z). Chieu cua goc URDF thi do bang chinh FK: nhich +10 do tung khop roi xem TCP len hay xuong - q2 +10 -> TCP LEN 51.6 mm, q3 +10 -> LEN 53.1 mm, q4 +10 -> XUONG 31.1 mm (truc khop 4 nguoc chieu truc khop 2/3 trong he the gioi, tich vo huong -0.9995).",
   "nguon_so": {
-    "khop_1": "canhtay_moi/thong_so_motor.md: 500us=+97do, 610us=+90do, 2500us=-77do. Khop binh phuong toi thieu -> 11.413 us/do, du sai +-15us (1.3 do). LUU Y: fit cho 0 do o 1621.8us trong khi base dang luu la 1690us - lech 6.0 do, CHUA giai quyet. Cong thuc neo vao base_us THAT (1690) nen do lech nay khong vao ket qua, nhung neu user do lai thay base 1690 khong phai 0 do thi phai sua.",
-    "khop_2": "Hai duong doc lap: (a) thong_so_motor.md 729us=-130do, 1240us=-90do, 2500us=+10do -> 12.640 us/do, du sai <=3us (0.2 do); (b) doi base 1200->2345us cho dung 90.00 do -> 12.722. Lech 0.6%, lay (a) vi nhieu diem hon. Dau AM vi xung TANG thi goc URDF GIAM (ngang q2=+46.80 -> dung q2=-43.20).",
-    "khop_3_6": "CHUA DO. thong_so_motor.md co so cho motor 3..6 nhung Y HET motor 1 (97/-77/610) va user noi moi do motor 1 va 2, nen coi la mau chua dien."
+    "khop_1": "500us=+97do, 2500us=-77do, 610us=+90do -> k_user = -11.4131, du sai <=15us (1.3 do). s=+1. CANH BAO: ba so doc nay suy ra base = 1621.8us trong khi base dang luu la 1690us - LECH 6.0 DO, chua giai quyet. Giu 1690 vi do la tu the user da luu va da nhin thay khop hinh dang trong Gazebo; lay do doc tu bang do. CAN DO LAI khop 1 - gio canh tay da duoc giu cung nen so se sach hon lan truoc.",
+    "khop_2": "675us=-130do, 2500us=+20do, 1160us=-90do -> k_user = +12.1699, du sai <=1us (0.1 do) - bang do sach nhat trong sau khop. base suy ra 2256us so voi 2245us dang luu: lech 0.9 do, khong dang ke. LUU Y trong file md user viet min la '130 do' nhung phai hieu la -130: chi vay ba diem moi thang hang, va dung voi cau 'xuong 675 thi dung thot go' (xung giam = tay ha). s=+1: xung giam -> tay ha, ma FK cho q2 giam -> TCP xuong, hai ben cung chieu. SUA LOI: ban truoc luu -12.64 (NGUOC DAU) vi ngo rang 1200us la tu the duoi thang ngang q2=+90; that ra 1200us la q2 ~ -94 (tay cui xuong truoc).",
+    "khop_3": "500us=0do (base, dung day tam xung), 2500us=+180do, 1530us=+90do -> k_user = +10.7778. s=+1. KIEM CHEO DOC LAP: tu_the.py ghi tu the duoi thang khuyu o 1465us; mo hinh nay cho q3=+87 -> 500+87*10.7778 = 1438us, lech 27us (2.5 do). base suy ra 560us so voi 500us: lech 5.6 do.",
+    "khop_4": "1135us=0do (base), 500us=+60do, 2265us=-90do -> k_user = -11.7667. s=-1 (xung giam = tay NANG theo quy uoc user, ma FK cho q4 tang = TCP XUONG). DA BO dong 'max (2500): -77 do' trong file md: do la rac copy tu motor 1 - no lam bang khong don dieu (2265us=-90 nhung 2500us=-77 thi goc tang ma xung cung tang, nguoc voi phan con lai). base suy ra 1206us so voi 1135us: lech 6.0 do.",
+    "khop_5_6": "User chi cho base (1570 va 1660 xung), ghi ro 'co dinh khong doi', chua do he so us/do nao. de da_do=false -> phan mem hien 'chua do', khong bia so. Khop 6 base doi 1500 -> 1660 theo file md."
   }
 }

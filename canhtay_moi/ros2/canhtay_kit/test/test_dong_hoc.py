@@ -1,0 +1,221 @@
+"""
+Ghim dong hoc thuan + DIEM TCP + phep quy goc<->xung vao so do THAT.
+
+Phan cuoi file la phan quan trong nhat: no ghim DAU cua us_moi_do. Dau sai thi servo
+that chay NGUOC HUONG so voi Gazebo, ma khong co gi bao loi - hai ben van deu "chay".
+"""
+import json
+import math
+import os
+
+import numpy as np
+import pytest
+
+from canhtay_kit import dong_hoc as dh
+from canhtay_kit import xung as xg
+from canhtay_kit.tu_the import BASE, DUOI_THANG
+
+# realpath chu khong abspath: trong ros2_ws thi src/canhtay_kit la SYMLINK toi
+# canhtay_moi/ros2/canhtay_kit, abspath khong go symlink nen se tro ra ngoai repo.
+FILE_XUNG = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.dirname(os.path.realpath(__file__))))), 'robot_that', 'xung_base.json')
+
+
+def _q(bang):
+    return np.deg2rad([bang['joint_%d' % i] for i in range(1, 7)])
+
+
+# ------------------------------------------------------------------ doc URDF
+
+def test_doc_du_6_khop_va_KHONG_bo_qua_rpy():
+    """Chinh cai bay da lam canhtay_moi/script/duoi_thang.py tra ve goc CU ma khong bao loi.
+
+    Tu khi nuong goc base vao <origin rpy>, doc URDF ma bo qua rpy thi FK van chay, van
+    ra so, chi la ra SAI. Phai doc duoc rpy khac 0.
+    """
+    kh = dh.doc_khop()
+    assert len(kh) == dh.SO_KHOP
+    assert any(np.linalg.norm(rpy) > 1e-6 for _, _, rpy, _, _, _ in kh), 'khong doc duoc rpy'
+
+
+def test_rpy_khong_lam_lech_truc_khop():
+    """<origin rpy> phai la phep quay quanh CHINH truc khop, nen truc bat bien.
+
+    Neu khong, <axis> khai bao khong con la truc that sau khi ap origin -> moi goc lech.
+    """
+    for ten, _, rpy, a, _, _ in dh.doc_khop():
+        k = a / np.linalg.norm(a)
+        # 1e-5 chu khong 1e-9: URDF lam tron axis con 6 chu so thap phan
+        assert np.allclose(dh.R_rpy(rpy) @ k, k, atol=1e-5), ten
+
+
+def test_doc_duoc_gioi_han_that_cua_ca_6_khop():
+    gh = dh.gioi_han()
+    assert len(gh) == dh.SO_KHOP, gh
+    for i, (lo, hi) in gh.items():
+        assert lo <= 0.0 <= hi, 'khop %d khong ve duoc base' % i
+
+
+# ------------------------------------------------------------------ hinh hoc
+
+def test_q0_la_DIEM_BASE_hinh_chu_L():
+    """Base: canh tren dung len, cang duoi chia ngang ra - hinh chu L."""
+    P, _, _ = dh.khung(np.zeros(6))
+    tren = P[2] - P[1]                       # J2 -> J3, canh tren
+    duoi = P[3] - P[2]                       # J3 -> J4, cang duoi
+    assert tren[2] / np.linalg.norm(tren) > 0.85, 'canh tren khong dung len: %s' % tren
+    assert abs(duoi[2]) / np.linalg.norm(duoi) < 0.10, 'cang duoi khong ngang: %s' % duoi
+
+
+def test_TCP_tai_base_dung_cho_da_do_tu_mesh():
+    """Ghim toa do dau kim tai base. Doi CAD ma quen sinh lai URDF thi test nay do."""
+    p = dh.tcp(np.zeros(6)) * 1000.0
+    assert np.allclose(p, [297.1, -18.6, 216.3], atol=1.0), p
+
+
+def test_TCP_nam_giua_hai_ham_kim_chu_khong_phai_tren_truc_khop_6():
+    """TCP phai chia ra khoi goc link_6 khoang 85 mm - do la chieu dai ham kim."""
+    assert np.linalg.norm(dh.DIEM_TCP) * 1000 == pytest.approx(85.1, abs=1.0)
+    P, _, _ = dh.khung(np.zeros(6))
+    assert np.linalg.norm(dh.tcp(np.zeros(6)) - P[5]) * 1000 == pytest.approx(85.1, abs=1.0)
+
+
+def test_tu_the_duoi_thang_cho_3_doan_nam_ngang():
+    """DUOI_THANG van dung ve HINH HOC du robot that khong voi toi duoc (khop 2 het tam)."""
+    P, _, _ = dh.khung(_q(DUOI_THANG))
+    for a, b in ((1, 2), (2, 3), (3, 4)):
+        assert abs((P[b] - P[a])[2]) < 1e-4, 'doan J%d->J%d con nghieng' % (a + 1, b + 1)
+
+
+def test_khung_dung_thu_tu_tinh_tien_roi_rpy_roi_q():
+    """Ghim BAY DA MAC 3 LAN: R_link[i] phai la he SAU khi xoay q[i], khong phai truoc.
+
+    Ghi truoc thi R_link[i] la he cua link CHA - FK van chay, chi sai am tham.
+    """
+    q = np.zeros(6)
+    q[5] = math.radians(37.0)
+    P, RL, TR = dh.khung(q)
+    P0, RL0, _ = dh.khung(np.zeros(6))
+    assert np.allclose(P, P0, atol=1e-12), 'q6 khong duoc lam doi vi tri khop nao'
+    assert not np.allclose(RL[5], RL0[5]), 'R_link[5] khong doi -> ghi truoc khi xoay q6'
+    assert np.allclose(RL[4], RL0[4], atol=1e-12), 'q6 khong duoc anh huong link 5'
+
+
+# ------------------------------- DAU cua tung khop (quyet dinh dau us_moi_do)
+
+def test_chieu_quay_tung_khop_dung_nhu_luc_suy_dau_us_moi_do():
+    """Ghim ba phep thu da dung de suy DAU cua us_moi_do trong xung_base.json.
+
+    Quy uoc cua user (canhtay/thongso.md): "khop 2, 3, 4 - goc DUONG = nang tay LEN".
+    Doi chieu voi chieu cua goc URDF thi phai do bang chinh FK nhu duoi day. Neu CAD doi
+    lam mot trong ba dau nay lat, thi DAU trong xung_base.json phai lat theo - khong thi
+    servo that chay nguoc huong so voi Gazebo.
+    """
+    t0 = dh.tcp(np.zeros(6))
+    dz = {}
+    for j in (1, 2, 3):
+        q = np.zeros(6)
+        q[j] = math.radians(10.0)
+        dz[j + 1] = (dh.tcp(q) - t0)[2] * 1000.0
+    assert dz[2] > 40.0, 'q2 +10 phai NANG TCP len, dang %+.1f mm' % dz[2]
+    assert dz[3] > 40.0, 'q3 +10 phai NANG TCP len, dang %+.1f mm' % dz[3]
+    assert dz[4] < -20.0, 'q4 +10 phai HA TCP xuong, dang %+.1f mm' % dz[4]
+
+
+def test_truc_khop_4_nguoc_chieu_truc_khop_2_va_3():
+    """Ly do khop 4 mot minh co s = -1 trong khi khop 2, 3 deu s = +1."""
+    _, _, TR = dh.khung(np.zeros(6))
+    assert TR[1] @ TR[2] > 0.99, 'truc khop 2 va 3 phai song song cung chieu'
+    assert TR[2] @ TR[3] < -0.99, 'truc khop 4 phai nguoc chieu truc khop 3'
+
+
+# ------------------------------------------- quy goc <-> xung khop voi so do that
+
+# (goc user do, xung) doc tu canhtay_moi/thong_so_motor.md, va DAU s de doi sang goc URDF.
+# Khop 2 min ghi "130" nhung phai hieu la -130 - xem nguon_so trong xung_base.json.
+BANG_DO = {
+    1: (+1, [(97, 500), (-77, 2500), (90, 610)]),
+    2: (+1, [(-130, 675), (20, 2500), (-90, 1160)]),
+    3: (+1, [(180, 2500), (90, 1530)]),
+    4: (-1, [(60, 500), (-90, 2265)]),
+}
+BASE_TRONG_MD = {1: 1690.0, 2: 2245.0, 3: 500.0, 4: 1135.0, 5: 1570.0, 6: 1660.0}
+
+
+def _he_so():
+    return xg.doc_base(FILE_XUNG)
+
+
+def test_base_us_khop_nao_cung_dung_y_file_thong_so_motor():
+    b = _he_so()
+    for k, us in BASE_TRONG_MD.items():
+        assert b[k]['base_us'] == pytest.approx(us), (k, b[k]['base_us'], us)
+
+
+def test_DOC_DOC_us_moi_do_khop_voi_do_doc_trong_bang_do():
+    """Do doc (us moi do) la thu duoc khop tu bang do - phai trung trong 1%.
+
+    Kiem bang HIEU giua cac diem do nen khong phu thuoc base: base la an so rieng.
+    """
+    b = _he_so()
+    for k, (s, diem) in BANG_DO.items():
+        if len(diem) < 2:
+            continue
+        th = np.array([float(x) for x, _ in diem])
+        us = np.array([float(y) for _, y in diem])
+        doc_do = float(np.polyfit(th, us, 1)[0]) * s      # us tren mot do URDF
+        assert b[k]['us_moi_do'] == pytest.approx(doc_do, rel=0.01), (k, b[k], doc_do)
+
+
+def test_DAU_us_moi_do_dung_voi_quy_uoc_nang_tay_len_cua_user():
+    """Test truc tiep nhat: dat goc URDF am/duong roi xem xung di dung chieu khong.
+
+    Khop 2, 3: user bao goc duong = nang tay len, ma FK cho q duong = nang len, nen
+    us_moi_do phai CUNG dau voi do doc trong bang user. Khop 4 nguoc lai.
+    """
+    b = _he_so()
+    assert b[1]['us_moi_do'] < 0, 'khop 1: xung phai GIAM khi goc tang (500us = +97 do)'
+    assert b[2]['us_moi_do'] > 0, ('khop 2: xung phai TANG khi goc tang - ha tay xuong la '
+                                   've phia 675us (dung thot go)')
+    assert b[3]['us_moi_do'] > 0, 'khop 3: base o day tam xung (500us), chi tang duoc'
+    assert b[4]['us_moi_do'] > 0, 'khop 4: truc URDF nguoc chieu quy uoc user nen dau lat'
+
+
+def test_khop_3_khong_the_di_xuong_duoi_base():
+    """base cua khop 3 CHINH LA day tam xung 500us -> goc URDF khong am duoc."""
+    b = _he_so()
+    assert b[3]['base_us'] == xg.XUNG_MIN
+    assert xg.goc_sang_xung(math.radians(-5), b[3], 0.0) == xg.XUNG_MIN   # bi kep lai
+
+
+def test_khop_5_va_6_van_danh_dau_CHUA_DO():
+    """User moi cho base, chua cho he so us/do nao -> phai tra None chu khong bia so."""
+    b = _he_so()
+    assert xg.thieu_he_so(b, 6) == [5, 6]
+    assert xg.goc_sang_xung(0.3, b[5], 0.0) is None
+
+
+def test_tam_goc_URDF_khop_voi_tam_xung_servo():
+    """Gioi han trong URDF phai chinh la anh cua 500..2500us qua phep quy goc<->xung."""
+    b, gh = _he_so(), dh.gioi_han()
+    san_duoi = {2: 675.0}        # khop 2 dung thot go truoc khi het xung
+    for k in (1, 2, 3, 4):
+        tu_xung = sorted((us - b[k]['base_us']) / b[k]['us_moi_do']
+                         for us in (san_duoi.get(k, xg.XUNG_MIN), xg.XUNG_MAX))
+        tu_urdf = [math.degrees(x) for x in gh[k]]
+        assert np.allclose(tu_xung, tu_urdf, atol=0.1), (k, tu_xung, tu_urdf)
+
+
+def test_GHIM_do_lech_base_con_ton_dong_cua_khop_1():
+    """Khop 1: ba so doc suy ra base 1621.8us nhung base dang luu la 1690us - lech 6 do.
+
+    Giu test nay DO... khong, giu no XANH nhung ghim dung con so, de khi user do lai tren
+    canh tay DA DUOC GIU CUNG thi so moi lam test nay do -> nhac phai cap nhat ky vong.
+    """
+    th, us = np.array([97.0, -77.0, 90.0]), np.array([500.0, 2500.0, 610.0])
+    doc, base_suy = np.polyfit(th, us, 1)
+    assert base_suy == pytest.approx(1621.8, abs=1.0)
+    lech_do = (_he_so()[1]['base_us'] - base_suy) / abs(doc)
+    assert lech_do == pytest.approx(6.0, abs=0.3), (
+        'do lech base khop 1 da doi (%.1f do) - user do lai roi? Cap nhat xung_base.json.'
+        % lech_do)

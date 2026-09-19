@@ -1,8 +1,14 @@
-"""Bang chinh xung servo truc tiep - PCA9685 qua cau USB-I2C CP2112.
+"""Bang chinh servo truc tiep - PCA9685 qua cau USB-I2C CP2112.
 
-Keo thanh truot hoac bam +/- la servo chay NGAY, khong co nut SET.
-Dung de do tim xung dung voi diem base (goc 0 do) cua tung khop, roi bam
-"LUU MOC HIEN TAI LAM BASE" - lan sau mo app robot tu ve base.
+Moi khop mot hang, chinh duoc bang BA cach - deu tac dong NGAY, khong co nut SET:
+  - go thang vao o XUNG (us), o DO, hoac o RAD roi bam Enter
+  - bam 4 nut +/- (buoc theo don vi dang chon)
+  - keo thanh truot
+
+Ba o la BA CACH NHIN cung mot con so: sua o nao thi hai o kia tu doi theo.
+
+Nut VE BASE dua ca 6 khop ve diem base ma khong phai tat mo lai app (truoc day sau khi
+bam NHA HET la phai khoi dong lai moi ve base duoc).
 
 Chay:  canhtay/venv/bin/python canhtay_moi/robot_that/bang_xung.py
 """
@@ -15,13 +21,14 @@ from tkinter import messagebox
 import pca9685
 
 D2R = math.pi / 180.0
+R2D = 180.0 / math.pi
 
 XUNG_MIN = 500
 XUNG_MAX = 2500
 XUNG_GIUA = 1500
 
 # Servo tieu chuan: 500..2500us trai deu tren 180 do -> 11.11us moi do.
-# Day chi la so TAM TINH; do duoc moc that thi sua lai trong canhtay_moi/robot_that/xung_base.json.
+# Day chi la so TAM TINH cho khop CHUA DO; khop da do thi lay so that trong xung_base.json.
 US_MOI_DO_MAC_DINH = 2000.0 / 180.0
 
 # Khop 1..6 cam vao kenh 0..5 cua PCA9685.
@@ -65,6 +72,7 @@ def doc_base(duong_dan):
             ket_qua[khop] = {
                 'base_us': kep_xung(float(gia_tri['base_us'])),
                 'us_moi_do': float(gia_tri.get('us_moi_do', US_MOI_DO_MAC_DINH)),
+                'da_do': bool(gia_tri.get('da_do', False)),
             }
         except (TypeError, ValueError, KeyError):
             continue
@@ -74,8 +82,9 @@ def doc_base(duong_dan):
 def ghi_base(duong_dan, base):
     """Ghi file base ra JSON co xuong dong de nguoi dung mo ra sua tay duoc.
 
-    GIU LAI cac truong file dang co ma bang nay khong quan ly (da_do, nguon_so, ...):
-    phia ROS2 dung chung file nay va ghi them thong tin vao do, ghi de mat la hong.
+    GIU LAI cac truong file dang co ma bang nay khong quan ly (da_do, nguon_so,
+    cach_tinh, ...): phia ROS2 dung chung file nay va ghi them thong tin vao do, ghi de
+    mat la hong.
     """
     try:
         with open(duong_dan) as f:
@@ -84,8 +93,10 @@ def ghi_base(duong_dan, base):
     except (OSError, ValueError):
         cu, cu_khop = {}, {}
     noi_dung = {
-        'ghi_chu': 'base_us = xung ung voi goc 0 do cua tung khop. '
-                   'us_moi_do = so micro giay cho moi do; de SO AM neu khop lap nguoc chieu.',
+        'ghi_chu': cu.get(
+            'ghi_chu',
+            'base_us = xung ung voi goc 0 do cua tung khop. '
+            'us_moi_do = so micro giay cho moi do; de SO AM neu khop lap nguoc chieu.'),
         'khop': {
             str(khop): dict(cu_khop.get(str(khop), {}), **{
                 'base_us': kep_xung(float(so['base_us'])),
@@ -112,7 +123,7 @@ NHAN_BUOC = {'xung': ('-10', '-1', '+1', '+10'),
 
 
 class BangXung:
-    """Cua so tkinter: moi khop 1 hang - nut +/-, thanh truot, va 3 so doc duoc."""
+    """Cua so tkinter: moi khop 1 hang - nut +/-, thanh truot, va 3 o nhap xung/do/rad."""
 
     def __init__(self, root):
         self.root = root
@@ -122,23 +133,28 @@ class BangXung:
                      for khop in KHOP_KENH}
         self.don_vi = tk.StringVar(value='xung')
         self.thanh = {}
-        self.nhan_so = {}
+        self.o_nhap = {}         # {khop: {'xung'|'do'|'rad': (Entry, StringVar)}}
         self.nut_buoc = {}
         self._hen = {khop: None for khop in KHOP_KENH}
-        self._dang_dat = False          # chan vong lap khi tu dat gia tri thanh truot
+        self._dang_dat = False          # chan vong lap khi tu dat gia tri o / thanh truot
         self.bus = None
         self.pca = None
 
-        root.title('Bang chinh xung servo - PCA9685 qua CP2112')
+        root.title('Bang chinh servo - PCA9685 qua CP2112')
         khung = tk.Frame(root, padx=12, pady=10)
         khung.pack(fill='both', expand=True)
 
         tk.Label(khung, justify='left', fg='#444',
-                 text='Keo thanh truot hoac bam +/- la servo chay NGAY (khong co nut SET).\n'
-                      'Do tim xung dung voi goc 0 do cua tung khop, roi bam LUU MOC.'
-                 ).grid(row=0, column=0, columnspan=7, sticky='w', pady=(0, 8))
+                 text='Go so vao o bat ky roi bam Enter, hoac bam +/-, hoac keo thanh truot '
+                      '- servo chay NGAY.\n'
+                      'Ba o xung/do/rad la ba cach nhin cung mot con so; goc tinh tu DIEM BASE.'
+                 ).grid(row=0, column=0, columnspan=9, sticky='w', pady=(0, 8))
 
         hang = 1
+        for cot, chu in ((6, 'xung (us)'), (7, 'goc (do)'), (8, 'goc (rad)')):
+            tk.Label(khung, text=chu, fg='#444').grid(row=hang, column=cot, padx=2)
+        hang += 1
+
         for khop, kenh in sorted(KHOP_KENH.items()):
             tk.Label(khung, text=f'Khop {khop}  (kenh {kenh})', width=15, anchor='w'
                      ).grid(row=hang, column=0, sticky='w')
@@ -151,7 +167,7 @@ class BangXung:
                 nut.append(b)
 
             thanh = tk.Scale(khung, from_=XUNG_MIN, to=XUNG_MAX, orient='horizontal',
-                             length=300, showvalue=False, resolution=1,
+                             length=260, showvalue=False, resolution=1,
                              command=lambda v, k=khop: self.keo(k, v))
             thanh.set(self.xung[khop])
             thanh.grid(row=hang, column=3, padx=6)
@@ -164,29 +180,42 @@ class BangXung:
                 nut.append(b)
             self.nut_buoc[khop] = nut
 
-            nhan = tk.Label(khung, width=34, anchor='w', font=('TkFixedFont', 10),
-                            relief='sunken')
-            nhan.grid(row=hang, column=6, padx=(8, 0))
-            self.nhan_so[khop] = nhan
+            self.o_nhap[khop] = {}
+            for cot, dv, rong in ((6, 'xung', 8), (7, 'do', 9), (8, 'rad', 9)):
+                v = tk.StringVar()
+                o = tk.Entry(khung, textvariable=v, width=rong, justify='right',
+                             font=('TkFixedFont', 10))
+                o.grid(row=hang, column=cot, padx=2)
+                o.bind('<Return>', lambda e, k=khop, d=dv: self.nhap_xong(k, d))
+                o.bind('<KP_Enter>', lambda e, k=khop, d=dv: self.nhap_xong(k, d))
+                o.bind('<FocusOut>', lambda e, k=khop, d=dv: self.nhap_xong(k, d))
+                self.o_nhap[khop][dv] = (o, v)
             hang += 1
 
         khung_dv = tk.Frame(khung)
-        khung_dv.grid(row=hang, column=0, columnspan=7, sticky='w', pady=(10, 4))
+        khung_dv.grid(row=hang, column=0, columnspan=9, sticky='w', pady=(10, 4))
         tk.Label(khung_dv, text='Nut +/- chinh theo:').pack(side='left', padx=(0, 6))
         for gia_tri, ten in (('xung', 'Xung (us)'), ('do', 'Do'), ('rad', 'Radian')):
             tk.Radiobutton(khung_dv, text=ten, variable=self.don_vi, value=gia_tri,
                            command=self.doi_don_vi).pack(side='left')
+        tk.Label(khung_dv, fg='#a60',
+                 text='   (o nao co dau ~ la khop CHUA do he so us/do - goc chi la uoc luong)'
+                 ).pack(side='left')
         hang += 1
 
-        self.nhan_trang_thai = tk.Label(khung, anchor='w', fg='#b00')
-        self.nhan_trang_thai.grid(row=hang, column=0, columnspan=7, sticky='w', pady=(4, 6))
+        self.nhan_trang_thai = tk.Label(khung, anchor='w', fg='#b00', justify='left',
+                                        wraplength=760)
+        self.nhan_trang_thai.grid(row=hang, column=0, columnspan=9, sticky='w', pady=(4, 6))
         hang += 1
 
         khung_nut = tk.Frame(khung)
-        khung_nut.grid(row=hang, column=0, columnspan=7, sticky='ew')
+        khung_nut.grid(row=hang, column=0, columnspan=9, sticky='ew')
+        tk.Button(khung_nut, text='VE BASE', bg='#048', fg='white',
+                  font=('TkDefaultFont', 10, 'bold'), command=self.ve_base
+                  ).pack(side='left', expand=True, fill='x', padx=(0, 4))
         tk.Button(khung_nut, text='LUU MOC HIEN TAI LAM BASE', bg='#060', fg='white',
                   font=('TkDefaultFont', 10, 'bold'), command=self.luu_base
-                  ).pack(side='left', expand=True, fill='x', padx=(0, 4))
+                  ).pack(side='left', expand=True, fill='x', padx=4)
         tk.Button(khung_nut, text='NHA HET (tay mem)', bg='#b60', fg='white',
                   font=('TkDefaultFont', 10, 'bold'), command=self.nha_het
                   ).pack(side='left', expand=True, fill='x', padx=(4, 0))
@@ -226,49 +255,86 @@ class BangXung:
         so = self.base.get(khop, {})
         return so.get('base_us', XUNG_GIUA), so.get('us_moi_do', US_MOI_DO_MAC_DINH)
 
+    def _gia_tri(self, khop, don_vi):
+        """Gia tri cua khop theo don vi yeu cau, quy tu self.xung (nguon su that)."""
+        us = self.xung[khop]
+        if don_vi == 'xung':
+            return us
+        base_us, us_moi_do = self._base_cua(khop)
+        goc = xung_sang_do(us, base_us, us_moi_do)
+        return goc if don_vi == 'do' else goc * D2R
+
+    def _dat_tu(self, khop, don_vi, gia_tri):
+        """Dat khop tu mot gia tri theo don vi bat ky -> quy ve xung."""
+        if don_vi == 'xung':
+            us = gia_tri
+        else:
+            base_us, us_moi_do = self._base_cua(khop)
+            us = do_sang_xung(gia_tri if don_vi == 'do' else gia_tri * R2D,
+                              base_us, us_moi_do)
+        self.xung[khop] = kep_xung(us)
+        self._ve_lai(khop)
+        self.hen_gui(khop)
+
     def keo(self, khop, gia_tri):
         if self._dang_dat:
             return
         self.xung[khop] = kep_xung(float(gia_tri))
-        self.cap_nhat_so(khop)
+        self._ve_lai(khop, tru_thanh=True)
         self.hen_gui(khop)
 
     def buoc(self, khop, chi_so):
         """chi_so 0..3 ung voi 4 nut: -lon, -nho, +nho, +lon (theo don vi dang chon)."""
-        nho, lon = BUOC[self.don_vi.get()]
-        thay_doi = (-lon, -nho, nho, lon)[chi_so]
+        dv = self.don_vi.get()
+        nho, lon = BUOC[dv]
+        self._dat_tu(khop, dv, self._gia_tri(khop, dv) + (-lon, -nho, nho, lon)[chi_so])
 
-        if self.don_vi.get() == 'xung':
-            us_moi = self.xung[khop] + thay_doi
-        else:
-            _, us_moi_do = self._base_cua(khop)
-            if self.don_vi.get() == 'rad':
-                thay_doi = thay_doi / D2R
-            us_moi = self.xung[khop] + thay_doi * us_moi_do
+    def nhap_xong(self, khop, don_vi):
+        """Doc o nhap. Go bay thi tra lai so cu chu khong nem loi ra man hinh."""
+        _, v = self.o_nhap[khop][don_vi]
+        try:
+            gt = float(v.get().strip().replace(',', '.').lstrip('~').strip())
+        except ValueError:
+            self._ve_lai(khop)
+            return
+        self._dat_tu(khop, don_vi, gt)
 
-        self.xung[khop] = kep_xung(us_moi)
-        self._dat_thanh(khop)
-        self.cap_nhat_so(khop)
-        self.hen_gui(khop)
+    def ve_base(self):
+        """Dua ca 6 khop ve diem base - khong phai tat mo lai app sau khi NHA HET."""
+        thieu = [k for k in sorted(KHOP_KENH) if k not in self.base]
+        if thieu:
+            messagebox.showwarning(
+                'Chua du base',
+                'Khop %s chua co xung base trong file.\nCac khop con lai van se ve base.'
+                % ', '.join(str(k) for k in thieu))
+        for khop in sorted(KHOP_KENH):
+            if khop in self.base:
+                self.xung[khop] = self.base[khop]['base_us']
+                self._ve_lai(khop)
+            self._gui(khop)
+        self.nhan_trang_thai.config(fg='#060', text='Da ve base cua ca 6 khop.')
 
-    def _dat_thanh(self, khop):
+    # ---------------- ve lai man hinh ----------------
+
+    def _ve_lai(self, khop, tru_thanh=False):
+        """Do lai thanh truot + ca 3 o nhap tu self.xung. `tru_thanh` khi dang keo truot."""
         self._dang_dat = True
-        self.thanh[khop].set(round(self.xung[khop]))
-        self._dang_dat = False
+        try:
+            if not tru_thanh:
+                self.thanh[khop].set(round(self.xung[khop]))
+            dau = '' if self.base.get(khop, {}).get('da_do') else '~'
+            for dv, mau in (('xung', '%.0f'), ('do', '%+.2f'), ('rad', '%+.4f')):
+                _, v = self.o_nhap[khop][dv]
+                so = mau % self._gia_tri(khop, dv)
+                v.set(so if dv == 'xung' else dau + so)
+        finally:
+            self._dang_dat = False
 
     def doi_don_vi(self):
         for khop in KHOP_KENH:
             for nut, nhan in zip(self.nut_buoc[khop], NHAN_BUOC[self.don_vi.get()]):
                 nut.config(text=nhan)
-            self.cap_nhat_so(khop)
-
-    def cap_nhat_so(self, khop):
-        us = self.xung[khop]
-        base_us, us_moi_do = self._base_cua(khop)
-        goc = xung_sang_do(us, base_us, us_moi_do)
-        dau = ' ' if khop in self.base else '~'      # ~ = base moi tam tinh, chua luu
-        self.nhan_so[khop].config(
-            text=f' {us:6.0f} us {dau}{goc:+7.1f} do {dau}{goc * D2R:+7.3f} rad')
+            self._ve_lai(khop)
 
     # ---------------- gui xuong servo ----------------
 
@@ -307,7 +373,7 @@ class BangXung:
             return
         self.base = doc_base(DUONG_DAN_BASE)
         for khop in KHOP_KENH:
-            self.cap_nhat_so(khop)
+            self._ve_lai(khop)
         self.nhan_trang_thai.config(fg='#060', text=f'Da luu base vao {DUONG_DAN_BASE}')
 
     def nha_het(self):
@@ -317,7 +383,8 @@ class BangXung:
         try:
             self.pca.nha_het()
             self.nhan_trang_thai.config(
-                fg='#a60', text='Da nha het - servo mem ra. Cham thanh truot de phat lai.')
+                fg='#a60', text='Da nha het - servo mem ra. Bam VE BASE de dung day lai, '
+                                'hoac cham thanh truot de phat lai.')
         except OSError as loi:
             self.nhan_trang_thai.config(fg='#b00', text=f'Loi nha: {loi}')
 

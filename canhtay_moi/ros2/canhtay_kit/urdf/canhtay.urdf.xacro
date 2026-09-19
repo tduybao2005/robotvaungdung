@@ -18,7 +18,7 @@
 
   <xacro:arg name="use_gazebo" default="false"/>
   <xacro:property name="mesh" value="package://canhtay_kit/meshes"/>
-  <xacro:property name="gh" value="${pi}"/>   <!-- gioi han khop: TAM THOI +-180 do, cho du de duoi thang (khop 3 can +98.4). Thay bang min/max THAT khi user do xong -->
+  <!-- gioi han khop = tam THAT do tren robot, xem GIOI_HAN_KHOP trong xuat_ros2.py -->
 
   <xacro:macro name="than" params="ten mau_r mau_g mau_b m cx cy cz ixx ixy ixz iyy iyz izz">
     <link name="${ten}">
@@ -52,7 +52,7 @@
     <parent link="base_link"/><child link="link_1"/>
     <origin xyz="-0.000000 -0.000000 0.077200" rpy="0.000000000 0.000000000 -1.318247184"/>
     <axis xyz="-0.000000 -0.000000 1.000000"/>
-    <limit lower="${-gh}" upper="${gh}" effort="5" velocity="2"/>
+    <limit lower="-1.239184" upper="1.820378" effort="5" velocity="2"/>
   </joint>
 
   <!-- khop 2 (vai): link_2   (rpy = quay san -43.20 do ve DIEM BASE) -->
@@ -60,7 +60,7 @@
     <parent link="link_1"/><child link="link_2"/>
     <origin xyz="0.033434 -0.019797 0.015397" rpy="-0.737911248 0.171916729 -0.066613257"/>
     <axis xyz="0.968271 -0.249904 0.000000"/>
-    <limit lower="${-gh}" upper="${gh}" effort="5" velocity="2"/>
+    <limit lower="-2.251475" upper="0.366519" effort="5" velocity="2"/>
   </joint>
 
   <!-- khop 3 (khuyu): link_3   (rpy = quay san 11.42 do ve DIEM BASE) -->
@@ -68,7 +68,7 @@
     <parent link="link_2"/><child link="link_3"/>
     <origin xyz="-0.065376 -0.055227 0.074347" rpy="0.193150980 -0.049501104 -0.004796482"/>
     <axis xyz="0.968271 -0.249904 0.000000"/>
-    <limit lower="${-gh}" upper="${gh}" effort="5" velocity="2"/>
+    <limit lower="0.000000" upper="3.239331" effort="5" velocity="2"/>
   </joint>
 
   <!-- khop 4 (co tay 1): link_4   (rpy = quay san -31.37 do ve DIEM BASE) -->
@@ -76,7 +76,7 @@
     <parent link="link_3"/><child link="link_4"/>
     <origin xyz="0.026790 0.103790 0.074453" rpy="0.535895791 -0.117014165 -0.047453597"/>
     <axis xyz="-0.972404 0.231707 0.027232"/>
-    <limit lower="${-gh}" upper="${gh}" effort="5" velocity="2"/>
+    <limit lower="-0.942478" upper="2.024582" effort="5" velocity="2"/>
   </joint>
 
   <!-- khop 5 (co tay 2): link_5   (rpy = quay san 5.55 do ve DIEM BASE) -->
@@ -84,7 +84,7 @@
     <parent link="link_4"/><child link="link_5"/>
     <origin xyz="0.048996 0.056485 0.004166" rpy="0.023000164 0.093809476 0.008519312"/>
     <axis xyz="0.233143 0.969409 0.076744"/>
-    <limit lower="${-gh}" upper="${gh}" effort="5" velocity="2"/>
+    <limit lower="-3.141593" upper="3.141593" effort="5" velocity="2"/>
   </joint>
 
   <!-- khop 6 (kim kep): link_6   (rpy = quay san 0.00 do ve DIEM BASE) -->
@@ -92,7 +92,7 @@
     <parent link="link_5"/><child link="link_6"/>
     <origin xyz="0.018816 0.024080 0.006780" rpy="-0.000000000 -0.000000000 0.000000000"/>
     <axis xyz="-0.117713 -0.050205 0.991778"/>
-    <limit lower="${-gh}" upper="${gh}" effort="5" velocity="2"/>
+    <limit lower="-3.141593" upper="3.141593" effort="5" velocity="2"/>
   </joint>
 
   <xacro:if value="$(arg use_gazebo)">

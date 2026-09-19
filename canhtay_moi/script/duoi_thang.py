@@ -11,45 +11,32 @@ chuoi PHANG trong mat phang vuong goc n; "duoi thang ngang" = ca 3 doan cung nam
 Cac doan con lech ra ngoai mat phang mot doan CO DINH (49.5 / 33.3 mm) - do la cau tao
 that cua kit, xoay khop khong bo duoc.
 
+DA SUA MOT LOI IM LANG: ban truoc file nay tu doc URDF bang regex BO QUA <origin rpy>.
+Tu khi goc base duoc nuong vao rpy (commit 7a9df3f) thi no van chay, van in ra so, chi
+la in ra goc CU (46.80 / 98.42) - khong crash, chi tra loi sai. Gio dung chung
+canhtay_kit.dong_hoc nen khong lap lai duoc nua.
+
 Chay:  canhtay/venv/bin/python canhtay_moi/script/duoi_thang.py
 """
 import math
 import os
-import re
+import sys
 
 import numpy as np
 
-FILE_URDF = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                         'ros2', 'canhtay_kit', 'urdf', 'canhtay.urdf.xacro')
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                'ros2', 'canhtay_kit'))
+from canhtay_kit import dong_hoc as dh          # noqa: E402
 
+FILE_URDF = dh._MAC_DINH
 
-def doc_khop(duong=FILE_URDF):
-    """[(ten, origin_xyz, axis_xyz)] theo dung thu tu trong URDF."""
-    txt = open(duong).read()
-    ra = []
-    for m in re.finditer(r'<joint name="(joint_\d)".*?origin xyz="([^"]+)".*?axis xyz="([^"]+)"',
-                         txt, re.S):
-        ra.append((m.group(1),
-                   np.array([float(x) for x in m.group(2).split()]),
-                   np.array([float(x) for x in m.group(3).split()])))
-    return ra
-
-
-def rodrigues(truc, goc):
-    k = truc / np.linalg.norm(truc)
-    K = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
-    return np.eye(3) + math.sin(goc) * K + (1 - math.cos(goc)) * K @ K
+doc_khop = dh.doc_khop
+rodrigues = dh.rodrigues
 
 
 def vi_tri_khop(q, khop=None):
     """[P1..P6] vi tri 6 truc khop trong he the gioi (m). q = 6 goc rad."""
-    khop = khop if khop is not None else doc_khop()
-    R, p, ra = np.eye(3), np.zeros(3), []
-    for i, (_, o, a) in enumerate(khop):
-        p = p + R @ o
-        ra.append(p.copy())
-        R = R @ rodrigues(a, q[i])
-    return ra
+    return dh.khung(q, khop)[0]
 
 
 def goc_duoi_thang(khop=None):
@@ -59,19 +46,21 @@ def goc_duoi_thang(khop=None):
     hien tai ve 180 do, va goc quay cong don doc theo chuoi.
     """
     khop = khop if khop is not None else doc_khop()
-    n = khop[1][2] / np.linalg.norm(khop[1][2])        # truc khop 2 = phap tuyen mat phang
+    # BAY: phai lay truc trong HE THE GIOI, khong phai <axis> trong file. Tu khi goc base
+    # duoc nuong vao <origin rpy>, he khop khong con trung he the gioi tai q = 0 nua, nen
+    # dung thang khop[i][3] la sai (ra -115.17 / 52.97 thay vi 90.00 / 87.00).
+    P, _, TR = dh.khung(np.zeros(6), khop)
+    n = TR[1]                                           # truc khop 2 = phap tuyen mat phang
     u = np.cross([0, 0, 1.0], n)
     u /= np.linalg.norm(u)                              # huong NGANG nam trong mat phang
     w = np.array([0, 0, 1.0])
-
-    P = vi_tri_khop(np.zeros(6), khop)
     nghieng = []                                        # goc nghieng tung doan tai q = 0
     for a, b in [(1, 2), (2, 3), (3, 4)]:
         d = P[b] - P[a]
         nghieng.append(math.degrees(math.atan2(d @ w, d @ u)))
 
     # doan i phai ve 180 do; goc quay cong don = tong q2..q(i+1) theo chieu duong cua mat phang
-    dau = [np.sign(k[2] @ n) for k in khop[1:4]]        # khop 4 lap NGUOC chieu khop 2/3
+    dau = [float(np.sign(t @ n)) for t in TR[1:4]]       # khop 4 lap NGUOC chieu khop 2/3
     can = [180.0 - g for g in nghieng]                  # tong goc quay cong don can co
     q = [can[0], can[1] - can[0], can[2] - can[1]]
     q = [x / d for x, d in zip(q, dau)]                 # doi dau cho khop lap nguoc
@@ -95,7 +84,7 @@ def goc_duoi_thang(khop=None):
 
 def main():
     khop = doc_khop()
-    n = khop[1][2] / np.linalg.norm(khop[1][2])
+    n = dh.khung(np.zeros(6), khop)[2][1]         # truc khop 2 trong HE THE GIOI
     u = np.cross([0, 0, 1.0], n); u /= np.linalg.norm(u)
     w = np.array([0, 0, 1.0])
 

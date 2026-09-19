@@ -17,6 +17,7 @@ Nho vay moi joint trong URDF chi la 1 phep TINH TIEN (rpy = 0) va q = 0 tai dung
 trong file CAD - khong phai suy bang DH. Chuyen sang DH la viec rieng, lam sau.
 """
 import json
+import math
 import os
 import struct
 import sys
@@ -222,10 +223,24 @@ def xuat_stl(link_mon, goc, thu_muc):
 # Tung con so den tu dau: xem canhtay_kit/tu_the.py.
 GOC_BASE = {1: -75.53, 2: -43.20, 3: 11.42, 4: -31.37, 5: 5.55, 6: 0.0}
 
+# Gioi han THAT cua tung khop (DO, he goc URDF), quy tu canhtay_moi/thong_so_motor.md.
+#
+#   goc = (xung - base_us) / us_moi_do,  lay tai hai dau tam xung servo 500..2500 us.
+#
+# Khop 2 KHONG lay 500 lam can duoi ma lay 675: duoi 675 canh tay DUNG THOT GO - tran co
+# khi, khong phai tran servo (user do: "675 khi khop 3 o 2175, khong thi dung som hon").
+# Khop 3 can duoi dung bang 0: base cua no CHINH LA day tam xung (500 us), khuyu khong
+# duoi nguoc xuong duoi duoc nua.
+# Khop 5, 6 chua do he so us/do nen de rong +-180; thu hep som se chan chinh viec do tiep.
+#
+# LUU Y he qua: tu the tu_the.DUOI_THANG can khop 2 = +90 do, NGOAI tam that (+21 do).
+# Robot that khong duoi thang ngang duoc - user da ghi "motor 2: 90 do: khong the".
+GIOI_HAN_KHOP = {1: (-71.0, 104.3), 2: (-129.0, 21.0), 3: (0.0, 185.6),
+                 4: (-54.0, 116.0), 5: (-180.0, 180.0), 6: (-180.0, 180.0)}
+
 
 def _rpy_quanh_truc(truc, goc_do):
     """rpy (chuan URDF: R = Rz(y).Ry(p).Rx(r)) cua phep quay `goc_do` quanh `truc`."""
-    import math
     k = [truc.x, truc.y, truc.z]
     n = math.sqrt(sum(x * x for x in k))
     k = [x / n for x in k]
@@ -260,7 +275,7 @@ def sinh_urdf(truc, goc, quan_tinh):
          '',
          '  <xacro:arg name="use_gazebo" default="false"/>',
          '  <xacro:property name="mesh" value="package://canhtay_kit/meshes"/>',
-         '  <xacro:property name="gh" value="${pi}"/>   <!-- gioi han khop: TAM THOI +-180 do, cho du de duoi thang (khop 3 can +98.4). Thay bang min/max THAT khi user do xong -->',
+         '  <!-- gioi han khop = tam THAT do tren robot, xem GIOI_HAN_KHOP trong xuat_ros2.py -->',
          '',
          '  <xacro:macro name="than" params="ten mau_r mau_g mau_b m cx cy cz ixx ixy ixz iyy iyz izz">',
          '    <link name="${ten}">',
@@ -306,7 +321,8 @@ def sinh_urdf(truc, goc, quan_tinh):
               '    <origin xyz="%.6f %.6f %.6f" rpy="%.9f %.9f %.9f"/>'
               % (v.x / 1000, v.y / 1000, v.z / 1000, r, pi_, y),
               '    <axis xyz="%.6f %.6f %.6f"/>' % (a.x, a.y, a.z),
-              '    <limit lower="${-gh}" upper="${gh}" effort="5" velocity="2"/>',
+              '    <limit lower="%.6f" upper="%.6f" effort="5" velocity="2"/>'
+              % (math.radians(GIOI_HAN_KHOP[i][0]), math.radians(GIOI_HAN_KHOP[i][1])),
               '  </joint>', '']
     d += ['  <xacro:if value="$(arg use_gazebo)">',
           '    <xacro:include filename="$(find canhtay_kit)/urdf/ros2_control.xacro"/>',

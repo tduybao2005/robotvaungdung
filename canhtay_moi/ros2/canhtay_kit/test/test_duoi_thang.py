@@ -110,14 +110,47 @@ def test_q0_la_DIEM_BASE_chu_khong_phai_duoi_thang():
     assert max(z) - min(z) > 0.10, 'q = 0 da nam ngang roi? z = %s' % [round(x, 5) for x in z]
 
 
-def test_gioi_han_du_rong_de_voi_toi_tu_the_duoi_thang():
-    """+-90 do KHONG du: tu BASE ra tu the duoi thang, khop 2 phai di dung 90.00 do -
-    tuc cham dung mep - va khop 1 di 75.5 do. Nen gioi han tam phai la +-180."""
-    can = max(abs(v) for v in DUOI_THANG.values())
-    assert can >= 90.0, can
+def _gioi_han_urdf():
+    """{so_khop: (lower_do, upper_do)} doc thang tu <limit> trong URDF."""
     txt = open(FILE_URDF).read()
-    gh = re.search(r'<xacro:property name="gh" value="\$\{([^}]+)\}"', txt).group(1)
-    assert gh == 'pi', 'gioi han khop phai la pi (+-180 do), dang la %s' % gh
+    return {int(m.group(1)): (math.degrees(float(m.group(2))), math.degrees(float(m.group(3))))
+            for m in re.finditer(r'<joint name="joint_(\d)".*?'
+                                 r'<limit lower="([^"]+)" upper="([^"]+)"', txt, re.S)}
+
+
+def test_gioi_han_da_la_so_THAT_chu_khong_con_tam_180():
+    """Gioi han phai quy tu thong_so_motor.md, khong con de tam +-180 nua.
+
+    goc = (xung - base_us) / us_moi_do tai hai dau tam xung servo. Khop 5, 6 chua do he
+    so nen VAN de rong - thu hep som se chan chinh viec do tiep.
+    """
+    gh = _gioi_han_urdf()
+    assert len(gh) == 6, gh
+    mong = {1: (-71.0, 104.3), 2: (-129.0, 21.0), 3: (0.0, 185.6), 4: (-54.0, 116.0)}
+    for i, (lo, hi) in mong.items():
+        assert abs(gh[i][0] - lo) < 0.1 and abs(gh[i][1] - hi) < 0.1, (i, gh[i], (lo, hi))
+    for i in (5, 6):
+        assert gh[i][1] - gh[i][0] > 300.0, 'khop %d bi thu hep som: %s' % (i, gh[i])
+
+
+def test_gioi_han_van_chua_duoc_DIEM_BASE():
+    """q = 0 la base - gioi han ma cat mat no thi robot khong ve base duoc."""
+    for i, (lo, hi) in _gioi_han_urdf().items():
+        assert lo <= 0.0 <= hi, 'khop %d khong ve duoc base: (%.1f, %.1f)' % (i, lo, hi)
+
+
+def test_DUOI_THANG_nam_NGOAI_tam_that_cua_khop_2():
+    """Ghim su that phu phang: robot THAT khong duoi thang ngang duoc.
+
+    Tu the duoi thang can khop 2 = +90 do, ma tam that chi toi +21 do (user ghi thang
+    trong thong_so_motor.md: 'motor 2: 90 do: khong the'). Giu DUOI_THANG lai vi no van
+    la moc quy chieu hinh hoc, nhung dung tuong la ra lenh duoc.
+    """
+    gh = _gioi_han_urdf()
+    assert DUOI_THANG['joint_2'] > gh[2][1] + 1.0, (DUOI_THANG['joint_2'], gh[2])
+    for i in (1, 3, 4, 5, 6):
+        lo, hi = gh[i]
+        assert lo - 1e-6 <= DUOI_THANG['joint_%d' % i] <= hi + 1e-6, (i, gh[i])
 
 
 # --------------------------------------------------------------- DIEM BASE
