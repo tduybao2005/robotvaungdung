@@ -44,18 +44,27 @@ tăng. Chính bạn cũng ghi khớp 2 bị **thớt gỗ** chặn ở min chứ
 **Nên đo lại:** khớp 1 dòng `max (2500) = −77 độ`, và khớp 4 dòng `min (500) = +60 độ`.
 Khớp 2 và 3 không cần đụng tới.
 
-## Vì sao KHÔNG đổi base khớp 1 sang 1620
+## Base khớp 1 = 1690 — ĐÃ CHỐT
 
-Khớp fit tự do (để base làm ẩn) cho khớp 1 ra base = 1621.8 µs, lệch 6° so với 1690.
-Nhưng nó **không đủ tin cậy để lật** base đo trực tiếp:
+Trước đây có ba ứng viên vì khớp fit tự do (để base làm ẩn) cho ra 1621.8 µs, lệch 6° so
+với 1690 đang lưu. Giải quyết xong bằng **một phép đo hình học**, không phải đo xung.
 
-- Khớp 1 có 3 điểm → **1 bậc tự do** → khoảng tin cậy 95% của base fit là
-  **[1450 … 1794] µs**. 1690 nằm gọn bên trong.
-- Khớp 4 chỉ có 2 điểm → **0 bậc tự do** → fit khớp khít tuyệt đối nhưng **không nói
-  được gì** về sai số.
-- **Khớp 3 là mốc đối chiếu:** base của nó là đáy thang xung (500 µs) nên không thể sai.
-  Vậy mà fit tự do vẫn kéo base ra 560 µs. Chứng tỏ "base fit lệch vài độ" là **đặc tính
-  của phép fit ít điểm**, không phải bằng chứng base sai.
+Ở tư thế base, đo toạ độ Y của đầu kìm so với trục khớp 1 (thả dọi hai điểm xuống mặt
+thớt, đo dọc hàng 3 lỗ). Độ nhạy: **5.19 mm mỗi độ khớp 1** — nên ba ứng viên dự báo ba
+số cách nhau rất xa:
+
+| base_us | y dự báo |
+|---|--:|
+| 1622 | −48.5 mm |
+| **1690** | **−18.6 mm** ✓ đo được |
+| 1732 | 0.0 mm |
+
+Đo thực tế ra −18.6 mm. **1690 đúng.** Ba số đọc góc (97 / −77 / +90) mới là cái lệch,
+không phải base — đúng như khớp 3 đã cảnh báo: phép fit ít điểm luôn kéo base đi.
+
+**Còn tồn:** dư sai 8° giữa ba số đọc min/max/±90° của khớp 1 vẫn chưa giải thích được,
+nên **độ dốc −11.7331 chưa chắc đúng**. Base thì chốt rồi, độ dốc thì chưa. Đo lại hai
+đầu min/max là xong.
 
 ## Khớp 5 và 6: cố định, đã khoá
 
