@@ -206,7 +206,10 @@ def _go_thanh_hai_hang(T):
 
 
 def bang_dhviz(bang=None):
-    """Bang DH dang NHAP THANG VAO DHViz: [(alpha, a, theta, d, bien)].
+    """Bang DH dang NHAP THANG VAO DHViz: [(alpha, a, d, theta, bien)].
+
+    THU TU COT theo dung bang cu cua user (canhtay/dong_hoc_v2.py DH_ROWS):
+    alpha(i-1), a(i-1), d(i), theta(i) - KHONG phai alpha, a, theta, d.
 
     Khac tinh(): o day KHONG con T_de va T_kim roi ben ngoai. Chuoi bat dau ngay tai
     GOC THE GIOI (truc khop 1 cat mat tren thot) va ket thuc dung DIEM TCP, nen DHViz
@@ -225,11 +228,11 @@ def bang_dhviz(bang=None):
     th0 = math.atan2(R0[1, 0], R0[0, 0])
     if not (abs(R0[2, 2] - 1.0) < 1e-6 and abs(t0[0]) < 1e-9 and abs(t0[1]) < 1e-9):
         raise RuntimeError('T_de khong phai Rz.Tz nen khong gop vao hang 1 duoc: %s' % b['T_de'])
-    hang = [(b['alpha'][i], b['a'][i], b['theta_lech'][i], b['d'][i], i + 1)
+    hang = [(b['alpha'][i], b['a'][i], b['d'][i], b['theta_lech'][i], i + 1)
             for i in range(n)]
-    hang[0] = (hang[0][0], hang[0][1], hang[0][2] + th0, hang[0][3] + float(t0[2]), 1)
+    hang[0] = (hang[0][0], hang[0][1], hang[0][2] + float(t0[2]), hang[0][3] + th0, 1)
     for al, a, th, d in _go_thanh_hai_hang(b['T_kim']):
-        hang.append((al, a, th, d, None))
+        hang.append((al, a, d, th, None))
     return hang
 
 
@@ -237,7 +240,7 @@ def fk_dhviz(q, hang=None):
     """FK di bang bang DHViz - de kiem lai. q = 6 goc khop (rad)."""
     h = hang if hang is not None else bang_dhviz()
     T = np.eye(4)
-    for al, a, th, d, bien in h:
+    for al, a, d, th, bien in h:
         T = T @ _hang(al, a, th + (0.0 if bien is None else q[bien - 1]), d)
     return T
 
@@ -246,11 +249,11 @@ def in_bang_dhviz(hang=None):
     h = hang if hang is not None else bang_dhviz()
     d = ['Bang DH dang DHViz - nhap thang, khong can them gi hai dau',
          '',
-         ' hang | alpha(i-1) |   a(i-1)   |  theta(i)   |    d(i)    | bien',
-         '------+------------+------------+-------------+------------+-------']
-    for i, (al, a, th, dd, bien) in enumerate(h, 1):
-        d.append('  %2d  | %+9.4f  | %+10.6f | %+10.4f  | %+10.6f | %s'
-                 % (i, math.degrees(al), a, math.degrees(th), dd,
+         ' hang | alpha(i-1) |   a(i-1)   |    d(i)    |  theta(i)   | bien',
+         '------+------------+------------+------------+-------------+-------']
+    for i, (al, a, dd, th, bien) in enumerate(h, 1):
+        d.append('  %2d  | %+9.4f  | %+10.6f | %+10.6f | %+10.4f  | %s'
+                 % (i, math.degrees(al), a, dd, math.degrees(th),
                     'q%d' % bien if bien else 'co dinh'))
     d += ['', '(alpha, theta bang DO; a, d bang MET. theta(i) la GOC LECH - goc that',
           ' la theta(i) + q(i), voi q = 0 la DIEM BASE)']

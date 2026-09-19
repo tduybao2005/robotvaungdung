@@ -56,13 +56,15 @@ def test_khong_con_tham_so_vo_ly(bang):
 
 # ------------------------------------------------------------- dang DHViz
 
+import math                                       # noqa: E402
+
+
 def test_bang_dhviz_tu_no_du_dung_ca_canh_tay():
     """Ly do ton tai: nhap thang vao DHViz phai ra dung canh tay, khong can them gi.
 
     Bang tinh() thieu T_de va T_kim roi ben ngoai - DHViz khong nhan duoc hai thu do
     nen dung ra thieu doan de va thieu dau kim. bang_dhviz() gop chung thanh cac hang.
     """
-    import math
     h = bd.bang_dhviz()
     r = np.random.default_rng(0)
     for _ in range(200):
@@ -76,6 +78,18 @@ def test_bang_dhviz_bat_dau_tu_GOC_THE_GIOI():
     assert h[0][0] == 0.0 and h[0][1] == 0.0, 'alpha0 va a0 phai bang 0'
     assert np.allclose(bd.fk_dhviz(np.zeros(6), h)[:3, 3] * 1000, [297.1, -18.6, 216.3],
                        atol=0.5)
+
+
+def test_thu_tu_cot_dung_nhu_bang_cu_alpha_a_d_theta():
+    """Ghim THU TU COT: alpha(i-1), a(i-1), d(i), theta(i) - dung nhu DH_ROWS cua bang
+    cu (canhtay/dong_hoc_v2.py). Da co lan in nham thanh alpha, a, theta, d."""
+    h = bd.bang_dhviz()
+    al, a, d, th, bien = h[1]                       # hang 2: vai
+    assert abs(math.degrees(al) + 90.0) < 0.01, 'cot 1 phai la alpha'
+    assert abs(a - 0.010814) < 1e-5, 'cot 2 phai la a (lech ngang 10.8 mm)'
+    assert abs(d - 0.037321) < 1e-5, 'cot 3 phai la d'
+    assert abs(math.degrees(th) + 90.0) < 0.01, 'cot 4 phai la theta'
+    assert bien == 2
 
 
 def test_bang_dhviz_dung_6_hang_khop_va_hang_co_dinh_o_CUOI():
