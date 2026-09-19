@@ -126,7 +126,7 @@ def test_gioi_han_da_la_so_THAT_chu_khong_con_tam_180():
     """
     gh = _gioi_han_urdf()
     assert len(gh) == 6, gh
-    mong = {1: (-69.0, 101.4), 2: (-130.0, 21.1), 3: (0.0, 178.9), 4: (-53.1, 114.2)}
+    mong = {1: (-69.0, 101.4), 2: (-130.0, 21.1), 3: (-1.0, 178.9), 4: (-53.1, 114.2)}
     for i, (lo, hi) in mong.items():
         assert abs(gh[i][0] - lo) < 0.1 and abs(gh[i][1] - hi) < 0.1, (i, gh[i], (lo, hi))
     for i in (5, 6):
@@ -137,6 +137,18 @@ def test_gioi_han_van_chua_duoc_DIEM_BASE():
     """q = 0 la base - gioi han ma cat mat no thi robot khong ve base duoc."""
     for i, (lo, hi) in _gioi_han_urdf().items():
         assert lo <= 0.0 <= hi, 'khop %d khong ve duoc base: (%.1f, %.1f)' % (i, lo, hi)
+
+
+def test_KHONG_khop_nao_spawn_dung_tren_gioi_han():
+    """Gazebo/DART KHOA CUNG khop nao spawn dung tren gioi han cua no - im lang, khong loi.
+
+    Da mat cong truy mot lan: khop 3 tung de can duoi = 0.0 (dung, ve vat ly: base cua no
+    la day tam xung 500 us) va roi bat dong hoan toan, moi lenh deu bi nuot, trong khi
+    nam khop kia chay binh thuong. Phai chua khe.
+    """
+    for i, (lo, hi) in _gioi_han_urdf().items():
+        assert lo < -0.5, 'khop %d co can duoi %.2f do - qua sat base, Gazebo se khoa' % (i, lo)
+        assert hi > 0.5, 'khop %d co can tren %.2f do - qua sat base' % (i, hi)
 
 
 def test_DUOI_THANG_nam_NGOAI_tam_that_cua_khop_2():

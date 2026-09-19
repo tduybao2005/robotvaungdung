@@ -68,7 +68,7 @@
     <parent link="link_2"/><child link="link_3"/>
     <origin xyz="-0.065376 -0.055227 0.074347" rpy="0.193150980 -0.049501104 -0.004796482"/>
     <axis xyz="0.968271 -0.249904 0.000000"/>
-    <limit lower="0.000000" upper="3.122394" effort="5" velocity="2"/>
+    <limit lower="-0.017453" upper="3.122394" effort="5" velocity="2"/>
   </joint>
 
   <!-- khop 4 (co tay 1): link_4   (rpy = quay san -31.37 do ve DIEM BASE) -->

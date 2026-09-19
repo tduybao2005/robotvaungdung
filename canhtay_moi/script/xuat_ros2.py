@@ -229,13 +229,16 @@ GOC_BASE = {1: -75.53, 2: -43.20, 3: 11.42, 4: -31.37, 5: 5.55, 6: 0.0}
 #
 # Khop 2 KHONG lay 500 lam can duoi ma lay 675: duoi 675 canh tay DUNG THOT GO - tran co
 # khi, khong phai tran servo (user do: "675 khi khop 3 o 2175, khong thi dung som hon").
-# Khop 3 can duoi dung bang 0: base cua no CHINH LA day tam xung (500 us), khuyu khong
-# duoi nguoc xuong duoi duoc nua.
+# Khop 3: ve VAT LY thi can duoi dung bang 0 - base cua no CHINH LA day tam xung (500 us),
+# khuyu khong duoi nguoc xuong duoi duoc nua. NHUNG de dung 0.0 thi Gazebo/DART KHOA CUNG
+# khop lai, khong nhuc nhich o bat ky lenh nao va KHONG BAO LOI GI - vi khop spawn dung
+# ngay tren gioi han. Da mat cong truy: khop 1,2,4,5 chay binh thuong, rieng khop 3 dung im.
+# Nen chua 1 do khe. Khong anh huong robot that: goc_sang_xung() van kep xung o 500 us.
 # Khop 5, 6 chua do he so us/do nen de rong +-180; thu hep som se chan chinh viec do tiep.
 #
 # LUU Y he qua: tu the tu_the.DUOI_THANG can khop 2 = +90 do, NGOAI tam that (+21 do).
 # Robot that khong duoi thang ngang duoc - user da ghi "motor 2: 90 do: khong the".
-GIOI_HAN_KHOP = {1: (-69.0, 101.4), 2: (-130.0, 21.1), 3: (0.0, 178.9),
+GIOI_HAN_KHOP = {1: (-69.0, 101.4), 2: (-130.0, 21.1), 3: (-1.0, 178.9),
                  4: (-53.1, 114.2), 5: (-180.0, 180.0), 6: (-180.0, 180.0)}
 
 

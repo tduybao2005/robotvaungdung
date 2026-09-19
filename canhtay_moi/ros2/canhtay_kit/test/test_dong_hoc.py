@@ -248,14 +248,28 @@ def test_moi_khop_tu_do_deu_lam_TCP_di_chuyen_dang_ke():
 
 
 def test_tam_goc_URDF_khop_voi_tam_xung_servo():
-    """Gioi han trong URDF phai chinh la anh cua 500..2500us qua phep quy goc<->xung."""
+    """Gioi han trong URDF phai chinh la anh cua 500..2500us qua phep quy goc<->xung.
+
+    Rieng khop 3 duoc noi them 1 do xuong duoi: can duoi that cua no la dung 0 (base nam
+    ngay day tam xung) nhung de 0.0 thi Gazebo KHOA CUNG khop vi no spawn dung tren gioi
+    han. Khe nay khong ra ngoai duoc robot that: goc_sang_xung() kep xung o 500 us.
+    """
     b, gh = _he_so(), dh.gioi_han()
     san_duoi = {2: 675.0}        # khop 2 dung thot go truoc khi het xung
+    khe = {3: 1.0}               # do noi them cho Gazebo khoi khoa khop
     for k in (1, 2, 3, 4):
         tu_xung = sorted((us - b[k]['base_us']) / b[k]['us_moi_do']
                          for us in (san_duoi.get(k, xg.XUNG_MIN), xg.XUNG_MAX))
+        tu_xung[0] -= khe.get(k, 0.0)
         tu_urdf = [math.degrees(x) for x in gh[k]]
         assert np.allclose(tu_xung, tu_urdf, atol=0.1), (k, tu_xung, tu_urdf)
+
+
+def test_khe_cua_khop_3_khong_lot_ra_robot_that():
+    """Khe 1 do them cho Gazebo khong duoc phep bien thanh lenh xung duoi 500 us."""
+    b = _he_so()
+    assert xg.goc_sang_xung(math.radians(-1.0), b[3], 0.0) == xg.XUNG_MIN
+    assert xg.goc_sang_xung(math.radians(-50.0), b[3], 0.0) == xg.XUNG_MIN
 
 
 def test_GHIM_so_do_nao_dang_lech_va_lech_bao_nhieu():
