@@ -245,16 +245,26 @@ def fk_dhviz(q, hang=None):
     return T
 
 
-def in_bang_dhviz(hang=None):
+def in_bang_dhviz(hang=None, don_vi='rad'):
+    """In bang de go vao DHViz. don_vi = 'rad' (mac dinh, DHViz doi vay) hoac 'do'.
+
+    DHViz chi nhan RADIAN cho theta nen mac dinh in radian, kem cot do de doi chieu
+    bang mat. In du 6 chu so thap phan: 1e-6 rad = 0.00006 do, thua chinh xac.
+    """
     h = hang if hang is not None else bang_dhviz()
+    rad = don_vi == 'rad'
     d = ['Bang DH dang DHViz - nhap thang, khong can them gi hai dau',
          '',
-         ' hang | alpha(i-1) |   a(i-1)   |    d(i)    |  theta(i)   | bien',
-         '------+------------+------------+------------+-------------+-------']
+         ' hang |  alpha(i-1)  |   a(i-1)   |    d(i)    |   theta(i)   | bien     | (do)',
+         '------+--------------+------------+------------+--------------+----------+------------------']
     for i, (al, a, dd, th, bien) in enumerate(h, 1):
-        d.append('  %2d  | %+9.4f  | %+10.6f | %+10.6f | %+10.4f  | %s'
-                 % (i, math.degrees(al), a, dd, math.degrees(th),
-                    'q%d' % bien if bien else 'co dinh'))
-    d += ['', '(alpha, theta bang DO; a, d bang MET. theta(i) la GOC LECH - goc that',
-          ' la theta(i) + q(i), voi q = 0 la DIEM BASE)']
+        d.append('  %2d  | %+12.6f | %+10.6f | %+10.6f | %+12.6f | %-8s | al %+9.4f  th %+9.4f'
+                 % (i, al if rad else math.degrees(al), a, dd,
+                    th if rad else math.degrees(th),
+                    'q%d' % bien if bien else 'co dinh',
+                    math.degrees(al), math.degrees(th)))
+    d += ['',
+          '(alpha, theta bang %s; a, d bang MET.' % ('RADIAN' if rad else 'DO'),
+          ' theta(i) la GOC LECH - goc that la theta(i) + q(i), voi q = 0 la DIEM BASE.',
+          ' Hai cot cuoi chi de doi chieu bang mat, dung go vao DHViz.)']
     return '\n'.join(d)
