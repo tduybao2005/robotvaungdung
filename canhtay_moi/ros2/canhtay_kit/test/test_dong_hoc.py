@@ -288,3 +288,42 @@ def test_hai_khop_do_TOT_van_phai_giu_duoc_do_chinh_xac_duoi_2_5_do():
         doc = b[k]['us_moi_do'] * s
         for th, us in diem:
             assert abs(((us - th * doc) - b[k]['base_us']) / abs(doc)) < 2.5, (k, th, us)
+
+
+# ------------------------------------------------- bo tu the kiem sim <-> that
+
+def test_tu_the_kiem_nam_trong_tam_that():
+    """Tu the kiem ma ngoai tam thi bang se kep lai am tham -> ca buoi do cong toi."""
+    from canhtay_kit.tu_the import TU_THE_KIEM
+    gh = dh.gioi_han()
+    for ten, goc in TU_THE_KIEM:
+        for i in range(1, 7):
+            g = math.radians(goc.get('joint_%d' % i, 0.0))
+            lo, hi = gh[i]
+            assert lo - 1e-9 <= g <= hi + 1e-9, (ten, i, math.degrees(g), gh[i])
+
+
+def test_tu_the_kiem_tach_duoc_tung_khop():
+    """Phai co tu the chi doi DUNG MOT khop cho moi khop tu do, khong thi lech ra khong
+    biet do khop nao."""
+    from canhtay_kit.tu_the import TU_THE_KIEM
+    rieng = set()
+    for _, goc in TU_THE_KIEM:
+        khac = [i for i in (1, 2, 3, 4) if abs(goc.get('joint_%d' % i, 0.0)) > 1e-9]
+        if len(khac) == 1:
+            rieng.add(khac[0])
+    assert {1, 3, 4} <= rieng, 'thieu tu the doi rieng khop %s' % ({1, 3, 4} - rieng)
+
+
+def test_phieu_doi_chieu_dung_bo_tu_the_va_he_so_dang_luu():
+    """Phieu cam ra ban va nut tren bang Gazebo phai la CUNG mot bo so."""
+    from canhtay_kit import doi_chieu as dc
+    from canhtay_kit.tu_the import TU_THE_KIEM
+    b = dc.bang(_he_so(), dh.doc_khop())
+    assert len(b) == len(TU_THE_KIEM)
+    ten, goc, us, p = b[0]                                   # tu the dau = base
+    assert goc == [0.0, 0.0, 0.0, 0.0], goc
+    assert us == [1690.0, 2245.0, 500.0, 1135.0], us
+    assert np.allclose(p, [297.1, -18.6, 216.3], atol=0.5), p
+    for ten, goc, us, p in b:
+        assert all(u is not None for u in us), ten

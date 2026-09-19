@@ -36,7 +36,7 @@ from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
 
 from canhtay_kit import dong_hoc as dh
 from canhtay_kit import xung as xg
-from canhtay_kit.tu_the import BASE, DUOI_THANG
+from canhtay_kit.tu_the import BASE, TU_THE_KIEM
 
 R2D = 180.0 / math.pi
 NHIP_MS = 50
@@ -180,15 +180,21 @@ class GiaoDien:
                       'giua hai dau ham kim.').grid(row=2, column=0, columnspan=2, sticky='w',
                                                     pady=(4, 0))
 
+        # Da BO hai nut cu: "Duoi thang ngang" dat khop 2 = +90 do, NGOAI tam that (+21.1)
+        # nen chi bi kep lai thanh mot tu the vo nghia; con "Ve 0 het" thi y het VE BASE,
+        # vi tu 19/09 base CHINH LA q = 0.
         knut = tk.Frame(khung)
         knut.grid(row=n + 2, column=0, columnspan=8, sticky='ew', pady=(4, 2))
         tk.Button(knut, text='VE BASE', command=self.ve_base, bg='#060', fg='white',
-                  font=('TkDefaultFont', 10, 'bold')).pack(side='left', expand=True,
-                                                           fill='x', padx=(0, 4))
-        tk.Button(knut, text='Duoi thang ngang', command=self.duoi_thang,
-                  fg='#0050b0').pack(side='left', expand=True, fill='x', padx=4)
-        tk.Button(knut, text='Ve 0 het', command=self.ve_khong).pack(side='left', expand=True,
-                                                                     fill='x', padx=(4, 0))
+                  font=('TkDefaultFont', 10, 'bold')).pack(side='left', padx=(0, 8))
+        tk.Button(knut, text='< Tu the kiem', command=lambda: self.doi_tu_the(-1)
+                  ).pack(side='left')
+        tk.Button(knut, text='Tu the kiem >', command=lambda: self.doi_tu_the(1)
+                  ).pack(side='left', padx=(2, 8))
+        self.i_kiem = -1
+        self.o_kiem = tk.Label(knut, text='(chua chon tu the kiem nao)', fg='#0050b0',
+                               anchor='w')
+        self.o_kiem.pack(side='left', fill='x', expand=True)
 
         self.o_tin = tk.Label(khung, text='', anchor='w', justify='left', wraplength=680)
         self.o_tin.grid(row=n + 3, column=0, columnspan=8, sticky='w', pady=(4, 0))
@@ -283,9 +289,15 @@ class GiaoDien:
 
     def ve_base(self):
         self._ve_tu_the(BASE)
+        self.i_kiem = -1
+        self.o_kiem.config(text='(chua chon tu the kiem nao)')
 
-    def duoi_thang(self):
-        self._ve_tu_the(DUOI_THANG)
+    def doi_tu_the(self, buoc):
+        """Chay vong qua bo tu the kiem - dung bo voi canhtay_moi/robot_that/doi_chieu.md."""
+        self.i_kiem = (self.i_kiem + buoc) % len(TU_THE_KIEM)
+        ten, goc = TU_THE_KIEM[self.i_kiem]
+        self._ve_tu_the(goc)
+        self.o_kiem.config(text='%d/%d  %s' % (self.i_kiem + 1, len(TU_THE_KIEM), ten))
 
     # ---------------- nhip ----------------
 

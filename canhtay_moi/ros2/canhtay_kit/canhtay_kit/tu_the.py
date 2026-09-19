@@ -50,3 +50,25 @@ BASE = {'joint_%d' % i: 0.0 for i in range(1, 7)}
 # khop 2 = 90.00 (ngang cach dung dung 90 do), khop 3 = 87.00 (dung luong be khuyu user do).
 DUOI_THANG = {'joint_1': 75.53, 'joint_2': 90.00, 'joint_3': 87.00,
               'joint_4': 0.0, 'joint_5': -5.55, 'joint_6': 0.0}
+
+
+# ---------------------------------------------------------------------------
+# BO TU THE KIEM - dung de doi chieu Gazebo voi robot that.
+#
+# NGUON DUY NHAT: bang trong canhtay_moi/robot_that/doi_chieu.md sinh ra tu chinh danh
+# sach nay, va nut "Tu the kiem" tren bang Gazebo cung chay tu day. Sua o day thi sinh
+# lai phieu bang:
+#     python3 -m canhtay_kit.doi_chieu > canhtay_moi/robot_that/doi_chieu.md
+#
+# Chon tu the theo nguyen tac TACH BIEN: bon tu the giua chi doi DUNG MOT khop, nen neu
+# ket qua lech thi biet ngay khop nao co loi. Tu the cuoi doi ca bon de bat loi tich luy.
+# Moi tu the deu nam trong tam THAT cua khop (test_tu_the_kiem_nam_trong_tam_that chan).
+# Khop 5, 6 co dinh nen khong co mat.
+TU_THE_KIEM = [
+    ('base - lam moc',                  {'joint_1': 0.0,  'joint_2': 0.0,   'joint_3': 0.0,  'joint_4': 0.0}),
+    ('chi khop 1: +30',                 {'joint_1': 30.0, 'joint_2': 0.0,   'joint_3': 0.0,  'joint_4': 0.0}),
+    ('chi khop 1: -30',                 {'joint_1': -30.0, 'joint_2': 0.0,  'joint_3': 0.0,  'joint_4': 0.0}),
+    ('chi khop 3: +30 (nang cang duoi)', {'joint_1': 0.0, 'joint_2': 0.0,   'joint_3': 30.0, 'joint_4': 0.0}),
+    ('chi khop 4: -30 (ngua kim len)',  {'joint_1': 0.0,  'joint_2': 0.0,   'joint_3': 0.0,  'joint_4': -30.0}),
+    ('phoi hop ca bon khop',            {'joint_1': 20.0, 'joint_2': -15.0, 'joint_3': 40.0, 'joint_4': -20.0}),
+]
