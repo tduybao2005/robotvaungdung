@@ -154,21 +154,28 @@
          do nua, canh tay bat thang len thot.
          MAT TREN THOT = z = 0 = goc he base_link cua robot. Moi so do trong he robot deu
          neo vao day nen KHONG duoc dich robot; muon doi thi dich THOT.
-         ROBOT KHONG DUNG TAM THOT. User do 19/09/2026: mep ngoai tam de - mep ve PHIA
-         CANH TAY CHIA RA - cach mep thot 8.95 cm. Mep do trong CAD o x = +12.52 mm, thot
-         ban kinh 132.25 mm, nen tam thot phai o x = 89.5 + 12.52 - 132.25 = -30.23 mm.
-         Tuc robot dat LECH 30.23 mm ve phia tay chia ra, khong phai giua thot.
+         ROBOT KHONG DUNG TAM THOT. User do 4 khoang tu mep de toi mep thot (19/09/2026):
+             +X (phia tay chia ra) 89.5 | -X 83.0 | +Y 85.0 | -Y 85.0 mm
+         Khop binh phuong toi thieu ca bon -> tam thot (-25.22, +0.75) mm. Rieng TAM thi
+         bon so do rat an khop nhau: du sai chi +-1.4 mm, va vi tri tam KHONG doi du ghim
+         ban kinh o gia tri nao.
          Dich THOT chu khong dich robot: goc the gioi = goc base_link, moi so do trong he
          robot deu neo vao do.
-         Y van coi la 0: user moi do mot chieu. Ca 4 goc tam de deu cach tam thot 59..63
-         mm nen van nam tron tren thot.
+
+         CON VENH - chua giai quyet: bon so do tren ngu y thot chi O257.2, trong khi user
+         do thang duong kinh duoc 264.5. Lech 7.3 mm. Giu O264.5 vi do la phep do TRUC
+         TIEP, va do duong kinh bang thuoc chi co the ra NHO hon that (do khong di qua
+         tam) chu khong the ra lon hon - nen 264.5 la can duoi.
+         Nghi can: be rong TAM DE trong CAD nho hon ngoai doi. De khop duoc ca bon so do
+         voi O264.5 thi de phai rong 92.0 mm theo X va 94.5 mm theo Y, trong khi CAD cho
+         81.97 x 90.00. Do lai tam de bang thuoc cap la biet ngay.
          Ban kinh thot 132.25 mm, ma dau kim o base da vuon toi 297.7 mm - tay chia HAN ra
          ngoai mep thot, dung nhu thuc te. -->
     <model name="thot_go">
       <static>true</static>
       <pose>0 0 0 0 0 0</pose>
       <link name="thot">
-        <pose>-0.03023 0 -0.01725 0 0 0</pose>
+        <pose>-0.02522 0.00075 -0.01725 0 0 0</pose>
         <collision name="collision">
           <geometry><cylinder><radius>0.13225</radius><length>0.0345</length></cylinder></geometry>
         </collision>

@@ -74,8 +74,9 @@ def ve(duong):
                 fontsize=9, ha='center')
 
     mep_p, mep_a = max(t[1] for t in tam), min(t[0] for t in tam)
-    for y, a, b, mau, nhan in ((0, mep_p, cx + R, '#0050b0', 'USER DO'),
-                               (-70, cx - R, mep_a, '#666', 'suy ra')):
+    mep_t, mep_d = max(t[3] for t in tam), min(t[2] for t in tam)
+    for y, a, b, mau, nhan in ((0, mep_p, cx + R, '#0050b0', 'user do 89.5 | mo hinh'),
+                               (-70, cx - R, mep_a, '#666', 'user do 83.0 | mo hinh')):
         ax.annotate('', (b, y), (a, y),
                     arrowprops=dict(arrowstyle='<|-|>', color=mau, lw=1.8))
         ax.plot([a, a], [y, y + (18 if y else -18)], color=mau, lw=0.8, ls=':')
@@ -98,9 +99,13 @@ def ve(duong):
     print('  thot: tam (%.2f, %.2f) mm, ban kinh %.2f mm' % (cx, cy, R))
     for i, (x0, x1, y0, y1) in enumerate(tam, 1):
         print('  tam de %d: x %+7.2f..%+7.2f  y %+7.2f..%+7.2f' % (i, x0, x1, y0, y1))
-    print('  mep de phia +X -> mep thot = %.2f mm   (user do 89.5)' % (cx + R - mep_p))
-    print('  mep de phia -X -> mep thot = %.2f mm   (chua do - kiem lai giup)'
-          % (mep_a - (cx - R)))
+    mep_t, mep_d = max(t[3] for t in tam), min(t[2] for t in tam)
+    print('  khoang mep de -> mep thot:  mo hinh  /  user do  /  lech')
+    for nhan, tinh, do in (('+X (phia tay chia ra)', cx + R - mep_p, 89.5),
+                           ('-X (phia sau)        ', mep_a - (cx - R), 83.0),
+                           ('+Y (tren hinh)       ', cy + R - mep_t, 85.0),
+                           ('-Y (duoi hinh)       ', mep_d - (cy - R), 85.0)):
+        print('    %s  %7.2f  /  %5.1f  /  %+5.2f mm' % (nhan, tinh, do, tinh - do))
 
 
 if __name__ == '__main__':

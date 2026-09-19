@@ -11,9 +11,11 @@ BAN_KINH = 0.13225
 # Robot KHONG dung tam thot. User do: mep ngoai tam de - mep ve phia canh tay chia ra -
 # cach mep thot 8.95 cm. Mep do trong CAD o x = +12.52 mm, nen tam thot o
 #   x = 0.0895 + 0.01252 - 0.13225 = -0.03023 m
-TAM_THOT_X = -0.03023
-MEP_DE_X = 0.01252        # mep +X cua tam de, do tu meshes/base_link.stl
-DO_MEP_DE_TOI_MEP_THOT = 0.0895
+TAM_THOT_X = -0.02522
+TAM_THOT_Y = 0.00075
+# 4 khoang tu mep de toi mep thot, user do 19/09/2026 (m): +X, -X, +Y, -Y
+DO_MEP = (0.0895, 0.0830, 0.0850, 0.0850)
+BAO_DE = (-0.06945, 0.01252, -0.04425, 0.04575)      # xa, xb, ya, yb tu base_link.stl
 
 
 def _world():
@@ -53,11 +55,16 @@ def test_thot_dat_dung_cho_user_do():
     robot (truc khop, hang lo de, bang DH) deu neo vao do.
     """
     pose, lp, r, _ = _thot()
-    x = pose[0] + lp[0]
+    x, y = pose[0] + lp[0], pose[1] + lp[1]
     assert x == pytest.approx(TAM_THOT_X, abs=1e-5), 'tam thot o x = %.5f' % x
-    assert abs(pose[1] + lp[1]) < 1e-9, 'user moi do mot chieu, y phai con 0'
-    # tai lai dung phep do cua user
-    assert (x + r) - MEP_DE_X == pytest.approx(DO_MEP_DE_TOI_MEP_THOT, abs=1e-4)
+    assert y == pytest.approx(TAM_THOT_Y, abs=1e-5), 'tam thot o y = %.5f' % y
+    # tai lai 4 phep do cua user. Nguong 6 mm vi bon so do do ngu y thot O257.2 trong khi
+    # ta dang giu O264.5 theo phep do truc tiep - chenh nay CHUA giai quyet, xem ghi chu
+    # trong ban_ve.sdf. Test se chat lai duoc khi do lai be rong tam de.
+    xa, xb, ya, yb = BAO_DE
+    tinh = ((x + r) - xb, xa - (x - r), (y + r) - yb, ya - (y - r))
+    for t, d in zip(tinh, DO_MEP):
+        assert abs(t - d) < 0.006, 'lech %+.1f mm so voi so user do' % ((t - d) * 1000)
 
 
 def test_ca_tam_de_van_nam_tron_tren_thot():
@@ -65,9 +72,9 @@ def test_ca_tam_de_van_nam_tron_tren_thot():
     import numpy as np
     pose, lp, r, _ = _thot()
     x0 = pose[0] + lp[0]
-    for gx, gy in ((-0.06945, -0.04425), (MEP_DE_X, -0.04425),
-                   (MEP_DE_X, 0.04575), (-0.06945, 0.04575)):
-        assert np.hypot(gx - x0, gy) < r, 'goc de (%g, %g) tho ra ngoai thot' % (gx, gy)
+    xa, xb, ya, yb = BAO_DE
+    for gx, gy in ((xa, ya), (xb, ya), (xb, yb), (xa, yb)):
+        assert np.hypot(gx - x0, gy - (pose[1] + lp[1])) < r, 'goc de (%g, %g) tho ra ngoai thot' % (gx, gy)
 
 
 def test_san_nha_do_sat_day_thot():
@@ -128,7 +135,7 @@ def _q2_dung_thot(q3_do, dinh):
         P, RL, _ = dh.khung(np.deg2rad([0, q2, q3_do, 0, 0, 0]), kh)
         for i in range(6):
             W = (RL[i] @ dinh[i].T).T + P[i]
-            tren = W[np.hypot(W[:, 0] - TAM_THOT_X, W[:, 1]) <= BAN_KINH]
+            tren = W[np.hypot(W[:, 0] - TAM_THOT_X, W[:, 1] - TAM_THOT_Y) <= BAN_KINH]
             if len(tren) and tren[:, 2].min() < 0.0:
                 return q2
     return None
