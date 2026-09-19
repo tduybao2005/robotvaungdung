@@ -154,16 +154,21 @@
          do nua, canh tay bat thang len thot.
          MAT TREN THOT = z = 0 = goc he base_link cua robot. Moi so do trong he robot deu
          neo vao day nen KHONG duoc dich robot; muon doi thi dich THOT.
-         CHUA BIET: robot co dung tam thot khong. Dang dat tam (0, 0). User se do "khoang
-         cach tu mep tam nhom den cua de toi mep thot" roi bao sau - luc do chi can sua
-         <pose> cua link nay.
+         ROBOT KHONG DUNG TAM THOT. User do 19/09/2026: mep ngoai tam de - mep ve PHIA
+         CANH TAY CHIA RA - cach mep thot 8.95 cm. Mep do trong CAD o x = +12.52 mm, thot
+         ban kinh 132.25 mm, nen tam thot phai o x = 89.5 + 12.52 - 132.25 = -30.23 mm.
+         Tuc robot dat LECH 30.23 mm ve phia tay chia ra, khong phai giua thot.
+         Dich THOT chu khong dich robot: goc the gioi = goc base_link, moi so do trong he
+         robot deu neo vao do.
+         Y van coi la 0: user moi do mot chieu. Ca 4 goc tam de deu cach tam thot 59..63
+         mm nen van nam tron tren thot.
          Ban kinh thot 132.25 mm, ma dau kim o base da vuon toi 297.7 mm - tay chia HAN ra
          ngoai mep thot, dung nhu thuc te. -->
     <model name="thot_go">
       <static>true</static>
       <pose>0 0 0 0 0 0</pose>
       <link name="thot">
-        <pose>0 0 -0.01725 0 0 0</pose>
+        <pose>-0.03023 0 -0.01725 0 0 0</pose>
         <collision name="collision">
           <geometry><cylinder><radius>0.13225</radius><length>0.0345</length></cylinder></geometry>
         </collision>
