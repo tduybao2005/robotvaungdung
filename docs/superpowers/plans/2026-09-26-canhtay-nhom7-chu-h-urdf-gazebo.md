@@ -41,15 +41,17 @@ Bản v1 (`canhtay_nhom7.FCStd`) treo motor 5 dưới motor 4 bằng holder, nê
 2. **Topic điều khiển cả 6 khớp như `canhtay_moi`**: `arm_controller` giữ đủ 6 khớp, mọi lệnh gửi đủ 6 tên, **khớp 5, 6 luôn 0**.
 3. **Msg giống `canhtay_moi`** (kiểu chuẩn ROS 2, bản sao `.msg`), đổi tên/nội dung cho khớp nhom7.
 4. **Chỉ file `.msg` không có giá trị** (bỏ giá trị mặc định/hằng số trong bản sao); tài liệu vẫn gửi hướng trục + giới hạn min/max như `GOC_KHOP.md`.
+5. **(bổ sung 26/09) Khớp 3 dựng thẳng lên ở tư thế base**: thay vì cẳng tay nằm ngang (hạ ~87°), xoay cẳng tay quanh trục khớp 3 cho đường trục 3 → trục 4 **thẳng đứng hướng lên**. Cổ tay + gripper đi theo cẳng tay như khối cứng (gripper chĩa lên).
+6. **(bổ sung 26/09) Giới hạn mọi khớp = base 0, xoay ±90°** (cả 6 khớp), không dùng tầm đo kiểu `canhtay_moi/.../GOC_KHOP.md`.
 
 ### Lựa chọn của plan (nêu rõ để user duyệt)
 
 - **Lật motor 2** = xoay 180° quanh trục đứng qua tâm 4 ốc bắt holder 2 vào horn 1 (≈ trục khớp 1) → holder 2 vẫn bắt đúng lỗ horn 1. Chữ U đối xứng nên cả phần trên **tịnh tiến** ≈ (+21.4, +24.9, 0) mm (cánh tay dời về trước và sang +Y).
 - **Lật motor 3** = chọn hướng đặt chữ L sao cho horn 3 quay ngược v1 (tự ra `d = −X`), không cần tháo holder khỏi chữ L.
-- **Cổ tay giữ hướng v1** (holder 5 + motor 5 + gripper ở dưới, gripper chĩa +X). Hệ quả: **khớp 4 chỉ ≈ −60°…+10°** (ngửa 60°, chúc 10°). Phương án ngược (lật cổ tay lên trên) chỉ được ≈ −10°…+30° nên không chọn.
+- **Cổ tay giữ quan hệ với cẳng tay như v1** (holder 5 + motor 5 + gripper nằm phía holder 4 như v1; khi cẳng tay còn nằm ngang thì gripper chĩa +X), rồi cả cẳng tay + cổ tay xoay lên thẳng đứng (quyết định 5). Hệ quả: **khớp 4 về hình học chỉ quay ≈ −60°…+10°** quanh base (quá đó holder 5 đâm càng U). Phương án lật cổ tay chỉ được ≈ −10°…+30° nên không chọn.
 - `/model/canhtay_nhom7/pose` bắc cầu thành `tf2_msgs/msg/TFMessage` (giữ tên link) thay vì `PoseArray` (mất tên, phải đoán `poses[0]` — bẫy của `canhtay_moi`). Node `tcp_gazebo` lọc đúng link `tcp` rồi phát `/tcp_pose` (`PointStamped`).
 - Không làm bảng chỉnh khớp (GUI `bang_khop` của `canhtay_moi` phụ thuộc DH/xung — user chưa cho đụng). Không làm RViz launch.
-- Giới hạn khớp URDF: khớp 1 giữ số đo thật của `canhtay_moi` (motor 1 + đế không đổi); khớp 2, 3, 4 = **tầm hình học** do quét va chạm (chưa đo robot thật); khớp 5, 6 ±180° (khoá ở 0).
+- Giới hạn khớp URDF: **cả 6 khớp ±90°** (quyết định 6). Tầm hình học (quét va chạm) vẫn tính và ghi vào `khop.json` (`tam_hinh_hoc_do`) + README/GOC_KHOP để cảnh báo: Gazebo không kiểm tự va chạm nên sim cho quay đủ ±90°, robot thật thì khớp 4 đâm càng U ngoài ≈ −60°…+10°.
 
 ## Global Constraints
 
@@ -313,7 +315,7 @@ def quet_khop(dong, tinh, p, a, buoc=10, gioi=180, nguong=0.5):
 
 **Interfaces:**
 - Consumes: Task 1 (`hh.khung, lo_d, mat_phang_xa_nhat, chieu_len_mat, huong_ra, gan_nhat, quet_khop`) + hàm cũ của `hinh_hoc`.
-- Produces (Task 3–7 dùng): hằng `FILE_VAO, FILE_RA, FILE_BAO_CAO, H, SV, HORN{1..6}, SERVO{1..6}, B2, B3, AB2, U_MOI, TIEN_TO, BO, CHEP_H34, HUONG_QUY_UOC{1..6}, LINK{base_link..link_6: [ten ngan]}, THU_TU`; hàm `diem_tcp(doc) -> Vector (mm)`; file `mo_hinh/canhtay_nhom7_h.FCStd`; JSON khoá: `md5_v1, so_mon_v1, bo, them, thay, nguon_chep{moi: nguon}, D2, tam_lat_m2, huong_d, goc4, truc{"1".."6": [px,py,pz,ax,ay,az]}, khe_ho{}, gioi_han_hinh_hoc{"2","3","4": [lo,hi]}, cham_bien{}, tcp_mm`.
+- Produces (Task 3–7 dùng): hằng `FILE_VAO, FILE_RA, FILE_BAO_CAO, H, SV, HORN{1..6}, SERVO{1..6}, B2, B3, AB2, U_MOI, TIEN_TO, M3, CANG, BO, CHEP_H34, HUONG_QUY_UOC{1..6}, LINK{base_link..link_6: [ten ngan]}, THU_TU`; hàm `diem_tcp(doc) -> Vector (mm)`, `tinh_R3(tt, M_B) -> (Matrix, goc)`; file `mo_hinh/canhtay_nhom7_h.FCStd`; JSON khoá: `md5_v1, so_mon_v1, bo, them, thay, nguon_chep{moi: nguon}, D2, tam_lat_m2, huong_d, goc4, goc3_dung, truc{"1".."6": [px,py,pz,ax,ay,az]}, khe_ho{}, gioi_han_hinh_hoc{"2","3","4": [lo,hi]}, cham_bien{}, tcp_mm`.
 
 - [ ] **Step 1: Thêm test hỏng** vào `kiem_tra_nhom7_h.py` (trước `def main()`):
 
@@ -399,15 +401,19 @@ def test_bo_ong_va_angle_bracket_1():
     assert sum('mid link servo bracket' in t for t in ten) == 3
 
 
-def test_co_tay_giu_huong_v1():
+def test_cang_tay_dung_thang_co_tay_theo():
+    """User 26/09/2026: base khop 3 = cang tay THANG DUNG LEN; co tay di theo nhu khoi cung."""
     import dung_nhom7_h as d7
-    v1, v2 = mo(V1), mo(V2)
-    _, a_cu = _truc(v1, 5)
-    _, a_moi = _truc(v2, 5)
-    assert abs(a_cu.dot(a_moi)) > math.cos(math.radians(3)), (a_cu, a_moi)
-    n_cu, _ = hh.mat_de(hh.tim(v1, d7.H % 5).Shape, hh.tam_khoi(hh.tim(v1, d7.SERVO[4]).Shape))
-    n_moi, _ = hh.mat_de(hh.tim(v2, d7.H % 5).Shape, hh.tam_khoi(hh.tim(v2, d7.SERVO[4]).Shape))
-    assert n_cu.dot(n_moi) > math.cos(math.radians(8)), (n_cu, n_moi)
+    v2 = mo(V2)
+    (q3, a3), (q4, _) = _truc(v2, 3), _truc(v2, 4)
+    w = q4 - q3
+    w = w - a3 * w.dot(a3)
+    w.normalize()
+    assert w.z > math.cos(math.radians(0.5)), w              # truc 3 -> truc 4 thang dung, huong LEN
+    _, a5 = _truc(v2, 5)
+    assert abs(a5.z) > math.cos(math.radians(3)), a5         # gripper chia len theo cang tay
+    n4, _ = hh.mat_de(hh.tim(v2, d7.H % 5).Shape, hh.tam_khoi(hh.tim(v2, d7.SERVO[4]).Shape))
+    assert abs(n4.dot(w)) < math.sin(math.radians(8)), n4    # de holder 4 van // cang tay nhu v1
 
 
 def test_khop4_quay_duoc():
@@ -500,13 +506,16 @@ Dung canhtay_nhom7_h.FCStd tu canhtay_nhom7.FCStd (v1) - KHONG ghi vao file vao:
      dung quan he bracket-2/bracket-3 cua chu H khop 2-3. U moi kep truc motor 4 (horn 4 = ban
      chep horn 2 + bac chep bo truc phu khop 2) y nhu bracket-2 kep motor 2.
   4) Bo ong 1-1, dia -5, dia -8, Angle bracket-1 + oc cua chung.
-  5) Cum co tay (motor 4, holder 4, holder 5, motor 5, gripper) giu huong nhu v1, chi doi cho.
-  6) Quet va cham khop 2, 3, 4 -> tam hinh hoc (chua do robot that).
+  5) Cum co tay (motor 4, holder 4, holder 5, motor 5, gripper) giu quan he voi cang tay nhu v1.
+  6) Xoay cang tay + co tay quanh truc khop 3 cho truc 3 -> truc 4 THANG DUNG LEN (user 26/09/2026:
+     base khop 3 dung thang thay vi nam ngang ~87 do).
+  7) Quet va cham khop 2, 3, 4 -> tam hinh hoc (chua do robot that, chi de canh bao).
 Moi phep doi la bien doi CUNG tren Placement (giong dung_nhom7.py).
 CHAY TU GOC REPO:  NHOM7_MAIN=1 freecad.cmd canhtay_nhom7/script/dung_nhom7_h.py
 """
 import hashlib
 import json
+import math
 import os
 import sys
 
@@ -540,7 +549,8 @@ HUONG_QUY_UOC = {1: Z, 2: Y, 3: Y, 4: Y, 5: X, 6: Z}
 DE = ['2. Base-1', '2. Base-2', H % 1, SV % 1, HORN[1]]
 M2 = [H % 2, SV % 2, HORN[2]]
 TAY_TREN = [B2]
-M3 = [H % 3, SV % 3, AB2, HORN[3], B3]
+M3 = [H % 3, SV % 3, AB2]                 # than motor 3 tren tay tren
+CANG = [HORN[3], B3]                      # cang tay: horn 3 bat vao bracket-3, quay theo khop 3
 BO = ['1-1', '1. Disk 1 (edited)-5', '1. Disk 1 (edited)-8', '3. Angle bracket-1']
 CO_TAY = [H % 5, SV % 5, H % 6, 'Servo 3-2', HORN[5], 'Flange 2-1', '9. gripper_new_base 2-1',
           '1. cylinder-1', '1. cylinder-2', 'Servo 3-3', '8. gear link holder-1',
@@ -673,6 +683,19 @@ def tinh_M_C(tt, M_B):
     return tot[1], tot[2]
 
 
+def tinh_R3(tt, M_B):
+    """Xoay quanh truc khop 3 (sau M_B) cho duong truc 3 -> truc 4 thang dung, huong LEN (+Z).
+    Tra (Matrix, goc do)."""
+    S = lambda t: tt[t].Shape
+    p3, a3 = hh.truc_horn(bien(M_B, S(HORN[3])))
+    p2, _ = hh.truc_horn(S(HORN[2]))
+    w = M_B.multVec(p2) - p3                  # truc 3 -> truc 4 (= anh truc 2 qua M_B)
+    w = w - a3 * w.dot(a3)
+    t = Z - a3 * Z.dot(a3)
+    goc = math.degrees(math.atan2(a3.dot(w.cross(t)), w.dot(t)))
+    return hh.xoay(p3, a3, goc), goc
+
+
 def chon_bo(tt):
     """BO + oc cham chung (< 0.6 mm) + tan/long den chi con cham oc da bo."""
     S = lambda t: tt[t].Shape
@@ -697,7 +720,8 @@ def chon_bo(tt):
 
 def gan_nhom(tt, bo):
     nhom = {}
-    for ten, ds in (('DE', DE), ('M2', M2), ('TAY_TREN', TAY_TREN), ('M3', M3), ('CO_TAY', CO_TAY)):
+    for ten, ds in (('DE', DE), ('M2', M2), ('TAY_TREN', TAY_TREN), ('M3', M3), ('CANG', CANG),
+                    ('CO_TAY', CO_TAY)):
         for t in ds:
             nhom[t] = ten
     ket = [(t, tt[t].Shape) for t in list(nhom)]
@@ -717,7 +741,7 @@ def main():
     tt = {hh.ten_ngan(o.Label): o for o in hh.mon(doc)}
     so_mon_v1 = len(tt)
     ket = sorted(t for t in tt if not hh.la_oc(t))
-    khai = sorted(DE + M2 + TAY_TREN + M3 + CO_TAY + BO + [HORN[4]])
+    khai = sorted(DE + M2 + TAY_TREN + M3 + CANG + CO_TAY + BO + [HORN[4]])
     if khai != ket:
         raise RuntimeError('nhom ket cau lech file: thieu %s, thua %s'
                            % (sorted(set(ket) - set(khai)), sorted(set(khai) - set(ket))))
@@ -733,11 +757,13 @@ def main():
     D2 = R2.multVec(m2) - m2
     M_B, huong_d = tinh_M_B(tt, a_v1[3])
     M_C, goc4 = tinh_M_C(tt, M_B)
+    R3, goc3 = tinh_R3(tt, M_B)
     bo = chon_bo(tt)
     nhom = gan_nhom(tt, bo)
     T2 = hh.tinh_tien(D2)
-    BIEN = {'DE': None, 'M2': R2, 'TAY_TREN': T2, 'M3': hh.nhan(T2, M_B), 'CO_TAY': hh.nhan(T2, M_C)}
-    M_CHEP = hh.nhan(T2, M_B)
+    BIEN = {'DE': None, 'M2': R2, 'TAY_TREN': T2, 'M3': hh.nhan(T2, M_B),
+            'CANG': hh.nhan(T2, R3, M_B), 'CO_TAY': hh.nhan(T2, R3, M_C)}
+    M_CHEP = hh.nhan(T2, R3, M_B)
 
     # ---- 2) SUA: xoa horn 4 cu + mon bo, chep (can vi tri v1), roi moi doi cho ----
     nguon_chep, them = {}, []
@@ -769,6 +795,11 @@ def main():
         if hh.huong_ra(t2[SERVO[k]], t2[HORN[k]]).dot(a_v1[k]) > -0.99:
             raise RuntimeError('motor %d chua lat' % k)
     truc = {k: truc_quy_uoc(t2[HORN[k]], k) for k in range(1, 7)}
+    w = truc[4][0] - truc[3][0]
+    w = w - truc[3][1] * w.dot(truc[3][1])
+    w.normalize()
+    if w.z < math.cos(math.radians(0.5)):
+        raise RuntimeError('cang tay chua thang dung: %s' % w)
     khe = {
         'ab2_bracket2': t2[AB2].distToShape(t2[B2])[0],
         'umoi_bracket3': t2[U_MOI].distToShape(t2[B3])[0],
@@ -794,7 +825,8 @@ def main():
     bc = {
         'md5_v1': md5, 'so_mon_v1': so_mon_v1, 'bo': bo, 'them': them, 'thay': [HORN[4]],
         'nguon_chep': nguon_chep, 'D2': vl(D2), 'tam_lat_m2': vl(c1), 'huong_d': vl(huong_d),
-        'goc4': goc4, 'truc': {str(k): vl(p) + vl(a) for k, (p, a) in truc.items()},
+        'goc4': goc4, 'goc3_dung': round(goc3, 4),
+        'truc': {str(k): vl(p) + vl(a) for k, (p, a) in truc.items()},
         'khe_ho': {k: round(v, 3) for k, v in khe.items()},
         'gioi_han_hinh_hoc': gioi, 'cham_bien': cham, 'tcp_mm': vl(tcp),
     }
@@ -802,7 +834,8 @@ def main():
         json.dump(bc, f, indent=2, ensure_ascii=False)
     print('BO %d mon: %s' % (len(bo), bo))
     print('THEM %d mon, THAY %s' % (len(them), [HORN[4]]))
-    print('LAT M2 quanh %s, D2 = %s | L huong %s | goc4 %d' % (vl(c1), vl(D2), vl(huong_d), goc4))
+    print('LAT M2 quanh %s, D2 = %s | L huong %s | goc4 %d | dung cang tay %.3f do'
+          % (vl(c1), vl(D2), vl(huong_d), goc4, goc3))
     for k in range(1, 7):
         print('TRUC %d qua %s huong %s' % (k, vl(truc[k][0]), vl(truc[k][1])))
     print('TCP %s' % vl(tcp))
@@ -817,7 +850,7 @@ if _CHAY:
 - [ ] **Step 4: Chạy build** (quét va chạm mất vài–mười mấy phút)
 
 Run: `NHOM7_MAIN=1 timeout 3000 freecad.cmd canhtay_nhom7/script/dung_nhom7_h.py 2>&1 | grep -E "^KHE|^QUET|^BO|^THEM|^LAT|^TRUC|^TCP|^DA LUU|xception"`
-Expected (xấp xỉ, từ mô phỏng khi lập plan): `LAT M2 ... D2 ≈ [21.4, 24.9, 0]`, `L huong [-1.0, 0.0, 0.0]`, `TRUC 3` ≈ (11, ·, 170.4), `TRUC 4` ≈ (113, ·, 175.1), `QUET khop 4: tu do [-60, 10]`, `THEM 18 mon`, không có `xception`.
+Expected (xấp xỉ, từ mô phỏng khi lập plan): `LAT M2 ... D2 ≈ [21.4, 24.9, 0]`, `L huong [-1.0, 0.0, 0.0]`, `dung cang tay` ≈ −87…−88 độ (dấu tuỳ chiều trục), `TRUC 3` ≈ (11, ·, 170.4), `TRUC 4` ≈ (11, ·, 272) (thẳng trên trục 3, cách 102 mm), `QUET khop 4: tu do [-60, 10]` (tầm khớp 4 so với cẳng tay không đổi khi dựng đứng), `THEM 18 mon`, không có `xception`. Nếu build báo `tu the base da va cham` ở quét khớp → dừng, báo (tư thế dựng đứng bị đụng).
 Nếu `BO` có món lạ (không phải 4 món `BO` hay ốc) hoặc `QUET khop 4` ra ngoài [−70…−50, 0…20] → **dừng, báo người điều phối**, không nới điều kiện.
 
 - [ ] **Step 5: Chạy toàn bộ test** — `KIEM_NHOM7=1 freecad.cmd canhtay_nhom7/script/kiem_tra_nhom7_h.py 2>&1 | grep -E "OK|FAIL|TEST|xception"` → tất cả `OK`. Test đỏ → sửa CODE cho đúng spec; không sửa số neo trừ khi chứng minh số neo sai (ghi lý do vào báo cáo).
@@ -929,7 +962,7 @@ if os.environ.get('NHOM7_MAIN'):
 
 - [ ] **Step 4: Chạy chụp** — `NHOM7_MAIN=1 DISPLAY=:1 timeout 180 freecad canhtay_nhom7/script/chup_nhom7_h.py`; kiểm `ls -la canhtay_nhom7/anh/h_*.png` có đủ 10 ảnh mới (print trong GUI không ra terminal).
 - [ ] **Step 5:** Chạy lại toàn bộ `kiem_tra_nhom7_h.py` → tất cả `OK`. Xoá `canhtay_nhom7/mo_hinh/canhtay_nhom7_h.*.FCBak` (backup tự sinh).
-- [ ] **Step 6: Xem ảnh** bằng Read tool: `h_iso.png`, `h_tay_tren_iso.png`, `h_chu_H34_iso.png`, `h_co_tay_iso.png`. Phải thấy: không còn ống; motor 3 ngồi trên đỉnh cột (L áp đế bracket-2); cẳng tay là 2 chữ U đế-đế; motor 4 nằm giữa 2 càng U mới; holder 5 + motor 5 + gripper dưới motor 4. Ảnh sai → quay lại Task 2.
+- [ ] **Step 6: Xem ảnh** bằng Read tool: `h_iso.png`, `h_tay_tren_iso.png`, `h_chu_H34_iso.png`, `h_co_tay_iso.png`. Phải thấy: không còn ống; motor 3 ngồi trên đỉnh cột (L áp đế bracket-2); cẳng tay là 2 chữ U đế-đế **dựng thẳng đứng** trên motor 3; motor 4 nằm giữa 2 càng U mới ở trên cùng; holder 5 + motor 5 + gripper bám theo holder 4, gripper chĩa lên. Ảnh sai → quay lại Task 2.
 - [ ] **Step 7: ĐIỂM DỪNG.** Subagent báo cáo (output build + test + đường dẫn ảnh) rồi dừng. Người điều phối gửi user 4 ảnh trên + các số `D2`, trục 3/4, tầm khớp 2/3/4, và chờ user nói tiếp tục. User đòi sửa → sửa Task 2 rồi chạy lại Task 2–3.
 
 ---
@@ -966,8 +999,8 @@ def test_urdf_va_khop_json_sinh_ra():
     j = {e.get('name'): e for e in r.findall('joint')}
     assert all(j['joint_%d' % i].get('type') == 'revolute' for i in range(1, 7))
     assert j['joint_4'].find('limit') is not None
-    lo, hi = k['gioi_han_do']['4']
-    assert lo < 0 < hi
+    assert all(k['gioi_han_do'][str(i)] == [-90.0, 90.0] for i in range(1, 7)), k['gioi_han_do']
+    assert k['tam_hinh_hoc_do'] == bao()['gioi_han_hinh_hoc']
     for i in range(1, 7):
         assert os.path.getsize(os.path.join(x7.THU_MUC_MESH, 'link_%d.stl' % i)) > 1000
     assert (App.Vector(*k['tcp_mm']) - App.Vector(*bao()['tcp_mm'])).Length < 1e-3
@@ -1001,10 +1034,10 @@ GOI = os.path.join(hh.GOC, 'canhtay_nhom7/ros2/canhtay_nhom7')
 FILE_URDF = os.path.join(GOI, 'urdf', 'canhtay.urdf.xacro')
 THU_MUC_MESH = os.path.join(GOI, 'meshes')
 FILE_KHOP = os.path.join(GOI, 'config', 'khop.json')
-# khop 1: motor 1 + de KHONG doi so voi canhtay_moi -> giu tam do that (xuat_ros2.GIOI_HAN_KHOP[1]).
-# khop 5, 6: khoa o 0 nhu canhtay_moi, gioi han co khi +-180.
-# khop 2, 3, 4: tam HINH HOC tu quet va cham (bao_cao_nhom7_h.json) - CHUA do robot that.
-GIOI_CO_DINH = {1: xr.GIOI_HAN_KHOP[1], 5: (-180.0, 180.0), 6: (-180.0, 180.0)}
+# User 26/09/2026: moi khop lay base = 0 va cho xoay +-90 do (khong dung tam do cu cua canhtay_moi).
+# Tam hinh hoc (quet va cham trong dung_nhom7_h) chi ghi vao khop.json 'tam_hinh_hoc_do' de canh bao:
+# Gazebo khong kiem tu va cham nen sim quay du +-90, robot that khop 4 dam cang U som hon.
+GIOI_HAN = {i: (-90.0, 90.0) for i in range(1, 7)}
 MACRO_THAN = [
     '  <xacro:macro name="than" params="ten mau_r mau_g mau_b m cx cy cz ixx ixy ixz iyy iyz izz">',
     '    <link name="${ten}">',
@@ -1044,15 +1077,6 @@ def chia_link(doc):
     return link
 
 
-def gioi_han(bao):
-    ra = dict(GIOI_CO_DINH)
-    for k in (2, 3, 4):
-        lo, hi = bao['gioi_han_hinh_hoc'][str(k)]
-        # spawn dung TREN bien -> DART khoa cung khop khong bao loi (bay khop 3 canhtay_moi)
-        ra[k] = (min(lo, -1.0), max(hi, 1.0))
-    return ra
-
-
 def sinh_urdf(truc, goc, qt, gioi, tcp_m):
     d = ['<?xml version="1.0"?>', '<!--',
          '  Canh tay nhom7 (chu H khop 3-4, motor 2/3 lat) - SINH TU DONG boi',
@@ -1060,7 +1084,7 @@ def sinh_urdf(truc, goc, qt, gioi, tcp_m):
          '  Goc moi link nam tren truc khop dan dong no, huong truc = he the gioi cua file CAD,',
          '  nen moi joint chi la 1 phep TINH TIEN (rpy = 0) va q = 0 la dung tu the trong FreeCAD.',
          '  Khong co bang DH (user: do robot that roi moi lam DH).',
-         '  Khop 2, 3, 4: gioi han = tam hinh hoc (quet va cham), CHUA do robot that.',
+         '  Gioi han moi khop +-90 do quanh base (user chot); tam va cham hinh hoc xem config/khop.json.',
          '-->',
          '<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="canhtay_nhom7">', '',
          '  <xacro:arg name="use_gazebo" default="false"/>',
@@ -1130,7 +1154,7 @@ def main():
                     'quan_tinh': [[round(v, 10) for v in h] for h in I]}
     tcp = d7.diem_tcp(doc)
     tcp_m = (tcp - goc['link_6']) * 0.001
-    gioi = gioi_han(bao)
+    gioi = GIOI_HAN
     os.makedirs(os.path.dirname(FILE_URDF), exist_ok=True)
     os.makedirs(os.path.dirname(FILE_KHOP), exist_ok=True)
     with open(FILE_URDF, 'w') as f:
@@ -1138,6 +1162,7 @@ def main():
     khop = {
         'truc_mm': {'joint_%d' % i: d7.vl(truc[l][0]) + d7.vl(truc[l][1]) for i, l in enumerate(xr.CHA, 1)},
         'gioi_han_do': {str(i): [round(gioi[i][0], 3), round(gioi[i][1], 3)] for i in range(1, 7)},
+        'tam_hinh_hoc_do': bao['gioi_han_hinh_hoc'],
         'tcp_mm': d7.vl(tcp), 'tcp_link6_m': [round(tcp_m.x, 6), round(tcp_m.y, 6), round(tcp_m.z, 6)],
         'khoi_luong_kg': {k: v['khoi_luong'] for k, v in qt.items()},
     }
@@ -1889,8 +1914,8 @@ Khác `canhtay_moi` (mảng `PoseArray` không tên, phải nhớ `poses[0]`).
 `/tf` chỉ phát từng cặp cha–con liền kề (`base_link→link_1→…→link_6`), không có điểm cuối.
 ````
 
-- [ ] **Step 5: `topic/GOC_KHOP.md`** — in bảng giới hạn từ JSON rồi dán vào file:
-  `python3 -c "import json; k=json.load(open('canhtay_nhom7/ros2/canhtay_nhom7/config/khop.json')); [print('| joint_%s | %.1f° | %.1f° |' % (i, *k['gioi_han_do'][i])) for i in sorted(k['gioi_han_do'])]"`
+- [ ] **Step 5: `topic/GOC_KHOP.md`** — in bảng giới hạn (±90) + tầm va chạm hình học từ JSON rồi dán vào file:
+  `python3 -c "import json; k=json.load(open('canhtay_nhom7/ros2/canhtay_nhom7/config/khop.json')); [print('| joint_%s | %.1f° | %.1f° |' % (i, *k['gioi_han_do'][i])) for i in sorted(k['gioi_han_do'])]; print(k['tam_hinh_hoc_do'])"`
 
 ```markdown
 # Góc khớp — dáng base và giới hạn min/max
@@ -1903,7 +1928,8 @@ Tâm đế, ngay trên trục khớp 1, trục Z thẳng đứng lên trên. M�
 
 ## Dáng base (q = 0)
 
-Cả 6 khớp = 0° đúng ở tư thế lưu trong file FreeCAD/STEP đã gửi.
+Cả 6 khớp = 0° đúng ở tư thế lưu trong file FreeCAD/STEP đã gửi: tay trên và cẳng tay
+**thẳng đứng**, kìm chĩa lên.
 
 ## Trục Z từng khớp (chiều dương theo quy tắc bàn tay phải)
 
@@ -1918,10 +1944,11 @@ Cả 6 khớp = 0° đúng ở tư thế lưu trong file FreeCAD/STEP đã gửi
 |---|---|---|
 <dán 6 dòng in ra từ lệnh trên>
 
-- joint_1: đo thật trên robot (giống cánh tay trước).
-- joint_2, 3, 4: **tầm hình học** tính bằng quét va chạm trên CAD (bước 10°), **chưa đo robot thật**.
-  joint_4 hẹp (≈ −60°…+10°) vì holder motor 5 dài hơn khoảng trong hai càng chữ U.
-- joint_5, joint_6: khoá cố định tại 0° (luôn gửi 0.0), giới hạn cơ khí ±180°.
+- Mọi khớp: base = 0°, cho xoay **±90°** (giới hạn trong mô phỏng).
+- joint_5, joint_6: khoá cố định tại 0° (luôn gửi 0.0).
+- ⚠️ Va chạm cơ khí thật (quét trên CAD, bước 10°, dán số `tam_hinh_hoc_do` in ra ở lệnh trên):
+  joint_4 chỉ quay được ≈ −60°…+10° trước khi holder motor 5 đâm càng chữ U; Gazebo không
+  kiểm va chạm giữa các khâu nên trong mô phỏng vẫn quay đủ ±90°.
 ```
 
 - [ ] **Step 6: `topic/CHUNG_MINH_TOPIC.md`** — gồm: lệnh launch (`ros2 launch canhtay_nhom7 gazebo.launch.py`), 4 lệnh `ros2 topic echo --once` (`/joint_states`, `/tcp_pose`, `/model/canhtay_nhom7/pose`, `/tf`), lệnh `ros2 topic pub` ở mục 1, và **nguyên văn** các dòng `OK …` + 2 dòng `SO LIEU …` từ `scratchpad/kiem_gazebo.txt` (Task 6), ghi ngày chạy 26/09/2026. Không bịa số.
@@ -1937,7 +1964,7 @@ Cả 6 khớp = 0° đúng ở tư thế lưu trong file FreeCAD/STEP đã gửi
 
 **Files:** Modify: `canhtay_nhom7/README.md`
 
-- [ ] **Step 1: README** — thêm phần "Bản H (`mo_hinh/canhtay_nhom7_h.FCStd`)" (số lấy từ `bao_cao_nhom7_h.json`/`khop.json`, không gõ tay số khác): mở xem; thay đổi (lật motor 2 quanh tâm 4 ốc horn 1, `D2`; tay trên = bracket-2 → L → holder 3; cẳng tay = chữ H mới; bỏ `bo`; thêm `them`; horn 4 thay bằng bản chép horn 2); khe hở; trục 6 khớp; **Hệ quả phải biết**: (a) khớp 4 chỉ quay ≈ `gioi_han_hinh_hoc[4]`; (b) tay trên 77.8 mm, cẳng tay 102 mm (v1: 102 / 130), cánh tay dời `D2`; (c) horn 2/3/4 lắp lại → **xung base khớp 2, 3, 4, 5 phải dò lại**; (d) giới hạn khớp 2–4 là hình học, chưa đo; (e) chưa có DH. Cách chạy lại (build → test → chụp → xuất ROS → colcon → Gazebo); bảng ảnh `h_*`; bẫy mới gặp (nếu có).
+- [ ] **Step 1: README** — thêm phần "Bản H (`mo_hinh/canhtay_nhom7_h.FCStd`)" (số lấy từ `bao_cao_nhom7_h.json`/`khop.json`, không gõ tay số khác): mở xem; thay đổi (lật motor 2 quanh tâm 4 ốc horn 1, `D2`; tay trên = bracket-2 → L → holder 3; cẳng tay = chữ H mới; bỏ `bo`; thêm `them`; horn 4 thay bằng bản chép horn 2); khe hở; trục 6 khớp; **Hệ quả phải biết**: (a) tư thế base = tay trên + cẳng tay thẳng đứng, kìm chĩa lên (cẳng tay đã xoay `goc3_dung` quanh trục 3); (b) giới hạn URDF mọi khớp ±90° (user chốt) nhưng va chạm thật: khớp 4 chỉ ≈ `gioi_han_hinh_hoc[4]`, khớp 2/3 xem `gioi_han_hinh_hoc`; (c) tay trên 77.8 mm, cẳng tay 102 mm (v1: 102 / 130), cánh tay dời `D2`; (d) horn 2/3/4 lắp lại → **xung base khớp 2, 3, 4, 5 phải dò lại**; (e) chưa có DH. Cách chạy lại (build → test → chụp → xuất ROS → colcon → Gazebo); bảng ảnh `h_*`; bẫy mới gặp (nếu có).
 - [ ] **Step 2 (người điều phối, không giao subagent):** chạy lại độc lập Task 2 Step 5, Task 4 Step 5, Task 5 Step 3, Task 6 Step 3–5; dán output thật.
 - [ ] **Step 3:** xem tận mắt 4 ảnh ở Task 3 Step 6; mở thử `canhtay_nhom7_h.FCStd` bằng GUI thấy cả cánh tay.
 - [ ] **Step 4:** `md5sum canhtay_nhom7/mo_hinh/canhtay_nhom7.FCStd` và so danh sách `md5_canhtay_moi.txt` (`md5sum -c --quiet`); file nào đổi → kiểm có nằm trong đường ghi của script mình không (không được có), báo user nếu do phiên khác.
@@ -1947,7 +1974,8 @@ Cả 6 khớp = 0° đúng ở tư thế lưu trong file FreeCAD/STEP đã gửi
 
 1. `NHOM7_MAIN=1 freecad.cmd canhtay_nhom7/script/dung_nhom7_h.py` → `QUET khop 4: tu do [-60, 10]`, `THEM 18 mon`, không `xception`.
 2. `KIEM_NHOM7=1 freecad.cmd canhtay_nhom7/script/kiem_tra_nhom7_h.py 2>&1 | grep -E "OK|FAIL|TEST|xception"` → `TAT CA TEST DAT.` (18 test).
-3. `NHOM7_MAIN=1 DISPLAY=:1 freecad canhtay_nhom7/script/chup_nhom7_h.py` → 10 ảnh `anh/h_*.png`; mở `canhtay_nhom7_h.FCStd` thấy cả tay, motor 3 trên đỉnh cột, cẳng tay chữ H.
+3. `NHOM7_MAIN=1 DISPLAY=:1 freecad canhtay_nhom7/script/chup_nhom7_h.py` → 10 ảnh `anh/h_*.png`; mở `canhtay_nhom7_h.FCStd` thấy cả tay, motor 3 trên đỉnh cột, cẳng tay chữ H dựng thẳng đứng, kìm chĩa lên.
+3b. `khop.json`: `gioi_han_do` mọi khớp `[-90, 90]`; URDF `<limit>` ±1.570796.
 4. `cd canhtay_nhom7/ros2 && colcon build --symlink-install && colcon test` → 11 test đạt.
 5. Gazebo headless + `ros2 run canhtay_nhom7 kiem_gazebo` → 7 `OK`, `/tcp_pose` tại base lệch CAD < 2 mm, khớp 4 tới −0.5 rad, khớp 5/6 ≈ 0, lệnh 4 tên bị từ chối.
 6. `goi_gui_ban/` đủ file, `MSG SACH: 13 file`, không có URDF/mesh/DH/code.
