@@ -543,7 +543,7 @@ U_MOI = TIEN_TO + '5. mid link servo bracket'
 NHAN_H34 = 'khop 4 (co tay 1)'
 # huong truc khop theo quy uoc canhtay_moi (GOC_KHOP.md): 1 len, 2-3-4 sang phai khi dung doi
 # dien canh tay (= +Y), 5 ve phia dau kim (+X), 6 len (+Z, nhu canhtay_moi)
-HUONG_QUY_UOC = {1: Z, 2: Y, 3: Y, 4: Y, 5: X, 6: Z}
+HUONG_QUY_UOC = {1: Z, 2: Y, 3: Y, 4: Y, 5: Z, 6: X * -1}   # 5, 6 = anh quy uoc cu (+X, +Z) qua phep dung cang tay
 
 # ---- nhom KET CAU theo cach di chuyen (oc vit tu theo mon ket cau gan nhat, tru OC_GAN_TAY) ----
 DE = ['2. Base-1', '2. Base-2', H % 1, SV % 1, HORN[1]]
@@ -1284,10 +1284,11 @@ def test_goc_link_nam_tren_truc_khop_cad():
 
 def test_huong_truc_theo_quy_uoc():
     j = _joint(_urdf(False))
-    quy = {1: 2, 2: 1, 3: 1, 4: 1, 5: 0, 6: 2}        # thanh phan phai duong va lon: z, y, y, y, x, z
-    for i, c in quy.items():
+    # dung_nhom7_h.HUONG_QUY_UOC sau khi dung cang tay: 1 +Z, 2-3-4 +Y, 5 +Z (ra dau kim), 6 -X
+    quy = {1: (2, 1), 2: (1, 1), 3: (1, 1), 4: (1, 1), 5: (2, 1), 6: (0, -1)}   # (thanh phan, dau)
+    for i, (c, dau) in quy.items():
         a = [float(x) for x in j['joint_%d' % i].find('axis').get('xyz').split()]
-        assert a[c] > 0.9, (i, a)
+        assert dau * a[c] > 0.9, (i, a)
 
 
 def test_gioi_han_theo_khop_json_va_0_nam_trong():
@@ -1935,8 +1936,8 @@ Cả 6 khớp = 0° đúng ở tư thế lưu trong file FreeCAD/STEP đã gửi
 
 - **joint_1**: chỉ lên trên
 - **joint_2, joint_3, joint_4**: đứng đối diện cánh tay (đầu kìm chĩa về phía mình) thì chỉ sang **phải**
-- **joint_5**: chỉ về phía trước, hướng ra đầu kìm
-- **joint_6**: chỉ lên trên (trục servo kìm)
+- **joint_5**: dọc cẳng tay, chỉ **lên trên**, hướng ra đầu kìm
+- **joint_6**: nằm ngang, chỉ **về phía sau** (ngược hướng cánh tay vươn ra khi hạ xuống) — trục servo kìm
 
 ## Giới hạn min/max
 
