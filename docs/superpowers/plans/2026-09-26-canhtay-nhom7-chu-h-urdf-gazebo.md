@@ -1934,10 +1934,11 @@ Cả 6 khớp = 0° đúng ở tư thế lưu trong file FreeCAD/STEP đã gửi
 
 ## Trục Z từng khớp (chiều dương theo quy tắc bàn tay phải)
 
+Mốc nhìn: đứng ở **phía motor 6** (servo kìm chìa ra một phía cột ở đỉnh tay; tấm đế chìa phía ngược lại), nhìn vào cột:
 - **joint_1**: chỉ lên trên
-- **joint_2, joint_3, joint_4**: đứng đối diện cánh tay (đầu kìm chĩa về phía mình) thì chỉ sang **phải**
+- **joint_2, joint_3, joint_4**: chỉ sang **tay phải**; góc dương = tay ngả về phía mình (phía motor 6)
 - **joint_5**: dọc cẳng tay, chỉ **lên trên**, hướng ra đầu kìm
-- **joint_6**: nằm ngang, chỉ **về phía sau** (ngược hướng cánh tay vươn ra khi hạ xuống) — trục servo kìm
+- **joint_6**: nằm ngang dọc thân motor 6, chỉ từ phía mình vào cột — trục servo kìm
 
 ## Giới hạn min/max
 
