@@ -44,8 +44,8 @@
   <xacro:than ten="link_2" mau_r="0.9" mau_g="0.45" mau_b="0.1" m="0.05637" cx="-0.032944" cy="-0.027785" cz="0.037200" ixx="0.000090015" ixy="-0.000009745" ixz="0.000012705" iyy="0.000074814" iyz="0.000028174" izz="0.000071655"/>
   <xacro:than ten="link_3" mau_r="0.78" mau_g="0.8" mau_b="0.83" m="0.14597" cx="0.038840" cy="0.039657" cz="0.030225" ixx="0.000528760" ixy="-0.000080928" ixz="-0.000056851" iyy="0.000223451" iyz="-0.000222463" izz="0.000390513"/>
   <xacro:than ten="link_4" mau_r="0.9" mau_g="0.45" mau_b="0.1" m="0.06090" cx="0.031551" cy="0.025854" cz="0.001947" ixx="0.000030010" ixy="-0.000004706" ixz="-0.000000298" iyy="0.000025770" iyz="-0.000000718" izz="0.000049115"/>
-  <xacro:than ten="link_5" mau_r="0.78" mau_g="0.8" mau_b="0.83" m="0.05479" cx="0.024156" cy="0.021217" cz="-0.008909" ixx="0.000018060" ixy="-0.000002529" ixz="0.000003154" iyy="0.000029827" iyz="0.000000424" izz="0.000028278"/>
-  <xacro:than ten="link_6" mau_r="0.2" mau_g="0.55" mau_b="0.85" m="0.02165" cx="-0.006304" cy="0.030242" cz="0.002065" ixx="0.000015263" ixy="0.000000313" ixz="-0.000000517" iyy="0.000006571" iyz="-0.000000259" izz="0.000021463"/>
+  <xacro:than ten="link_5" mau_r="0.78" mau_g="0.8" mau_b="0.83" m="0.05479" cx="0.024253" cy="0.021284" cz="-0.008894" ixx="0.000018205" ixy="-0.000002541" ixz="0.000003095" iyy="0.000029628" iyz="0.000000358" izz="0.000028176"/>
+  <xacro:than ten="link_6" mau_r="0.2" mau_g="0.55" mau_b="0.85" m="0.02165" cx="-0.007069" cy="0.031259" cz="0.002070" ixx="0.000016290" ixy="-0.000000680" ixz="-0.000000237" iyy="0.000003874" iyz="-0.000000401" izz="0.000019852"/>
 
   <!-- khop 1 (xoay than): link_1   (rpy = quay san -75.53 do ve DIEM BASE) -->
   <joint name="joint_1" type="revolute">
@@ -55,20 +55,20 @@
     <limit lower="-1.204277" upper="1.769764" effort="5" velocity="2"/>
   </joint>
 
-  <!-- khop 2 (vai): link_2   (rpy = quay san -43.20 do ve DIEM BASE) -->
+  <!-- khop 2 (vai): link_2   (rpy = quay san 43.20 do ve DIEM BASE) -->
   <joint name="joint_2" type="revolute">
     <parent link="link_1"/><child link="link_2"/>
     <origin xyz="0.033434 -0.019797 0.015397" rpy="-0.737911248 0.171916729 -0.066613257"/>
-    <axis xyz="0.968271 -0.249904 0.000000"/>
-    <limit lower="-2.268928" upper="0.368264" effort="5" velocity="2"/>
+    <axis xyz="-0.968271 0.249904 -0.000000"/>
+    <limit lower="-0.368264" upper="2.268928" effort="5" velocity="2"/>
   </joint>
 
-  <!-- khop 3 (khuyu): link_3   (rpy = quay san 11.42 do ve DIEM BASE) -->
+  <!-- khop 3 (khuyu): link_3   (rpy = quay san -11.42 do ve DIEM BASE) -->
   <joint name="joint_3" type="revolute">
     <parent link="link_2"/><child link="link_3"/>
     <origin xyz="-0.065376 -0.055227 0.074347" rpy="0.193150980 -0.049501104 -0.004796482"/>
-    <axis xyz="0.968271 -0.249904 0.000000"/>
-    <limit lower="-0.017453" upper="3.122394" effort="5" velocity="2"/>
+    <axis xyz="-0.968271 0.249904 -0.000000"/>
+    <limit lower="-3.122394" upper="0.017453" effort="5" velocity="2"/>
   </joint>
 
   <!-- khop 4 (co tay 1): link_4   (rpy = quay san -31.37 do ve DIEM BASE) -->
@@ -97,5 +97,6 @@
 
   <xacro:if value="$(arg use_gazebo)">
     <xacro:include filename="$(find canhtay_kit)/urdf/ros2_control.xacro"/>
+    <xacro:include filename="$(find canhtay_kit)/urdf/tcp_native.xacro"/>
   </xacro:if>
 </robot>

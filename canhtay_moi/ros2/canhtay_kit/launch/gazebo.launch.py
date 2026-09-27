@@ -4,8 +4,17 @@
     ros2 launch canhtay_kit gazebo.launch.py rviz:=true   # them RViz
     ros2 launch canhtay_kit gazebo.launch.py headless:=true   # server-only, may khong GPU
     ros2 launch canhtay_kit gazebo.launch.py bang:=false  # khong mo bang chinh khop
+    ros2 launch canhtay_kit gazebo.launch.py tcp_pose:=false  # khong publish /tcp_pose
 
 Khac gazebo.launch.py: file kia chay ban hinh khoi sinh tu bang DH.
+
+Tu dong bac cau /model/canhtay_kit/pose (gz-transport, plugin PosePublisher) sang
+ROS 2 (geometry_msgs/msg/PoseArray) - toa do diem cuoi THUAN Gazebo, khong qua
+dong_hoc.py, xem urdf/tcp_native.xacro va canhtay_moi/command_check_topic.md.
+
+Lenh khop di qua node cong_lenh (canhtay_kit/cong_lenh.py): moi nguoi (ke ca bang_khop) van gui
+vao /arm_controller/joint_trajectory, con arm_controller nghe TOPIC_RA. Gazebo nhan URDF NOI
+RONG gioi han (noi_rong_gioi_han) - robot_state_publisher / ros2_control / cong_lenh giu URDF goc.
 """
 import os
 
@@ -19,6 +28,8 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 import xacro
+
+from canhtay_kit.cong_lenh import TOPIC_RA, TOPIC_VAO, noi_rong_gioi_han
 
 
 def generate_launch_description():
@@ -45,11 +56,18 @@ def generate_launch_description():
     rsp = Node(package='robot_state_publisher', executable='robot_state_publisher',
                parameters=[{'robot_description': robot_description, 'use_sim_time': True}],
                output='screen')
+    # Gazebo nhan ban NOI RONG gioi han (cham chan vat ly la DART bo lenh servo -> khop ket)
     spawn = Node(package='ros_gz_sim', executable='create',
-                 arguments=['-topic', 'robot_description', '-name', 'canhtay_kit', '-z', '0.0'],
+                 arguments=['-string', noi_rong_gioi_han(robot_description), '-name', 'canhtay_kit',
+                            '-z', '0.0'],
                  output='screen')
+    # /model/canhtay_kit/pose: gz-transport thuan (plugin PosePublisher trong
+    # tcp_native.xacro) - bac cau sang ROS 2 de doc bang ros2 topic/rqt. Mat
+    # truong "name" khi bac cau (PoseArray khong co) - poses[0] la link "tcp".
     bridge = Node(package='ros_gz_bridge', executable='parameter_bridge',
-                  arguments=['/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock'], output='screen')
+                  arguments=['/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
+                             '/model/canhtay_kit/pose@geometry_msgs/msg/PoseArray[gz.msgs.Pose_V'],
+                  output='screen')
     rviz = Node(package='rviz2', executable='rviz2',
                 arguments=['-d', os.path.join(pkg, 'rviz', 'canhtay.rviz')],
                 parameters=[{'use_sim_time': True}], output='screen',
@@ -57,19 +75,26 @@ def generate_launch_description():
 
     jsb = Node(package='controller_manager', executable='spawner',
                arguments=['joint_state_broadcaster'], output='screen')
+    # arm_controller nghe TOPIC_RA (topic an); TOPIC_VAO de cho cong_lenh nhan lenh cua moi nguoi
     arm = Node(package='controller_manager', executable='spawner',
-               arguments=['arm_controller'], output='screen')
-    gripper = Node(package='controller_manager', executable='spawner',
-                   arguments=['gripper_controller'], output='screen')
+               arguments=['arm_controller', '--controller-ros-args', '-r %s:=%s' % (TOPIC_VAO, TOPIC_RA)],
+               output='screen')
+    cong = Node(package='canhtay_kit', executable='cong_lenh', parameters=[{'use_sim_time': True}],
+                output='screen')
     bang = Node(package='canhtay_kit', executable='bang_khop',
                 parameters=[{'use_sim_time': True}], output='screen',
                 condition=IfCondition(LaunchConfiguration('bang')))
+    tcp_pose = Node(package='canhtay_kit', executable='tcp_pose',
+                    parameters=[{'use_sim_time': True}], output='screen',
+                    condition=IfCondition(LaunchConfiguration('tcp_pose')))
 
     return LaunchDescription([
         DeclareLaunchArgument('rviz', default_value='false', description='mo RViz kem Gazebo'),
         DeclareLaunchArgument('headless', default_value='false', description='Gazebo server-only'),
         DeclareLaunchArgument('bang', default_value='true', description='mo bang chinh khop'),
+        DeclareLaunchArgument('tcp_pose', default_value='true',
+                              description='publish toa do diem cuoi len /tcp_pose'),
         dat_duong, gz, rsp, bridge, spawn, rviz,
         RegisterEventHandler(OnProcessExit(target_action=spawn, on_exit=[jsb])),
-        RegisterEventHandler(OnProcessExit(target_action=jsb, on_exit=[arm, gripper, bang])),
+        RegisterEventHandler(OnProcessExit(target_action=jsb, on_exit=[arm, cong, bang, tcp_pose])),
     ])

@@ -68,16 +68,23 @@ def test_q0_la_DIEM_BASE_hinh_chu_L():
 
 
 def test_TCP_tai_base_dung_cho_da_do_tu_mesh():
-    """Ghim toa do dau kim tai base. Doi CAD ma quen sinh lai URDF thi test nay do."""
+    """Ghim toa do dau kim tai base. Doi CAD ma quen sinh lai URDF thi test nay do.
+
+    So doi 22/09/2026 (kim khep lai, xem DIEM_TCP): cu la [297.1, -18.6, 216.3].
+    """
     p = dh.tcp(np.zeros(6)) * 1000.0
-    assert np.allclose(p, [297.1, -18.6, 216.3], atol=1.0), p
+    assert np.allclose(p, [298.7, -19.7, 217.8], atol=1.0), p
 
 
-def test_TCP_nam_giua_hai_ham_kim_chu_khong_phai_tren_truc_khop_6():
-    """TCP phai chia ra khoi goc link_6 khoang 85 mm - do la chieu dai ham kim."""
-    assert np.linalg.norm(dh.DIEM_TCP) * 1000 == pytest.approx(85.1, abs=1.0)
+def test_TCP_o_dau_ham_kim_chu_khong_phai_tren_truc_khop_6():
+    """TCP phai chia ra khoi goc link_6 khoang 86.6 mm - do la chieu dai ham kim.
+
+    Tu 22/09/2026 day la diem HAI NGON CHAM NHAU (kim da khep), truoc do la trung diem
+    khe ho nen ngan hon mot chut (85.1 mm).
+    """
+    assert np.linalg.norm(dh.DIEM_TCP) * 1000 == pytest.approx(86.6, abs=1.0)
     P, _, _ = dh.khung(np.zeros(6))
-    assert np.linalg.norm(dh.tcp(np.zeros(6)) - P[5]) * 1000 == pytest.approx(85.1, abs=1.0)
+    assert np.linalg.norm(dh.tcp(np.zeros(6)) - P[5]) * 1000 == pytest.approx(86.6, abs=1.0)
 
 
 def test_tu_the_duoi_thang_cho_3_doan_nam_ngang():
@@ -119,25 +126,34 @@ def test_chieu_quay_tung_khop_dung_nhu_luc_suy_dau_us_moi_do():
         dz[j + 1] = (dh.tcp(q) - t0)[2] * 1000.0
     assert dz[2] > 40.0, 'q2 +10 phai NANG TCP len, dang %+.1f mm' % dz[2]
     assert dz[3] > 40.0, 'q3 +10 phai NANG TCP len, dang %+.1f mm' % dz[3]
-    assert dz[4] < -20.0, 'q4 +10 phai HA TCP xuong, dang %+.1f mm' % dz[4]
+    assert dz[4] > 20.0, 'q4 +10 phai NANG TCP len, dang %+.1f mm' % dz[4]
 
 
-def test_truc_khop_4_nguoc_chieu_truc_khop_2_va_3():
-    """Ly do khop 4 mot minh co s = -1 trong khi khop 2, 3 deu s = +1."""
+def test_truc_khop_2_3_4_gio_deu_CUNG_chieu():
+    """Sau khi lat chieu 20/09/2026, ba khop nang/ha deu cung chieu duong.
+
+    Truoc do khop 4 lap nguoc truc (tich vo huong -0.9995) nen mot minh no co s = -1, va
+    thong_so_motor.md phai ghi chu "khop 4 nguoc dau voi so tay". Lat xong thi het.
+    """
     _, _, TR = dh.khung(np.zeros(6))
     assert TR[1] @ TR[2] > 0.99, 'truc khop 2 va 3 phai song song cung chieu'
-    assert TR[2] @ TR[3] < -0.99, 'truc khop 4 phai nguoc chieu truc khop 3'
+    assert TR[2] @ TR[3] > 0.99, 'truc khop 4 gio phai CUNG chieu truc khop 3'
 
 
 # ------------------------------------------- quy goc <-> xung khop voi so do that
 
 # (goc user do, xung) doc tu canhtay_moi/thong_so_motor.md, va DAU s de doi sang goc URDF.
 # Khop 2 min ghi "130" nhung phai hieu la -130 - xem nguon_so trong xung_base.json.
+# LAT CHIEU 20/09/2026: khop 1 va 4 doi chieu duong trong URDF, nen rieng DAU s cua hai
+# khop do lat theo (1: +1 -> -1, 4: -1 -> +1). TRA LAI KHOP 1 ngay 22/09/2026 (mui ten Z
+# khop 1 chia LEN, '+' = nguoc chieu kim dong ho) nen s cua khop 1 ve lai +1; khop 4 giu
+# ban lat. So do THO cua user KHONG doi mot chu so - no la phep do vat ly, khong phu
+# thuoc quy uoc dau ma phan mem chon.
 BANG_DO = {
     1: (+1, [(97, 500), (-77, 2500), (90, 610)]),
     2: (+1, [(-130, 675), (20, 2500), (-90, 1160)]),
     3: (+1, [(180, 2500), (90, 1530)]),
-    4: (-1, [(60, 500), (-90, 2265)]),
+    4: (+1, [(60, 500), (-90, 2265)]),
 }
 BASE_TRONG_MD = {1: 1690.0, 2: 2245.0, 3: 500.0, 4: 1135.0, 5: 1570.0, 6: 1660.0}
 
@@ -188,11 +204,14 @@ def test_DAU_us_moi_do_dung_voi_quy_uoc_nang_tay_len_cua_user():
     us_moi_do phai CUNG dau voi do doc trong bang user. Khop 4 nguoc lai.
     """
     b = _he_so()
-    assert b[1]['us_moi_do'] < 0, 'khop 1: xung phai GIAM khi goc tang (500us = +97 do)'
+    assert b[1]['us_moi_do'] < 0, ('khop 1: goc DUONG la nguoc chieu kim dong ho (thuan '
+                                   'tay phai quanh +Z) nen xung phai GIAM khi goc tang '
+                                   '- 500us la +101.4 do')
     assert b[2]['us_moi_do'] > 0, ('khop 2: xung phai TANG khi goc tang - ha tay xuong la '
                                    've phia 675us (dung thot go)')
     assert b[3]['us_moi_do'] > 0, 'khop 3: base o day tam xung (500us), chi tang duoc'
-    assert b[4]['us_moi_do'] > 0, 'khop 4: truc URDF nguoc chieu quy uoc user nen dau lat'
+    assert b[4]['us_moi_do'] < 0, ('khop 4: sau khi lat chieu, truc URDF cung chieu khop '
+                                   '2/3 nen dau us_moi_do lat theo')
 
 
 def test_khop_3_khong_the_di_xuong_duoi_base():
@@ -338,7 +357,7 @@ def test_phieu_doi_chieu_dung_bo_tu_the_va_he_so_dang_luu():
     ten, goc, us, p = b[0]                                   # tu the dau = base
     assert goc == [0.0, 0.0, 0.0, 0.0], goc
     assert us == [1690.0, 2245.0, 500.0, 1135.0], us
-    assert np.allclose(p, [297.1, -18.6, 216.3], atol=0.5), p
+    assert np.allclose(p, [298.7, -19.7, 217.8], atol=0.5), p
     for ten, goc, us, p in b:
         assert all(u is not None for u in us), ten
 
@@ -346,23 +365,31 @@ def test_phieu_doi_chieu_dung_bo_tu_the_va_he_so_dang_luu():
 # ------------------------------------------- BANG_DH la nguon tinh toa do dau kim
 
 def test_tcp_di_bang_DH_trung_duong_URDF():
-    """tcp() gio di qua BANG_DH. Phai trung duong URDF - neu khong, mot trong hai sai.
+    """tcp() gio di qua BANG_DH. Phai gan trung duong URDF - neu lech nhieu, mot trong hai sai.
 
-    Nguong 1e-6 m: phan du that la ~1.3e-8 m, den tu viec ep truc khop 2 // khop 3
-    tuyet doi khi dua chuoi URDF ve khuon DH.
+    Nguong 1e-5 m (khong con 1e-6 nhu truoc 21/09/2026): tu ngay BANG_DH doi sang DO
+    THANG tren CAD (xem ghi chu dau BANG_DH trong dong_hoc.py), sai so khong con la
+    phan du thuan tuy dai so nua ma cong them sai so do dac FreeCAD (~1-2e-6 m). Da do
+    thuc te: toi da ~1.9e-6 m tren 300 tu the ngau nhien, chua bang 1/5 nguong nay.
     """
     r = np.random.default_rng(3)
     for _ in range(300):
         q = r.uniform(-math.pi, math.pi, dh.SO_KHOP)
-        assert np.linalg.norm(dh.tcp(q) - dh.tcp_urdf(q)) < 1e-6
+        assert np.linalg.norm(dh.tcp(q) - dh.tcp_urdf(q)) < 1e-5
 
 
 def test_BANG_DH_van_khop_URDF():
-    """Chan kieu loi nguy hiem nhat: sinh lai URDF ma quen cap nhat BANG_DH.
+    """BANG_DH (do CAD) va bang sinh tu URDF phai GAN nhau - khong con doi hoi TRUNG TUYET DOI.
 
-    BANG_DH la hang so go san trong dong_hoc.py cho nhanh va cho doc duoc. Neu CAD doi
-    (chay lai xuat_ros2.py) thi no thanh so cu, va tcp() se lech khoi Gazebo AM THAM.
-    Test nay sinh lai bang tu URDF roi doi chieu tung o.
+    Truoc 21/09/2026, BANG_DH sinh THANG tu URDF nen phai trung tuyet doi (nguong 1e-9) -
+    test nay chan kieu loi "sinh lai URDF ma quen cap nhat BANG_DH". Tu khi BANG_DH doi
+    sang DO THANG tren mo_hinh/canhtay_tu_the_base.FCStd (xem ghi chu dau BANG_DH), hai
+    nguon la 2 PHEP DO DOC LAP (CAD truc tiep vs URDF suy ra), nen chi can GAN nhau, khong
+    con TRUNG TUYET DOI duoc nua. Nguong 5e-5 (rad hoac m): lech thuc te do duoc toi da
+    ~1.2e-5, con cach nguong nay ~4 lan - du roi de bat neu mot trong hai nguon sai that.
+
+    Neu can sinh lai bang cu (tu URDF, cach truoc 21/09/2026):
+        python3 -c "from canhtay_kit import bang_dh; print(bang_dh.in_bang_dhviz())"
     """
     from canhtay_kit import bang_dh as bd
     moi = bd.bang_dhviz()
@@ -370,10 +397,9 @@ def test_BANG_DH_van_khop_URDF():
     for i, (a, b) in enumerate(zip(dh.BANG_DH, moi)):
         assert a[4] == b[4], 'hang %d: bien khop khac nhau' % (i + 1)
         for j, ten in enumerate(('alpha', 'a', 'd', 'theta')):
-            assert abs(a[j] - b[j]) < 1e-9, (
-                'hang %d cot %s lech %+.3e - sinh lai URDF ma quen cap nhat BANG_DH? '
-                'Chay: python3 -c "from canhtay_kit import bang_dh; '
-                'print(bang_dh.in_bang_dhviz())"' % (i + 1, ten, a[j] - b[j]))
+            assert abs(a[j] - b[j]) < 5e-5, (
+                'hang %d cot %s lech %+.3e - BANG_DH (do CAD) va URDF lech qua xa nhau, '
+                'kiem tra lai CAD hoac URDF' % (i + 1, ten, a[j] - b[j]))
 
 
 def test_BANG_DH_dung_8_hang_6_khop():
@@ -386,3 +412,54 @@ def test_khung_VAN_di_duong_URDF_de_dat_mesh_dung_cho():
     lech khung link cua URDF toi 34 mm - mesh se dat sai cho."""
     P, _, _ = dh.khung(np.zeros(6))
     assert np.allclose(np.array(P[0]) * 1000, [0.0, 0.0, 77.2], atol=0.2), P[0]
+
+
+# --------------------- LAT CHIEU khop 1 & 4: vi tri phai GIU NGUYEN ---------------------
+#
+# Yeu cau cua user khi chot lat chieu 20/09/2026: "doi chieu xoay thoi chu nhung gia tri
+# ve xung hay do van phai chinh xac". Nghia la phep anh xa XUNG -> VI TRI VAT LY khong
+# duoc xe dich mot micromet nao; chi CON SO do la doi dau.
+#
+# Cac moc duoi day chup tu mo hinh TRUOC khi lat (URDF cu + us_moi_do cu: khop 1 = -11.7331,
+# khop 4 = +11.9487), roi doi chieu voi mo hinh SAU khi lat. Trung nhau nghia la phep lat
+# chi doi quy uoc dau chu khong dung vao hinh hoc.
+# DIEM_TCP tai thoi diem chup cac moc duoi (truoc khi khep kim 22/09/2026). Test nay noi
+# ve dot LAT CHIEU 20/09, khong phai ve dinh nghia TCP - nen no PHAI dung diem cu, khong
+# duoc doi theo dh.DIEM_TCP hien tai, khong thi mat y nghia lam moc lich su.
+DIEM_TCP_TRUOC_KHI_LAT = np.array([0.003098, 0.084953, 0.005000])
+
+MOC_XUNG_TCP_TRUOC_KHI_LAT = [
+    (1,  600, (  +3.50379, +297.66436, +216.26772)),
+    (1, 1000, (+169.74769, +244.54461, +216.26772)),
+    (1, 1400, (+277.64682, +107.37129, +216.26772)),
+    (1, 1800, (+290.11464,  -66.70713, +216.26772)),
+    (1, 2200, (+202.86580, -217.85733, +216.26772)),
+    (4,  900, (+281.41362,  -20.51978, +275.06256)),
+    (4, 1500, (+280.52233,  -15.53357, +123.88321)),
+    (4, 1900, (+211.57994,  -13.12720,  +47.84334)),
+    (4, 2300, (+112.11015,  -12.43608,  +22.42305)),
+]
+
+
+@pytest.mark.parametrize('khop, us, tcp_mm', MOC_XUNG_TCP_TRUOC_KHI_LAT)
+def test_lat_chieu_khong_lam_xe_dich_vi_tri_ung_voi_moi_xung(khop, us, tcp_mm):
+    b = _he_so()
+    q = np.zeros(dh.SO_KHOP)
+    q[khop - 1] = xg.xung_sang_goc(us, b[khop], 0.0)
+    P, RL, _ = dh.khung(q)
+    p = (P[5] + RL[5] @ DIEM_TCP_TRUOC_KHI_LAT) * 1000.0
+    assert p == pytest.approx(np.array(tcp_mm), abs=1e-4), (khop, us, p, tcp_mm)
+
+
+def test_lat_chieu_chi_doi_DAU_cua_goc_chu_khong_doi_do_lon():
+    """Cung mot xung: goc moi = -goc cu o khop 1 va 4, GIU NGUYEN o khop 2 va 3."""
+    b = _he_so()
+    CU = {1: -11.7331, 2: 12.0807, 3: 11.1778, 4: 11.9487}     # us_moi_do TRUOC khi lat
+    for k, cu in CU.items():
+        for us in (600, 1200, 1800, 2400):
+            g_cu = (us - b[k]['base_us']) / cu
+            g_moi = math.degrees(xg.xung_sang_goc(us, b[k], 0.0))
+            # Khop 1 da duoc TRA LAI quy uoc cu (22/09/2026) nen goc cua no trung voi
+            # goc cu; chi con khop 4 la con lat.
+            dau = -1.0 if k == 4 else 1.0
+            assert g_moi == pytest.approx(dau * g_cu, rel=1e-9, abs=1e-9), (k, us, g_cu, g_moi)

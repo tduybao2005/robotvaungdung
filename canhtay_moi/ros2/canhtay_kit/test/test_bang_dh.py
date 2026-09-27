@@ -75,8 +75,11 @@ def test_bang_dhviz_tu_no_du_dung_ca_canh_tay():
 def test_bang_dhviz_bat_dau_tu_GOC_THE_GIOI():
     """Hang 1 phai xuat phat ngay tai goc the gioi thi DHViz moi dat robot dung cho."""
     h = bd.bang_dhviz()
-    assert h[0][0] == 0.0 and h[0][1] == 0.0, 'alpha0 va a0 phai bang 0'
-    assert np.allclose(bd.fk_dhviz(np.zeros(6), h)[:3, 3] * 1000, [297.1, -18.6, 216.3],
+    # a0 = 0 vi truc khop 1 di qua dung goc the gioi. alpha0 chi duoc la 0 hoac pi: truc
+    # khop 1 THANG DUNG, pi la truong hop z1 chia XUONG (khop 1 da lat chieu 20/09/2026).
+    assert h[0][1] == 0.0, 'a0 phai bang 0 - truc khop 1 di qua goc the gioi'
+    assert abs(math.sin(h[0][0])) < 1e-9, 'alpha0 phai la 0 hoac pi (truc khop 1 thang dung)'
+    assert np.allclose(bd.fk_dhviz(np.zeros(6), h)[:3, 3] * 1000, [298.7, -19.7, 217.8],
                        atol=0.5)
 
 
@@ -85,10 +88,10 @@ def test_thu_tu_cot_dung_nhu_bang_cu_alpha_a_d_theta():
     cu (canhtay/dong_hoc_v2.py). Da co lan in nham thanh alpha, a, theta, d."""
     h = bd.bang_dhviz()
     al, a, d, th, bien = h[1]                       # hang 2: vai
-    assert abs(math.degrees(al) + 90.0) < 0.01, 'cot 1 phai la alpha'
+    assert abs(abs(math.degrees(al)) - 90.0) < 0.01, 'cot 1 phai la alpha'
     assert abs(a - 0.010814) < 1e-5, 'cot 2 phai la a (lech ngang 10.8 mm)'
-    assert abs(d - 0.037321) < 1e-5, 'cot 3 phai la d'
-    assert abs(math.degrees(th) + 90.0) < 0.01, 'cot 4 phai la theta'
+    assert abs(abs(d) - 0.037321) < 1e-5, 'cot 3 phai la d'
+    assert abs(abs(math.degrees(th)) - 90.0) < 0.01, 'cot 4 phai la theta'
     assert bien == 2
 
 

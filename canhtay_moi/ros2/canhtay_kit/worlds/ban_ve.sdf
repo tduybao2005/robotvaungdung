@@ -9,6 +9,12 @@
     <physics name="1ms" type="ignored">
       <max_step_size>0.001</max_step_size>
       <real_time_factor>1.0</real_time_factor>
+      <!-- Bo giai PGS thay Dantzig mac dinh cua DART: mesh link dam xuong thot/san lam Dantzig
+           abort (dLCP::transfer_i_from_C_to_N -> abort, exit 134, Gazebo tat) - tai hien
+           27/09/2026. PGS khong abort; doi lai servo mem hon chut: khop 2 lenh 80 do doc
+           80.006 do (Dantzig 80.000). Lop chan CHINH la node cong_lenh (chan truoc khi cham),
+           day chi la lop do phong. -->
+      <dart><solver><solver_type>pgs</solver_type></solver></dart>
     </physics>
     <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
     <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>

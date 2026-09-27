@@ -48,6 +48,8 @@ BASE = {'joint_%d' % i: 0.0 for i in range(1, 7)}
 # 180 do. Khop 1 de 0 vi no chi quyet dinh tay chia ve HUONG NAO.
 # Da quy ve goc MOI (tru di goc base cu). Hai so tron la dau hieu phep tru dung:
 # khop 2 = 90.00 (ngang cach dung dung 90 do), khop 3 = 87.00 (dung luong be khuyu user do).
+# LAT CHIEU 20/09/2026 roi TRA LAI 22/09/2026: khop 1 doi dau (+75.53 -> -75.53 -> +75.53)
+# - VAN LA MOT TU THE DO, chi con so doi dau theo quy uoc dang dung. Xem dong_hoc.DAU.
 DUOI_THANG = {'joint_1': 75.53, 'joint_2': 90.00, 'joint_3': 87.00,
               'joint_4': 0.0, 'joint_5': -5.55, 'joint_6': 0.0}
 

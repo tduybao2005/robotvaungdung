@@ -135,11 +135,16 @@ def _hang(alpha, a, theta, d):
 
 
 def fk(q, bang=None):
-    """Dong hoc thuan DI BANG BANG DH. Tra ve ma tran 4x4 cua TCP trong he the gioi."""
+    """Dong hoc thuan DI BANG BANG DH. q = GOC NGUOI DUNG (xem dong_hoc.DAU).
+
+    Bang DH luu theta THO theo <axis> cua URDF, con ca goi nay noi goc nguoi dung, nen
+    phai nhan DAU o day. Go so vao DHViz thi PHAI TU NHAN DAU - DHViz khong biet gi ve no.
+    """
     b = bang if bang is not None else tinh()
     T = b['T_de'].copy()
     for i in range(len(b['alpha'])):
-        T = T @ _hang(b['alpha'][i], b['a'][i], b['theta_lech'][i] + q[i], b['d'][i])
+        T = T @ _hang(b['alpha'][i], b['a'][i],
+                      b['theta_lech'][i] + dh.DAU[i] * q[i], b['d'][i])
     return T @ b['T_kim']
 
 
@@ -225,23 +230,42 @@ def bang_dhviz(bang=None):
     b = bang if bang is not None else tinh()
     n = len(b['alpha'])
     R0, t0 = b['T_de'][:3, :3], b['T_de'][:3, 3]
-    th0 = math.atan2(R0[1, 0], R0[0, 0])
-    if not (abs(R0[2, 2] - 1.0) < 1e-6 and abs(t0[0]) < 1e-9 and abs(t0[1]) < 1e-9):
-        raise RuntimeError('T_de khong phai Rz.Tz nen khong gop vao hang 1 duoc: %s' % b['T_de'])
+    if abs(t0[0]) > 1e-9 or abs(t0[1]) > 1e-9:
+        raise RuntimeError('truc khop 1 khong di qua goc the gioi nen khong gop T_de '
+                           'vao hang 1 duoc: %s' % b['T_de'])
+    # z1 cung chieu +Z the gioi thi T_de = Rz(th0).Tz; NGUOC chieu (khop 1 da lat chieu
+    # 20/09/2026, truc thanh 0 0 -1) thi T_de = Rx(pi).Rz(th0).Tz - van la MOT hang Craig,
+    # chi khac alpha0 = pi thay vi 0. Rx(pi).Rz(th) co [0][0] = cos th, [1][0] = -sin th.
+    if abs(R0[2, 2] - 1.0) < 1e-6:
+        al0, th0 = 0.0, math.atan2(R0[1, 0], R0[0, 0])
+    elif abs(R0[2, 2] + 1.0) < 1e-6:
+        al0, th0 = math.pi, math.atan2(-R0[1, 0], R0[0, 0])
+    else:
+        raise RuntimeError('T_de khong phai Rz.Tz cung khong phai Rx(pi).Rz.Tz nen khong '
+                           'gop vao hang 1 duoc: %s' % b['T_de'])
     hang = [(b['alpha'][i], b['a'][i], b['d'][i], b['theta_lech'][i], i + 1)
             for i in range(n)]
-    hang[0] = (hang[0][0], hang[0][1], hang[0][2] + float(t0[2]), hang[0][3] + th0, 1)
+    # Phep gop chi dung khi hang 1 co alpha = a = 0, vi luc do Rz(th0).Tz(t0) moi di
+    # xuyen qua duoc phan dau cua hang 1 ma khong sinh them bac tu do.
+    if abs(hang[0][0]) > 1e-9 or abs(hang[0][1]) > 1e-9:
+        raise RuntimeError('hang 1 co alpha/a khac 0 (%s) nen khong gop T_de vao duoc'
+                           % (hang[0],))
+    # d do trong he DA quay: hang Craig dat Tz(d) SAU Rot(x, al0), nen khi al0 = pi truc z
+    # cua hang da lat, phai doi dau t0[2] thi moi ra dung t0. Bo quen buoc nay thi TCP lech
+    # dung 2*t0[2] theo z (do that: 216.27 -> 31.07 mm).
+    hang[0] = (al0, 0.0, hang[0][2] + float(t0[2]) * float(R0[2, 2]), hang[0][3] + th0, 1)
     for al, a, th, d in _go_thanh_hai_hang(b['T_kim']):
         hang.append((al, a, d, th, None))
     return hang
 
 
 def fk_dhviz(q, hang=None):
-    """FK di bang bang DHViz - de kiem lai. q = 6 goc khop (rad)."""
+    """FK di bang bang DHViz - de kiem lai. q = 6 GOC NGUOI DUNG (rad), xem dong_hoc.DAU."""
     h = hang if hang is not None else bang_dhviz()
     T = np.eye(4)
     for al, a, d, th, bien in h:
-        T = T @ _hang(al, a, th + (0.0 if bien is None else q[bien - 1]), d)
+        T = T @ _hang(al, a, th + (0.0 if bien is None else
+                                   dh.DAU[bien - 1] * q[bien - 1]), d)
     return T
 
 

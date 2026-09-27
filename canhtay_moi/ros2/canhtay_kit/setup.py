@@ -27,6 +27,9 @@ setup(
     entry_points={
         'console_scripts': [
             'bang_khop = canhtay_kit.bang_khop:main',
+            'tcp_pose = canhtay_kit.tcp_pose:main',
+            'cong_lenh = canhtay_kit.cong_lenh:main',
+            'kiem_cong_lenh = canhtay_kit.kiem_cong_lenh:main',
         ],
     },
 )

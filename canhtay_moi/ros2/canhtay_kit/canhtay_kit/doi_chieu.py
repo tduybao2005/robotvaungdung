@@ -42,7 +42,7 @@ def phieu(base=None, khop=None):
          '    python3 -m canhtay_kit.doi_chieu > canhtay_moi/robot_that/doi_chieu.md',
          '',
          'Toa do tinh tu TAM MAT DE robot, don vi mm, truc nhu URDF.',
-         'Diem can do ngoai doi: **trung diem hai dau ham kim**.',
+         'Diem can do ngoai doi: **diem hai dau ham kim cham nhau** (kim da khep tu 22/09/2026).',
          'Khop 5, 6 co dinh - khong dung toi. Tren bang Gazebo bam nut "Tu the kiem >"',
          'de chay dung bo tu the nay, khoi go tay.',
          '',

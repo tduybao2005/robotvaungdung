@@ -56,7 +56,13 @@ def _vi_tri(q, khop):
 
 
 def _q(bang):
-    return np.deg2rad([bang['joint_%d' % i] for i in range(1, 7)])
+    """Goc NGUOI DUNG trong bang -> goc URDF (rad).
+
+    FK cuc bo trong file nay doc thang <axis> cua URDF (co y giu doc lap voi dong_hoc de
+    con bat loi cheo), nen phai tu nhan dh.DAU - xem giai thich o dong_hoc.DAU.
+    """
+    from canhtay_kit.dong_hoc import DAU
+    return np.deg2rad([bang['joint_%d' % i] for i in range(1, 7)]) * DAU
 
 
 def _truc_the_gioi(khop, q, so_khop):
@@ -111,11 +117,20 @@ def test_q0_la_DIEM_BASE_chu_khong_phai_duoi_thang():
 
 
 def _gioi_han_urdf():
-    """{so_khop: (lower_do, upper_do)} doc thang tu <limit> trong URDF."""
+    """{so_khop: (lower_do, upper_do)} theo GOC NGUOI DUNG, doc thang tu <limit> trong URDF.
+
+    <limit> luu theo goc URDF; khop nao dh.DAU = -1 thi doi dau VA doi cho hai dau. Quen
+    doi cho la ra tam rong bang 0 - bang chinh khop se kep het moi so ve mot diem.
+    """
+    from canhtay_kit.dong_hoc import DAU
     txt = open(FILE_URDF).read()
-    return {int(m.group(1)): (math.degrees(float(m.group(2))), math.degrees(float(m.group(3))))
-            for m in re.finditer(r'<joint name="joint_(\d)".*?'
-                                 r'<limit lower="([^"]+)" upper="([^"]+)"', txt, re.S)}
+    ra = {}
+    for m in re.finditer(r'<joint name="joint_(\d)".*?'
+                         r'<limit lower="([^"]+)" upper="([^"]+)"', txt, re.S):
+        k = int(m.group(1))
+        lo, hi = math.degrees(float(m.group(2))), math.degrees(float(m.group(3)))
+        ra[k] = (lo, hi) if DAU[k - 1] > 0 else (-hi, -lo)
+    return ra
 
 
 def test_gioi_han_da_la_so_THAT_chu_khong_con_tam_180():
@@ -126,7 +141,10 @@ def test_gioi_han_da_la_so_THAT_chu_khong_con_tam_180():
     """
     gh = _gioi_han_urdf()
     assert len(gh) == 6, gh
-    mong = {1: (-69.0, 101.4), 2: (-130.0, 21.1), 3: (-1.0, 178.9), 4: (-53.1, 114.2)}
+    # Khop 4 da LAT CHIEU 20/09/2026 nen tam goc doi CHO hai dau va doi dau; khop 1
+    # lat roi TRA LAI 22/09/2026 nen tam cua no ve nhu cu. Do rong tam thi y nguyen
+    # (170.4 va 167.3 do) vi phan cung khong doi gi.
+    mong = {1: (-69.0, 101.4), 2: (-130.0, 21.1), 3: (-1.0, 178.9), 4: (-114.2, 53.1)}
     for i, (lo, hi) in mong.items():
         assert abs(gh[i][0] - lo) < 0.1 and abs(gh[i][1] - hi) < 0.1, (i, gh[i], (lo, hi))
     for i in (5, 6):
@@ -222,7 +240,9 @@ def test_base_co_canh_tren_dung_thang():
     d = P[2] - P[1]
     assert abs(d @ u) < 1e-3, 'J2->J3 khong dung trong mat phang, lech %.4f m' % (d @ u)
     assert d @ [0, 0, 1.0] > 0, 'J2->J3 chia XUONG chu khong phai len'
-    assert abs(d @ n - -0.0495) < 1e-3, 'lech ngoai mat phang phai giu nguyen 49.5 mm'
+    # Lay TRI TUYET DOI: dau cua (d @ n) phu thuoc huong mui ten truc khop 2, ma huong
+    # do la quy uoc (xem dong_hoc.DAU). Do lech 49.5 mm moi la dac tinh co khi that.
+    assert abs(abs(d @ n) - 0.0495) < 1e-3, 'lech ngoai mat phang phai giu nguyen 49.5 mm'
 
 
 def test_base_khong_co_khop_nao_chui_duoi_mat_thot():

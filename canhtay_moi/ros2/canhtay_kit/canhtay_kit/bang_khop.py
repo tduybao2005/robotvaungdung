@@ -20,6 +20,8 @@ Chay:  ros2 launch canhtay_kit gazebo.launch.py           # da tu mo bang nay
 Tham so ROS:
        thoi_gian     (giay de toi goc moi, mac dinh 0.5)
        duong_xung    (duong file xung_base.json; de trong = canhtay_moi/robot_that/)
+       khung_gazebo  (frame_id cua joint_state_broadcaster, mac dinh 'base_link' - bang
+                      chi nghe ban tin /joint_states mang dung frame_id nay, xem _nhan)
 """
 import math
 import os
@@ -40,8 +42,13 @@ from canhtay_kit.tu_the import BASE, TU_THE_KIEM
 
 R2D = 180.0 / math.pi
 NHIP_MS = 50
-KHOP_TAY = ('joint_1', 'joint_2', 'joint_3', 'joint_4', 'joint_5')
-KHOP_KIM = ('joint_6',)
+KHOP_TAY = ('joint_1', 'joint_2', 'joint_3', 'joint_4')
+# joint_5, joint_6: khoa MEM - user chot khong dung, KHONG dua vao ten_co trong gui() de
+# khong bao gio chu dong gui lenh cho chung. Van nam trong arm_controller.joints (xem
+# controllers.yaml) de Gazebo tiep tuc giu vi tri chu dong (thu bo hoan toan lam khop troi
+# theo dong luc hoc - da kiem chung that 23/09/2026). allow_partial_joints_goal=true nen
+# gui() bo qua duoc ca hai ma khong bi controller tu choi goal.
+KHOP_KIM = ('joint_5', 'joint_6')
 
 # Buoc cua 4 nut +/- theo tung don vi. User yeu cau -10 -1 +1 +10 cho DO; quy sang radian
 # thi 1 do = 0.01745 rad nen lay buoc tron 0.01 / 0.1 cho de go.
@@ -52,8 +59,54 @@ HE_SO = {'do': R2D, 'rad': 1.0}          # rad (nguon su that) -> don vi dang hi
 DINH_DANG = {'do': '%.2f', 'rad': '%.4f'}
 
 
+# Hai ham duoi day co BAN SAO Y HET trong canhtay_moi/robot_that/bang_xung.py (bang robot
+# that). Sua ben nay thi sua luon ben kia, khong thi hai bang cho ra hai con so khac nhau
+# va het doi chieu duoc sim voi that.
+
+def chot_luoi(gia_tri, luoi):
+    """Keo `gia_tri` ve boi gan nhat cua `luoi`. Dung cho 4 nut +/-.
+
+    Ben bang that, nguon su that la XUNG (1 do khop 2 = 12.0807 us) nen goc gan nhu khong
+    bao gio tron; ben nay goc tron san nhung van phai chot y het de hai bang khong lech
+    nhau khi user go qua lai.
+    """
+    return round(gia_tri / luoi) * luoi
+
+
+def so_gon(mau, gia_tri):
+    """In so roi cat duoi '.00' thua: -10.00 -> '-10', con -10.016 van ra '-10.02'.
+
+    Cat chu khong lam tron: so le THAT phai con thay duoc, khong duoc giau thanh so nguyen.
+
+    In ra ma TOAN SO 0 thi in lai tu 0.0 duong, de khong lot ra '-0'. Do la dau am cua mot
+    so BANG KHONG sau khi lam tron: khop 1 trong Gazebo dao trong -2.4e-18 .. +1.1e-18 rad
+    (nhieu so cua bo giai, nho hon 1 dem PCA9685 khoang 10^15 lan) nhung du de LAT DAU
+    ~98 lan moi giay -> o "Gazebo do ve" nhay '-0' <-> '+0', nhin nhu bang bi giat. Cac
+    khop khac dung yen o mot so khac 0 (joint_2 = -6.6e-11) nen dau on, khong giat.
+    """
+    def cat(x):
+        chu = mau % x
+        return chu.rstrip('0').rstrip('.') if '.' in chu else chu
+
+    chu = cat(gia_tri)
+    return cat(0.0) if chu.lstrip('+-').strip('0.') == '' else chu
+
+
+# frame_id ma joint_state_broadcaster cua Gazebo gan vao moi ban tin /joint_states. Doi
+# chieu bang:  ros2 param get /joint_state_broadcaster frame_id
+# Dung lam CHU KY de bo qua nhung ai khac cung phat len topic nay - xem _nhan().
+KHUNG_GAZEBO = 'base_link'
+
+
 def doc_khop_tu_urdf():
-    """[(ten, lower, upper)] cac khop revolute, theo dung thu tu trong URDF."""
+    """[(ten, lower, upper)] cac khop revolute, theo DUNG GOC URDF (khong doi dau).
+
+    Bang nay CO CHU DICH hien dung goc URDF nhu topic that gui/nhan - khong con lop
+    "GOC NGUOI DUNG" (dh.DAU) de tranh nham lan giua GUI va CLI: so tren bang phai
+    GIONG HET so gui qua `ros2 topic pub`/doc tu `ros2 topic echo /joint_states`.
+    Vi vay voi joint_2,3,4 (DAU = -1 trong dong_hoc.py), muon NANG TAY LEN phai nhap
+    SO AM - dung ban chat cua URDF/topic, khong phai "+" = len nhu truoc.
+    """
     import xacro
     duong = os.path.join(get_package_share_directory('canhtay_kit'),
                          'urdf', 'canhtay.urdf.xacro')
@@ -63,7 +116,8 @@ def doc_khop_tu_urdf():
         if j.get('type') != 'revolute':
             continue
         gh = j.find('limit')
-        ra.append((j.get('name'), float(gh.get('lower')), float(gh.get('upper'))))
+        lo, hi = float(gh.get('lower')), float(gh.get('upper'))
+        ra.append((j.get('name'), lo, hi))
     return ra
 
 
@@ -72,35 +126,62 @@ class NutBam(Node):
         super().__init__('bang_khop_kit')
         self.declare_parameter('thoi_gian', 0.5)
         self.declare_parameter('duong_xung', '')
+        self.declare_parameter('khung_gazebo', KHUNG_GAZEBO)
+        self.khung_gazebo = self.get_parameter('khung_gazebo').value
         self.khop = khop
         self.q_do = {}
-        self.pub = {
-            'tay': self.create_publisher(JointTrajectory, '/arm_controller/joint_trajectory', 10),
-            'kim': self.create_publisher(JointTrajectory, '/gripper_controller/joint_trajectory', 10),
-        }
+        self.so_la = 0            # so ban tin /joint_states KHONG phai cua Gazebo
+        self.khung_la = set()     # frame_id cua nhung nguoi phat la - de bao len bang
+        # Khop 5, 6 khoa MEM: van nam trong arm_controller (Gazebo can chu dong giu vi
+        # tri, bo command_interface lam khop troi - da kiem chung that 23/09/2026) nhung
+        # gui() luon gui gia tri 0.0 cho chung, khong con gripper_controller rieng nua.
+        self.pub = self.create_publisher(JointTrajectory, '/arm_controller/joint_trajectory', 10)
         self.create_subscription(JointState, '/joint_states', self._nhan, 10)
         duong = self.get_parameter('duong_xung').value or None
         self.base = xg.doc_base(duong)
         self.khop_dh = dh.doc_khop()          # doc 1 lan, dung lai moi nhip cho nhe
 
     def _nhan(self, msg):
+        """CHI nhan ban tin cua joint_state_broadcaster - xem test_bang_khop.py.
+
+        /joint_states la topic AI CUNG PHAT LEN DUOC. Hai nguon hay chen vao:
+          - `rviz.launch.py` chay kem: no bat joint_state_publisher_gui, phat goc cua
+            thanh truot RViz chu khong phai goc trong Gazebo.
+          - Mot MAY KHAC cung mang: ROS mac dinh khong dat ROS_DOMAIN_ID va
+            ROS_AUTOMATIC_DISCOVERY_RANGE = SUBNET nen ca subnet chung mot do thi.
+        Ban tin cua ho de frame_id rong, con Gazebo luon gan 'base_link'.
+
+        KHONG loc im lang: dem lai de nhip() bao len bang, khong thi lan sau lai mat
+        ca buoi mo xem tai sao so nhay lung tung.
+        """
+        if msg.header.frame_id != self.khung_gazebo:
+            self.so_la += 1
+            self.khung_la.add(msg.header.frame_id or '(rong)')
+            return
         for ten, vt in zip(msg.name, msg.position):
+            # Bang nay dung THANG GOC URDF - khong doi dau, dung y het so tren /joint_states.
             self.q_do[ten] = vt
 
     def gui(self, goc):
-        """goc = {ten_khop: rad}. Gui 1 diem cho moi controller."""
+        """goc = {ten_khop: rad} theo DUNG GOC URDF. Gui 1 diem toi arm_controller.
+
+        Gui DU ca KHOP_TAY va KHOP_KIM (6 ten) moi lan - arm_controller.joints can du
+        6, khong dung allow_partial_joints_goal. joint_5/6 (KHOP_KIM) khoa o base trong
+        `goc` (xem GiaoDien._dat: khop trong self.co_dinh luon ep ve BASE = 0.0) nen
+        luon gui dung 0.0 cho chung.
+        """
         t = float(self.get_parameter('thoi_gian').value)
-        for nhom, tens in (('tay', KHOP_TAY), ('kim', KHOP_KIM)):
-            ten_co = [x for x in tens if x in goc]
-            if not ten_co:
-                continue
-            msg = JointTrajectory()
-            msg.joint_names = list(ten_co)
-            d = JointTrajectoryPoint()
-            d.positions = [goc[x] for x in ten_co]
-            d.time_from_start = Duration(sec=int(t), nanosec=int((t % 1) * 1e9))
-            msg.points = [d]
-            self.pub[nhom].publish(msg)
+        ten_co = [x for x in KHOP_TAY + KHOP_KIM if x in goc]
+        if not ten_co:
+            return
+        msg = JointTrajectory()
+        msg.joint_names = list(ten_co)
+        d = JointTrajectoryPoint()
+        # goc da la GOC URDF - gui thang, khong con doi dau (xem doc_khop_tu_urdf).
+        d.positions = [goc[x] for x in ten_co]
+        d.time_from_start = Duration(sec=int(t), nanosec=int((t % 1) * 1e9))
+        msg.points = [d]
+        self.pub.publish(msg)
 
 
 class GiaoDien:
@@ -200,6 +281,15 @@ class GiaoDien:
 
         self.o_tin = tk.Label(khung, text='', anchor='w', justify='left', wraplength=680)
         self.o_tin.grid(row=n + 3, column=0, columnspan=8, sticky='w', pady=(4, 0))
+
+        # Hang canh bao RIENG cho ke la tren /joint_states (xem NutBam._nhan). Khong
+        # dung chung o_tin vi o kia con phai bao kep gioi han va thieu so xung - de len
+        # nhau thi mat canh bao. De trong thi hang nay khong chiem cho.
+        self.o_la = tk.Label(khung, text='', anchor='w', justify='left', wraplength=680,
+                             fg='#b03000')
+        self.o_la.grid(row=n + 4, column=0, columnspan=8, sticky='w')
+        self.so_la_da_hien = 0
+
         self.bao_thieu_so()
         self.da_gui = None
         self.doi_don_vi()
@@ -229,9 +319,9 @@ class GiaoDien:
     # ---------------- doi qua lai don vi ----------------
 
     def _hien(self, ten):
-        """Do lai chu trong o nhap tu goc that (rad)."""
+        """Do lai chu trong o nhap tu goc that (rad). Cat duoi '.00' thua - xem so_gon."""
         dv = self.don_vi.get()
-        self.van[ten].set(DINH_DANG[dv] % (self.goc[ten] * HE_SO[dv]))
+        self.van[ten].set(so_gon(DINH_DANG[dv], self.goc[ten] * HE_SO[dv]))
 
     def doi_don_vi(self):
         dv = self.don_vi.get()
@@ -277,14 +367,22 @@ class GiaoDien:
         self._dat(ten, gt / HE_SO[self.don_vi.get()])
 
     def buoc(self, ten, chi_so):
-        """chi_so 0..3 ung voi 4 nut: -lon, -nho, +nho, +lon (theo don vi dang chon)."""
-        nho, lon = BUOC[self.don_vi.get()]
-        self._dat(ten, self.goc[ten] + (-lon, -nho, nho, lon)[chi_so]
-                  / HE_SO[self.don_vi.get()])
+        """chi_so 0..3 ung voi 4 nut: -lon, -nho, +nho, +lon (theo don vi dang chon).
+
+        CA BON nut deu chot ve luoi cua buoc nho truoc khi cong, y het bang robot that
+        (canhtay_moi/robot_that/bang_xung.py): Do -> so nguyen do, Radian -> boi cua 0.01.
+        Dang o goc le thi nut keo ve luoi luon, vi du -10.016 bam '+10' ra dung 0.
+        """
+        dv = self.don_vi.get()
+        nho, lon = BUOC[dv]
+        tren_luoi = chot_luoi(self.goc[ten] * HE_SO[dv], nho)
+        self._dat(ten, (tren_luoi + (-lon, -nho, nho, lon)[chi_so]) / HE_SO[dv])
 
     def _ve_tu_the(self, bang):
-        for ten, _, _ in self.node.khop:
-            self._dat(ten, bang.get(ten, 0.0) / R2D)
+        """bang (BASE/TU_THE_KIEM) noi GOC NGUOI DUNG (do, '+' = nang tay len) - bang
+        chinh khop gio dung GOC URDF nen phai doi qua dh.DAU truoc khi dat."""
+        for i, (ten, _, _) in enumerate(self.node.khop, start=1):
+            self._dat(ten, (bang.get(ten, 0.0) / R2D) * dh.DAU[i - 1])
 
     def ve_khong(self):
         self._ve_tu_the({})
@@ -319,10 +417,14 @@ class GiaoDien:
         Khoang cach de canh toa do vi da co lan nham: nhin thay y = -18.6 roi tuong dau
         kim chi cach goc 18 mm, trong khi no dang chia ra 297 mm theo truc x. x, y, z la
         toa do tren ba truc chu khong phai khoang cach.
+
+        q la GOC URDF (nhu tren bang) - dh.tcp() can GOC NGUOI DUNG nen doi qua dh.tu_urdf.
         """
-        p = dh.tcp(q) * 1000.0
-        return ('x %+8.1f   y %+8.1f   z %+8.1f   mm     (ngang %.1f | xa goc %.1f)'
-                % (p[0], p[1], p[2], math.hypot(p[0], p[1]), float(np.linalg.norm(p))))
+        p = dh.tcp(dh.tu_urdf(q)) * 1000.0
+        return ('x %8s   y %8s   z %8s   mm     (ngang %s | xa goc %s)'
+                % (so_gon('%+.1f', p[0]), so_gon('%+.1f', p[1]), so_gon('%+.1f', p[2]),
+                   so_gon('%.1f', math.hypot(p[0], p[1])),
+                   so_gon('%.1f', float(np.linalg.norm(p)))))
 
     def nhip(self):
         rclpy.spin_once(self.node, timeout_sec=0)
@@ -334,8 +436,9 @@ class GiaoDien:
         for i, (ten, _, _) in enumerate(self.node.khop, start=1):
             do = self.node.q_do.get(ten)
             self.o_do[ten].config(text='--' if do is None else
-                                  ('%+8.2f do' % (do * R2D) if self.don_vi.get() == 'do'
-                                   else '%+8.4f rad' % do))
+                                  ('%8s do' % so_gon('%+.2f', do * R2D)
+                                   if self.don_vi.get() == 'do'
+                                   else '%8s rad' % so_gon('%+.4f', do)))
             us = xg.goc_sang_xung(g[ten], self.node.base.get(i), BASE.get(ten, 0.0))
             self.o_xung[ten].config(text='chua do' if us is None else '%.0f' % us)
 
@@ -350,6 +453,15 @@ class GiaoDien:
 
         if not self.node.q_do and not self.o_tin.cget('text'):
             self.o_tin.config(text='(chua co /joint_states - da chay gazebo.launch.py chua?)')
+
+        if self.node.so_la != self.so_la_da_hien:
+            self.so_la_da_hien = self.node.so_la
+            self.o_la.config(
+                text='CO NGUOI KHAC CUNG PHAT /joint_states (frame_id: %s) - da BO QUA '
+                     '%d ban tin. Dang chay rviz.launch.py kem thi tat di (dung '
+                     'gazebo.launch.py rviz:=true). Khong phai thi la may khac cung mang: '
+                     'dat ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST roi bat lai.'
+                     % (', '.join(sorted(self.node.khung_la)), self.node.so_la))
         self.root.after(NHIP_MS, self.nhip)
 
 
