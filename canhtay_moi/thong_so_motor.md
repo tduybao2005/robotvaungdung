@@ -16,10 +16,10 @@ là đặc tính của chính servo, lắp lại horn không làm nó đổi —
 
 | khớp | base (xung) | us mỗi độ (góc URDF) | tầm góc URDF | sai số lớn nhất |
 |---|---|---|---|---|
-| 1 | 1690 | −11.7331 | −69.0 … +101.4 | **8.0°** |
+| 1 | 1690 | +11.7331 | −101.4 … +69.0 | **8.0°** |
 | 2 | 2245 | +12.0807 | −130.0 … +21.1 | 1.1° |
 | 3 | 500 | +11.1778 | 0 … +178.9 | 2.1° |
-| 4 | 1135 | +11.9487 | −53.1 … +114.2 | **6.9°** |
+| 4 | 1135 | −11.9487 | −114.2 … +53.1 | **6.9°** |
 | 5 | 1570 | *không cần* | — | cố định, đã khoá |
 | 6 | 1660 | *không cần* | — | cố định, đã khoá |
 
@@ -84,13 +84,65 @@ Hệ quả: bài toán đối chiếu sim ↔ thật giờ chỉ còn **4 biến
 
 ## Lưu ý khi đọc số trên hai bảng
 
-Cả `bang_xung.py` (robot thật) lẫn bảng trong Gazebo đều hiển thị **góc URDF** — cùng
-một quy ước, nên đặt cùng một số lên hai bên là so sánh được ngay. Với khớp 1, 2, 3 thì
-góc URDF trùng luôn quy ước trong sổ tay của bạn.
+Cả `bang_xung.py` (robot thật) lẫn bảng trong Gazebo đều hiển thị **góc người dùng** —
+cùng một quy ước, nên đặt cùng một số lên hai bên là so sánh được ngay. (Góc URDF chỉ
+sống ở hai chỗ giáp ranh ROS trong `bang_khop.py`; phần dấu nằm ở `dong_hoc.DAU`.)
 
-**Riêng khớp 4 thì ngược dấu với sổ tay.** Trục khớp 4 trong URDF ngược chiều trục khớp
-2/3 (tích vô hướng −0.9995), nên chỗ bạn ghi `min 500 = +60 độ` thì bảng sẽ hiện
-`−54 độ`. Cùng một tư thế, chỉ khác dấu. Đừng sửa — sửa là Gazebo với robot thật lệch nhau.
+## Lật chiều khớp 1 và 4 — 20/09/2026
+
+Chốt quy ước: **góc dương = quay cùng chiều kim đồng hồ**, đồng nhất cho mọi khớp. Đo
+bằng chính FK ở tư thế base thì khớp 2/3 vốn đã đúng, chỉ khớp 1 và khớp 4 ngược — đã lật
+trục hai khớp đó trong `xuat_ros2.LAT_TRUC` rồi sinh lại URDF.
+
+**Không có gì trong mô hình vật lý đổi.** Diff URDF chỉ gồm `<axis>` và `<limit>`;
+`<origin xyz>` và `<origin rpy>` giống hệt từng chữ số (vì `R(−trục, −góc) ≡ R(+trục, +góc)`),
+mesh không bị đụng. Kiểm bằng `test_lat_chieu_khong_lam_xe_dich_vi_tri_ung_voi_moi_xung`:
+9 mốc xung chụp từ mô hình *trước* khi lật, đối chiếu lại sau khi lật, lệch `< 1e-4 mm`.
+
+Hệ quả, tất cả đều là **đổi dấu con số chứ không đổi vị trí**:
+
+| | trước | sau |
+|---|---|---|
+| `us_moi_do` khớp 1 | −11.7331 | **+11.7331** |
+| `us_moi_do` khớp 4 | +11.9487 | **−11.9487** |
+| tầm góc khớp 1 | −69.0 … +101.4 | **−101.4 … +69.0** |
+| tầm góc khớp 4 | −53.1 … +114.2 | **−114.2 … +53.1** |
+| `DUOI_THANG['joint_1']` | +75.53 | **−75.53** |
+
+**Số đo thô của bạn ở mục dưới KHÔNG sửa một chữ số nào** — chúng là phép đo vật lý, không
+phụ thuộc quy ước dấu. Chỗ quy đổi nằm ở dấu `s` trong `BANG_DO` của `test_dong_hoc.py`
+(khớp 1: `+1 → −1`, khớp 4: `−1 → +1`).
+
+**Khớp 4 đã hết ngược dấu.** Trước 20/09/2026 trục khớp 4 trong URDF ngược chiều trục
+khớp 2/3 (tích vô hướng −0.9995) nên nó một mình lệch pha với sổ tay. Đã lật trục — giờ
+`+10 độ` ở khớp 4 **nâng đầu kìm lên** 30.6 mm, giống hệt khớp 2 và 3.
+
+## Trả lại chiều khớp 1 — 22/09/2026
+
+Bạn bỏ quy ước "cùng chiều kim đồng hồ cho mọi khớp" ở **riêng khớp 1**: mũi tên trục Z
+của khớp 1 chỉa **LÊN**, nên phải theo đúng quy tắc bàn tay phải —
+
+> **góc dương = xoay NGƯỢC chiều kim đồng hồ** (nhìn từ trên xuống), góc âm = cùng chiều.
+
+Khớp 2, 3, 4 **không đụng tới**: `+` vẫn là nâng tay lên, và khớp 4 vẫn giữ bản lật
+20/09. Đây chỉ là đổi dấu con số của khớp 1, không đổi vật lý gì — `<axis>` của joint_1
+vẫn là `0 0 1` như cũ, dấu nằm ngoài ở `dong_hoc.DAU[0]` nên mũi tên vẫn vẽ chỉa lên.
+
+| | sau 20/09 | **nay** |
+|---|---|---|
+| `dong_hoc.DAU[0]` | −1 | **+1** |
+| `us_moi_do` khớp 1 | +11.7331 | **−11.7331** |
+| tầm góc khớp 1 | −101.4 … +69.0 | **−69.0 … +101.4** |
+| `DUOI_THANG['joint_1']` | −75.53 | **+75.53** |
+| `s` của khớp 1 trong `BANG_DO` | −1 | **+1** |
+
+Hai thứ phải lật **cùng lúc** thì sim mới khớp thật: `DAU[0]` (chiều quay trong Gazebo)
+và `us_moi_do` khớp 1 (chiều quay của servo). Lật một cái thôi là Gazebo và robot thật
+chạy ngược nhau. `test_lat_chieu_khong_lam_xe_dich_vi_tri_ung_voi_moi_xung` vẫn xanh:
+ứng với mỗi xung, đầu kìm vẫn nằm đúng chỗ cũ tới `< 1e-4 mm`.
+
+Hệ quả trên phiếu đối chiếu: khớp 1 `+30°` giờ ra **1338 µs** (trước là 2042), và
+`−30°` ra **2042 µs**.
 
 ## Còn tồn: khớp 1 lệch 6°
 

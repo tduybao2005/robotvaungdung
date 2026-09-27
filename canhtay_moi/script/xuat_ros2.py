@@ -29,6 +29,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 _CHAY = bool(os.environ.pop('KIT_MAIN', None))
 import doc_kit as dk
 import dung_kit as dg
+import dong_gripper as dgr
 
 THU_MUC_MESH = 'canhtay_moi/ros2/canhtay_kit/meshes'
 FILE_URDF = 'canhtay_moi/ros2/canhtay_kit/urdf/canhtay.urdf.xacro'
@@ -238,8 +239,31 @@ GOC_BASE = {1: -75.53, 2: -43.20, 3: 11.42, 4: -31.37, 5: 5.55, 6: 0.0}
 #
 # LUU Y he qua: tu the tu_the.DUOI_THANG can khop 2 = +90 do, NGOAI tam that (+21 do).
 # Robot that khong duoi thang ngang duoc - user da ghi "motor 2: 90 do: khong the".
-GIOI_HAN_KHOP = {1: (-69.0, 101.4), 2: (-130.0, 21.1), 3: (-1.0, 178.9),
+# LUU Y: day la gioi han theo GOC URDF (goc tho cua <axis>), KHONG phai goc nguoi dung.
+# Hai he lech nhau dau o khop 1..4 - xem dong_hoc.DAU. Tam THAT theo goc nguoi dung la
+#   1: (-69.0, 101.4)   2: (-130.0, 21.1)   3: (-1.0, 178.9)   4: (-114.2, 53.1)
+# doi dau va doi cho hai dau thi ra bang duoi.
+GIOI_HAN_KHOP = {1: (-69.0, 101.4), 2: (-21.1, 130.0), 3: (-178.9, 1.0),
                  4: (-53.1, 114.2), 5: (-180.0, 180.0), 6: (-180.0, 180.0)}
+
+# ---------------------------------------------------------------------------
+# HUONG TRUC Z - theo dung quy uoc user dung tu mo hinh cu (chot 20/09/2026)
+#
+#   khop 1     : chia LEN
+#   khop 2,3,4 : dung DOI DIEN canh tay (mui gripper chia ve minh) thi chia sang PHAI
+#   khop 5     : chia VE TRUOC, ve phia dau gripper
+#
+# Truc do TU CAD von da dung o khop 1, 4, 5, 6; rieng khop 2 va 3 nguoc, nen chi lat hai
+# khop do. Da do lai bang chinh bang DH cua robot cu (canhtay/dong_hoc_v2.py DH_ROWS).
+#
+# CHIEU QUAY thi KHONG nam o day ma o dong_hoc.DAU - y het cach mo hinh cu lam voi
+# DAU_KHOP. Nho vay mui ten ve giong robot cu MA '+' van la nang tay len / cung chieu kim
+# dong ho. Gop dau vao mui ten thi mat mot trong hai, da thu va da bo.
+#
+# KHONG co gi trong mo hinh vat ly doi: mesh, vi tri, quan tinh, tu the base y nguyen, vi
+# R(-truc, -goc) == R(+truc, +goc) nen <origin rpy> ra bit giong het.
+LAT_TRUC = {2, 3}
+# ---------------------------------------------------------------------------
 
 
 def _rpy_quanh_truc(truc, goc_do):
@@ -316,9 +340,14 @@ def sinh_urdf(truc, goc, quan_tinh):
         cha = CHA[link]
         v = goc[link].sub(goc[cha])
         _, a = truc[link]
-        r, pi_, y = _rpy_quanh_truc(a, GOC_BASE[i])
+        g_base = GOC_BASE[i]
+        if i in LAT_TRUC:
+            # Lat truc do tu CAD -> phai doi dau luon goc base thi tu the base moi GIU
+            # NGUYEN. R(-truc, -goc) == R(+truc, +goc) nen rpy in ra khong doi mot so nao.
+            a, g_base = a.negative(), -g_base
+        r, pi_, y = _rpy_quanh_truc(a, g_base)
         d += ['  <!-- %s: %s   (rpy = quay san %.2f do ve DIEM BASE) -->'
-              % (KHOP_CUA_LINK[link], link, GOC_BASE[i]),
+              % (KHOP_CUA_LINK[link], link, g_base),
               '  <joint name="joint_%d" type="revolute">' % i,
               '    <parent link="%s"/><child link="%s"/>' % (cha, link),
               '    <origin xyz="%.6f %.6f %.6f" rpy="%.9f %.9f %.9f"/>'
@@ -329,6 +358,7 @@ def sinh_urdf(truc, goc, quan_tinh):
               '  </joint>', '']
     d += ['  <xacro:if value="$(arg use_gazebo)">',
           '    <xacro:include filename="$(find canhtay_kit)/urdf/ros2_control.xacro"/>',
+          '    <xacro:include filename="$(find canhtay_kit)/urdf/tcp_native.xacro"/>',
           '  </xacro:if>',
           '</robot>']
     return '\n'.join(d) + '\n'
@@ -336,6 +366,12 @@ def sinh_urdf(truc, goc, quan_tinh):
 
 def main():
     doc, _ = dg.dung_tai_lieu()
+    # Khep kim TRUOC khi chia link: mesh link_6 phai la tu the hai ngon CHAM NHAU, vi do
+    # thuc te tren robot that cho thay TCP nam o diem cham chu khong o giua khe ho.
+    _, so_oc = dgr.dong_kim(doc)
+    print('KHEP KIM: quay banh rang %.4f do -> khe ho %.4f mm (%d oc di theo)'
+          % (dgr.GOC_DONG, dgr.khe_ho(doc), sum(so_oc.values())))
+    print()
     link_mon = chia_link(doc)
     print('CHIA LINK:')
     for k in ['base_link'] + list(CHA):

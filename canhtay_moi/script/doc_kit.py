@@ -154,16 +154,20 @@ def khoang_cach_lo(shape, toi_da=4):
 
 
 def do_lo(shape):
-    """Dem lo tron: gom cac mat tru theo ban kinh (lam tron 0.05 mm)."""
+    """Dem lo tron theo TRUC lo (moi lo 1 muc), ghi duong kinh de do bang thuoc kep.
+
+    Truoc day ham nay dem mat tru roi chia 2, lay co "moi lo gom 2 nua mat tru". Sai:
+    tuy chi tiet ma mot lo co the la 1 mat tru lien (chia 2 -> dem thieu mot nua). Vi du
+    `3. Angle bracket` co 4 lo Ø2 that o mat truoc nhung bi ghi thanh 2.
+    Nay dung chung `_truc_lo()` voi phan ve hinh, nen SO TREN HINH VA SO TRONG BANG
+    LUON KHOP NHAU - khong con canh bang ghi mot dang, hinh ghi mot neo.
+    """
     dem = {}
-    for f in shape.Faces:
-        mat = f.Surface
-        if mat.TypeId != 'Part::GeomCylinder':
-            continue
-        r = round(mat.Radius * 2, 2)          # ghi DUONG KINH cho de do bang thuoc kep
-        dem[r] = dem.get(r, 0) + 1
-    # moi lo tron thuong gom 2 nua mat tru -> chia 2 cho sat thuc te
-    return sorted(([d, max(1, n // 2)] for d, n in dem.items()), key=lambda x: -x[0])[:8]
+    for d, _ax, _p in _truc_lo(shape):
+        dem[d] = dem.get(d, 0) + 1
+    # KHONG cat bot o day: `Servo 3` co toi 12 co lo, cat con 8 thi hinh ve Ø3/Ø2.5/Ø2/Ø1.5
+    # ma bang chu khong co -> trong nhu mau thuan. Muon cat thi cat o lop hien thi, co ghi ro.
+    return sorted(([d, n] for d, n in dem.items()), key=lambda x: -x[0])
 
 
 def chieu(shape, huong, len_tren=(0, 0, 1)):
@@ -214,6 +218,43 @@ def chieu(shape, huong, len_tren=(0, 0, 1)):
         if len(diem) >= 2:
             duong.append([[round(p.x, 3), round(p.y, 3)] for p in diem])
     return duong
+
+
+def _he_chieu(huong, len_tren):
+    """Ma tran chieu dung Y HET `chieu()` - tach ra de cho tam lo dung cung he 2D voi net ve."""
+    ra_ngoai = App.Vector(*huong)
+    if ra_ngoai.Length < 1e-9:
+        return None
+    ra_ngoai.normalize()
+    len_ = App.Vector(*len_tren)
+    len_ = len_.sub(App.Vector(ra_ngoai).multiply(len_.dot(ra_ngoai)))
+    if len_.Length < 1e-9:
+        len_ = App.Vector(0, 1, 0) if abs(ra_ngoai.z) > 0.9 else App.Vector(0, 0, 1)
+        len_ = len_.sub(App.Vector(ra_ngoai).multiply(len_.dot(ra_ngoai)))
+    len_.normalize()
+    phai = len_.cross(ra_ngoai)
+    return phai, len_, ra_ngoai
+
+
+def lo_chieu(shape, huong, len_tren=(0, 0, 1), nguong=0.94):
+    """[(duong_kinh, x2d, y2d)] cho cac lo NHIN THANG VAO MAT LO o huong nay.
+
+    Chi lay lo co truc gan song song huong nhin (|cos| >= nguong): chi khi do lo moi hien
+    ra la duong TRON tren hinh chieu, ghi Ø vao mep no moi co nghia. Lo nam ngang thi
+    tren hinh chi la 2 vach thang, ghi Ø vao se gay hieu nham.
+
+    Toa do 2D tinh bang dung ma tran cua `chieu()` nen cham dung vao net da ve.
+    """
+    he = _he_chieu(huong, len_tren)
+    if he is None:
+        return []
+    phai, len_, ra_ngoai = he
+    ra = []
+    for d, ax, p in _truc_lo(shape):
+        if abs(ax.dot(ra_ngoai)) < nguong:
+            continue
+        ra.append([d, round(p.dot(phai), 3), round(p.dot(len_), 3)])
+    return sorted(ra, key=lambda x: -x[0])
 
 
 TEN_CUM = '0. TOAN BO CANH TAY (cum lap rap)'
@@ -431,9 +472,11 @@ def main():
                      {str(d): v for d, v in khoang_cach_lo(s).items()},
             'dung_o': muc['dung_o'],
             'hinh': {},
+            'hinh_lo': {},
         }
         for ten_huong, v, len_tren in HUONG:
             ct['hinh'][ten_huong] = chieu(s, v, len_tren)
+            ct['hinh_lo'][ten_huong] = [] if ten == TEN_CUM else lo_chieu(s, v, len_tren)
         n_duong = sum(len(x) for x in ct['hinh'].values())
         kc = ';'.join('%s:%s' % (d, '/'.join('%g' % x for x in v[:2]))
                       for d, v in list(ct['kc_lo'].items())[:2])

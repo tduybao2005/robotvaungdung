@@ -89,6 +89,7 @@ def quan_tinh_link(ds, goc):
 
 def main():
     doc, _ = dg.dung_tai_lieu()
+    xr.dgr.dong_kim(doc)       # khep kim giong het luc xuat mesh, khong thi quan tinh lech
     link_mon = xr.chia_link(doc)
     goc = xr.goc_link(xr.truc_khop(doc))
     ra = {}

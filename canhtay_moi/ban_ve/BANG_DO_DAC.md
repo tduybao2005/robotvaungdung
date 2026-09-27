@@ -54,6 +54,11 @@ Cùng một loại servo (`Servo 3`) dùng 6 lần. Tên trong file STEP ↔ kh�
   thật của món đó, không phụ thuộc nó nằm nghiêng thế nào trong bộ lắp ráp.
 - Đo bằng thước kẹp, lấy tới 0.1 mm. Đo 2–3 lần ở vị trí khác nhau rồi lấy số hay lặp lại nhất.
 - Lỗ tròn: đo bằng hàm trong của thước kẹp, hoặc lùa mũi khoan vào thử.
+- Trên hình, **Ø ghi màu xanh lá** kèm dấu tâm chữ thập chỉ đúng lỗ nào. Số `4x` là số lỗ
+  **nhìn thẳng vào ở khung nhìn đó**, còn cột trong bảng này đếm **cả chi tiết** — hai số
+  khác nhau là bình thường (lỗ trên mặt bên không hiện ở hình nhìn trước).
+- **Đường đỏ nối hai tâm lỗ** trên hình chính là số ở cột "K.cách tâm lỗ" — đặt thước kẹp
+  đúng hai lỗ đó mà đo.
 - **Khoảng cách tâm lỗ** là số dễ đo và quan trọng nhất: đo mép-tới-mép giữa 2 lỗ cùng cỡ
   rồi cộng 1 đường kính lỗ, hoặc đo trực tiếp từ tâm nếu có mũi nhọn. Số này quyết định
   chiều dài đốt trong bảng DH, sai 1 mm là lệch cả cánh tay.

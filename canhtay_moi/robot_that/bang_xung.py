@@ -56,6 +56,41 @@ def do_sang_xung(goc_do, base_us, us_moi_do):
     return base_us + goc_do * us_moi_do
 
 
+# Hai ham duoi day co BAN SAO Y HET trong canhtay_moi/ros2/canhtay_kit/canhtay_kit/
+# bang_khop.py (bang Gazebo). Sua ben nay thi sua luon ben kia, khong thi hai bang cho
+# ra hai con so khac nhau va het doi chieu duoc sim voi that.
+
+def chot_luoi(gia_tri, luoi):
+    """Keo `gia_tri` ve boi gan nhat cua `luoi`. Dung cho 4 nut +/-.
+
+    Nguon su that cua bang la XUNG, ma 1 do khop 2 = 12.0807 us nen goc gan nhu khong
+    bao gio tron. Bam '-10' tu base ma ra -10.02 do thi so ghi vao so tay xau va kho doi
+    chieu; chot ve luoi TRUOC roi moi cong buoc thi nut nao cung ra so tron.
+    """
+    return round(gia_tri / luoi) * luoi
+
+
+def so_gon(mau, gia_tri):
+    """In so roi cat duoi '.00' thua: -10.00 -> '-10', con -10.016 van ra '-10.02'.
+
+    Cat chu khong lam tron: so le THAT (vua go thang mot gia tri xung) phai con thay
+    duoc, khong duoc giau di thanh so nguyen.
+
+    In ra ma TOAN SO 0 thi in lai tu 0.0 duong, de khong lot ra '-0'. Do la dau am cua
+    mot so BANG KHONG sau khi lam tron, va no gap that o hai cho:
+      - khop 1 tai base: (1690 - 1690) / -11.7331 = -0.0 vi us_moi_do am
+      - bang Gazebo: khop 1 dao quanh 0 o muc 1e-18 rad (nhieu so cua bo giai, nho hon
+        1 dem PCA9685 khoang 10^15 lan) nhung du de LAT DAU ~98 lan moi giay, lam o
+        "Gazebo do ve" nhay '-0' <-> '+0' nhin nhu bang bi giat.
+    """
+    def cat(x):
+        chu = mau % x
+        return chu.rstrip('0').rstrip('.') if '.' in chu else chu
+
+    chu = cat(gia_tri)
+    return cat(0.0) if chu.lstrip('+-').strip('0.') == '' else chu
+
+
 def doc_base(duong_dan):
     """Doc file base. Thieu file hoac file hong deu tra ve rong - app van phai chay duoc."""
     try:
@@ -292,17 +327,37 @@ class BangXung:
         self.hen_gui(khop)
 
     def keo(self, khop, gia_tri):
+        """Tk goi ham nay moi khi thanh truot doi so - KE CA lan chinh _ve_lai() set no.
+
+        Co `_dang_dat` KHONG chan duoc lan set do: Tk hoan lenh cua Scale sang vong idle,
+        luc keo() chay thi khoi `finally` trong _ve_lai() da tra co ve False tu lau. Hau
+        qua cu: xung 2124.193 us bi thanh truot (do phan giai 1 us) vang ve 2124.0, goc
+        tu -10.00 do nhay thanh -10.02.
+
+        Nhan ra TIENG VANG cua chinh minh bang cach so voi so da set - nguoi keo that thi
+        thanh truot phai nhay sang mot so nguyen KHAC. Van giu `_dang_dat` cho truong hop
+        Tk goi thang khong qua vong idle.
+        """
         if self._dang_dat or khop in self.co_dinh:
+            return
+        if round(float(gia_tri)) == round(self.xung[khop]):
             return
         self.xung[khop] = kep_xung(float(gia_tri))
         self._ve_lai(khop, tru_thanh=True)
         self.hen_gui(khop)
 
     def buoc(self, khop, chi_so):
-        """chi_so 0..3 ung voi 4 nut: -lon, -nho, +nho, +lon (theo don vi dang chon)."""
+        """chi_so 0..3 ung voi 4 nut: -lon, -nho, +nho, +lon (theo don vi dang chon).
+
+        CA BON nut deu chot ve luoi cua buoc nho truoc khi cong, nen bam nut bao gio cung
+        ra so tron: Do -> so nguyen do, Xung -> so nguyen us, Radian -> boi cua 0.01.
+        Dang o goc le (vua go thang mot gia tri xung) thi nut keo ve luoi luon, vi du
+        -10.016 bam '+10' ra dung 0 chu khong phai -0.016.
+        """
         dv = self.don_vi.get()
         nho, lon = BUOC[dv]
-        self._dat_tu(khop, dv, self._gia_tri(khop, dv) + (-lon, -nho, nho, lon)[chi_so])
+        tren_luoi = chot_luoi(self._gia_tri(khop, dv), nho)
+        self._dat_tu(khop, dv, tren_luoi + (-lon, -nho, nho, lon)[chi_so])
 
     def nhap_xong(self, khop, don_vi):
         """Doc o nhap. Go bay thi tra lai so cu chu khong nem loi ra man hinh.
@@ -350,7 +405,7 @@ class BangXung:
             dau = '' if (so_khop.get('da_do') or so_khop.get('co_dinh')) else '~'
             for dv, mau in (('xung', '%.0f'), ('do', '%+.2f'), ('rad', '%+.4f')):
                 _, v = self.o_nhap[khop][dv]
-                so = mau % (0.0 if (khop in self.co_dinh and dv != 'xung')
+                so = so_gon(mau, 0.0 if (khop in self.co_dinh and dv != 'xung')
                             else self._gia_tri(khop, dv))
                 v.set(so if dv == 'xung' else dau + so)
         finally:
