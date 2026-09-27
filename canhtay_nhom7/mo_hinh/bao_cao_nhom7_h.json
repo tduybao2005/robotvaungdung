@@ -1,0 +1,190 @@
+{
+  "md5_v1": "aeef011f2e44199d1d6e3e0a1de9723f",
+  "so_mon_v1": 194,
+  "bo": [
+    "1-1",
+    "1. Disk 1 (edited)-5",
+    "1. Disk 1 (edited)-8",
+    "3. Angle bracket-1",
+    "pan cross head_am 1-32",
+    "pan cross head_am 1-34",
+    "pan cross head_am 1-35",
+    "pan cross head_am 1-36",
+    "pan cross head_am 1-37",
+    "pan cross head_am 1-38",
+    "pan cross head_am 1-39",
+    "pan cross head_am 1-40",
+    "pan cross head_am 1-42",
+    "pan cross head_am 1-43",
+    "pan cross head_am 1-44"
+  ],
+  "them": [
+    "H34/5. mid link servo bracket",
+    "1. Disk 1 (edited)-9",
+    "H34/pan cross head_am 1-18",
+    "H34/pan cross head_am 1-19",
+    "H34/hex nut style 1_am-11",
+    "H34/hex nut style 1_am-12",
+    "H34/flat washer narrow_am-2",
+    "H34/pan cross head_am 1-22",
+    "H34/hex nut style 1_am-13",
+    "H34/flat washer regular_am-3",
+    "H34/pan cross head_am 1-23",
+    "H34/pan cross head_am 1-24",
+    "H34/pan cross head_am 1-25",
+    "H34/pan cross head_am 1-26",
+    "H34/hex nut style 1_am-14",
+    "H34/hex nut style 1_am-15",
+    "H34/hex nut style 1_am-17",
+    "H34/hex nut style 1_am-18"
+  ],
+  "thay": [
+    "1. Disk 1 (edited)-9"
+  ],
+  "nguon_chep": {
+    "H34/5. mid link servo bracket": "5. mid link servo bracket-2",
+    "1. Disk 1 (edited)-9": "1. Disk 1 (edited)-1",
+    "H34/pan cross head_am 1-18": "pan cross head_am 1-18",
+    "H34/pan cross head_am 1-19": "pan cross head_am 1-19",
+    "H34/hex nut style 1_am-11": "hex nut style 1_am-11",
+    "H34/hex nut style 1_am-12": "hex nut style 1_am-12",
+    "H34/flat washer narrow_am-2": "flat washer narrow_am-2",
+    "H34/pan cross head_am 1-22": "pan cross head_am 1-22",
+    "H34/hex nut style 1_am-13": "hex nut style 1_am-13",
+    "H34/flat washer regular_am-3": "flat washer regular_am-3",
+    "H34/pan cross head_am 1-23": "pan cross head_am 1-23",
+    "H34/pan cross head_am 1-24": "pan cross head_am 1-24",
+    "H34/pan cross head_am 1-25": "pan cross head_am 1-25",
+    "H34/pan cross head_am 1-26": "pan cross head_am 1-26",
+    "H34/hex nut style 1_am-14": "hex nut style 1_am-14",
+    "H34/hex nut style 1_am-15": "hex nut style 1_am-15",
+    "H34/hex nut style 1_am-17": "hex nut style 1_am-17",
+    "H34/hex nut style 1_am-18": "hex nut style 1_am-18"
+  },
+  "D2": [
+    21.4378,
+    24.9315,
+    0.0
+  ],
+  "tam_lat_m2": [
+    -0.0948,
+    -0.1264,
+    78.4783
+  ],
+  "huong_d": [
+    -1.0,
+    -0.0,
+    -0.0
+  ],
+  "goc4": 270,
+  "goc3_dung": -87.5553,
+  "truc": {
+    "1": [
+      -0.0,
+      -0.0,
+      77.2,
+      -0.0,
+      -0.0,
+      1.0
+    ],
+    "2": [
+      10.6249,
+      37.0672,
+      92.5971,
+      0.0,
+      1.0,
+      -0.0
+    ],
+    "3": [
+      10.9011,
+      -11.9212,
+      170.3829,
+      0.0,
+      1.0,
+      0.0
+    ],
+    "4": [
+      10.9011,
+      37.5788,
+      272.3694,
+      0.0,
+      1.0,
+      0.0
+    ],
+    "5": [
+      38.1963,
+      15.5626,
+      314.8051,
+      0.0,
+      -0.0,
+      1.0
+    ],
+    "6": [
+      34.4631,
+      2.6081,
+      343.0552,
+      -0.9994,
+      0.0333,
+      0.0
+    ]
+  },
+  "khe_ho": {
+    "ab2_bracket2": 0.01,
+    "umoi_bracket3": 0.0,
+    "holder4_umoi": 0.25,
+    "holder5_umoi": 1.465,
+    "servo3_bracket2": 5.8,
+    "holder3_bracket3": 0.25
+  },
+  "gioi_han_hinh_hoc": {
+    "2": [
+      -100,
+      90
+    ],
+    "3": [
+      -120,
+      120
+    ],
+    "4": [
+      -60,
+      10
+    ]
+  },
+  "cham_bien": {
+    "2": [
+      [
+        "5. mid link servo bracket-2",
+        "Servo assembly 1-1/Servo 3-1"
+      ],
+      [
+        "Servo 3-3",
+        "mat_ban"
+      ]
+    ],
+    "3": [
+      [
+        "5. mid link servo bracket-3",
+        "5. mid link servo bracket-2"
+      ],
+      [
+        "5. holder-1",
+        "mat_ban"
+      ]
+    ],
+    "4": [
+      [
+        "Servo assembly 1-6/4. intermidiate servo holder- independent-1",
+        "H34/5. mid link servo bracket"
+      ],
+      [
+        "Servo assembly 1-6/4. intermidiate servo holder- independent-1",
+        "H34/5. mid link servo bracket"
+      ]
+    ]
+  },
+  "tcp_mm": [
+    33.242,
+    18.4291,
+    428.2297
+  ]
+}

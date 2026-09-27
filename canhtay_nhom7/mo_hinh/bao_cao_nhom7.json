@@ -1,0 +1,145 @@
+{
+  "bo": [
+    "7. top link servo bracket-1",
+    "pan cross head_am 1-54",
+    "hex nut style 1_am-48",
+    "flat washer narrow_am-4",
+    "flat washer regular_am-5",
+    "hex nut style 1_am-30",
+    "hex nut style 1_am-32",
+    "hex nut style 1_am-33",
+    "hex nut style 1_am-34",
+    "pan cross head_am 1-49",
+    "pan cross head_am 1-50",
+    "pan cross head_am 1-51",
+    "pan cross head_am 1-52",
+    "hex flange machine screw_am-1",
+    "hex flange machine screw_am-2",
+    "hex flange machine screw_am-3",
+    "hex flange machine screw_am-4"
+  ],
+  "them": [
+    "Servo assembly 1-6/4. intermidiate servo holder- independent-1",
+    "Servo assembly 1-6/flat washer regular_am-2",
+    "Servo assembly 1-6/flat washer regular_am-4",
+    "Servo assembly 1-6/flat washer regular_am-5",
+    "Servo assembly 1-6/flat washer regular_am-7",
+    "Servo assembly 1-6/hex flange machine screw_am-10",
+    "Servo assembly 1-6/hex flange machine screw_am-2",
+    "Servo assembly 1-6/hex flange machine screw_am-7",
+    "Servo assembly 1-6/hex flange machine screw_am-9",
+    "Servo assembly 1-6/hex nut style 1_am-1",
+    "Servo assembly 1-6/hex nut style 1_am-2",
+    "Servo assembly 1-6/hex nut style 1_am-4",
+    "Servo assembly 1-6/hex nut style 1_am-6"
+  ],
+  "theo_servo5": [
+    "Servo 3-2"
+  ],
+  "sau": [
+    "1. Disk 1 (edited)-10",
+    "Flange 2-1",
+    "9. gripper_new_base 2-1",
+    "1. cylinder-1",
+    "1. cylinder-2",
+    "Servo 3-3",
+    "8. gear link holder-1",
+    "8. gear link holder-2",
+    "8. gear link holder-3",
+    "hex nut style 1_am-39",
+    "hex nut style 1_am-40",
+    "hex nut style 1_am-42",
+    "hex nut style 1_am-43",
+    "hex nut style 1_am-44",
+    "pan cross head_am-4",
+    "pan cross head_am-5",
+    "pan cross head_am-54",
+    "pan cross head_am-58",
+    "pan cross head_am-6",
+    "pan cross head_am-60",
+    "pan cross head_am-61",
+    "pan cross head_am-63",
+    "pan cross head_am-65",
+    "pan cross head_am-66",
+    "pan cross head_am-7",
+    "1. Disk 1 (edited)-11",
+    "3. gear_link-2",
+    "4. gear link smal hole-2",
+    "5. holder-1",
+    "5. holder-2",
+    "6. link1-1",
+    "6. link1-2",
+    "hex nut style 1_am-37",
+    "hex nut style 1_am-38",
+    "hex nut style 1_am-45",
+    "hex nut style 1_am-46",
+    "pan cross head_am-55",
+    "pan cross head_am-56",
+    "pan cross head_am-57",
+    "pan cross head_am-69",
+    "pan cross head_am-70",
+    "pan cross head_am-71",
+    "pan cross head_am-73"
+  ],
+  "horn5_cu": [
+    185.913,
+    -22.3046,
+    204.8981
+  ],
+  "horn5_moi": [
+    163.1979,
+    -8.9313,
+    175.3908
+  ],
+  "D": [
+    -22.715,
+    13.3733,
+    -29.5073
+  ],
+  "goc_song_song": 1.3493,
+  "so_lo_trung": 2,
+  "duong_kinh_lo_trung": [
+    3.0,
+    3.0
+  ],
+  "dien_tich_chong": 906.6,
+  "truc_phu": {
+    "pan cross head_am 1-22": [
+      0.5075,
+      -0.0,
+      1.238
+    ],
+    "hex nut style 1_am-13": [
+      0.5075,
+      -0.0,
+      1.238
+    ],
+    "flat washer regular_am-3": [
+      1.1373,
+      -0.0,
+      0.3267
+    ],
+    "pan cross head_am 1-53": [
+      -0.8925,
+      0.0,
+      1.2113
+    ],
+    "hex nut style 1_am-47": [
+      -0.8925,
+      0.0,
+      1.2113
+    ],
+    "flat washer regular_am-4": [
+      -0.635,
+      0.0,
+      1.3641
+    ]
+  },
+  "khe_ho": {
+    "holder5_holder4": 0.0,
+    "holder5_angle_bracket1": 4.655,
+    "holder5_horn4": 3.685,
+    "servo5_servo4": 7.294,
+    "servo5_angle_bracket1": 9.53
+  }
+}

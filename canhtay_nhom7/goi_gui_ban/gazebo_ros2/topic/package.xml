@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>canhtay_nhom7_topic_ref</name>
+  <version>0.1.0</version>
+  <description>
+    KHONG chua code, KHONG chua Node. Chi khai bao cac goi ROS 2 chuan can cai de
+    publish/subscribe dung cac topic that cua canh tay nhom7 trong Gazebo:
+    /arm_controller/joint_trajectory, /joint_states, /tf, /tcp_pose, /model/canhtay_nhom7/pose.
+    File trong msg/ la BAN SAO tham khao (da bo gia tri mac dinh), khong dung de build lai.
+  </description>
+  <maintainer email="tranduybao7605.work@gmail.com">ncd</maintainer>
+  <license>MIT</license>
+
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>builtin_interfaces</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>trajectory_msgs</exec_depend>
+  <exec_depend>tf2_msgs</exec_depend>
+</package>

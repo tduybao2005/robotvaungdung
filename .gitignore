@@ -22,3 +22,14 @@ canhtay_moi/mo_hinh/*.FCBak
 # File STEP trong canhtay_moi/nguon/ da thay the han - xem
 # canhtay_moi/nguon/HUONG_DAN_CONVERT_SLDPRT_SANG_STEP.md
 canhtay_moi/nguon/arm-kit-1.snapshot.1/
+
+# canhtay_nhom7: artefact colcon + backup FreeCAD
+canhtay_nhom7/ros2/build/
+canhtay_nhom7/ros2/install/
+canhtay_nhom7/ros2/log/
+canhtay_nhom7/mo_hinh/*.FCBak
+
+# canhtay_moi: artefact colcon khi build trong canhtay_moi/ros2 (ban chinh build o ros2_ws)
+canhtay_moi/ros2/build/
+canhtay_moi/ros2/install/
+canhtay_moi/ros2/log/

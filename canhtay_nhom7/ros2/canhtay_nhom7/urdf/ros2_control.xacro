@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<!-- ros2_control cho canhtay_nhom7: CA 6 khop deu co command_interface position. Khop 5, 6 khoa
+     o 0 bang QUY UOC gui lenh (controllers.yaml), khong bo command_interface - canhtay_moi da
+     kiem chung 23/09/2026: bo di thi Gazebo khong giu, khop troi theo trong luc. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <ros2_control name="GazeboSimSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <xacro:macro name="khop_ctrl" params="name">
+      <joint name="${name}">
+        <command_interface name="position"/>
+        <state_interface name="position"><param name="initial_value">0.0</param></state_interface>
+        <state_interface name="velocity"/>
+      </joint>
+    </xacro:macro>
+    <xacro:khop_ctrl name="joint_1"/>
+    <xacro:khop_ctrl name="joint_2"/>
+    <xacro:khop_ctrl name="joint_3"/>
+    <xacro:khop_ctrl name="joint_4"/>
+    <xacro:khop_ctrl name="joint_5"/>
+    <xacro:khop_ctrl name="joint_6"/>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(find canhtay_nhom7)/config/controllers.yaml</parameters>
+    </plugin>
+  </gazebo>
+</robot>
