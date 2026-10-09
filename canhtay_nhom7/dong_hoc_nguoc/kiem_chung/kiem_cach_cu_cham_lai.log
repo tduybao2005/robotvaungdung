@@ -1,0 +1,8 @@
+doc 53331 mau tu kiem_chung/tdbao_tcp_cach_cu.npy
+(a) mau gan mat xa vien chu nhat 0.248 mm (<= 1.5)  OK
+(b) diem vien chu xa mau nhat     0.369 mm (<= 1.5)  OK
+(c) ti le |z| <= 1 mm khi viet    0.912    (>= 0.9)  OK
+(d) z lon nhat sau khi bat dau    15.00 mm ([13,18]) OK
+(e) dinh goc nhon xa mau nhat     0.369 mm (<= 0.10, TB 0.155)  FAIL
+KET QUA: HONG
+EXIT 1
