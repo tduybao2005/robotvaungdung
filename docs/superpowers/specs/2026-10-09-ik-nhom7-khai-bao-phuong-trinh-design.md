@@ -202,7 +202,25 @@ Viết gọn, có công thức, hình ASCII và trỏ tới tên hàm hoặc h�
   - khớp 5 = khớp 6 = 0, nên đoạn từ khớp 4 tới đầu bút là một **khâu cứng** dài 157.454 mm.
 - **Vì sao phải thêm φ**: 4 ẩn mà chỉ 3 phương trình. φ = q2 + q3 + q4 là góc khâu cuối (bút) trong mặt phẳng.
 - **Vì sao φ = 151° và vì sao xoay chữ**: dùng số đo ở mục 3; bút thẳng đứng không đạt.
-- **8 bước** của mục 4.2, mỗi bước 1 công thức kèm hình. Có ví dụ số của mảnh #15, ra đúng q như mục 3.
+- **Viết hệ phương trình trước, rồi giải từng ẩn bằng đại số**. User hỏi 09/10: "có phải giải nghiệm hệ phương trình ra không" → trình bày theo đúng thứ tự đó.
+  - Hệ phương trình lấy từ FK của bảng DH (q5 = q6 = 0, θᵢ = qᵢ + θ_lệch,ᵢ):
+    - x = cos θ1·(a₁ + u) − sin θ1·E
+    - y = sin θ1·(a₁ + u) + cos θ1·E
+    - z = d₁ − v
+    - với u = a₂ cos θ2 + a₃ cos(θ2+θ3) + r_x cos φ − r_y sin φ
+    - và v = a₂ sin θ2 + a₃ sin(θ2+θ3) + r_x sin φ + r_y cos φ
+    - φ = θ2 + θ3 + θ4
+
+    Tổng θ_lệch của khớp 2..4 = 0 nên φ = q2 + q3 + q4. Đã kiểm 09/10 trên 5000 tư thế: hệ này lệch FK ma trận DH tối đa 1.8e-13 mm.
+  - Giải từng ẩn:
+    1. Bình phương cộng 2 phương trình x, y ra a₁ + u = ±ρ. Đặt x, y dạng R·cos/sin(θ1 + γ), ra θ1. Đây là cùng công thức θ1 của PUMA 560 trong sách Craig (có lệch vai d₃).
+    2. Thay u, v vào, chuyển các số hạng đã biết theo φ sang vế trái, còn lại 2 phương trình 2R.
+    3. Bình phương cộng ra cos θ3.
+    4. Khai triển cos/sin(θ2 + θ3) ra θ2 = atan2 − atan2.
+    5. θ4 = φ − θ2 − θ3.
+  - Hệ có **4 nghiệm**: ±ρ (với về phía trước / ra sau lưng) × ±θ3 (khuỷu lên / xuống). Code chọn ρ > 0, θ3 > 0, là nghiệm duy nhất nằm trong ±88° cho TDBAO.
+  - Kèm theo **hình học minh hoạ**: chiếu xuống mặt bàn để ra θ1, tam giác 2 khâu trong mặt phẳng để ra θ2 và θ3.
+- **8 bước** của mục 4.2 chính là lời giải trên, viết theo thứ tự code chạy. Có ví dụ số của mảnh #15, ra đúng q như mục 3.
 - **Kiểm**: FK(IK(p)) = p tới 1e-12 mm; q2 + q3 + q4 = φ.
 - Vì sao giới hạn ±88° chứ không ±90°.
 
