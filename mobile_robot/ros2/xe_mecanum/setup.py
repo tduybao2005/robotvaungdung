@@ -25,5 +25,5 @@ setup(
     maintainer_email='tranduybao7605.work@gmail.com',
     description='Xe mecanum 4 banh - URDF, dong hoc Swedish, Gazebo the gioi + nhieu xe.',
     license='MIT',
-    entry_points={'console_scripts': []},
+    entry_points={'console_scripts': ['nut_xe = xe_mecanum.nut_xe:main']},
 )

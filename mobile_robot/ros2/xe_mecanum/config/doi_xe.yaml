@@ -1,0 +1,8 @@
+# Xe sinh SAN khi mo bang gazebo.launch.py. ten = namespace ROS = ten model Gazebo = tien to TF.
+# Them xe: them dong, ten khong trung (chu cai dau, roi chu/so/_), cach xe khac >= 0.4 m (xe rong 0.195 m).
+# Sinh them khi the gioi dang chay: ros2 launch xe_mecanum sinh_xe.launch.py ten:=robot4 x:=0.6
+# robot2 xoay 90 do de kiem lenh toan cuc (R(theta)) - kiem_gazebo can it nhat 1 xe da xoay.
+xe:
+  - {ten: robot1, x: 0.0, y: 0.0, theta: 0.0}
+  - {ten: robot2, x: 0.0, y: 0.6, theta: 1.5708}
+  - {ten: robot3, x: 0.0, y: -0.6, theta: 3.1416}

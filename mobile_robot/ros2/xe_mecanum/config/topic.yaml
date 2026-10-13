@@ -1,0 +1,12 @@
+# Ten topic cua MOI xe - TUONG DOI, tu nam trong namespace /<ten xe> (vd /robot1/cmd_phi).
+# User chot 13/10/2026 (bo ten tieng Anh ngan). Doi ten o DAY roi colcon build: nut_xe va
+# kiem_gazebo deu doc file nay. /<ten>/odom va /<ten>/joint_states la ten chuan, khong doi o day.
+# Dau phi theo note.md: duong = banh quay nguoc kim dong ho khi nhin tu NGOAI vao banh.
+lenh:                           # GUI vao Gazebo (dieu khien xe)
+  phi: cmd_phi                  # std_msgs/Float64MultiArray [phi1, phi2, phi3, phi4] rad/s
+  vel_robot: cmd_vel_robot      # geometry_msgs/Twist: linear.x = x_dot_R, linear.y = y_dot_R, angular.z = theta_dot
+  vel_global: cmd_vel_global    # geometry_msgs/Twist: linear.x = x_dot_I, linear.y = y_dot_I, angular.z = theta_dot
+do:                             # NHAN tu Gazebo - gia tri THAT trong mo phong
+  phi: phi                      # std_msgs/Float64MultiArray toc do 4 khop banh do duoc
+  vel_robot: vel_robot          # geometry_msgs/Twist van toc that, he xe
+  vel_global: vel_global        # geometry_msgs/Twist van toc that, he toan cuc
