@@ -1,0 +1,10 @@
+# artefact colcon
+ros2/build/
+ros2/install/
+ros2/log/
+# backup tu dong cua FreeCAD
+cad/*.FCBak
+# log + file tam khi chay Gazebo kiem chung
+kiem_chung/*.log
+kiem_chung/pgid_*
+kiem_chung/domain

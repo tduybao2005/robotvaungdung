@@ -1,0 +1,46 @@
+# Thong so xe mecanum - DON VI mm, gram. NGUON SO DUY NHAT cho:
+#   - FreeCAD:  mobile_robot/cad/dung_xe.py (qua xe_mecanum/hinh_hoc.py)
+#   - URDF:     urdf/xe_mecanum.urdf.xacro (xacro.load_yaml)
+#   - Dong hoc: xe_mecanum/dong_hoc.py (r, l, alpha, beta, gamma deu tinh tu day)
+# So DO lay tu mobile_robot/kich_thuoc.md (13/10/2026). Dong ghi "SO TAM" la uoc luong:
+# do/can xe that roi sua O DAY, chay lai FreeCAD (dung_xe.py) + colcon build.
+banh:
+  duong_kinh: 48.0        # kich_thuoc.md: duong kinh 48 mm
+  day: 24.5               # kich_thuoc.md: chieu cao (do day) banh 24.5 mm
+  so_con_lan: 9           # SO TAM - dem tren banh that
+  con_lan_dk: 9.0         # SO TAM - duong kinh lon nhat cua con lan
+mica:
+  doc_x: 177.0            # kich_thuoc.md: 17.7 cm (cung la chieu doc ca xe)
+  ngang_y: 128.5          # kich_thuoc.md: 12.85 cm
+  day: 5.0                # kich_thuoc.md: 0.5 cm
+  z_duoi: 44.0            # kich_thuoc.md: san -> mep duoi mica 4.4 cm
+  bo_goc: 10.0            # SO TAM - ban kinh bo tron CA 4 goc (user 13/10/2026: "bo 4 goc lan")
+dau_motor_lo_ra: 8.75     # kich_thuoc.md: mep mica -> mep trong banh 0.875 cm
+khe_hai_banh_x: 50.0      # kich_thuoc.md: khoang giua banh truoc va banh sau (nhin tu hong) 5 cm
+# So TONG do tren xe - chi de KIEM CHEO (hinh_hoc.kiem_cheo): sua 1 so ben tren ma quen so
+# lien quan thi test do.
+kiem_cheo:
+  ngang_ngoai_banh_y: 195.0   # mep ngoai banh trai -> mep ngoai banh phai 19.5 cm
+  doc_ngoai_banh_x: 146.0     # mep ngoai banh truoc -> mep ngoai banh sau 14.6 cm
+  z_tren_mica: 49.0           # san -> mep tren mica 4.9 cm
+# Loai banh theo so banh 1, 2, 3, 4 (1 truoc-trai, 2 truoc-phai, 3 sau-phai, 4 sau-trai).
+# A: con lan DANG CHAM SAN co truc doc (1, -1) trong he base_link; B: doc (1, 1).
+# Con lan chi lan tu do VUONG GOC truc cua no -> huong co ma sat (fdir1 trong Gazebo) = truc con lan
+# cham san. Bo tieu chuan [A, B, A, B]: nhin tu TREN xuong, con lan o DINH 4 banh tao thanh chu X
+# (con lan dinh moi banh chi ve phia tam xe). Doi chieu xe that voi mobile_robot/cad/anh/tren.png.
+# Xe that ra chu O (hinh thoi) -> sua thanh [B, A, B, A]; dong_hoc.py tu tinh lai J.
+loai_banh: [A, B, A, B]
+motor:                    # JGA25-370 - TOAN BO LA SO TAM
+  hop_so_dk: 25.0
+  hop_so_dai: 21.0
+  than_dk: 24.4
+  than_dai: 31.0
+  truc_dk: 4.0
+ke_L:                     # ke goc chu L giu motor - TOAN BO LA SO TAM
+  day: 2.0
+  rong_x: 30.0
+  chan_ngang: 25.0        # chan ap mat duoi mica, tinh tu mep mica vao trong
+  chan_dung: 35.0         # chan dam xuong san, tinh tu mat duoi mica
+khoi_luong_g:
+  ca_xe: 400.0            # SO TAM - user uoc 13/10/2026 "khoang 400 gram"
+  moi_banh: 25.0          # SO TAM - phan con lai (400 - 4 x 25) don vao base_link
