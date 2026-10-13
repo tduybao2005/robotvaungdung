@@ -1,0 +1,29 @@
+import os
+from glob import glob
+from setuptools import setup
+
+package_name = 'xe_mecanum'
+
+setup(
+    name=package_name,
+    version='0.1.0',
+    packages=[package_name],
+    data_files=[
+        ('share/ament_index/resource_index/packages', ['resource/' + package_name]),
+        (os.path.join('share', package_name), ['package.xml']),
+        (os.path.join('share', package_name, 'launch'), glob('launch/*.launch.py')),
+        (os.path.join('share', package_name, 'urdf'), glob('urdf/*.xacro')),
+        (os.path.join('share', package_name, 'meshes'), glob('meshes/*.stl')),
+        (os.path.join('share', package_name, 'config'), glob('config/*.yaml')),
+        (os.path.join('share', package_name, 'worlds'), glob('worlds/*.sdf')),
+    ],
+    install_requires=['setuptools'],
+    # colcon chi chay pytest khi setup.py khai pytest la phu thuoc test (xem canhtay_nhom7/setup.py)
+    extras_require={'test': ['pytest']},
+    zip_safe=True,
+    maintainer='ncd',
+    maintainer_email='tranduybao7605.work@gmail.com',
+    description='Xe mecanum 4 banh - URDF, dong hoc Swedish, Gazebo the gioi + nhieu xe.',
+    license='MIT',
+    entry_points={'console_scripts': []},
+)

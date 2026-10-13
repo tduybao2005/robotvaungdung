@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<!-- Phan chi dung khi chay Gazebo (use_gazebo:=true). Moi xe = 1 model ten $(arg ten); moi topic
+     Gazebo cua xe deu mang ten xe -> nhieu xe trong mot the gioi khong dung nhau.
+     Dung plugin goc cua Gazebo (gan theo model), KHONG dung gz_ros2_control. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="toc_do_banh" params="so">
+    <!-- che do VAN TOC (mac dinh): nhan rad/s (gz.msgs.Double) tren topic mac dinh
+         /model/<ten>/joint/khop_banh_<so>/cmd_vel; xe_mecanum/nut_xe.py gui vao qua ros_gz_bridge -->
+    <plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">
+      <joint_name>khop_banh_${so}</joint_name>
+      <initial_velocity>0</initial_velocity>
+    </plugin>
+  </xacro:macro>
+
+  <gazebo>
+    <xacro:toc_do_banh so="1"/>
+    <xacro:toc_do_banh so="2"/>
+    <xacro:toc_do_banh so="3"/>
+    <xacro:toc_do_banh so="4"/>
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <topic>/$(arg ten)/joint_states</topic>
+    </plugin>
+    <!-- Tu the + van toc THAT cua xe. gz-sim8 OdometryPublisher: pose = pose THE GIOI cua model,
+         twist theo HE XE (trung binh truot 10 mau). TF <ten>/odom -> <ten>/base_link tren /<ten>/tf_odom. -->
+    <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+      <odom_frame>$(arg ten)/odom</odom_frame>
+      <robot_base_frame>$(arg ten)/base_link</robot_base_frame>
+      <odom_topic>/$(arg ten)/odom</odom_topic>
+      <tf_topic>/$(arg ten)/tf_odom</tf_topic>
+      <dimensions>2</dimensions>
+      <odom_publish_frequency>50</odom_publish_frequency>
+    </plugin>
+  </gazebo>
+</robot>
