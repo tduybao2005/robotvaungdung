@@ -39,6 +39,24 @@ def test_mong_doi_theo_giay_mo_phong_thuc():
     assert mong_doi('vel_robot', [0.06, 0.06, 0.0], 2.0, DH) == pytest.approx((0.12, 0.12, 0.0))
 
 
+def test_mong_doi_vua_tien_vua_quay_la_cung_tron():
+    # Vr khong doi trong he xe (0.06 m/s, 0, 0.4 rad/s) 2 s -> cung tron ban kinh 0.15 m, so trong he xe luc dau
+    r = 0.06 / 0.4
+    assert mong_doi('vel_robot', [0.06, 0.0, 0.4], 2.0, DH) == pytest.approx(
+        (r * math.sin(0.8), r * (1 - math.cos(0.8)), 0.8))
+
+
+def test_chi_banh_1_xe_van_chay_theo_dong_hoc_thuan():
+    # user 17/10/2026: 1 banh quay ma xe dung yen la phi thuc te -> co kich ban chi banh 1 kiem CA XE chay
+    kb = {k[0]: k for k in KICH_BAN}['chi_banh_1']
+    assert kb[1:] == ('phi', [4.0, 0.0, 0.0, 0.0], 'xe')
+    vr = DH.vr_tu_phi(kb[2])
+    assert abs(vr[2]) > 0.1 and math.hypot(vr[0], vr[1]) > 0.01           # J+ : vua tinh tien vua quay
+    m = mong_do(*kb[1:3], 0.0, DH)
+    assert m['phi'] == pytest.approx(DH.phi_tu_vr(vr))                      # 3 banh kia bi xe keo quay theo
+    assert 'vel_global' not in m
+
+
 def test_mong_do_3_topic():
     # xe nhin ve +y (theta0 = 90 do), chay tien: van toc toan cuc = +y
     m = mong_do('phi', [4, -4, -4, 4], math.pi / 2, DH)
@@ -59,7 +77,8 @@ def test_gan_vec_va_dat_do():
     assert not dat_do({'phi': [4, 4, -4, 4], 'vel_robot': [0.096, 0, 0]}, mong)   # banh 2 sai dau
 
 
-def test_kich_ban_du_3_loai_lenh():
-    assert {kb[1] for kb in KICH_BAN} == {'phi', 'vel_robot', 'vel_global'}
+def test_kich_ban_chi_gui_4_banh():
+    # gop y cua thay 14/10/2026: chi gui toc do 4 banh; R(theta) van kiem qua vel_global DOC VE (mong_do)
+    assert {kb[1] for kb in KICH_BAN} == {'phi'}
     ten = [kb[0] for kb in KICH_BAN]
-    assert 'ca_4_duong' in ten and 'vi_di_thang_vua_quay' in ten
+    assert {'tien', 'sang_trai', 'ca_4_duong', 'cheo'} <= set(ten)

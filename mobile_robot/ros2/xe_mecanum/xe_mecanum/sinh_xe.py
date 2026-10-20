@@ -1,13 +1,14 @@
-"""Action ROS cho MOT xe mecanum trong the gioi Gazebo DANG CHAY. Dung chung cho sinh_xe.launch.py
-(1 xe, tham so dong lenh) va gazebo.launch.py (moi xe trong config/doi_xe.yaml).
+"""Node ROS cua MOT xe mecanum DA CO trong Gazebo (sinh bang lenh co san cua ros_gz_sim). Dung boi cau_xe.launch.py;
+node quan_ly_xe (chay cung the gioi) bat launch do khi thay model xe moi, tat khi model bi xoa (user 17/10/2026).
 
-Moi xe ten <ten>: model Gazebo <ten>, namespace ROS /<ten>, khung TF <ten>/...
+Moi xe ten <ten> (= entity_name luc sinh): model Gazebo <ten>, namespace ROS /<ten>, khung TF <ten>/...
   robot_state_publisher  /<ten>/robot_description; TF <ten>/base_link -> <ten>/banh_1..4
-  static TF              world -> <ten>/odom, DONG NHAT: odom cua Gazebo tinh theo he THE GIOI
-                         (gz-sim8 OdometryPublisher: pose = worldPose cua model)
-  cau ros_gz_bridge      ROS -> Gazebo: 4 lenh toc do banh; Gazebo -> ROS: /<ten>/joint_states,
-                         /<ten>/odom, TF <ten>/odom -> <ten>/base_link (doi ten /<ten>/tf_odom -> /tf)
-  nut_xe                 lenh cmd_phi / cmd_vel_robot / cmd_vel_global -> 4 banh; phat phi / vel_robot / vel_global
+  cau ros_gz_bridge      topic MAC DINH cua plugin Gazebo (co ten model) <-> ten ROS quen thuoc:
+                         ROS -> Gazebo: 4 lenh mo-men /model/<ten>/joint/khop_banh_N/cmd_force
+                         Gazebo -> ROS: /model/<ten>/odometry -> /<ten>/odom, /world/<w>/model/<ten>/joint_state ->
+                         /<ten>/joint_states, /model/<ten>/pose (PosePublisher, giu ten)
+  nut_xe                 lenh cmd_vel (4 banh) -> Gazebo; phat phi / vel_robot / vel_global
+  pose_xe                /<ten>/pose = [x, y, theta] = Pose cua model <ten> so voi world; TF world -> <ten>/base_link
 """
 import math
 import os
@@ -16,13 +17,11 @@ import re
 from ament_index_python.packages import get_package_share_directory
 from launch_ros.actions import Node
 import xacro
-import yaml
 
 from xe_mecanum.nut_xe import KHOP
-from xe_mecanum.sdf_gazebo import urdf_sang_sdf
+from xe_mecanum.pose_xe import topic_gazebo
 
 GOI = 'xe_mecanum'
-Z_THA = 0.002               # tha cao 2 mm: qua cau banh khong lun san luc xuat hien, roi xuong theo trong luc
 CACH_TOI_THIEU = 0.4        # m giua tam 2 xe (xe rong 0.195 m, dai 0.177 m)
 TEN_HOP_LE = re.compile(r'[A-Za-z][A-Za-z0-9_]*')
 
@@ -44,43 +43,33 @@ def kiem_doi_xe(ds):
     return loi
 
 
-def doc_doi_xe(duong_dan):
-    """doi_xe.yaml -> [{ten, x, y, theta}]; sai thi ValueError (truoc khi sinh xe nao)."""
-    with open(duong_dan) as f:
-        tho = yaml.safe_load(f)['xe']
-    ds = [{'ten': str(x['ten']), 'x': float(x.get('x', 0.0)), 'y': float(x.get('y', 0.0)),
-           'theta': float(x.get('theta', 0.0))} for x in tho]
-    loi = kiem_doi_xe(ds)
-    if loi:
-        raise ValueError('%s: %s' % (duong_dan, '; '.join(loi)))
-    return ds
+def cau_topic(ten, the_gioi):
+    """Doi so ros_gz_bridge cua xe <ten> trong world <the_gioi> (topic mac dinh cua plugin Gazebo)."""
+    return (['/model/%s/joint/%s/cmd_force@std_msgs/msg/Float64]gz.msgs.Double' % (ten, k) for k in KHOP]
+            + ['/world/%s/model/%s/joint_state@sensor_msgs/msg/JointState[gz.msgs.Model' % (the_gioi, ten),
+               '/model/%s/odometry@nav_msgs/msg/Odometry[gz.msgs.Odometry' % ten,
+               '%s@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V' % topic_gazebo(ten)])
 
 
-def cac_xe(ten, x=0.0, y=0.0, theta=0.0, ma_sat_theo_than=True):
-    """Moi Node cua MOT xe. ma_sat_theo_than=False chi de chay DOI CHUNG (xe chay sai)."""
+def doi_ten_topic(ten, the_gioi):
+    """Topic Gazebo -> ten ROS cu (/<ten>/odom, /<ten>/joint_states) ma nut_xe, kiem_gazebo, ban be dang dung."""
+    return [('/model/%s/odometry' % ten, '/%s/odom' % ten),
+            ('/world/%s/model/%s/joint_state' % (the_gioi, ten), '/%s/joint_states' % ten)]
+
+
+def cac_node_xe(ten, the_gioi):
+    """Moi Node ROS cua MOT xe da co trong Gazebo."""
     loi = kiem_doi_xe([{'ten': ten, 'x': 0.0, 'y': 0.0, 'theta': 0.0}])
     if loi:
         raise ValueError(loi[0])
-    pkg = get_package_share_directory(GOI)
-    urdf = xacro.process_file(os.path.join(pkg, 'urdf', 'xe_mecanum.urdf.xacro'),
-                              mappings={'use_gazebo': 'true', 'ten': ten}).toxml()
-    sdf = urdf_sang_sdf(urdf, ma_sat_theo_than=ma_sat_theo_than)
+    urdf = xacro.process_file(os.path.join(get_package_share_directory(GOI), 'urdf', 'xe.urdf.xacro')).toxml()
     gio = {'use_sim_time': True}
     rsp = Node(package='robot_state_publisher', executable='robot_state_publisher', namespace=ten,
                output='screen', parameters=[{'robot_description': urdf, 'frame_prefix': ten + '/'}, gio])
-    goc_odom = Node(package='tf2_ros', executable='static_transform_publisher', namespace=ten,
-                    output='screen', parameters=[gio],
-                    arguments=['--frame-id', 'world', '--child-frame-id', ten + '/odom'])
     cau = Node(package='ros_gz_bridge', executable='parameter_bridge', namespace=ten, output='screen',
-               arguments=['/model/%s/joint/%s/cmd_vel@std_msgs/msg/Float64]gz.msgs.Double' % (ten, k)
-                          for k in KHOP]
-               + ['/%s/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model' % ten,
-                  '/%s/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry' % ten,
-                  '/%s/tf_odom@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V' % ten],
-               remappings=[('/%s/tf_odom' % ten, '/tf')])
-    spawn = Node(package='ros_gz_sim', executable='create', namespace=ten, output='screen',
-                 arguments=['-string', sdf, '-name', ten, '-x', str(x), '-y', str(y),
-                            '-z', str(Z_THA), '-Y', str(theta)])
+               arguments=cau_topic(ten, the_gioi), remappings=doi_ten_topic(ten, the_gioi))
     nut = Node(package=GOI, executable='nut_xe', namespace=ten, output='screen',
                parameters=[{'ten': ten}, gio])
-    return [rsp, goc_odom, cau, spawn, nut]
+    tu_the = Node(package=GOI, executable='pose_xe', namespace=ten, output='screen',
+                  parameters=[{'ten': ten}, gio])
+    return [rsp, cau, nut, tu_the]

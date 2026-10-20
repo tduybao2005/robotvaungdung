@@ -1,6 +1,6 @@
 """Dong hoc xe mecanum theo Siegwart & Nourbakhsh, "Introduction to Autonomous Mobile Robots",
 muc 3.2 (rang buoc banh xe), banh Thuy Dien (Swedish wheel) 45 do - viet theo quy uoc note.md.
-Giai thich + kiem tung y cua note.md: mobile_robot/dong_hoc.md.
+Giai thich + kiem tung y cua note.md: mobile_robot/docs/dong_hoc.md.
 
   Vr = R(theta) Vi,   Vi = R(theta)^-1 Vr = R(theta)^T Vr
   Rang buoc lan cua banh Swedish i:
@@ -103,3 +103,23 @@ class DongHoc:
 
     def vi_tu_phi(self, phi, theta):
         return robot_sang_toan_cuc(self.vr_tu_phi(phi), theta)
+
+    # ---- Quy doi m/s <-> % XUNG (user 16/10/2026): topic vel_robot / vel_global phat m/s, rad/s (Gazebo do);
+    # ban be tu doi ra % de cham sai so dong hoc thuan cua minh. Day la DAP AN de kiem.
+    # Moi truc chia cho van toc cua truc do khi banh quay nhanh nhat = 100% xung -> 1 = 100%:
+    #   x_dot_R = (u1 - u2 - u3 + u4) / 4,  y_dot_R = (-u1 - u2 + u3 + u4) / 4,  theta_dot = -(u1 + u2 + u3 + u4) / 4
+    # (theta_dot duong = quay nguoc kim dong ho; 4 banh cung +1 -> -1 = quay cung kim dong ho 100%).
+
+    def vr_100(self, phi_max):
+        """[x, y, theta] van toc robot (m/s, rad/s) o 100% xung theo RIENG tung truc
+        (banh quay nhanh nhat = phi_max)."""
+        return phi_max / np.abs(self.J).max(axis=0)
+
+    def vr_phan_tram(self, vr, phi_max):
+        """Van toc robot / toan cuc (m/s, rad/s) -> % xung. x, y cung thang do nen doi he R(theta) van dung."""
+        return _ds(np.asarray(vr, dtype=float) / self.vr_100(phi_max))
+
+    def vr_phan_tram_tu_xung(self, xung):
+        """Dong hoc thuan theo % xung: [u1..u4] (-1..1) -> [x_dot_R, y_dot_R, theta_dot] (1 = 100%).
+        Khong phu thuoc phi_max: = vr_phan_tram(vr_tu_phi(u * phi_max), phi_max) voi moi phi_max."""
+        return _ds((self.J_cong @ np.asarray(xung, dtype=float)) * np.abs(self.J).max(axis=0))

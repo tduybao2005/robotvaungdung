@@ -2,29 +2,35 @@
 Can source ROS (import message)."""
 import math
 import os
+import types
 
+from nav_msgs.msg import Odometry
 import pytest
 
-from xe_mecanum import dong_hoc as dh
 from xe_mecanum import hinh_hoc as hh
-from xe_mecanum.nut_xe import KHOP, doc_topic, lenh_hop_le, phi_theo_lenh, phi_theo_thu_tu
+from xe_mecanum.nut_xe import KHOP, NutXe, doc_topic, lenh_hop_le, momen_tu_xung, phi_theo_thu_tu
 
-DH = dh.DongHoc(hh.doc())
+TS = hh.doc()
+PM = hh.phi_toi_da_rad_s(TS)
 TOPIC = os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', 'config', 'topic.yaml')
 
 
-def test_lenh_phi_giu_nguyen():
-    assert phi_theo_lenh('phi', [1, -2, 3, -4], None, DH) == [1.0, -2.0, 3.0, -4.0]
+def test_gioi_han_trong_yaml():
+    assert PM == pytest.approx(1.0 / hh.ban_kinh_m(TS), rel=1e-3)      # 1 m/s ung voi xung 1 (~ 40 rad/s)
 
 
-def test_lenh_vel_robot_qua_dong_hoc_nguoc():
-    assert phi_theo_lenh('vel_robot', [0.096, 0, 0], None, DH) == pytest.approx([4, -4, -4, 4])
+def test_xung_nhan_momen_ket_ra_momen():
+    # xung PWM = dien ap -> mo-men luc dung yen; xung 0 = 0 N.m (con giam chan khop = ham dong nang L298N)
+    tau = hh.momen_ket_n_m(TS)
+    assert momen_tu_xung([1, -0.5, 0.0, -1], tau) == pytest.approx([tau, -tau / 2, 0.0, -tau])
 
 
-def test_lenh_vel_global_qua_R_theta():
-    # xe nhin ve +y (theta = 90 do): lenh di +x toan cuc = di sang PHAI trong he xe
-    assert phi_theo_lenh('vel_global', [0.096, 0, 0], math.pi / 2, DH) == \
-        pytest.approx(phi_theo_lenh('vel_robot', [0, -0.096, 0], None, DH))
+def test_lenh_ngoai_khoang_bi_bo():
+    # user 14/10/2026: cmd_vel ngoai -1..1 -> bao loi, KHONG gui (khong cat)
+    assert lenh_hop_le([1.0, -1.0, 0.0, 0.5], 4, 1.0)
+    assert not lenh_hop_le([1.2, 0.0, 0.0, 0.0], 4, 1.0)
+    assert not lenh_hop_le([0.0, 0.0, 0.0, -1.0001], 4, 1.0)
+    assert lenh_hop_le([5.0, 0.0, 0.0, 0.0], 4)                        # khong truyen gioi_han -> chi kiem huu han
 
 
 def test_lenh_hong_bi_bo():
@@ -41,9 +47,25 @@ def test_phi_xep_dung_thu_tu_banh():
     assert phi_theo_thu_tu(ten, []) is None
 
 
-def test_topic_yaml_6_ten_tuong_doi_khong_trung():
+def test_topic_yaml_chi_1_lenh_cmd_vel():
+    # gop y cua thay 14/10/2026: topic <tenxe>/cmd_vel, chi gui toc do 4 banh
     t = doc_topic(TOPIC)
-    ten = [t[m][k] for m in ('lenh', 'do') for k in ('phi', 'vel_robot', 'vel_global')]
-    assert ten == ['cmd_phi', 'cmd_vel_robot', 'cmd_vel_global', 'phi', 'vel_robot', 'vel_global']
-    assert len(set(ten)) == 6 and not any(x.startswith('/') for x in ten)
+    assert t['lenh'] == {'phi': 'cmd_vel'}
+    do = [t['do'][k] for k in ('phi', 'vel_robot', 'vel_global', 'pose')]
+    assert do == ['phi', 'vel_robot', 'vel_global', 'pose']
+    ten = ['cmd_vel'] + do
+    assert len(set(ten)) == len(ten) and not any(x.startswith('/') for x in ten)
     assert KHOP == ['khop_banh_1', 'khop_banh_2', 'khop_banh_3', 'khop_banh_4']
+
+
+def test_vel_robot_la_m_s_gazebo_do():
+    # user 16/10/2026: vel_robot / vel_global = van toc Gazebo DO (m/s, rad/s), KHONG doi ra %; ban be tu doi
+    ra = {}
+    gia = types.SimpleNamespace(pub_vr=types.SimpleNamespace(publish=lambda m: ra.update(vr=list(m.data))),
+                                pub_vi=types.SimpleNamespace(publish=lambda m: ra.update(vi=list(m.data))))
+    m = Odometry()
+    m.twist.twist.linear.x, m.twist.twist.linear.y, m.twist.twist.angular.z = 0.096, -0.02, 0.5
+    m.pose.pose.orientation.z, m.pose.pose.orientation.w = math.sin(math.pi / 4), math.cos(math.pi / 4)  # theta 90
+    NutXe._odom(gia, m)
+    assert ra['vr'] == pytest.approx([0.096, -0.02, 0.5])
+    assert ra['vi'] == pytest.approx([0.02, 0.096, 0.5])

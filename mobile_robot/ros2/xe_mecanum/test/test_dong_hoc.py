@@ -86,3 +86,27 @@ def test_xe_lap_banh_kieu_O_van_tinh_dung():
     ts['loai_banh'] = ['B', 'A', 'B', 'A']
     assert dh.ma_tran_J(ts)[:, 2] == pytest.approx(np.array([-(0.08525 - 0.049) / R_BANH] * 4))
     assert dh.DongHoc(ts).vr_tu_phi([1, -1, -1, 1]) == pytest.approx([R_BANH, 0, 0], abs=1e-12)
+
+
+def test_van_toc_robot_theo_phan_tram_xung():
+    # user 16/10/2026: quy doi V robot (m/s, rad/s Gazebo do) ra % xung (1 = 100%) - dap an de cham ban be
+    d = dh.DongHoc(TS)
+    assert d.vr_phan_tram_tu_xung([0.5, -0.5, -0.5, 0.5]) == pytest.approx([0.5, 0, 0], abs=1e-12)    # tien 50%
+    assert d.vr_phan_tram_tu_xung([1, -1, -1, 1]) == pytest.approx([1, 0, 0], abs=1e-12)              # tien 100%
+    assert d.vr_phan_tram_tu_xung([-0.5, -0.5, 0.5, 0.5]) == pytest.approx([0, 0.5, 0], abs=1e-12)    # trai 50%
+    assert d.vr_phan_tram_tu_xung([0.5, 0.5, 0.5, 0.5]) == pytest.approx([0, 0, -0.5], abs=1e-12)     # quay cung kim
+    assert d.vr_phan_tram_tu_xung([-1, -1, -1, -1]) == pytest.approx([0, 0, 1], abs=1e-12)            # quay nguoc kim
+    rng = np.random.default_rng(3)
+    for _ in range(200):
+        u = rng.uniform(-1, 1, 4)
+        cong_thuc = [(u[0] - u[1] - u[2] + u[3]) / 4, (-u[0] - u[1] + u[2] + u[3]) / 4,
+                     -(u[0] + u[1] + u[2] + u[3]) / 4]
+        assert d.vr_phan_tram_tu_xung(u) == pytest.approx(cong_thuc, abs=1e-12)
+        pm = hh.phi_toi_da_rad_s(TS)
+        assert d.vr_phan_tram(d.vr_tu_phi(u * pm), pm) == pytest.approx(cong_thuc, abs=1e-12)
+
+
+def test_x_y_cung_thang_do_phan_tram():
+    # vel_global = R(theta)^-1 vel_robot chi dung khi x, y chia cung mot so
+    v = dh.DongHoc(TS).vr_100(hh.phi_toi_da_rad_s(TS))
+    assert v[0] == pytest.approx(v[1])

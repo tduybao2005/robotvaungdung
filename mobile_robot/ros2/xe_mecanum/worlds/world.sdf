@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <!--
-  The gioi cho xe mecanum: SAN PHANG + TRONG LUC, CHUA co xe. Xe sinh sau (gazebo.launch.py sinh
-  moi xe trong config/doi_xe.yaml; sinh_xe.launch.py them tung xe). Ma sat san mu = 50 nhu mau
+  The gioi cho xe mecanum: SAN PHANG + TRONG LUC, CHUA co xe. Xe sinh sau tren may host bang lenh co san
+  ros_gz_sim gz_spawn_model.launch.py (docs/mo_phong.md). Ma sat san mu = 50 nhu mau
   gz-sim8/worlds/mecanum_drive.sdf: DART lay min(mu san, mu banh) nen ma sat thuc te do banh quyet
   dinh (mu 1 doc fdir1, mu2 0 theo phuong con lan lan). Va cham toan hinh co ban.
 -->

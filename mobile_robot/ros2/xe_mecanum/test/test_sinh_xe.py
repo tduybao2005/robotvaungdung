@@ -1,22 +1,26 @@
-"""Danh sach xe sinh san (config/doi_xe.yaml) + kiem ten/vi tri. Can source ROS."""
-import math
-import os
-
-from xe_mecanum.sinh_xe import doc_doi_xe, kiem_doi_xe
-
-DOI_XE = os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', 'config', 'doi_xe.yaml')
-
-
-def test_doi_xe_mac_dinh_3_xe_hop_le_co_xe_xoay():
-    ds = doc_doi_xe(DOI_XE)
-    assert [x['ten'] for x in ds] == ['robot1', 'robot2', 'robot3']
-    # kiem_gazebo can it nhat 1 xe da xoay de bat loi R(theta)
-    assert any(abs(math.sin(x['theta'])) > 0.9 for x in ds)
+"""Node ROS cua MOT xe (xe_mecanum/sinh_xe.py, cau_xe.launch.py): ten / topic. Can source ROS."""
+from xe_mecanum.sinh_xe import cau_topic, doi_ten_topic, kiem_doi_xe
 
 
 def test_kiem_doi_xe_bat_loi():
-    ok = {'ten': 'robot1', 'x': 0.0, 'y': 0.0, 'theta': 0.0}
+    ok = {'ten': 'xe1', 'x': 0.0, 'y': 0.0, 'theta': 0.0}
     assert kiem_doi_xe([ok]) == []
     assert any('trung' in s for s in kiem_doi_xe([ok, dict(ok, y=1.0)]))
-    assert any('robot-2' in s for s in kiem_doi_xe([ok, dict(ok, ten='robot-2', y=1.0)]))
-    assert any('cach' in s for s in kiem_doi_xe([ok, dict(ok, ten='robot2', y=0.3)]))
+    assert any('xe-2' in s for s in kiem_doi_xe([ok, dict(ok, ten='xe-2', y=1.0)]))
+    assert any('cach' in s for s in kiem_doi_xe([ok, dict(ok, ten='xe2', y=0.3)]))
+
+
+def test_cau_dung_topic_mac_dinh_cua_gazebo_theo_ten_model():
+    # xe sinh bang lenh co san cua ros_gz_sim: plugin dung topic mac dinh co ten model (va ten world)
+    ds = cau_topic('xe1', 'kho')
+    assert '/model/xe1/pose@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V' in ds                    # PosePublisher
+    assert '/model/xe1/odometry@nav_msgs/msg/Odometry[gz.msgs.Odometry' in ds               # OdometryPublisher
+    assert '/world/kho/model/xe1/joint_state@sensor_msgs/msg/JointState[gz.msgs.Model' in ds
+    assert '/model/xe1/joint/khop_banh_1/cmd_force@std_msgs/msg/Float64]gz.msgs.Double' in ds
+    assert len(ds) == len(set(ds)) == 4 + 3
+
+
+def test_doi_ten_sang_topic_quen_thuoc_cua_xe():
+    # ten ROS giu nhu cu: /xe1/odom, /xe1/joint_states (nut_xe, kiem_gazebo, ban be dang dung)
+    assert dict(doi_ten_topic('xe1', 'kho')) == {'/model/xe1/odometry': '/xe1/odom',
+                                                 '/world/kho/model/xe1/joint_state': '/xe1/joint_states'}

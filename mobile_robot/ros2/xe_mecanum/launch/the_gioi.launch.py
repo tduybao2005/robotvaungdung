@@ -1,4 +1,10 @@
-"""Mo the gioi Gazebo (san phang, co trong luc) - CHUA co xe. Sinh xe sau bang sinh_xe.launch.py.
+"""Mo the gioi Gazebo (mac dinh worlds/world.sdf: san phang, co trong luc) - CHUA co xe. Xe sinh/xoa bang lenh CO
+SAN cua ros_gz_sim, CHI tren may host (Gazebo chi nghe localhost: GZ_IP=127.0.0.1). Node quan_ly_xe chay cung the
+gioi tu bat/tat node ROS cua tung xe (user 17/10/2026):
+    ros2 launch ros_gz_sim gz_spawn_model.launch.py world:=san_phang entity_name:=xe1 \
+        file:=$(ros2 pkg prefix --share xe_mecanum)/urdf/xe_mecanum.sdf
+    ros2 launch ros_gz_sim gz_remove_model.launch.py world:=san_phang entity_name:=xe1
+World khac (them vat can...): the_gioi:=<file .sdf>, lenh sinh/xoa chi doi world:=<ten world moi>.
 
     ros2 launch xe_mecanum the_gioi.launch.py                  # co cua so Gazebo
     ros2 launch xe_mecanum the_gioi.launch.py headless:=true   # server-only
@@ -26,10 +32,13 @@ def generate_launch_description():
                    arguments=['/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock'], output='screen')
     return LaunchDescription([
         DeclareLaunchArgument('headless', default_value='false', description='Gazebo server-only'),
-        DeclareLaunchArgument('the_gioi', default_value=os.path.join(pkg, 'worlds', 'san_phang.sdf'),
+        DeclareLaunchArgument('the_gioi', default_value=os.path.join(pkg, 'worlds', 'world.sdf'),
                               description='file .sdf cua the gioi'),
         # Gazebo doi package:// thanh model:// roi tim trong GZ_SIM_RESOURCE_PATH - thieu la mat mesh
         SetEnvironmentVariable('GZ_SIM_RESOURCE_PATH',
                                os.path.dirname(pkg) + os.pathsep + os.environ.get('GZ_SIM_RESOURCE_PATH', '')),
+        # Gazebo (gz-transport) chi nghe localhost: may khac khong goi duoc dich vu tao/xoa model -> chi host sinh xe
+        SetEnvironmentVariable('GZ_IP', '127.0.0.1'),
         gz, dong_ho,
+        Node(package=GOI, executable='quan_ly_xe', name='quan_ly_xe', output='screen'),
     ])

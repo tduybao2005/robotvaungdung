@@ -91,17 +91,51 @@ def test_con_lan_0_cham_san_va_deu_quanh_truc(ts):
 
 def test_khe_ho_duong(ts):
     k = hh.khe_ho(ts)
+    # ong dong: tam (61.5, 39.75), ban kinh ngoai luc giac 5 / sqrt 3 = 2.887
+    # - cach lidar (y toi 26.5): 39.75 - 2.887 - 26.5 = 10.363
+    # - cach cung bo goc mica tren (tam cung (57.5, 35.75), r 10): 10 - 4 sqrt 2 - 2.887 = 1.456
     assert k == pytest.approx({'ke_cach_san': 9.0, 'motor_cach_san': 11.5, 'motor_cach_ke_ngang': 5.5,
-                               'hai_motor_cach_nhau': 20.5, 'banh_cach_mica_y': 8.75})
+                               'hai_motor_cach_nhau': 20.5, 'banh_cach_mica_y': 8.75,
+                               'ong_dong_cach_lidar_y': 10.363, 'ong_dong_cach_mep_mica_tren': 1.456},
+                              abs=1e-3)
     assert all(v > 0 for v in k.values())
 
 
-def test_khoi_luong_tong_400g(ts):
+def test_mica_tren_theo_kich_thuoc_md(ts):
+    # 177 - 2 x 21 = 135; 128.5 - 2 x 18.5 = 91.5; mat tren = 49 + 47 = 96, day 5
+    assert hh.kich_thuoc_mica_tren(ts) == pytest.approx((135.0, 91.5))
+    assert hh.z_mica_tren(ts) == pytest.approx((91.0, 96.0))
+    assert hh.goc_mica_tren(ts) == pytest.approx((0.0, 0.0, 96.0))
+
+
+def test_ong_dong_o_4_goc_mica_tren_danh_so_nhu_banh(ts):
+    assert hh.tam_ong_dong(ts) == {1: pytest.approx((61.5, 39.75)), 2: pytest.approx((61.5, -39.75)),
+                                   3: pytest.approx((-61.5, -39.75)), 4: pytest.approx((-61.5, 39.75))}
+
+
+def test_lidar_mep_truoc_trung_mep_truoc_mica_tren(ts):
+    # user 20/10/2026: mep ngoai lidar dat o mep ngoai mica tren; giua theo y; ngoi tren mat mica tren
+    x, y, z = hh.goc_lidar(ts)
+    assert (x, y, z) == pytest.approx((41.0, 0.0, 96.0))
+    assert x + ts['lidar']['doc_x'] / 2 == pytest.approx(hh.kich_thuoc_mica_tren(ts)[0] / 2)
+
+
+def test_kiem_cheo_bat_lidar_lon_hon_mica_tren(ts):
+    ts2 = copy.deepcopy(ts)
+    ts2['lidar']['ngang_y'] = 95.0          # rong hon mica tren 91.5
+    assert any('lidar' in s for s in hh.kiem_cheo(ts2))
+
+
+def test_khoi_luong_xe_duoi_400g_cong_them_tang_tren(ts):
     than, banh = hh.khoi_luong_kg(ts)
-    assert than + 4 * banh == pytest.approx(0.400)
+    assert than + 4 * banh == pytest.approx(0.400)          # xe duoi giu nguyen (user uoc 13/10/2026)
     assert than == pytest.approx(0.300) and banh == pytest.approx(0.025)
+    # user 20/10/2026: CONG THEM mica tren 73 + 4 ong dong x 6 + lidar 110 g
+    assert hh.khoi_luong_tang_tren_kg(ts) == pytest.approx((0.073 + 4 * 0.006, 0.110))
+    assert hh.tong_khoi_luong_kg(ts) == pytest.approx(0.607)
 
 
 def test_hang_so_dong_hoc(ts):
     assert hh.ban_kinh_m(ts) == pytest.approx(0.024)
     assert hh.l_cong_w_m(ts) == pytest.approx(0.13425)
+

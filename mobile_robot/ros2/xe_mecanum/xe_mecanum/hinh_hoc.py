@@ -79,17 +79,57 @@ def con_lan(ts, loai_banh):
     return kq
 
 
+def kich_thuoc_mica_tren(ts):
+    """(doc_x, ngang_y) mm cua mica tren: mica duoi tru le 2 ben (kich_thuoc.md 20/10/2026)."""
+    m, t = ts['mica'], ts['mica_tren']
+    return (m['doc_x'] - 2 * t['le_doc_x'], m['ngang_y'] - 2 * t['le_ngang_y'])
+
+
+def z_mica_tren(ts):
+    """(mat duoi, mat tren) mm cua mica tren: mat tren cach mat tren mica duoi cao_tren_mica_duoi."""
+    m, t = ts['mica'], ts['mica_tren']
+    tren = m['z_duoi'] + m['day'] + t['cao_tren_mica_duoi']
+    return (tren - t['day'], tren)
+
+
+def goc_mica_tren(ts):
+    """Goc link mica_tren trong base_link (mm) = tam MAT TREN mica tren (cho dat lidar)."""
+    return (0.0, 0.0, z_mica_tren(ts)[1])
+
+
+def tam_ong_dong(ts):
+    """{so: (x, y)} mm tam 4 ong dong, danh so nhu banh (1 truoc-trai ... 4 sau-trai)."""
+    doc, ngang = kich_thuoc_mica_tren(ts)
+    c = ts['ong_dong']['cach_mep']
+    return {so: (sx * (doc / 2 - c), sy * (ngang / 2 - c)) for so, (_, sx, sy) in BANH.items()}
+
+
+def goc_lidar(ts):
+    """Goc link lidar trong base_link (mm) = tam MAT DAY lidar, ngoi tren mat mica tren, giua theo y,
+    mep truoc lidar trung mep truoc mica tren (user 20/10/2026)."""
+    return (kich_thuoc_mica_tren(ts)[0] / 2 - ts['lidar']['doc_x'] / 2, 0.0, z_mica_tren(ts)[1])
+
+
 def khe_ho(ts):
     """Khe ho (mm) giua cac khoi theo cach lap trong kich_thuoc.md - phai > 0 het.
-    Motor dong tam banh (JGA25 truc o giua), hop so ap mat trong chan dung ke L."""
+    Motor dong tam banh (JGA25 truc o giua), hop so ap mat trong chan dung ke L.
+    Ong dong tinh theo ban kinh ngoai luc giac (chieu nao cung du)."""
     b, m, mo, ke = ts['banh'], ts['mica'], ts['motor'], ts['ke_L']
     r = b['duong_kinh'] / 2
+    r_ong = ts['ong_dong']['luc_giac'] / math.sqrt(3)
+    doc, ngang = kich_thuoc_mica_tren(ts)
+    x_ong, y_ong = tam_ong_dong(ts)[1]
+    bg = ts['mica_tren']['bo_goc']
     return {
         'ke_cach_san': m['z_duoi'] - ke['chan_dung'],
         'motor_cach_san': r - mo['hop_so_dk'] / 2,
         'motor_cach_ke_ngang': m['z_duoi'] - ke['day'] - (r + mo['hop_so_dk'] / 2),
         'hai_motor_cach_nhau': 2 * (m['ngang_y'] / 2 - ke['day'] - mo['hop_so_dai'] - mo['than_dai']),
         'banh_cach_mica_y': ts['dau_motor_lo_ra'],
+        # dau vit ong truoc nam tren mat mica tren canh lidar
+        'ong_dong_cach_lidar_y': y_ong - r_ong - ts['lidar']['ngang_y'] / 2,
+        # ong nam trong cung bo goc mica tren (tam cung lui vao bo_goc ca 2 chieu)
+        'ong_dong_cach_mep_mica_tren': bg - math.hypot(x_ong - (doc / 2 - bg), y_ong - (ngang / 2 - bg)) - r_ong,
     }
 
 
@@ -108,6 +148,14 @@ def kiem_cheo(ts):
     so_sanh('z_tren_mica', m['z_duoi'] + m['day'], k['z_tren_mica'])
     if 2 * tam_banh(ts, 1)[0] + b['duong_kinh'] > m['doc_x'] + 0.05:
         loi.append('banh loi ra truoc/sau mica: chieu doc xe khong con la chieu doc mica')
+    li = ts['lidar']
+    doc, ngang = kich_thuoc_mica_tren(ts)
+    if li['doc_x'] > doc + 0.05 or li['ngang_y'] > ngang + 0.05:
+        loi.append('lidar %.1f x %.1f lon hon mica tren %.1f x %.1f' % (li['doc_x'], li['ngang_y'], doc, ngang))
+    if not (0 < li['de_cao'] < li['cao'] and li['dau_dk'] <= min(li['doc_x'], li['ngang_y'])):
+        loi.append('lidar: can 0 < de_cao < cao va dau_dk <= canh de')
+    if ts['mica_tren']['day'] >= ts['mica_tren']['cao_tren_mica_duoi']:
+        loi.append('mica_tren: day phai nho hon cao_tren_mica_duoi (ong dong dai = hieu 2 so)')
     lb = ts['loai_banh']
     if not (len(lb) == 4 and set(lb) == {'A', 'B'} and lb[0] == lb[2] and lb[1] == lb[3]):
         loi.append('loai_banh phai dang [X, Y, X, Y] voi {X, Y} = {A, B} (banh 1 = 3, banh 2 = 4)')
@@ -115,9 +163,19 @@ def kiem_cheo(ts):
 
 
 def khoi_luong_kg(ts):
-    """(base_link, moi banh) kg; tong = khoi_luong_g.ca_xe."""
+    """(base_link, moi banh) kg; base_link + 4 banh = khoi_luong_g.xe_duoi (xe chua co tang tren)."""
     kl = ts['khoi_luong_g']
-    return (kl['ca_xe'] - 4 * kl['moi_banh']) / 1000.0, kl['moi_banh'] / 1000.0
+    return (kl['xe_duoi'] - 4 * kl['moi_banh']) / 1000.0, kl['moi_banh'] / 1000.0
+
+
+def khoi_luong_tang_tren_kg(ts):
+    """(link mica_tren = mica tren + 4 ong dong, link lidar) kg - cong them vao xe duoi (user 20/10/2026)."""
+    kl = ts['khoi_luong_g']
+    return (kl['mica_tren'] + 4 * kl['moi_ong_dong']) / 1000.0, kl['lidar'] / 1000.0
+
+
+def tong_khoi_luong_kg(ts):
+    return ts['khoi_luong_g']['xe_duoi'] / 1000.0 + sum(khoi_luong_tang_tren_kg(ts))
 
 
 def ban_kinh_m(ts):
@@ -128,3 +186,18 @@ def l_cong_w_m(ts):
     """l_x + l_y (m): nua khoang cach truc truoc-sau + nua khoang cach tam banh trai-phai."""
     x, y, _ = tam_banh(ts, 1)
     return (x + y) / 1000.0
+
+
+def phi_toi_da_rad_s(ts):
+    """Toc do goc banh (rad/s) ung voi xung PWM = +-1, tuc cmd_vel / phi = +-1."""
+    return float(ts['gioi_han']['phi_toi_da_rad_s'])
+
+
+def momen_ket_n_m(ts):
+    """Mo-men truc banh (N.m) luc dung yen khi xung PWM = +-1: nut_xe gui momen_ket x xung vao Gazebo."""
+    return float(ts['gioi_han']['momen_ket_n_m'])
+
+
+def giam_chan_khop(ts):
+    """He so giam chan khop banh (N.m.s/rad) = back-EMF cua motor DC: momen_ket / phi_toi_da."""
+    return momen_ket_n_m(ts) / phi_toi_da_rad_s(ts)

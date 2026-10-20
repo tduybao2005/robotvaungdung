@@ -1,12 +1,15 @@
-# Ten topic cua MOI xe - TUONG DOI, tu nam trong namespace /<ten xe> (vd /robot1/cmd_phi).
-# User chot 13/10/2026 (bo ten tieng Anh ngan). Doi ten o DAY roi colcon build: nut_xe va
+# Ten topic cua MOI xe - TUONG DOI, tu nam trong namespace /<ten xe> (vd /xe1/cmd_vel).
+# Gop y cua thay 14/10/2026: topic dang <tenxe>/cmd_vel; CHI gui toc do 4 banh (lenh van toc robot cuc bo /
+# toan cuc tam bo, se lam lai khi user bao). Doi ten o DAY roi colcon build: nut_xe va
 # kiem_gazebo deu doc file nay. /<ten>/odom va /<ten>/joint_states la ten chuan, khong doi o day.
 # Dau phi theo note.md: duong = banh quay nguoc kim dong ho khi nhin tu NGOAI vao banh.
 lenh:                           # GUI vao Gazebo (dieu khien xe)
-  phi: cmd_phi                  # std_msgs/Float64MultiArray [phi1, phi2, phi3, phi4] rad/s
-  vel_robot: cmd_vel_robot      # geometry_msgs/Twist: linear.x = x_dot_R, linear.y = y_dot_R, angular.z = theta_dot
-  vel_global: cmd_vel_global    # geometry_msgs/Twist: linear.x = x_dot_I, linear.y = y_dot_I, angular.z = theta_dot
+  phi: cmd_vel                  # std_msgs/Float64MultiArray [u1..u4] xung PWM -1..1 (x phi_toi_da_rad_s = rad/s)
 do:                             # NHAN tu Gazebo - gia tri THAT trong mo phong
-  phi: phi                      # std_msgs/Float64MultiArray toc do 4 khop banh do duoc
-  vel_robot: vel_robot          # geometry_msgs/Twist van toc that, he xe
-  vel_global: vel_global        # geometry_msgs/Twist van toc that, he toan cuc
+  phi: phi                      # std_msgs/Float64MultiArray toc do 4 khop banh do duoc, chuan hoa -1..1 nhu cmd_vel
+  vel_robot: vel_robot          # std_msgs/Float64MultiArray [x_dot_R, y_dot_R, theta_dot] van toc Gazebo DO, he xe, m/s m/s rad/s
+  vel_global: vel_global        # std_msgs/Float64MultiArray [x_dot_I, y_dot_I, theta_dot] van toc Gazebo DO, he toan cuc, m/s m/s rad/s
+  # Doi ra % xung (1 = 100%): chia cho van toc 100% xung cua tung truc = [1.00008 m/s, 1.00008 m/s, 7.4494 rad/s]
+  # (dong_hoc.DongHoc.vr_100: x, y = r * phi_toi_da_rad_s; theta = r * phi_toi_da_rad_s / (l_x + l_y))
+  pose: pose                    # std_msgs/Float64MultiArray [x, y, theta] = Pose cua model <ten> so voi world (dung so
+                                # Gazebo hien khi bam xe tren Entity Tree); node pose_xe doc PosePublisher /model/<ten>/pose
