@@ -1,11 +1,12 @@
 """Dung mo hinh FreeCAD xe mecanum tu ros2/xe_mecanum/config/thong_so.yaml (qua hinh_hoc.py).
 CHAY TU GOC REPO:
     XE_MAIN=1 freecad.cmd mobile_robot/cad/dung_xe.py
-  -> mobile_robot/cad/xe_mecanum.FCStd  (cay: xe_mecanum / base_link + banh_1..4)
-  -> mobile_robot/ros2/xe_mecanum/meshes/{base_link,banh_A,banh_B}.stl  (mm, he cua link)
+  -> mobile_robot/cad/xe_mecanum.FCStd  (cay: xe_mecanum / base_link + banh_1..4 + mica_tren + lidar)
+  -> mobile_robot/ros2/xe_mecanum/meshes/{base_link,banh_A,banh_B,mica_tren,ong_dong,lidar}.stl  (mm, he cua link)
 Test: freecad.cmd mobile_robot/cad/kiem_tra_xe.py.  To mau + chup anh: chup_xe.py (can GUI).
 freecad.cmd dat __name__ = ten file (khong phai '__main__') -> chi chay main() khi XE_MAIN=1.
-Motor JGA25-370, ke L, con lan, ban kinh bo goc mica: SO TAM (xem thong_so.yaml) - chi anh huong hinh dang.
+Motor JGA25-370, ke L, con lan, ban kinh bo goc mica, ong dong, hinh lidar: SO TAM (xem thong_so.yaml) - chi
+anh huong hinh dang.
 """
 import math
 import os
@@ -38,15 +39,50 @@ def tru_y(r, y0, y1, x=0.0, z=0.0):
     return Part.makeCylinder(r, b - a, V(x, a, z), V(0, 1, 0))
 
 
+def hop_bo_goc(doc_x, ngang_y, z0, z1, bo_goc):
+    """Hop giua theo x, y, bo tron 4 canh DUNG ban kinh bo_goc (0 = goc vuong)."""
+    tam = hop(-doc_x / 2, doc_x / 2, -ngang_y / 2, ngang_y / 2, z0, z1)
+    if bo_goc <= 0:
+        return tam
+    canh_dung = [e for e in tam.Edges if abs(e.Vertexes[0].Point.z - e.Vertexes[1].Point.z) > 1e-6]
+    return tam.makeFillet(bo_goc, canh_dung)
+
+
 def mica(ts):
     """Tam mica, bo tron 4 canh dung o 4 goc ban kinh mica.bo_goc (user 13/10/2026: bo ca 4 goc)."""
     m = ts['mica']
-    tam = hop(-m['doc_x'] / 2, m['doc_x'] / 2, -m['ngang_y'] / 2, m['ngang_y'] / 2,
-              m['z_duoi'], m['z_duoi'] + m['day'])
-    if m['bo_goc'] <= 0:
-        return tam
-    canh_dung = [e for e in tam.Edges if abs(e.Vertexes[0].Point.z - e.Vertexes[1].Point.z) > 1e-6]
-    return tam.makeFillet(m['bo_goc'], canh_dung)
+    return hop_bo_goc(m['doc_x'], m['ngang_y'], m['z_duoi'], m['z_duoi'] + m['day'], m['bo_goc'])
+
+
+def mica_tren(ts):
+    """Mica tren trong he link mica_tren (goc = tam mat tren): le 21 / 18.5 mm moi ben so voi mica duoi,
+    bo 4 goc nhu mica duoi (kich_thuoc.md 20/10/2026)."""
+    doc, ngang = hh.kich_thuoc_mica_tren(ts)
+    t = ts['mica_tren']
+    return hop_bo_goc(doc, ngang, -t['day'], 0.0, t['bo_goc'])
+
+
+def ong_dong(ts):
+    """4 ong luc giac dong (thu tu banh 1..4) trong he link mica_tren: tu mat tren mica duoi toi mat duoi
+    mica tren; 2 mat song song vuong goc x."""
+    g = hh.goc_mica_tren(ts)[2]
+    z0 = ts['mica']['z_duoi'] + ts['mica']['day'] - g
+    z1 = hh.z_mica_tren(ts)[0] - g
+    r = ts['ong_dong']['luc_giac'] / math.sqrt(3)
+    ds = []
+    for x, y in hh.tam_ong_dong(ts).values():
+        dinh = [V(x + r * math.cos(math.radians(30 + 60 * i)), y + r * math.sin(math.radians(30 + 60 * i)), z0)
+                for i in range(7)]
+        ds.append(Part.Face(Part.makePolygon(dinh)).extrude(V(0, 0, z1 - z0)))
+    return ds
+
+
+def lidar(ts):
+    """RPLIDAR trong he link lidar (goc = tam mat day): de vuong bo 4 canh dung + dau tron o tren."""
+    li = ts['lidar']
+    de = hop_bo_goc(li['doc_x'], li['ngang_y'], 0.0, li['de_cao'], li['bo_goc'])
+    dau = Part.makeCylinder(li['dau_dk'] / 2, li['cao'] - li['de_cao'], V(0, 0, li['de_cao']))
+    return de.fuse(dau).removeSplitter()
 
 
 def ke_L(ts, so):
@@ -130,6 +166,16 @@ def dung(doc, ts=None):
         p.Placement = App.Placement(V(*hh.tam_banh(ts, so)), App.Rotation())
         goc.addObject(p)
         them(p, 'banh_%d_hinh' % so, hinh[hh.loai(ts, so)])
+    # tang tren: link rieng (khop fixed trong URDF), goc link = Placement, shape trong he link
+    for ten, vi_tri, cac in (('mica_tren', hh.goc_mica_tren(ts),
+                              [('mica_tren_hinh', mica_tren(ts))] +
+                              [('ong_dong_%d' % so, o) for so, o in zip(hh.BANH, ong_dong(ts))]),
+                             ('lidar', hh.goc_lidar(ts), [('lidar_hinh', lidar(ts))])):
+        p = doc.addObject('App::Part', ten)
+        p.Placement = App.Placement(V(*vi_tri), App.Rotation())
+        goc.addObject(p)
+        for ten_hinh, shape in cac:
+            them(p, ten_hinh, shape)
     doc.recompute()
     return ts
 
@@ -139,6 +185,9 @@ def xuat_stl(ts, thu_muc=MESHES):
     Part.makeCompound(than(ts)).exportStl(os.path.join(thu_muc, 'base_link.stl'), STL_DO_LECH)
     for l in 'AB':
         banh(ts, l).exportStl(os.path.join(thu_muc, 'banh_%s.stl' % l), STL_DO_LECH)
+    mica_tren(ts).exportStl(os.path.join(thu_muc, 'mica_tren.stl'), STL_DO_LECH)
+    Part.makeCompound(ong_dong(ts)).exportStl(os.path.join(thu_muc, 'ong_dong.stl'), STL_DO_LECH)
+    lidar(ts).exportStl(os.path.join(thu_muc, 'lidar.stl'), STL_DO_LECH)
 
 
 def main():
@@ -146,7 +195,7 @@ def main():
     ts = dung(doc)
     doc.saveAs(FCSTD)
     xuat_stl(ts)
-    print('XONG: %s + 3 STL trong %s' % (FCSTD, MESHES))
+    print('XONG: %s + 6 STL trong %s' % (FCSTD, MESHES))
 
 
 if os.environ.get('XE_MAIN'):

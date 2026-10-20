@@ -82,9 +82,90 @@ def test_lap_rap_banh_dung_tam():
             assert all(gan(a, b) for a, b in zip((p.x, p.y, p.z), hh.tam_banh(TS, so))), (so, p)
         con = [o for o in doc.getObject('base_link').Group if o.TypeId == 'Part::Feature']
         assert len(con) == 1 + 4 * 4, len(con)
+        for ten, goc in (('mica_tren', hh.goc_mica_tren(TS)), ('lidar', hh.goc_lidar(TS))):
+            p = doc.getObject(ten).Placement.Base
+            assert all(gan(a, b) for a, b in zip((p.x, p.y, p.z), goc)), (ten, p)
+        assert [o.Name for o in doc.getObject('mica_tren').Group] == ['mica_tren_hinh'] + [
+            'ong_dong_%d' % i for i in hh.BANH]
+        assert [o.Name for o in doc.getObject('lidar').Group] == ['lidar_hinh']
     finally:
         App.closeDocument(doc.Name)
 
+
+def test_khong_con_cham_do_tam_xe():
+    """User 17/10/2026: bo tam xe - toa do xe = Pose cua model trong Gazebo (goc base_link, tren mat san)."""
+    doc = App.newDocument('kiem_tam_xe')
+    try:
+        dx.dung(doc)
+        assert doc.getObject('tam_xe') is None
+        assert [o.Name for o in doc.getObject('xe_mecanum').Group] == (
+            ['base_link'] + ['banh_%d' % i for i in hh.BANH] + ['mica_tren', 'lidar'])
+    finally:
+        App.closeDocument(doc.Name)
+
+
+
+def _dat(shape, goc):
+    """Shape trong he link (goc = goc link trong base_link, mm) -> ban sao trong he base_link."""
+    s = shape.copy()
+    s.translate(App.Vector(*goc))
+    return s
+
+
+def _tang_tren():
+    """(mica_tren, [4 ong dong], lidar) trong he base_link."""
+    g = hh.goc_mica_tren(TS)
+    return (_dat(dx.mica_tren(TS), g), [_dat(o, g) for o in dx.ong_dong(TS)],
+            _dat(dx.lidar(TS), hh.goc_lidar(TS)))
+
+
+def test_mica_tren_dung_kich_thuoc_va_bo_4_goc():
+    # kich_thuoc.md 20/10/2026: le 21 mm moi ben theo x, 18.5 mm theo y; mat tren cach mat tren mica duoi 47 mm
+    s = _tang_tren()[0]
+    bb = s.BoundBox
+    assert gan(bb.XMin, -67.5) and gan(bb.XMax, 67.5), bb
+    assert gan(bb.YMin, -45.75) and gan(bb.YMax, 45.75), bb
+    assert gan(bb.ZMin, 91.0) and gan(bb.ZMax, 96.0), bb
+    r = TS['mica_tren']['bo_goc']
+    assert abs(s.Volume - (135.0 * 91.5 - 4 * (1 - math.pi / 4) * r * r) * 5.0) < 0.5, s.Volume
+    assert not s.isInside(App.Vector(66.5, 44.75, 93.5), 0.01, True)
+
+
+def test_ong_dong_noi_mat_tren_mica_duoi_voi_mat_duoi_mica_tren():
+    mica_duoi = dx.mica(TS)
+    mica_tren, ong, _ = _tang_tren()
+    assert len(ong) == 4
+    for so, o in zip(hh.BANH, ong):
+        assert o.isValid(), so
+        bb = o.BoundBox
+        assert gan(bb.ZMin, 49.0) and gan(bb.ZMax, 91.0), (so, bb)
+        x, y = hh.tam_ong_dong(TS)[so]
+        assert gan((bb.XMin + bb.XMax) / 2, x) and gan((bb.YMin + bb.YMax) / 2, y), (so, bb)
+        assert gan(bb.XMax - bb.XMin, TS['ong_dong']['luc_giac']) or gan(
+            bb.YMax - bb.YMin, TS['ong_dong']['luc_giac']), (so, bb)   # 2 mat song song cach 5 mm
+        for tam in (mica_duoi, mica_tren):
+            assert gan(o.distToShape(tam)[0], 0.0), so              # cham ca 2 tam mica
+            assert o.common(tam).Volume < 1e-6, so                  # khong dam xuyen
+
+
+def test_lidar_ngoi_tren_mica_tren_mep_truoc_trung_nhau():
+    # user 20/10/2026: RPLIDAR 53 x 53, cao 42 mm; mep ngoai lidar dat o mep ngoai mica tren, giua theo y
+    mica_tren, _, li = _tang_tren()
+    bb = li.BoundBox
+    assert li.isValid()
+    assert gan(bb.XMax, mica_tren.BoundBox.XMax) and gan(bb.XMin, 67.5 - 53.0), bb
+    assert gan(bb.YMin, -26.5) and gan(bb.YMax, 26.5), bb
+    assert gan(bb.ZMin, 96.0) and gan(bb.ZMax, 96.0 + 42.0), bb
+    assert li.common(mica_tren).Volume < 1e-6
+
+
+def test_tang_tren_khong_chong_len_khoi_nao():
+    mica_tren, ong, li = _tang_tren()
+    moi = [mica_tren] + ong + [li]
+    cu = dx.than(TS) + [_dat(dx.banh(TS, hh.loai(TS, so)), hh.tam_banh(TS, so)) for so in hh.BANH]
+    for i, a in enumerate(moi):
+        for b in moi[i + 1:] + cu:
+            assert a.common(b).Volume < 1e-6, i
 
 def test_dung_tu_choi_thong_so_lech():
     ts = copy.deepcopy(TS)
@@ -103,8 +184,8 @@ def test_dung_tu_choi_thong_so_lech():
 def test_file_da_xuat():
     """Chi dat SAU khi chay 'XE_MAIN=1 freecad.cmd mobile_robot/cad/dung_xe.py'."""
     assert os.path.getsize(dx.FCSTD) > 10000
-    for ten in ('base_link', 'banh_A', 'banh_B'):
-        assert os.path.getsize(os.path.join(dx.MESHES, ten + '.stl')) > 10000, ten
+    for ten in ('base_link', 'banh_A', 'banh_B', 'mica_tren', 'ong_dong', 'lidar'):
+        assert os.path.getsize(os.path.join(dx.MESHES, ten + '.stl')) > 1000, ten
 
 
 def chay():

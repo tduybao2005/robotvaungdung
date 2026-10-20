@@ -15,7 +15,8 @@ GOC = '/home/ncd/learnspaces/robot'
 FILE = os.path.join(GOC, 'mobile_robot/cad/xe_mecanum.FCStd')
 RA = os.path.join(GOC, 'mobile_robot/cad/anh')
 MAU = {'mica': (0.75, 0.88, 1.0), 'ke_L': (0.6, 0.6, 0.62), 'hop_so': (0.85, 0.7, 0.3),
-       'motor': (0.75, 0.75, 0.78), 'truc': (0.9, 0.9, 0.9), 'banh': (0.15, 0.15, 0.17)}
+       'motor': (0.75, 0.75, 0.78), 'truc': (0.9, 0.9, 0.9), 'banh': (0.15, 0.15, 0.17),
+       'ong_dong': (0.85, 0.65, 0.25), 'lidar': (0.08, 0.08, 0.09)}     # 'mica' gom ca mica_tren_hinh
 
 
 def to_mau(doc):
