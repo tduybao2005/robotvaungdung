@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Chay the gioi xe mecanum (robot1..3) tren MAY HOST de ban be noi vao tu xa (Tailscale) hoac cung LAN.
+# Chay THE GIOI xe mecanum (san + trong luc, CHUA co xe) tren MAY HOST. CHI host sinh xe: terminal khac chay
+# lenh co san: ros2 launch ros_gz_sim gz_spawn_model.launch.py ... (user 17/10/2026). Ban be chi doc/gui topic.
+#   ./mobile_robot/chay_host.sh the_gioi:=<file.sdf>     # world khac (them vat can...), lenh sinh xe giu nguyen
 #
 #   ./mobile_robot/chay_host.sh                         # co cua so Gazebo
 #   ./mobile_robot/chay_host.sh headless:=true          # chi server
@@ -9,13 +11,7 @@
 # GZ_PARTITION rieng: 2 Gazebo tren cung may khong tha nham xe sang the gioi cua nhau.
 # ket_noi_tu_xa/mo_cho_ban.sh bao Fast DDS gui discovery thang toi moi IP trong tailnet -> ban be chi
 # can vao tailnet + export ROS_DOMAIN_ID=5. Danh sach IP doc LUC KHOI DONG: co ban moi vao tailnet
-# thi Ctrl+C roi chay lai. Xem mobile_robot/huong_dan_ket_noi.md.
-GOC=$(cd "$(dirname "$0")/.." && pwd)
-ID=${ID:-5}
-unset ROS_LOCALHOST_ONLY RMW_IMPLEMENTATION CYCLONEDDS_URI ROS_STATIC_PEERS
-export ROS_DOMAIN_ID=$ID GZ_PARTITION=xe_mecanum_$ID ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET
-source /opt/ros/jazzy/setup.bash || exit 9
-source "$GOC/mobile_robot/ros2/install/setup.bash" || exit 9
-source "$GOC/ket_noi_tu_xa/mo_cho_ban.sh"
+# thi Ctrl+C roi chay lai. Xem mobile_robot/docs/noi_tu_xa.md.
+source "$(dirname "$0")/moi_truong_host.sh" || exit 9
 echo "== xe_mecanum | ROS_DOMAIN_ID=$ROS_DOMAIN_ID | GZ_PARTITION=$GZ_PARTITION | Ctrl+C de tat =="
-exec ros2 launch xe_mecanum gazebo.launch.py "$@"
+exec ros2 launch xe_mecanum the_gioi.launch.py "$@"

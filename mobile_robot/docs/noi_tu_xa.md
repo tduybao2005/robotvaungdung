@@ -1,12 +1,12 @@
 # Nối từ xa vào thế giới xe mecanum (Tailscale)
 
-Máy host là máy của bạn: chạy Gazebo với thế giới và 3 xe `robot1`, `robot2`, `robot3`. Bạn bè ở xa vào
+Máy host là máy của bạn: chạy Gazebo với **thế giới trống** (chỉ có sàn). Bạn bè ở xa vào
 chung mạng ảo **Tailscale** (miễn phí, không thuê VPS), rồi dùng `ros2 topic` điều khiển xe của mình.
 Cách này dùng lại `ket_noi_tu_xa/mo_cho_ban.sh`, chạy được với các cánh tay từ 27/09/2026.
 
 | Thế giới | `ROS_DOMAIN_ID` |
 |---|---|
-| xe mecanum (`robot1..3`) | **5** |
+| xe mecanum | **5** |
 | (đã có) `canhtay_kit_v2` / `canhtay_nhom7` / CT3 | 1 / 2 / 3, 4 |
 
 Phần dùng **domain riêng** chưa làm, xem cuối trang.
@@ -40,9 +40,8 @@ Phần dùng **domain riêng** chưa làm, xem cuối trang.
 ~/learnspaces/robot/mobile_robot/chay_host.sh headless:=true  # chỉ server
 ```
 - Dòng `[mo_cho_ban] ROS_DOMAIN_ID=5: gui discovery toi 100.x.x.x ...` phải có IP của máy bạn bè.
-- Đợi terminal in đủ 3 dòng `Entity creation successful` rồi báo bạn bè vào.
-- Thêm xe khi đang chạy, ở terminal khác: `xe_mecanum`, rồi
-  `ros2 launch xe_mecanum sinh_xe.launch.py ten:=robot4 x:=0.6`.
+- **Chỉ máy host sinh xe** (bạn bè không sinh được), terminal khác: lệnh có sẵn của `ros_gz_sim` (xem
+  `mo_phong.md`), vd `... entity_name:=an x:=1.0 y:=0.0 Y:=1.5708`. Báo tên xe cho bạn.
 
 ## Máy bạn bè
 
@@ -62,14 +61,20 @@ Cần Ubuntu và ROS 2 **Humble** hoặc **Jazzy**. Không cần build gói nào
    ```
 3. Nhắn chủ máy chạy lại `chay_host.sh`, để máy host biết IP của bạn.
 
-**Dùng:** mở terminal mới, gõ `ros2 topic list`. Lần đầu có thể trống; gõ lại sau vài giây sẽ thấy
-`/robot1/...`. Mỗi người nhận một xe:
+**Dùng:** nhờ chủ máy host sinh xe cho mình (vd tên `an`). Mở terminal mới, gõ `ros2 topic list`; lần đầu có
+thể trống, gõ lại sau vài giây sẽ thấy `/an/cmd_vel`, `/an/pose`... Điều khiển (4 bánh, mỗi số trong -1..1):
 ```bash
-ros2 topic pub -r 10 /robot1/cmd_vel_robot geometry_msgs/msg/Twist "{linear: {x: 0.05, y: 0.0}, angular: {z: 0.0}}"
-ros2 topic pub --once /robot1/cmd_phi std_msgs/msg/Float64MultiArray "{data: [0.0, 0.0, 0.0, 0.0]}"   # dung
-ros2 topic echo /robot1/vel_global
+ros2 topic pub --once /an/cmd_vel std_msgs/msg/Float64MultiArray "{data: [0.5, -0.5, -0.5, 0.5]}"   # tien
+ros2 topic pub --once /an/cmd_vel std_msgs/msg/Float64MultiArray "{data: [0.0, 0.0, 0.0, 0.0]}"     # dung
+ros2 topic echo /an/pose --field data
 ```
-Bảng topic đầy đủ ở `README.md`, mục Gazebo.
+Lệnh đầy đủ và bảng topic ở `mo_phong.md`.
+
+## Sinh xe (chỉ máy host)
+
+Bạn bè **không** sinh/xóa xe được: không còn topic `/sinh_xe`, `/xoa_xe`, và Gazebo của host chỉ nghe localhost
+(`GZ_IP=127.0.0.1`). Chủ máy host sinh xe bằng lệnh có sẵn của `ros_gz_sim` (mục Máy host) rồi báo tên xe cho từng bạn.
+Tên xe: chữ cái đầu rồi chữ/số/`_` (vd `an`, `binh2`).
 
 ## Không thấy topic
 

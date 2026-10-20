@@ -22,4 +22,11 @@ kích thước:
 - độ dày mica: 0.5cm 
 - miếng mica mắc với 1 cái nhìn như ke góc chữ L với góc vuông đặt tại mép của miếng mica, motor gắn ở miếng chữ L đang đâm xuống dưới sàn rồi đầu motor sẽ hướng ra tâm của bánh xe
 
-lưu ý là tấm mica có bo góc ở 4 góc nha 
+lưu ý là tấm mica có bo góc ở 4 góc nha
+
+
+hãy thiết kế thêm 1 miếng mica nằm ở trên để đặt lidar trên miếng mica đó, hãy đặt như sau: 
+- chiều ngang của miếng mica đó nhỏ hơn miếng mica bên dưới và khoảng cách mỗi bên ở chiều ngang của mép mica trên và mép mica dưới là 1.85cm 
+- chiều dọc của miếng mica đó nhỏ hơn miếng mica bên dưới và khoảng cách mỗi bên ở chiều dọc của mép mica trên và mép mica dưới là 2.1cm 
+- lidar có kích thước là 5.3x5.3 cm và đặt trên miếng mica trên và ở phía trục x hướng tới 
+- mica trên được nằm trên miếng mica dưới thông qua 4 ống lục giác đồng có độ cao là 4.7cm (mép trên của miếng mica dưới và mép trên của miếng mica trên)

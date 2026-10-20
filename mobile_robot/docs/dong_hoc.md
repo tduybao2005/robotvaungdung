@@ -82,13 +82,28 @@ Nếu xe thật lắp ngược (ra chữ O) thì phải sửa thành `[B, A, B, 
 
 ## 5. Dùng trong Gazebo
 
-Mỗi xe có node `nut_xe` (topic trong namespace `/robotN`, tên ở `config/topic.yaml`):
+Mỗi xe có node `nut_xe` (topic trong namespace `/<tenxe>`, tên ở `config/topic.yaml`). Theo góp ý của thầy
+(14/10/2026), xe chỉ nhận một lệnh:
 
 | Gửi lệnh | Node làm gì |
 |---|---|
-| `cmd_phi` [φ̇1..φ̇4] | đưa thẳng xuống 4 bánh |
-| `cmd_vel_robot` (ẋ_R, ẏ_R, θ̇) | φ̇ = J·Vr |
-| `cmd_vel_global` (ẋ_I, ẏ_I, θ̇) | Vr = R(θ)·Vi, θ thật lấy từ Gazebo, rồi φ̇ = J·Vr |
+| `cmd_vel` [u1..u4], u trong -1..1 (xung PWM; ngoài khoảng thì bỏ cả lệnh) | gửi mô-men τ = u × τ_kẹt xuống 4 bánh; khớp có giảm chấn τ_kẹt / φ̇_max → không tải φ̇ = u × φ̇_max (φ̇_max = 41.67 rad/s, τ_kẹt = 1 N·m, SỐ TẠM) |
 
-Gazebo trả về `phi` (tốc độ 4 khớp đo được), `vel_robot` (vận tốc thật theo hệ xe), `vel_global`
+Bánh là motor DC (17/10/2026), không bị ép tốc độ: lệnh 4 bánh không khớp nhau (ví dụ chỉ bánh 1) thì xe chạy
+theo động học thuận Vr = J⁺·φ̇ (mục 3) và mỗi bánh quay theo J·J⁺·φ̇. Lý do: ở trạng thái đều, tổng lực các
+motor lên thân bằng 0, tức Jᵀ(u·φ̇_max − J·Vr) = 0, nên Vr = (JᵀJ)⁻¹Jᵀ·u·φ̇_max = J⁺·φ̇_lệnh. Điều này đúng khi
+bánh chưa trượt (xung nhỏ).
+
+Lệnh vận tốc xe cục bộ / toàn cục (động học ngược ở mục 3: φ̇ = J·Vr, Vr = R(θ)·Vi) tạm bỏ khỏi Gazebo, sẽ làm
+lại sau; code động học ngược vẫn còn trong `dong_hoc.py` và có test.
+
+Gazebo trả về `phi` (tốc độ 4 khớp đo được, chuẩn hóa -1..1 như `cmd_vel`), `vel_robot` (`[ẋ_R, ẏ_R, θ̇]` thật theo hệ xe), `vel_global`
 (R(θ)ᵀ·vel_robot) và `odom` (x, y, θ thật).
+
+`vel_robot` và `vel_global` là vận tốc Gazebo **đo** (m/s, m/s, rad/s), không tính từ động học (user 16/10/2026).
+Bạn bè tự đổi ra % xung để chấm sai số động học thuận của mình: mỗi trục chia cho vận tốc của trục đó khi chạy 100%
+(`dong_hoc.py`, `vr_100`): ẋ, ẏ = r·φ̇_max = 0.024 × 41.67 = **1.00008 m/s**; θ̇ = r·φ̇_max/(l_x + l_y) =
+1.00008/0.13425 = **7.4494 rad/s**. Đáp án theo % (`vr_phan_tram_tu_xung`): ẋ_R = (u1 − u2 − u3 + u4)/4,
+ẏ_R = (−u1 − u2 + u3 + u4)/4, θ̇ = −(u1 + u2 + u3 + u4)/4. Ví dụ tiến 50% `[0.5, -0.5, -0.5, 0.5]` → `vel_robot` ≈
+`[0.50004, 0, 0]` m/s → `[0.5, 0, 0]`; 4 bánh cùng `-1` → θ̇ ≈ 7.4494 rad/s → 1 (quay ngược kim đồng hồ 100%).
+Xe thật không có cảm biến nên `xe_that` tính `vel_robot` từ xung theo đúng các công thức này (cùng m/s, rad/s).

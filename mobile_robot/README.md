@@ -1,13 +1,23 @@
 # Xe mecanum (`mobile_robot/`)
 
-Xe 4 bánh mecanum, gồm:
-- mô hình FreeCAD: `cad/`;
-- động học bánh Swedish: `dong_hoc.md`;
-- gói ROS 2 `xe_mecanum` (`ros2/xe_mecanum/`) cho Gazebo Harmonic: một thế giới, sinh sẵn 3 xe, thêm xe
-  khi đang chạy, bạn bè nối vào qua Tailscale (`huong_dan_ket_noi.md`).
+Xe 4 bánh mecanum (motor JGA25-370, mica 2 tầng, RPLIDAR C1): mô hình FreeCAD, mô phỏng Gazebo Harmonic + ROS 2
+Jazzy (nhiều xe, bạn bè nối từ xa) và node xe thật trên Raspberry Pi 4. Mô phỏng và xe thật dùng chung topic,
+thứ tự bánh và đơn vị.
 
-Spec: `note.md` (quy ước, động học), `kich_thuoc.md` (số đo), `yeucauGazebo.md` (yêu cầu Gazebo + nối từ xa).
-Plan: `docs/superpowers/plans/2026-10-13-xe-mecanum-freecad-gazebo.md`.
+## Thư mục
+
+| Đường dẫn | Nội dung |
+|---|---|
+| `yeu_cau/` | đề bài, ghi chú của user: `kich_thuoc.md` (số đo), `note.md` (quy ước, động học), `yeucauGazebo.md`, `chuthich.md` |
+| `tinh_toan/` | tính tay: `donghocthuan.py`, `donghocnguoc.py`; `ve_goc_banh.py` vẽ α, β, γ, l → `anh_goc_banh/` |
+| `docs/` | `mo_phong.md` (Gazebo: mở thế giới, sinh xe, topic), `xe_that.md` (Pi: cài, dây L298N, chạy, cầu `phi_d`), `noi_tu_xa.md` (Tailscale), `dong_hoc.md` (kiểm note.md) |
+| `cad/` | FreeCAD: `dung_xe.py` dựng + xuất STL, `kiem_tra_xe.py` test, `chup_xe.py` ảnh, `xe_mecanum.FCStd` |
+| `ros2/xe_mecanum/` | gói mô phỏng: `config/thong_so.yaml` (**nguồn số duy nhất**), `config/topic.yaml`, `urdf/`, `worlds/`, node, test |
+| `ros2/xe_that/` | gói xe thật: `xe_that/nut_xe_that.py`, `test.py` (code mẫu của thầy) |
+| `kiem_chung/` | kết quả kiểm trên Gazebo thật, `do_them.py` (đo thêm) |
+| `chay_host.sh`, `moi_truong_host.sh` | mở thế giới cho bạn bè qua Tailscale (`docs/noi_tu_xa.md`) |
+| `dong_goi.sh` | đóng gói `~/Desktop/mobile_ws` gửi thầy |
+| `a.md` | đăng nhập Pi, chỉ nằm trên máy này (`.gitignore`) |
 
 ## Quy ước (note.md + chốt 13/10/2026)
 
@@ -28,7 +38,8 @@ Plan: `docs/superpowers/plans/2026-10-13-xe-mecanum-freecad-gazebo.md`.
 - Con lăn: nhìn từ trên xuống, con lăn ở đỉnh 4 bánh tạo **chữ X** (`loai_banh: [A, B, A, B]`).
   Đối chiếu xe thật với `cad/anh/tren.png`.
 
-## Động học (chi tiết và phần kiểm note.md: `dong_hoc.md`)
+
+## Động học (chi tiết và phần kiểm note.md: `docs/dong_hoc.md`)
 
 r = 24 mm, k = l_x + l_y = 134.25 mm:
 
@@ -38,117 +49,63 @@ r = 24 mm, k = l_x + l_y = 134.25 mm:
 
 ## Số đo: một nguồn duy nhất
 
-`ros2/xe_mecanum/config/thong_so.yaml` (mm, gram). Sửa số **chỉ ở đây**, rồi chạy lại FreeCAD và `colcon build`.
-`kiem_cheo` báo ngay khi một số thành phần lệch với số tổng đo trên xe (195 / 146 / 49 mm).
+`ros2/xe_mecanum/config/thong_so.yaml` (mm, gram). Sửa số **chỉ ở đây**, rồi chạy lại FreeCAD, `python3 -m
+xe_mecanum.sdf_gazebo` và `colcon build`. `kiem_cheo` báo ngay khi một số thành phần lệch với số tổng đo trên xe
+(195 / 146 / 49 mm).
 
 | Đã đo (kich_thuoc.md) | SỐ TẠM, cần đo/cân lại |
 |---|---|
-| bánh Ø48 × dày 24.5; mica 177 × 128.5 × 5, mép dưới cao 44; đầu motor lòi ra 8.75; khe 2 bánh 50 | khối lượng cả xe 400 g (mỗi bánh 25 g); bo 4 góc mica R10; motor JGA25-370 (hộp số Ø25×21, thân Ø24.4×31, trục Ø4); ke L (dày 2, rộng 30, chân 25/35); 9 con lăn Ø9; mô-men 1 N·m, 30 rad/s |
+| bánh Ø48 × dày 24.5; mica 177 × 128.5 × 5, mép dưới cao 44; đầu motor lòi ra 8.75; khe 2 bánh 50; mica trên lùi vào 21 (x) / 18.5 (y) mỗi bên, mặt trên cách mặt trên mica dưới 47 (4 ống đồng), dày 5; RPLIDAR C1 53 × 53 cao 42, mép trước trùng mép trước mica trên (phía bánh 1, 2), giữa theo y | khối lượng xe dưới 400 g (mỗi bánh 25 g) **cộng thêm** mica trên 73 g + 4 ống đồng × 6 g + lidar 110 g = 607 g; ống đồng lục giác 5 cách mép mica trên 6; hình lidar (đế vuông 26 + đầu tròn Ø47); bo 4 góc mica R10; motor JGA25-370 (hộp số Ø25×21, thân Ø24.4×31, trục Ø4); ke L (dày 2, rộng 30, chân 25/35); 9 con lăn Ø9; mô-men 1 N·m; tốc độ bánh khi xung PWM = 1: 41.67 rad/s (= 1 m/s ÷ r), cần đo rpm motor thật |
 
-## FreeCAD (chạy từ gốc repo `/home/ncd/learnspaces/robot`)
+Số **chép tay** ở nơi khác (không tự đổi theo `thong_so.yaml`; soát 20/10/2026: đều khớp):
 
-- Dựng + xuất STL: `XE_MAIN=1 freecad.cmd mobile_robot/cad/dung_xe.py`
-- Test: `freecad.cmd mobile_robot/cad/kiem_tra_xe.py` → `TAT CA TEST DAT.`
-- Tô màu + chụp ảnh: `XE_MAIN=1 DISPLAY=:1 freecad mobile_robot/cad/chup_xe.py` → `cad/anh/*.png`
-- Xem: `freecad mobile_robot/cad/xe_mecanum.FCStd`
+| Chỗ | Số | Kiểm bằng |
+|---|---|---|
+| `ros2/xe_that/xe_that/nut_xe_that.py` | `V_100 = 0.024 × 41.67`, `W_100 = V_100 / (0.049 + 0.08525)` | `test_xe_that.py` so với `DongHoc.vr_100` |
+| `ros2/xe_that/test.py` (thầy) | r = 0.024, tâm bánh (0.049, 0.08525) | `test_xe_that.py` so động học ngược với Gazebo |
+| `tinh_toan/donghocthuan.py`, `donghocnguoc.py` | r = 0.024, tâm bánh (0.098/2, 0.1705/2) | không có test; 20/10/2026 khớp `dong_hoc.py` (`kiem_chung/ket_qua_tang_tren.txt`) |
 
-![iso](cad/anh/iso.png) ![trên](cad/anh/tren.png)
-
-## Gazebo
+## Build và kiểm
 
 ```bash
 cd mobile_robot/ros2 && source /opt/ros/jazzy/setup.bash && colcon build --symlink-install && source install/setup.bash
-ros2 launch xe_mecanum gazebo.launch.py                          # thế giới + robot1..3 (config/doi_xe.yaml)
-ros2 launch xe_mecanum the_gioi.launch.py                        # hoặc: chỉ thế giới (sàn + trọng lực) ...
-ros2 launch xe_mecanum sinh_xe.launch.py ten:=robot4 x:=0.6      # ... rồi sinh từng xe (terminal khác)
+(cd xe_mecanum && python3 -m pytest test -q)     # 91 passed
+(cd xe_that && python3 -m pytest test -q)        # 7 passed
 ```
 
-| Xe | Vị trí sinh (x, y, θ) |
-|---|---|
-| `robot1` | (0, 0, 0°) |
-| `robot2` | (0, 0.6, 90°) |
-| `robot3` | (0, −0.6, 180°) |
+FreeCAD, chạy từ gốc repo `/home/ncd/learnspaces/robot`:
 
-Topic của mỗi xe (tên đổi được trong `config/topic.yaml`), ví dụ `robot1`:
-
-| Topic | Kiểu | Chiều | Ý nghĩa |
-|---|---|---|---|
-| `/robot1/cmd_phi` | `std_msgs/Float64MultiArray` | gửi | `[φ1, φ2, φ3, φ4]` rad/s |
-| `/robot1/cmd_vel_robot` | `geometry_msgs/Twist` | gửi | Vr: linear.x = ẋ_R, linear.y = ẏ_R, angular.z = θ̇ |
-| `/robot1/cmd_vel_global` | `geometry_msgs/Twist` | gửi | Vi: linear.x = ẋ_I, linear.y = ẏ_I, angular.z = θ̇ |
-| `/robot1/phi` | `std_msgs/Float64MultiArray` | nhận | tốc độ 4 bánh thật |
-| `/robot1/vel_robot` | `geometry_msgs/Twist` | nhận | vận tốc thật, hệ xe |
-| `/robot1/vel_global` | `geometry_msgs/Twist` | nhận | vận tốc thật, hệ toàn cục |
-| `/robot1/odom` | `nav_msgs/Odometry` | nhận | tư thế thật (x, y, θ) |
-| `/robot1/joint_states` | `sensor_msgs/JointState` | nhận | góc + vận tốc 4 khớp bánh |
-
-Lệnh mới nhất (loại nào cũng vậy) được giữ tới khi có lệnh khác; muốn dừng thì gửi `cmd_phi` toàn 0.
-Lệnh sai số phần tử hoặc có NaN bị bỏ.
-
-Cây TF: `world → robotN/odom → robotN/base_link → robotN/banh_1..4`. Trong RViz đặt Fixed Frame = `world`.
-
-Ma sát mecanum: bánh va chạm bằng quả cầu.
-- `mu = 1` dọc trục con lăn chạm sàn (`fdir1`), `mu2 = 0` theo phương con lăn lăn tự do.
-- `fdir1` được gắn `gz:expressed_in="base_link"` lúc spawn (`xe_mecanum/sdf_gazebo.py`). Thiếu nó thì xe
-  không đi ngang được; lượt đối chứng bên dưới chứng minh điều đó.
-
-## Nối từ xa
-
-`huong_dan_ket_noi.md`: Tailscale, `chay_host.sh`, `~/.bashrc` cho máy host và máy bạn bè, `ROS_DOMAIN_ID=5`.
-
-## Kiểm chứng
-
-- FreeCAD: `freecad.cmd mobile_robot/cad/kiem_tra_xe.py` → 8 test đạt.
-- Unit test: `cd ros2/xe_mecanum && python3 -m pytest test -v` (sau khi build + source) → 52 passed.
-- Gazebo thật, mỗi xe một lượt, 2 xe kia phải đứng yên:
-  `ros2 run xe_mecanum kiem_gazebo --ten robot2 --xe-dung-yen robot1 robot3`
-  Kết quả lượt `robot2` (xe xoay 90°), nguyên văn từ `kiem_chung/ket_qua.txt`:
-
-```text
-KICH BAN chi_banh_1: phi do = [+4.000, +0.000, -0.000, +0.000] rad/s, goc khop 1 +0.00 -> +4.08 rad -> DAT
-KICH BAN tien: phi [+4.000, -4.000, -4.000, +4.000] | he xe: do dx=+0.1939 dy=-0.0000 m dth=-0.00 do, mong dx=+0.1942 dy=-0.0000 m dth=+0.00 do | vel_global=[+0.000, +0.096, +0.000]/[-0.000, +0.096, +0.000], vel_robot=[+0.096, -0.000, +0.000]/[+0.096, -0.000, +0.000], phi=[+4.000, -4.000, -4.000, +4.000]/[+4.000, -4.000, -4.000, +4.000] -> DAT
-KICH BAN sang_trai: phi [-4.000, -4.000, +4.000, +4.000] | he xe: do dx=+0.0000 dy=+0.1939 m dth=-0.03 do, mong dx=+0.0000 dy=+0.1943 m dth=+0.00 do | vel_global=[-0.096, +0.000, +0.000]/[-0.096, +0.000, +0.000], vel_robot=[-0.000, +0.096, +0.000]/[+0.000, +0.096, +0.000], phi=[-4.000, -4.000, +4.000, +4.000]/[-4.000, -4.000, +4.000, +4.000] -> DAT
-KICH BAN quay_nguoc_kim: phi [-4.000, -4.000, -4.000, -4.000] | he xe: do dx=+0.0000 dy=+0.0000 m dth=+82.76 do, mong dx=+0.0000 dy=+0.0000 m dth=+82.93 do | vel_global=[-0.000, +0.000, +0.715]/[-0.000, +0.000, +0.715], vel_robot=[+0.000, -0.000, +0.715]/[+0.000, +0.000, +0.715], phi=[-4.000, -4.000, -4.000, -4.000]/[-4.000, -4.000, -4.000, -4.000] -> DAT
-KICH BAN ca_4_duong: phi [+4.000, +4.000, +4.000, +4.000] | he xe: do dx=-0.0000 dy=+0.0000 m dth=-82.76 do, mong dx=+0.0000 dy=-0.0000 m dth=-82.93 do | vel_global=[+0.000, -0.000, -0.715]/[+0.000, +0.000, -0.715], vel_robot=[-0.000, -0.000, -0.715]/[+0.000, -0.000, -0.715], phi=[+4.000, +4.000, +4.000, +4.000]/[+4.000, +4.000, +4.000, +4.000] -> DAT
-KICH BAN vr_cheo: vel_robot [+0.060, +0.060, +0.000] | he xe: do dx=+0.1225 dy=+0.1225 m dth=-0.00 do, mong dx=+0.1214 dy=+0.1214 m dth=+0.00 do | vel_global=[-0.060, +0.060, +0.000]/[-0.060, +0.060, +0.000], vel_robot=[+0.060, +0.060, +0.000]/[+0.060, +0.060, +0.000], phi=[-0.000, -5.000, -0.000, +5.000]/[-0.000, -5.000, -0.000, +5.000] -> DAT
-KICH BAN vi_theo_x: vel_global [+0.060, +0.000, +0.000] | he the_gioi: do dx=+0.1212 dy=+0.0000 m dth=+0.00 do, mong dx=+0.1214 dy=+0.0000 m dth=+0.00 do | vel_global=[+0.060, -0.000, +0.000]/[+0.060, +0.000, +0.000], vel_robot=[+0.000, -0.060, +0.000]/[+0.000, -0.060, +0.000], phi=[+2.502, +2.498, -2.502, -2.498]/[+2.502, +2.498, -2.502, -2.498] -> DAT
-KICH BAN vi_di_thang_vua_quay: vel_global [+0.060, +0.000, +0.400] | he the_gioi: do dx=+0.1212 dy=+0.0014 m dth=+46.21 do, mong dx=+0.1214 dy=+0.0000 m dth=+46.36 do | vel_global=[+0.060, +0.001, +0.400]/[+0.060, +0.000, +0.400] -> DAT
-KICH BAN robot1_dung_yen: troi 0.0000 m, quay 0.00 do -> DAT
-KICH BAN robot3_dung_yen: troi 0.0000 m, quay 0.00 do -> DAT
-RTF trung binh: 1.00
-KET QUA: DAT 10/10
+```bash
+XE_MAIN=1 freecad.cmd mobile_robot/cad/dung_xe.py          # dựng + xuất STL vào ros2/xe_mecanum/meshes/
+freecad.cmd mobile_robot/cad/kiem_tra_xe.py                # TAT CA TEST DAT. (13 test)
+XE_MAIN=1 DISPLAY=:1 freecad mobile_robot/cad/chup_xe.py   # tô màu + chụp cad/anh/*.png
+freecad mobile_robot/cad/xe_mecanum.FCStd                  # xem
 ```
 
-  Tổng kết cả 3 lượt (`robot1`, `robot2`, `robot3`), nguyên văn:
+![iso](cad/anh/iso.png) ![trên](cad/anh/tren.png)
 
-```text
-RTF trung binh: 1.01
-KET QUA: DAT 10/10
-RTF trung binh: 1.00
-KET QUA: DAT 10/10
-RTF trung binh: 1.00
-KET QUA: DAT 10/10
-```
-- Đối chứng `ma_sat_theo_than:=false`, nguyên văn từ `kiem_chung/ket_qua_doi_chung.txt` (phải KHÔNG ĐẠT):
+Gazebo thật: `docs/mo_phong.md` mục "Kiểm trên Gazebo thật".
 
-```text
-KICH BAN chi_banh_1: phi do = [+4.000, -0.000, +0.000, +0.000] rad/s, goc khop 1 +0.00 -> +4.00 rad -> DAT
-KICH BAN tien: phi [+4.000, -4.000, -4.000, +4.000] | he xe: do dx=+0.1964 dy=+0.0010 m dth=+1.37 do, mong dx=+0.1939 dy=-0.0000 m dth=+0.00 do | vel_global=[+0.096, -0.002, +0.000]/[+0.096, -0.002, +0.000], vel_robot=[+0.096, -0.000, +0.000]/[+0.096, -0.000, +0.000], phi=[+4.000, -4.000, -4.000, +4.000]/[+4.000, -4.000, -4.000, +4.000] -> DAT
-KICH BAN sang_trai: phi [-4.000, -4.000, +4.000, +4.000] | he xe: do dx=+0.0013 dy=+0.0092 m dth=-9.43 do, mong dx=+0.0000 dy=+0.1941 m dth=+0.00 do | vel_global=[+0.012, +0.014, +0.005]/[+0.000, +0.096, +0.000], vel_robot=[+0.011, +0.012, +0.005]/[+0.000, +0.096, +0.000], phi=[-4.000, -4.000, +4.000, +4.000]/[-4.000, -4.000, +4.000, +4.000] -> KHONG DAT
-KICH BAN quay_nguoc_kim: phi [-4.000, -4.000, -4.000, -4.000] | he xe: do dx=-0.0209 dy=-0.0176 m dth=+76.82 do, mong dx=+0.0000 dy=+0.0000 m dth=+82.43 do | vel_global=[+0.012, -0.009, +0.577]/[+0.000, +0.000, +0.715], vel_robot=[+0.001, -0.009, +0.577]/[+0.000, +0.000, +0.715], phi=[-4.000, -4.000, -4.000, -4.000]/[-4.000, -4.000, -4.000, -4.000] -> KHONG DAT
-KICH BAN ca_4_duong: phi [+4.000, +4.000, +4.000, +4.000] | he xe: do dx=+0.0263 dy=+0.0217 m dth=-88.35 do, mong dx=+0.0000 dy=-0.0000 m dth=-82.48 do | vel_global=[-0.008, +0.006, -0.620]/[+0.000, -0.000, -0.715], vel_robot=[-0.010, +0.011, -0.620]/[+0.000, -0.000, -0.715], phi=[+4.000, +4.000, +4.000, +4.000]/[+4.000, +4.000, +4.000, +4.000] -> KHONG DAT
-KICH BAN vr_cheo: vel_robot [+0.060, +0.060, +0.000] | he xe: do dx=+0.0891 dy=+0.0028 m dth=-25.19 do, mong dx=+0.1207 dy=+0.1207 m dth=+0.00 do | vel_global=[+0.042, -0.028, -0.296]/[+0.078, +0.035, +0.000], vel_robot=[+0.047, +0.007, -0.296]/[+0.060, +0.060, +0.000], phi=[+0.000, -5.000, -0.000, +5.000]/[-0.000, -5.000, -0.000, +5.000] -> KHONG DAT
-KICH BAN vi_theo_x: vel_global [+0.060, +0.000, +0.000] | he the_gioi: do dx=+0.0069 dy=-0.0637 m dth=-16.89 do, mong dx=+0.1207 dy=+0.0000 m dth=+0.00 do | vel_global=[+0.019, -0.039, +0.094]/[+0.060, +0.000, +0.000], vel_robot=[+0.043, +0.001, +0.094]/[+0.042, +0.043, +0.000], phi=[-1.311, -3.283, +1.311, +3.283]/[-0.072, -3.535, +0.072, +3.535] -> KHONG DAT
-KICH BAN vi_di_thang_vua_quay: vel_global [+0.060, +0.000, +0.400] | he the_gioi: do dx=+0.0902 dy=-0.0612 m dth=+41.90 do, mong dx=+0.1207 dy=+0.0000 m dth=+46.11 do | vel_global=[+0.024, -0.016, +0.266]/[+0.060, +0.000, +0.400] -> KHONG DAT
-RTF trung binh: 1.00
-KET QUA: KHONG DAT 2/8
-```
-- Máy "bạn bè" giả (chỉ có ROS gốc + `ROS_DOMAIN_ID`) thấy đủ 27 topic và điều khiển được `robot1`
-  khi host chạy `chay_host.sh`.
+## Kết quả kiểm (20/10/2026, có tầng trên + lidar)
+
+- `kiem_gazebo` DAT 8/8 cho `xe1`, `xe2` (θ 90°), `xe3` (θ 180°), xe khác đứng yên: `kiem_chung/ket_qua.txt`.
+  Đối chứng ma sát theo bánh (`ma_sat_theo_than=False`) KHONG DAT 1/6: `kiem_chung/ket_qua_doi_chung.txt`.
+- Tầng trên, so xe mới với SDF cũ (`kiem_chung/ket_qua_tang_tren.txt`): vận tốc theo xung 0.2 / 0.5 / 1 khớp J⁺
+  0.00 % (tiến, ngang); quay xung 1 chậm 0.31 % (trọng tâm lệch trước 7.4 mm); `phi_d` rad/s qua
+  `tinh_toan/donghocthuan.py` khớp Gazebo ≤ 0.0009 m/s; 1 bánh xung ≤ 0.2 khớp J⁺ ≤ 0.6 % (≥ 0.4 thì trượt, như bản
+  cũ); phanh / đảo chiều xung 1 chúi tối đa 1.18°, không lật; thanh ngang ở độ cao lidar / ống đồng chặn xe mới đúng
+  vị trí tính trước (0.9225 / 2.926 m), xe cũ chui qua.
+- 17/10/2026, máy "bạn bè" giả (`env -i`, chỉ ROS gốc + `ROS_DOMAIN_ID`): đủ topic mỗi xe; `cmd_vel`
+  `[0.5, -0.5, -0.5, 0.5]` cho `phi` `[0.5, -0.5, -0.5, 0.5]`, `vel_robot` ≈ `[0.5, 0, 0]`; `[1.5, ...]` bị bỏ, `/rosout`
+  báo lỗi; Ctrl+C host không sót tiến trình. Gói `mobile_ws` chạy được ở máy khác cùng LAN.
 
 ## Việc còn chờ
 
-1. Đo/cân lại các SỐ TẠM, sửa `thong_so.yaml`.
-2. Xác nhận chữ X trên xe thật bằng `cad/anh/tren.png`.
-3. Thử với một bạn thật qua Tailscale theo `huong_dan_ket_noi.md`.
-4. Domain riêng (Headscale/Cloudflare): hỏi lại thầy "cloudfire" là gì, rồi làm plan riêng.
+1. Lidar có chức năng (RPLIDAR C1) và vẽ bản đồ phòng chỉ bằng lidar, không dùng encoder (yêu cầu của thầy).
+2. `quan_ly_xe`: `gz model --list` thỉnh thoảng quá hạn mà vẫn trả danh sách rỗng → tắt rồi bật lại node ROS của mọi
+   xe (mất lệnh ~2 s). Chưa sửa.
+3. Đo/cân lại các SỐ TẠM, sửa `thong_so.yaml`.
+4. Xác nhận chữ X trên xe thật bằng `cad/anh/tren.png`.
+5. Thử với một bạn thật qua Tailscale (`docs/noi_tu_xa.md`); thử cầu `phi_d` với xe thật.
+6. Gói `mobile_ws` gửi thầy chưa có tầng trên: xoá bản cũ rồi chạy lại `dong_goi.sh`.
+7. Domain riêng (Headscale/Cloudflare): hỏi lại thầy "cloudfire" là gì.
