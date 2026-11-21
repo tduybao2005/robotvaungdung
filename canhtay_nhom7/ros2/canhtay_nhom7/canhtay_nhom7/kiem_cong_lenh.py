@@ -2,13 +2,13 @@
 
     ros2 run <goi> kiem_cong_lenh
 
-In OK/FAIL tung buoc, thoat 0 neu dat het (~3 phut). Dong 'SO LIEU' ghi lai cho tai lieu.
-1. Tung khop, ca hai phia: lenh VUOT gioi han 0.5 rad -> Gazebo toi dung dich cong lenh cho
-   (gioi han, hoac cho dung tren san neu san chan truoc), roi VE 0 duoc - khong ket.
-2. Mot tu the dam sau xuong san (chon trong mo hinh, hat giong co dinh) -> tay dung cach mat
-   0..BIEN_SAN + 1 mm, Gazebo van chay (/clock tang), roi ve 0 va /tcp_pose ve dung cho cu.
+In OK/FAIL tung buoc, thoat 0 neu dat het (~3-5 phut). Dong 'SO LIEU' ghi lai cho tai lieu.
+1. Tung khop, ca hai phia: lenh VUOT gioi han 0.5 rad -> khop do dung DUNG gioi han URDF, cac khop
+   khac giu 0; roi VE 0 duoc - khong ket.
+2. Lenh co NaN -> bi BO: tay dung yen, Gazebo van chay (/clock tang); lenh binh thuong ngay sau van
+   toi dich; ve 0 va /tcp_pose ve dung cho cu.
 
-BAN SAO Y HET giua canhtay_nhom7 va canhtay_kit - xem docstring cong_lenh.py.
+LAY TU kiem_cong_lenh.py CT3 (02/10/2026). BAN SAO Y HET giua canhtay_nhom7 va canhtay_kit_v2/ghi_de.
 """
 import math
 import sys
@@ -25,6 +25,7 @@ from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
 
 from . import cong_lenh as cl
 
+KHUNG_GAZEBO = 'base_link'        # frame_id cua joint_state_broadcaster - bo ke la tren LAN
 SAI_GOC = math.radians(0.3)       # Gazebo toi dich trong chung nay (PGS vong ~0.006 do)
 VE_0 = math.radians(0.5)
 CHO_DI = 6.0                      # s: lenh 2 s + vong P cua gz_ros2_control bam theo
@@ -40,7 +41,7 @@ class Kiem(Node):
         self.pub = self.create_publisher(JointTrajectory, cl.TOPIC_VAO, 10)
 
     def _q(self, m):
-        if m.header.frame_id == cl.KHUNG_GAZEBO:
+        if m.header.frame_id == KHUNG_GAZEBO:
             self.q.update(zip(m.name, m.position))
 
     def _dong_ho(self, m):
@@ -63,16 +64,6 @@ def lenh(q, giay=2.0):
     d.time_from_start = Duration(sec=int(giay), nanosec=int(round((giay % 1) * 1e9)))
     m.points = [d]
     return m
-
-
-def tu_the_dam_san(mh, ten):
-    """Tu the ngau nhien (hat giong co dinh) cua 4 khop dau, lun >= 5 cm xuong thot/san."""
-    rng = np.random.default_rng(7)
-    for _ in range(20000):
-        q = {t: (rng.uniform(*mh.gioi_han[t]) if i < 4 else 0.0) for i, t in enumerate(ten)}
-        if mh.khoang_ho(q) < -0.05:
-            return q
-    raise RuntimeError('khong tim duoc tu the dam san - mo hinh/world doi?')
 
 
 def main():
@@ -101,13 +92,13 @@ def main():
 
     def chay(q, chu):
         m = lenh(q)
-        du_kien, _ = cl.loc_lenh(mh, m, dict(n.q))
+        du_kien, _ = cl.loc_lenh(mh, m)
         dich = dict(zip(du_kien.joint_names, du_kien.points[-1].positions))
         n.pub.publish(m)
         n.cho(CHO_DI)
         lech = max(abs(n.q[t] - dich[t]) for t in ten)
         kiem(lech < SAI_GOC, '%s: toi dung dich cong lenh (lech %.3f do)' % (chu, math.degrees(lech)))
-        return {t: n.q[t] for t in ten}
+        return dich
 
     def ve_0(chu):
         n.pub.publish(lenh({t: 0.0 for t in ten}))
@@ -117,21 +108,28 @@ def main():
 
     for t in ten:
         lo, hi = mh.gioi_han[t]
-        for dich in (hi + 0.5, lo - 0.5):
+        for dich, bien in ((hi + 0.5, hi), (lo - 0.5, lo)):
             chu = '%s = %+.1f do' % (t, math.degrees(dich))
-            chay({k: (dich if k == t else 0.0) for k in ten}, chu)
+            ra = chay({k: (dich if k == t else 0.0) for k in ten}, chu)
+            kiem(ra[t] == bien and all(ra[k] == 0.0 for k in ten if k != t),
+                 '%s: cong kep dung %+.1f do, khop khac giu 0 (doc %+.2f do)'
+                 % (chu, math.degrees(bien), math.degrees(n.q[t])))
             ve_0(chu)
 
-    q_san = tu_the_dam_san(mh, ten)
-    chu = 'dam san %s do' % [round(math.degrees(v), 1) for v in q_san.values()]
-    sim0 = n.sim
-    q_do = chay(q_san, chu)
-    ho = mh.khoang_ho(q_do)
-    kiem(-0.0005 <= ho <= cl.BIEN_SAN + 0.001, '%s: dung cach mat %.2f mm' % (chu, ho * 1000))
-    kiem(n.sim - sim0 > 3.0, 'Gazebo van chay (sim tang %.1f s)' % (n.sim - sim0))
-    print('SO LIEU dung san: q = %s do  tcp = %s m'
-          % ([round(math.degrees(v), 2) for v in q_do.values()], [round(float(v), 4) for v in n.tcp]))
-    ve_0(chu)
+    q_truoc, sim0 = {t: n.q[t] for t in ten}, n.sim
+    nan = {t: 0.3 for t in ten}
+    nan[ten[1]] = float('nan')
+    n.pub.publish(lenh(nan))
+    n.cho(CHO_DI)
+    xe = max(abs(n.q[t] - q_truoc[t]) for t in ten)
+    kiem(xe < SAI_GOC, 'lenh co NaN bi BO: tay dung yen (xe dich %.3f do)' % math.degrees(xe))
+    kiem(n.sim - sim0 > 3.0, 'Gazebo van chay sau lenh NaN (sim tang %.1f s)' % (n.sim - sim0))
+    q = {t: 0.0 for t in ten}
+    q[ten[0]] = 0.3
+    chay(q, 'lenh binh thuong ngay sau lenh NaN')
+    print('SO LIEU sau NaN: q = %s do  tcp = %s m'
+          % ([round(math.degrees(n.q[t]), 2) for t in ten], [round(float(v), 4) for v in n.tcp]))
+    ve_0('sau NaN')
     lech = float(np.linalg.norm(n.tcp - tcp_base)) * 1000
     kiem(lech < 2.0, '/tcp_pose ve dung cho base (lech %.2f mm)' % lech)
     print('TAT CA DAT.' if not loi else 'HONG: %s' % loi)

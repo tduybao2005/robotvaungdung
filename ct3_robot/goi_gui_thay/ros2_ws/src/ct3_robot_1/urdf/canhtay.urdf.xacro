@@ -1,0 +1,106 @@
+<?xml version="1.0"?>
+<!--
+  ct3_robot_1 - SINH TU DONG boi ct3_robot/script/tao_goi.py tu CT3_Robot/CT3_Robot_1.STEP (chi doc, md5 1dbf28d2bb3688770b87aa7776e20c08).
+  DUNG SUA TAY. Moi link = dung 1 khoi trong STEP; goc link nam tren truc khop dan dong no,
+  truc song song he STEP -> moi joint chi la 1 phep TINH TIEN (rpy = 0), q = 0 = dang trong STEP.
+  Khong co bang DH. Gioi han moi khop +-90 do.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="ct3_robot_1">
+
+  <xacro:arg name="use_gazebo" default="false"/>
+  <xacro:property name="mesh" value="package://ct3_robot_1/meshes"/>
+
+  <xacro:macro name="than" params="ten mau_r mau_g mau_b m cx cy cz ixx ixy ixz iyy iyz izz">
+    <link name="${ten}">
+      <visual>
+        <geometry><mesh filename="${mesh}/${ten}.stl" scale="0.001 0.001 0.001"/></geometry>
+        <material name="mau_${ten}"><color rgba="${mau_r} ${mau_g} ${mau_b} 1"/></material>
+      </visual>
+      <collision>
+        <geometry><mesh filename="${mesh}/${ten}.stl" scale="0.001 0.001 0.001"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="${m}"/><origin xyz="${cx} ${cy} ${cz}"/>
+        <inertia ixx="${ixx}" ixy="${ixy}" ixz="${ixz}" iyy="${iyy}" iyz="${iyz}" izz="${izz}"/>
+      </inertial>
+    </link>
+  </xacro:macro>
+
+  <link name="world"/>
+  <joint name="world_fixed" type="fixed"><parent link="world"/><child link="base_link"/></joint>
+
+  <xacro:than ten="base_link" mau_r="0.55" mau_g="0.57" mau_b="0.6" m="0.147873" cx="-0.022707" cy="-0.000078" cz="0.026393" ixx="0.000131403" ixy="-0.000000731" ixz="-0.000021920" iyy="0.000124110" iyz="-0.000001164" izz="0.000128515"/>
+  <xacro:than ten="link_1" mau_r="0.78" mau_g="0.8" mau_b="0.83" m="0.052505" cx="0.000814" cy="0.006540" cz="0.000000" ixx="0.000010720" ixy="-0.000000122" ixz="-0.000000046" iyy="0.000011795" iyz="-0.000000535" izz="0.000016608"/>
+  <xacro:than ten="link_2" mau_r="0.9" mau_g="0.45" mau_b="0.1" m="0.082695" cx="0.001943" cy="-0.000000" cz="0.066009" ixx="0.000110071" ixy="-0.000000282" ixz="-0.000002479" iyy="0.000090965" iyz="-0.000002392" izz="0.000028576"/>
+  <xacro:than ten="link_3" mau_r="0.78" mau_g="0.8" mau_b="0.83" m="0.048890" cx="0.000000" cy="0.000000" cz="0.047883" ixx="0.000077275" ixy="-0.000000000" ixz="0.000000000" iyy="0.000050181" iyz="-0.000002899" izz="0.000032094"/>
+  <xacro:than ten="link_4" mau_r="0.9" mau_g="0.45" mau_b="0.1" m="0.102521" cx="0.013249" cy="0.000000" cz="0.002915" ixx="0.000051737" ixy="0.000002262" ixz="-0.000015193" iyy="0.000051743" iyz="0.000001045" izz="0.000038175"/>
+  <xacro:than ten="link_5" mau_r="0.78" mau_g="0.8" mau_b="0.83" m="0.051639" cx="0.014172" cy="-0.017365" cz="0.000000" ixx="0.000018712" ixy="0.000004092" ixz="-0.000001979" iyy="0.000015203" iyz="0.000002444" izz="0.000021663"/>
+  <xacro:than ten="link_6" mau_r="0.9" mau_g="0.45" mau_b="0.1" m="0.019126" cx="0.000000" cy="0.013017" cz="0.026681" ixx="0.000017619" ixy="0.000000064" ixz="-0.000000326" iyy="0.000014480" iyz="-0.000001459" izz="0.000003227"/>
+
+  <!-- joint_1: base_link -> link_1 -->
+  <joint name="joint_1" type="revolute">
+    <parent link="base_link"/><child link="link_1"/>
+    <origin xyz="-0.000535 -0.001251 0.089695" rpy="0 0 0"/>
+    <axis xyz="0.000000 -0.000000 1.000000"/>
+    <limit lower="-1.570796" upper="1.570796" effort="5" velocity="2"/>
+  </joint>
+
+  <!-- joint_2: link_1 -> link_2 -->
+  <joint name="joint_2" type="revolute">
+    <parent link="link_1"/><child link="link_2"/>
+    <origin xyz="0.010624 0.014753 0.002702" rpy="0 0 0"/>
+    <axis xyz="0.000032 1.000000 0.000000"/>
+    <limit lower="-1.570796" upper="1.570796" effort="5" velocity="2"/>
+  </joint>
+
+  <!-- joint_3: link_2 -> link_3 -->
+  <joint name="joint_3" type="revolute">
+    <parent link="link_2"/><child link="link_3"/>
+    <origin xyz="0.000024 -0.002141 0.077786" rpy="0 0 0"/>
+    <axis xyz="-0.000000 1.000000 0.000000"/>
+    <limit lower="-1.570796" upper="1.570796" effort="5" velocity="2"/>
+  </joint>
+
+  <!-- joint_4: link_3 -> link_4 -->
+  <joint name="joint_4" type="revolute">
+    <parent link="link_3"/><child link="link_4"/>
+    <origin xyz="0.000000 -0.004237 0.102000" rpy="0 0 0"/>
+    <axis xyz="0.000000 1.000000 0.000000"/>
+    <limit lower="-1.570796" upper="1.570796" effort="5" velocity="2"/>
+  </joint>
+
+  <!-- joint_5: link_4 -> link_5 -->
+  <joint name="joint_5" type="revolute">
+    <parent link="link_4"/><child link="link_5"/>
+    <origin xyz="0.027294 0.008187 0.068464" rpy="0 0 0"/>
+    <axis xyz="-0.000000 0.000000 1.000000"/>
+    <limit lower="-1.570796" upper="1.570796" effort="5" velocity="2"/>
+  </joint>
+
+  <!-- joint_6: link_5 -> link_6 -->
+  <joint name="joint_6" type="revolute">
+    <parent link="link_5"/><child link="link_6"/>
+    <origin xyz="-0.004722 -0.013072 0.002722" rpy="0 0 0"/>
+    <axis xyz="-1.000000 -0.000000 0.000000"/>
+    <limit lower="-1.570796" upper="1.570796" effort="5" velocity="2"/>
+  </joint>
+
+  <!-- diem cuoi (do_step_ct3: tcp_mm). revolute 0..0 chu khong fixed: fixed bi Gazebo gop
+       (lump) vao link cha, PosePublisher khong thay link tcp. -->
+  <link name="tcp">
+    <visual><geometry><sphere radius="0.006"/></geometry>
+      <material name="do_tcp"><color rgba="1 0 0 1"/></material></visual>
+    <inertial><mass value="0.000001"/>
+      <inertia ixx="1e-12" ixy="0" ixz="0" iyy="1e-12" iyz="0" izz="1e-12"/></inertial>
+  </link>
+  <joint name="tcp_joint" type="revolute">
+    <parent link="link_6"/><child link="tcp"/>
+    <origin xyz="0.001047 0.015772 0.085175" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/><limit lower="0" upper="0" effort="0" velocity="0"/>
+  </joint>
+
+  <xacro:if value="$(arg use_gazebo)">
+    <xacro:include filename="$(find ct3_robot_1)/urdf/ros2_control.xacro"/>
+    <xacro:include filename="$(find ct3_robot_1)/urdf/tcp_gazebo.xacro"/>
+  </xacro:if>
+</robot>

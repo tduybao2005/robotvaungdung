@@ -54,10 +54,14 @@ GOC_DONG = 17.562681
 # cung so: doc thang tu lo O21 cua dia horn, de goi duoc ca khi tai lieu da xoay ve tu the
 # base (luc do link_6 da quay, huong truc khac han tu the CAD goc).
 
-# Ten 6 chi tiet DI CHUYEN khi khep kim. '1. Disk 1 (edited)-11' (dia horn servo 6) DUNG
-# YEN - no dinh nghia truc khop 6, xe dich no la lech ca bang DH.
+# Ten 6 chi tiet DI CHUYEN khi khep kim (+ dia horn servo 6, xem HORN_6).
 CHI_TIET = ('3. gear_link-2', '4. gear link smal hole-2',
             '6. link1-2', '6. link1-1', '5. holder-1', '5. holder-2')
+# Dia horn servo 6 bat CUNG vao gear_link-2 bang 2 oc -> quay CUNG banh rang. Quay quanh
+# chinh truc cua no (lo O21 dong truc lo O25 banh rang, lech 0.0000 mm) nen truc khop 6 -
+# va bang DH - khong doi. Truoc 28/09/2026 horn dung yen: 2 oc bat banh rang gan theo horn
+# (cham ca hai, khoang cach deu 0) nen o lai, banh rang quay di -> oc lech lo 1.83 mm.
+HORN_6 = '1. Disk 1 (edited)-11'
 
 # Oc vit phai DI THEO chi tiet no bat vao, khong thi mesh co oc lo lung giua khong khi.
 # Cach gan giong het chia_link() trong xuat_ros2.py: loc ung vien bang bounding box roi
@@ -177,6 +181,7 @@ def dong_kim(doc, goc_do=GOC_DONG):
         return App.Placement(v, App.Rotation(kv, np.degrees(goc)), tam)
 
     bien_doi = {
+        HORN_6: phep(c['A'], dp),
         '3. gear_link-2': phep(c['A'], dp),
         '4. gear link smal hole-2': phep(c['E'], -dp),
         '6. link1-2': phep(c['D'], _goc(C02 - D2, C1 - D2)),
@@ -188,7 +193,7 @@ def dong_kim(doc, goc_do=GOC_DONG):
     # Oc vit phai di theo mon ket cau gan nhat - tim TRUOC khi doi cho mon nao (neu doi
     # truoc thi khoang cach da sai). Chi xet oc nam gan cum kim cho nhanh.
     ket_cau = [o for o in doc.Objects if o.TypeId == 'Part::Feature' and not _la_oc(o.Label)]
-    hop_bb = [T[t].Shape.BoundBox for t in CHI_TIET]
+    hop_bb = [T[t].Shape.BoundBox for t in CHI_TIET + (HORN_6,)]
     hop = App.BoundBox(min(b.XMin for b in hop_bb) - 5, min(b.YMin for b in hop_bb) - 5,
                        min(b.ZMin for b in hop_bb) - 5, max(b.XMax for b in hop_bb) + 5,
                        max(b.YMax for b in hop_bb) + 5, max(b.ZMax for b in hop_bb) + 5)

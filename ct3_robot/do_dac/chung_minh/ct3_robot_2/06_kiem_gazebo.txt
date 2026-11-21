@@ -1,0 +1,11 @@
+  OK   /joint_states co du 4 khop
+  OK   /tcp_pose co du lieu tu plugin Gazebo
+  OK   cong_lenh dang nghe /arm_controller/joint_trajectory
+SO LIEU base: q = [0.0, 0.0, -0.0, -0.0]  tcp = [0.25831, -0.016, 0.25112]
+  OK   tcp tai base trung diem cuoi do tren STEP (lech 0.00 mm)
+  OK   lenh thieu joint_4 bi controller tu choi (joint_2 dung yen)
+  OK   joint_2 toi -0.5 rad (-0.500)
+  OK   cac khop khac van o 0
+SO LIEU joint_2=-0.5: q = [0.0, -0.5, -0.0, -0.0]  tcp = [0.21508, -0.15332, 0.25112]
+  OK   tcp doi theo joint_2 (144.0 mm)
+TAT CA DAT.

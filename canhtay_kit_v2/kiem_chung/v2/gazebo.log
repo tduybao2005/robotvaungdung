@@ -1,0 +1,227 @@
+[INFO] [launch]: All log files can be found below /home/ncd/.ros/log/2026-10-04-21-56-46-474619-ncd-28384
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [gazebo-1]: process started with pid [28399]
+[INFO] [robot_state_publisher-2]: process started with pid [28400]
+[INFO] [parameter_bridge-3]: process started with pid [28402]
+[INFO] [create-4]: process started with pid [28403]
+[robot_state_publisher-2] [INFO] [1791125806.888719510] [robot_state_publisher]: Robot initialized
+[parameter_bridge-3] [INFO] [1791125806.894281382] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/clock (gz.msgs.Clock) -> /clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1791125806.895201482] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/model/canhtay_kit/pose (gz.msgs.Pose_V) -> /model/canhtay_kit/pose (geometry_msgs/msg/PoseArray)] (Lazy 0)
+[create-4] [INFO] [1791125806.896562963] [ros_gz_sim]: Requesting list of world names.
+[create-4] [INFO] [1791125807.300572228] [ros_gz_sim]: Entity creation successful.
+[INFO] [create-4]: process has finished cleanly [pid 28403]
+[INFO] [spawner-5]: process started with pid [28465]
+[spawner-5] [INFO] [1791125807.797632917] [spawner_joint_state_broadcaster]: waiting for service /controller_manager/list_controllers to become available...
+[gazebo-1] [INFO] [1791125809.076909091] [gz_ros_control]: [gz_ros2_control] Fixed joint ['world_fixed'] (Entity='30') is skipped.
+[gazebo-1] [INFO] [1791125809.077376233] [gz_ros_control]: Loading controller_manager
+[gazebo-1] [INFO] [1791125809.084730225] [controller_manager]: Using ROS clock for triggering controller manager cycles.
+[gazebo-1] [WARN] [1791125809.084749955] [controller_manager]: The resource manager is not yet initialized, will wait for the robot description to initialize it..
+[gazebo-1] [INFO] [1791125809.089002004] [controller_manager]: Subscribing to '/robot_description' topic for robot description.
+[gazebo-1] [WARN] [1791125809.089037028] [gz_ros_control]: Waiting RM to load and initialize hardware...
+[gazebo-1] [INFO] [1791125809.265670327] [controller_manager]: Received robot description from topic.
+[gazebo-1] [INFO] [1791125809.265881305] [controller_manager]: Enforcing command limits is disabled. Command limits from URDF will be ignored.
+[gazebo-1] [INFO] [1791125809.272495816] [gz_ros_control]: The position_proportional_gain has been set to: 1
+[gazebo-1] [INFO] [1791125809.272537099] [gz_ros_control]: Loading joint: joint_1
+[gazebo-1] [INFO] [1791125809.272542412] [gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1791125809.272546544] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1791125809.272557108] [gz_ros_control]: 			 found initial value: 0.000000
+[gazebo-1] [INFO] [1791125809.272561573] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1791125809.272566670] [gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1791125809.272568853] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1791125809.272577681] [gz_ros_control]: Loading joint: joint_2
+[gazebo-1] [INFO] [1791125809.272580086] [gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1791125809.272582104] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1791125809.272584619] [gz_ros_control]: 			 found initial value: 0.000000
+[gazebo-1] [INFO] [1791125809.272586925] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1791125809.272589051] [gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1791125809.272590933] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1791125809.272596903] [gz_ros_control]: Loading joint: joint_3
+[gazebo-1] [INFO] [1791125809.272599179] [gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1791125809.272601213] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1791125809.272603710] [gz_ros_control]: 			 found initial value: 0.000000
+[gazebo-1] [INFO] [1791125809.272606133] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1791125809.272608133] [gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1791125809.272610106] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1791125809.272615512] [gz_ros_control]: Loading joint: joint_4
+[gazebo-1] [INFO] [1791125809.272618033] [gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1791125809.272621455] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1791125809.272623577] [gz_ros_control]: 			 found initial value: 0.000000
+[gazebo-1] [INFO] [1791125809.272625892] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1791125809.272628005] [gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1791125809.272629922] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1791125809.272634813] [gz_ros_control]: Loading joint: joint_5
+[gazebo-1] [INFO] [1791125809.272636921] [gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1791125809.272638910] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1791125809.272641551] [gz_ros_control]: 			 found initial value: 0.000000
+[gazebo-1] [INFO] [1791125809.272643826] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1791125809.272645915] [gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1791125809.272647789] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1791125809.272653507] [gz_ros_control]: Loading joint: joint_6
+[gazebo-1] [INFO] [1791125809.272655652] [gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1791125809.272657570] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1791125809.272659494] [gz_ros_control]: 			 found initial value: 0.000000
+[gazebo-1] [INFO] [1791125809.272661779] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1791125809.272663740] [gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1791125809.272665656] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1791125809.272739582] [controller_manager]: Initialize hardware 'GazeboSimSystem' 
+[gazebo-1] [WARN] [1791125809.272750490] [controller_manager.hardware_component.system.GazeboSimSystem]: Executor is not available during hardware component initialization for 'GazeboSimSystem'. Skipping node creation!
+[gazebo-1] [INFO] [1791125809.272795447] [controller_manager]: Successful initialization of hardware 'GazeboSimSystem'
+[gazebo-1] [INFO] [1791125809.272887432] [controller_manager]: Activating component 'GazeboSimSystem'.
+[gazebo-1] [INFO] [1791125809.272913069] [resource_manager]: 'configure' hardware 'GazeboSimSystem' 
+[gazebo-1] [INFO] [1791125809.272916417] [gz_ros_control]: System Successfully configured!
+[gazebo-1] [INFO] [1791125809.272919746] [resource_manager]: Successful 'configure' of hardware 'GazeboSimSystem'
+[gazebo-1] [INFO] [1791125809.272925690] [resource_manager]: 'activate' hardware 'GazeboSimSystem' 
+[gazebo-1] [INFO] [1791125809.272935976] [resource_manager]: Successful 'activate' of hardware 'GazeboSimSystem'
+[gazebo-1] [WARN] [1791125809.272989926] [controller_manager]: Component 'GazeboSimSystem' does not have read or write statistics initialized, skipping registration.
+[gazebo-1] [INFO] [1791125809.272994220] [controller_manager]: Resource Manager has been successfully initialized. Starting Controller Manager services...
+[gazebo-1] [INFO] [1791125809.304593551] [controller_manager]: Loading controller : 'joint_state_broadcaster' of type 'joint_state_broadcaster/JointStateBroadcaster'
+[gazebo-1] [INFO] [1791125809.304711279] [controller_manager]: Loading controller 'joint_state_broadcaster'
+[gazebo-1] [INFO] [1791125809.314170781] [controller_manager]: Controller 'joint_state_broadcaster' node arguments: --ros-args --params-file /home/ncd/learnspaces/robot/canhtay_kit_v2/ws/install/canhtay_kit/share/canhtay_kit/config/controllers.yaml -p use_sim_time:=true --param use_sim_time:=true 
+[spawner-5] [INFO] [1791125809.326600971] [spawner_joint_state_broadcaster]: Loaded joint_state_broadcaster
+[gazebo-1] [INFO] [1791125809.327720114] [controller_manager]: Configuring controller: 'joint_state_broadcaster'
+[gazebo-1] [INFO] [1791125809.327945424] [joint_state_broadcaster]: 'joints' or 'interfaces' parameter is empty. All available state interfaces will be published
+[gazebo-1] [INFO] [1791125809.337117037] [controller_manager]: Activating controllers: [ joint_state_broadcaster ]
+[gazebo-1] [WARN] [1791125811.694708385] [gz_ros_control]:  Desired controller update period (0.01 s) is slower than the gazebo simulation period (0.001 s).
+[gazebo-1] [INFO] [1791125811.702611417] [controller_manager]: Successfully switched controllers!
+[spawner-5] [INFO] [1791125811.713377152] [spawner_joint_state_broadcaster]: Configured and activated joint_state_broadcaster
+[INFO] [spawner-5]: process has finished cleanly [pid 28465]
+[INFO] [spawner-6]: process started with pid [28552]
+[INFO] [cong_lenh-7]: process started with pid [28553]
+[INFO] [tcp_pose-8]: process started with pid [28554]
+[spawner-6] [INFO] [1791125812.311664684] [spawner_arm_controller]: waiting for service /controller_manager/list_controllers to become available...
+[cong_lenh-7] [INFO] [1791125812.375149035] [cong_lenh]: /arm_controller/joint_trajectory -> /arm_controller/_lenh_da_loc | 6 khop, chi kep gioi han (khong san) | doi arm_controller...
+[spawner-6] [INFO] [1791125812.571629525] [spawner_arm_controller]: Setting controller param "node_options_args" to "['-r', '/arm_controller/joint_trajectory:=/arm_controller/_lenh_da_loc']" for arm_controller
+[gazebo-1] [INFO] [1791125812.573323530] [controller_manager]: Loading controller : 'arm_controller' of type 'joint_trajectory_controller/JointTrajectoryController'
+[gazebo-1] [INFO] [1791125812.573399148] [controller_manager]: Loading controller 'arm_controller'
+[gazebo-1] [INFO] [1791125812.585771911] [controller_manager]: Controller 'arm_controller' node arguments: --ros-args --params-file /home/ncd/learnspaces/robot/canhtay_kit_v2/ws/install/canhtay_kit/share/canhtay_kit/config/controllers.yaml -p use_sim_time:=true --param use_sim_time:=true --ros-args -r /arm_controller/joint_trajectory:=/arm_controller/_lenh_da_loc 
+[spawner-6] [INFO] [1791125812.623454673] [spawner_arm_controller]: Loaded arm_controller
+[gazebo-1] [INFO] [1791125812.624295347] [controller_manager]: Configuring controller: 'arm_controller'
+[gazebo-1] [INFO] [1791125812.624462947] [arm_controller]: No specific joint names are used for command interfaces. Using 'joints' parameter.
+[gazebo-1] [INFO] [1791125812.624485072] [arm_controller]: Command interfaces are [position] and state interfaces are [position velocity].
+[gazebo-1] [INFO] [1791125812.624515379] [arm_controller]: Using 'splines' interpolation method.
+[gazebo-1] [INFO] [1791125812.626773011] [arm_controller]: Action status changes will be monitored at 20.00 Hz.
+[gazebo-1] [INFO] [1791125812.631148002] [arm_controller]: Setting initial scaling factor to 1.000000
+[gazebo-1] [INFO] [1791125812.631181649] [arm_controller]: No scaling interface set. This controller will not read speed scaling from the hardware.
+[gazebo-1] [INFO] [1791125812.633622397] [controller_manager]: Activating controllers: [ arm_controller ]
+[gazebo-1] [INFO] [1791125812.643068969] [controller_manager]: Successfully switched controllers!
+[spawner-6] [INFO] [1791125812.655280064] [spawner_arm_controller]: Configured and activated arm_controller
+[cong_lenh-7] [INFO] [1791125812.658498084] [cong_lenh]: da noi arm_controller - nhan lenh o /arm_controller/joint_trajectory
+[INFO] [spawner-6]: process has finished cleanly [pid 28552]
+[cong_lenh-7] [WARN] [1791125818.512732533] [cong_lenh]: joint_1: 130.05 do ngoai gioi han -> kep ve 101.40 do
+[cong_lenh-7] [WARN] [1791125830.515273932] [cong_lenh]: joint_1: -97.65 do ngoai gioi han -> kep ve -69.00 do
+[cong_lenh-7] [WARN] [1791125842.518877710] [cong_lenh]: joint_2: 158.65 do ngoai gioi han -> kep ve 130.00 do
+[cong_lenh-7] [WARN] [1791125854.520071927] [cong_lenh]: joint_2: -49.75 do ngoai gioi han -> kep ve -21.10 do
+[cong_lenh-7] [WARN] [1791125866.521844555] [cong_lenh]: joint_3: 29.65 do ngoai gioi han -> kep ve 1.00 do
+[cong_lenh-7] [WARN] [1791125878.522758221] [cong_lenh]: joint_3: -207.55 do ngoai gioi han -> kep ve -178.90 do
+[cong_lenh-7] [WARN] [1791125890.524732291] [cong_lenh]: joint_4: 142.85 do ngoai gioi han -> kep ve 114.20 do
+[cong_lenh-7] [WARN] [1791125902.526587357] [cong_lenh]: joint_4: -81.75 do ngoai gioi han -> kep ve -53.10 do
+[cong_lenh-7] [WARN] [1791125914.527133381] [cong_lenh]: joint_5: 208.65 do ngoai gioi han -> kep ve 180.00 do
+[cong_lenh-7] [WARN] [1791125926.528733295] [cong_lenh]: joint_5: -208.65 do ngoai gioi han -> kep ve -180.00 do
+[cong_lenh-7] [WARN] [1791125938.529417991] [cong_lenh]: joint_6: 208.65 do ngoai gioi han -> kep ve 180.00 do
+[cong_lenh-7] [WARN] [1791125950.531764507] [cong_lenh]: joint_6: -208.65 do ngoai gioi han -> kep ve -180.00 do
+[cong_lenh-7] [WARN] [1791125962.532951810] [cong_lenh]: BO lenh co NaN/inf: [[0.3, nan, 0.3, 0.3, 0.3, 0.3]]
+[cong_lenh-7] [WARN] [1791125984.342334963] [cong_lenh]: joint_1: 171.89 do ngoai gioi han -> kep ve 101.40 do
+[cong_lenh-7] [WARN] [1791125996.843545968] [cong_lenh]: joint_1: 171.89 do ngoai gioi han -> kep ve 101.40 do
+[cong_lenh-7] [WARN] [1791125996.844025069] [cong_lenh]: joint_2: 171.89 do ngoai gioi han -> kep ve 130.00 do
+[cong_lenh-7] [WARN] [1791125996.844515048] [cong_lenh]: joint_3: 171.89 do ngoai gioi han -> kep ve 1.00 do
+[cong_lenh-7] [WARN] [1791125996.845051173] [cong_lenh]: joint_4: 171.89 do ngoai gioi han -> kep ve 114.20 do
+[cong_lenh-7] [WARN] [1791126003.344477367] [cong_lenh]: joint_1: 171.89 do ngoai gioi han -> kep ve 101.40 do
+[cong_lenh-7] [WARN] [1791126003.344807116] [cong_lenh]: joint_2: 171.89 do ngoai gioi han -> kep ve 130.00 do
+[cong_lenh-7] [WARN] [1791126003.345152402] [cong_lenh]: joint_3: 171.89 do ngoai gioi han -> kep ve 1.00 do
+[cong_lenh-7] [WARN] [1791126003.345439663] [cong_lenh]: joint_4: 171.89 do ngoai gioi han -> kep ve 114.20 do
+[cong_lenh-7] [WARN] [1791126009.344818026] [cong_lenh]: joint_1: 171.89 do ngoai gioi han -> kep ve 101.40 do
+[cong_lenh-7] [WARN] [1791126009.345332496] [cong_lenh]: joint_2: 171.89 do ngoai gioi han -> kep ve 130.00 do
+[cong_lenh-7] [WARN] [1791126009.345965353] [cong_lenh]: joint_3: 171.89 do ngoai gioi han -> kep ve 1.00 do
+[cong_lenh-7] [WARN] [1791126009.346394560] [cong_lenh]: joint_4: 171.89 do ngoai gioi han -> kep ve 114.20 do
+[cong_lenh-7] [WARN] [1791126015.346341883] [cong_lenh]: joint_1: 171.89 do ngoai gioi han -> kep ve 101.40 do
+[cong_lenh-7] [WARN] [1791126015.346930235] [cong_lenh]: joint_2: 171.89 do ngoai gioi han -> kep ve 130.00 do
+[cong_lenh-7] [WARN] [1791126015.347530950] [cong_lenh]: joint_3: 171.89 do ngoai gioi han -> kep ve 1.00 do
+[cong_lenh-7] [WARN] [1791126015.348139632] [cong_lenh]: joint_4: 171.89 do ngoai gioi han -> kep ve 114.20 do
+[cong_lenh-7] [WARN] [1791126033.347716948] [cong_lenh]: joint_1: -171.89 do ngoai gioi han -> kep ve -69.00 do
+[cong_lenh-7] [WARN] [1791126033.347966529] [cong_lenh]: joint_2: -171.89 do ngoai gioi han -> kep ve -21.10 do
+[cong_lenh-7] [WARN] [1791126033.348179959] [cong_lenh]: joint_4: -171.89 do ngoai gioi han -> kep ve -53.10 do
+[cong_lenh-7] [WARN] [1791126039.849679527] [cong_lenh]: joint_1: -171.89 do ngoai gioi han -> kep ve -69.00 do
+[cong_lenh-7] [WARN] [1791126039.850391341] [cong_lenh]: joint_2: -171.89 do ngoai gioi han -> kep ve -21.10 do
+[cong_lenh-7] [WARN] [1791126039.850997490] [cong_lenh]: joint_4: -171.89 do ngoai gioi han -> kep ve -53.10 do
+[cong_lenh-7] [WARN] [1791126045.849569551] [cong_lenh]: joint_1: -171.89 do ngoai gioi han -> kep ve -69.00 do
+[cong_lenh-7] [WARN] [1791126045.849782577] [cong_lenh]: joint_2: -171.89 do ngoai gioi han -> kep ve -21.10 do
+[cong_lenh-7] [WARN] [1791126045.849958474] [cong_lenh]: joint_4: -171.89 do ngoai gioi han -> kep ve -53.10 do
+[cong_lenh-7] [WARN] [1791126051.850448731] [cong_lenh]: joint_1: -171.89 do ngoai gioi han -> kep ve -69.00 do
+[cong_lenh-7] [WARN] [1791126051.850825086] [cong_lenh]: joint_2: -171.89 do ngoai gioi han -> kep ve -21.10 do
+[cong_lenh-7] [WARN] [1791126051.851295091] [cong_lenh]: joint_4: -171.89 do ngoai gioi han -> kep ve -53.10 do
+[parameter_bridge-3] [INFO] [1791126634.597355774] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[robot_state_publisher-2] [INFO] [1791126634.597361391] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[cong_lenh-7] Traceback (most recent call last):
+[cong_lenh-7]   File "/home/ncd/learnspaces/robot/canhtay_kit_v2/ws/install/canhtay_kit/lib/python3.12/site-packages/canhtay_kit/cong_lenh.py", line 151, in main
+[cong_lenh-7]     rclpy.spin(node)
+[cong_lenh-7]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[cong_lenh-7]     executor.spin_once()
+[cong_lenh-7]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in spin_once
+[cong_lenh-7]     self._spin_once_impl(timeout_sec)
+[cong_lenh-7]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 907, in _spin_once_impl
+[cong_lenh-7]     handler, entity, node = self.wait_for_ready_callbacks(
+[cong_lenh-7]                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[cong_lenh-7]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 877, in wait_for_ready_callbacks
+[cong_lenh-7]     return next(self._cb_iter)
+[cong_lenh-7]            ^^^^^^^^^^^^^^^^^^^
+[cong_lenh-7]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 757, in _wait_for_ready_callbacks
+[cong_lenh-7]     wait_set = _rclpy.WaitSet(
+[cong_lenh-7]                ^^^^^^^^^^^^^^^
+[cong_lenh-7] rclpy._rclpy_pybind11.RCLError: failed to initialize wait set: the given context is not valid, either rcl_init() was not called or rcl_shutdown() was called., at ./src/rcl/wait.c:130
+[cong_lenh-7] 
+[cong_lenh-7] During handling of the above exception, another exception occurred:
+[cong_lenh-7] 
+[cong_lenh-7] Traceback (most recent call last):
+[cong_lenh-7]   File "/home/ncd/learnspaces/robot/canhtay_kit_v2/ws/install/canhtay_kit/lib/canhtay_kit/cong_lenh", line 33, in <module>
+[cong_lenh-7]     sys.exit(load_entry_point('canhtay-kit==0.1.0', 'console_scripts', 'cong_lenh')())
+[cong_lenh-7]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[cong_lenh-7]   File "/home/ncd/learnspaces/robot/canhtay_kit_v2/ws/install/canhtay_kit/lib/python3.12/site-packages/canhtay_kit/cong_lenh.py", line 154, in main
+[cong_lenh-7]     rclpy.shutdown()
+[cong_lenh-7]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 134, in shutdown
+[cong_lenh-7]     _shutdown(context=context)
+[cong_lenh-7]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/utilities.py", line 82, in shutdown
+[cong_lenh-7]     context.shutdown()
+[cong_lenh-7]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py", line 129, in shutdown
+[cong_lenh-7]     self.__context.shutdown()
+[cong_lenh-7] rclpy._rclpy_pybind11.RCLError: failed to shutdown: rcl_shutdown already called on the given context, at ./src/rcl/init.c:333
+[gazebo-1] [INFO] [1791126634.636028005] [controller_manager.pal_statistics]: Async messages lost 0
+[gazebo-1] [INFO] [1791126634.636086275] [controller_manager.pal_statistics]: publish_async_failures_ 0
+[gazebo-1] [INFO] [1791126634.637324054] [controller_manager.pal_statistics]: Async messages lost 0
+[gazebo-1] [INFO] [1791126634.637372501] [controller_manager.pal_statistics]: publish_async_failures_ 6
+[tcp_pose-8] Traceback (most recent call last):
+[tcp_pose-8]   File "/home/ncd/learnspaces/robot/canhtay_kit_v2/ws/install/canhtay_kit/lib/python3.12/site-packages/canhtay_kit/tcp_pose.py", line 59, in main
+[tcp_pose-8]     rclpy.spin(node)
+[tcp_pose-8]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[tcp_pose-8]     executor.spin_once()
+[tcp_pose-8]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in spin_once
+[tcp_pose-8]     self._spin_once_impl(timeout_sec)
+[tcp_pose-8]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 907, in _spin_once_impl
+[tcp_pose-8]     handler, entity, node = self.wait_for_ready_callbacks(
+[tcp_pose-8]                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[tcp_pose-8]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 877, in wait_for_ready_callbacks
+[tcp_pose-8]     return next(self._cb_iter)
+[tcp_pose-8]            ^^^^^^^^^^^^^^^^^^^
+[tcp_pose-8]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 785, in _wait_for_ready_callbacks
+[tcp_pose-8]     raise ExternalShutdownException()
+[tcp_pose-8] rclpy.executors.ExternalShutdownException
+[tcp_pose-8] 
+[tcp_pose-8] During handling of the above exception, another exception occurred:
+[tcp_pose-8] 
+[tcp_pose-8] Traceback (most recent call last):
+[tcp_pose-8]   File "/home/ncd/learnspaces/robot/canhtay_kit_v2/ws/install/canhtay_kit/lib/canhtay_kit/tcp_pose", line 33, in <module>
+[tcp_pose-8]     sys.exit(load_entry_point('canhtay-kit==0.1.0', 'console_scripts', 'tcp_pose')())
+[tcp_pose-8]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[tcp_pose-8]   File "/home/ncd/learnspaces/robot/canhtay_kit_v2/ws/install/canhtay_kit/lib/python3.12/site-packages/canhtay_kit/tcp_pose.py", line 62, in main
+[tcp_pose-8]     rclpy.shutdown()
+[tcp_pose-8]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 134, in shutdown
+[tcp_pose-8]     _shutdown(context=context)
+[tcp_pose-8]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/utilities.py", line 82, in shutdown
+[tcp_pose-8]     context.shutdown()
+[tcp_pose-8]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py", line 129, in shutdown
+[tcp_pose-8]     self.__context.shutdown()
+[tcp_pose-8] rclpy._rclpy_pybind11.RCLError: failed to shutdown: rcl_shutdown already called on the given context, at ./src/rcl/init.c:333
+[INFO] [parameter_bridge-3]: process has finished cleanly [pid 28402]
+[INFO] [robot_state_publisher-2]: process has finished cleanly [pid 28400]
+[INFO] [gazebo-1]: process has finished cleanly [pid 28399]
+[ERROR] [cong_lenh-7]: process has died [pid 28553, exit code 1, cmd '/home/ncd/learnspaces/robot/canhtay_kit_v2/ws/install/canhtay_kit/lib/canhtay_kit/cong_lenh --ros-args --params-file /tmp/launch_params_bwljw__u'].
+[ERROR] [tcp_pose-8]: process has died [pid 28554, exit code 1, cmd '/home/ncd/learnspaces/robot/canhtay_kit_v2/ws/install/canhtay_kit/lib/canhtay_kit/tcp_pose --ros-args --params-file /tmp/launch_params_fnu_593k'].

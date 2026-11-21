@@ -1,0 +1,9 @@
+# Goi CO SAN ben ngoai, KHONG co tren apt Jazzy -> build tu nguon cung workspace (user 20/10/2026: dung toolbox co san,
+# chi noi vao xe). Ma nguon tai ve ros2/ben_ngoai/ (khong commit, .gitignore):
+#   cd mobile_robot/ros2 && mkdir -p ben_ngoai && vcs import ben_ngoai < ben_ngoai.repos && colcon build --symlink-install
+# Ghim commit da build thu tren Jazzy (20/10/2026).
+repositories:
+  rf2o_laser_odometry:          # odometry CHI tu lidar (so khop 2 lan quet lien tiep) -> TF <ten>/odom -> <ten>/base_link
+    type: git
+    url: https://github.com/MAPIRlab/rf2o_laser_odometry.git
+    version: b38c68e46387b98845ecbfeb6660292f967a00d3

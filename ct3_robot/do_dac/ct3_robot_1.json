@@ -1,0 +1,464 @@
+{
+  "robot": 1,
+  "goi": "ct3_robot_1",
+  "step": "CT3_Robot/CT3_Robot_1.STEP",
+  "step_md5": "1dbf28d2bb3688770b87aa7776e20c08",
+  "link": [
+    "base_link",
+    "link_1",
+    "link_2",
+    "link_3",
+    "link_4",
+    "link_5",
+    "link_6"
+  ],
+  "mon": {
+    "base_link": [
+      "2. Base-1.step",
+      "2. Base-2.step",
+      "khop 1 (xoay than) _ Servo assembly 1-1_4. intermidiate servo holder- independent-1.step",
+      "khop 1 (xoay than) _ Servo assembly 1-1_Servo 3-1.step",
+      "khop 1 (xoay than) _ Servo assembly 1-1_Servo 3-1.step001",
+      "khop 1 (xoay than) _ Servo assembly 1-1_Servo 3-1.step002",
+      "khop 1 (xoay than) _ Servo assembly 1-1_Servo 3-1.step003",
+      "khop 1 (xoay than) _ Servo assembly 1-1_Servo 3-1.step004",
+      "khop 1 (xoay than) _ Servo assembly 1-1_Servo 3-1.step005",
+      "khop 1 (xoay than) _ Servo assembly 1-1_Servo 3-1.step006",
+      "khop 1 (xoay than) _ Servo assembly 1-1_Servo 3-1.step007",
+      "khop 1 (xoay than) _ Servo assembly 1-1_Servo 3-1.step008"
+    ],
+    "link_1": [
+      "1. Disk-1.step",
+      "khop 2 (vai) _ Servo assembly 1-2_4. intermidiate servo holder- independent-1.step",
+      "khop 2 (vai) _ Servo assembly 1-2_Servo 3-1.step",
+      "khop 2 (vai) _ Servo assembly 1-2_Servo 3-1.step001",
+      "khop 2 (vai) _ Servo assembly 1-2_Servo 3-1.step002",
+      "khop 2 (vai) _ Servo assembly 1-2_Servo 3-1.step003",
+      "khop 2 (vai) _ Servo assembly 1-2_Servo 3-1.step004",
+      "khop 2 (vai) _ Servo assembly 1-2_Servo 3-1.step005",
+      "khop 2 (vai) _ Servo assembly 1-2_Servo 3-1.step006",
+      "khop 2 (vai) _ Servo assembly 1-2_Servo 3-1.step007",
+      "khop 2 (vai) _ Servo assembly 1-2_Servo 3-1.step008"
+    ],
+    "link_2": [
+      "1. Disk 1 (edited)-1.step",
+      "3. Angle bracket-2.step",
+      "5. mid link servo bracket-2.step",
+      "flat washer narrow_am-2.step",
+      "flat washer regular_am-3.step",
+      "khop 3 (khuyu) _ Servo assembly 1-3_4. intermidiate servo holder- independent-1.step",
+      "khop 3 (khuyu) _ Servo assembly 1-3_Servo 3-1.step",
+      "khop 3 (khuyu) _ Servo assembly 1-3_Servo 3-1.step001",
+      "khop 3 (khuyu) _ Servo assembly 1-3_Servo 3-1.step002",
+      "khop 3 (khuyu) _ Servo assembly 1-3_Servo 3-1.step003",
+      "khop 3 (khuyu) _ Servo assembly 1-3_Servo 3-1.step004",
+      "khop 3 (khuyu) _ Servo assembly 1-3_Servo 3-1.step005",
+      "khop 3 (khuyu) _ Servo assembly 1-3_Servo 3-1.step006",
+      "khop 3 (khuyu) _ Servo assembly 1-3_Servo 3-1.step007",
+      "khop 3 (khuyu) _ Servo assembly 1-3_Servo 3-1.step008"
+    ],
+    "link_3": [
+      "1. Disk 1 (edited)-4.step",
+      "5. mid link servo bracket-3.step",
+      "flat washer narrow_am-3.step",
+      "flat washer regular_am-4.step",
+      "khop 4 (co tay 1) _ H34_5. mid link servo bracket.step"
+    ],
+    "link_4": [
+      "khop 4 (co tay 1) _ 1. Disk 1 (edited)-9.step",
+      "khop 4 (co tay 1) _ H34_flat washer narrow_am-2.step",
+      "khop 4 (co tay 1) _ H34_flat washer regular_am-3.step",
+      "khop 4 (co tay 1) _ Servo assembly 1-5_4. intermidiate servo holder- independent-1.step",
+      "khop 4 (co tay 1) _ Servo assembly 1-5_Servo 3-1.step",
+      "khop 4 (co tay 1) _ Servo assembly 1-5_Servo 3-1.step001",
+      "khop 4 (co tay 1) _ Servo assembly 1-5_Servo 3-1.step002",
+      "khop 4 (co tay 1) _ Servo assembly 1-5_Servo 3-1.step003",
+      "khop 4 (co tay 1) _ Servo assembly 1-5_Servo 3-1.step004",
+      "khop 4 (co tay 1) _ Servo assembly 1-5_Servo 3-1.step005",
+      "khop 4 (co tay 1) _ Servo assembly 1-5_Servo 3-1.step006",
+      "khop 4 (co tay 1) _ Servo assembly 1-5_Servo 3-1.step007",
+      "khop 4 (co tay 1) _ Servo assembly 1-5_Servo 3-1.step008",
+      "khop 5 (co tay 2) _ Servo 3-2.step",
+      "khop 5 (co tay 2) _ Servo 3-2.step001",
+      "khop 5 (co tay 2) _ Servo 3-2.step002",
+      "khop 5 (co tay 2) _ Servo 3-2.step003",
+      "khop 5 (co tay 2) _ Servo 3-2.step004",
+      "khop 5 (co tay 2) _ Servo 3-2.step005",
+      "khop 5 (co tay 2) _ Servo 3-2.step006",
+      "khop 5 (co tay 2) _ Servo 3-2.step007",
+      "khop 5 (co tay 2) _ Servo 3-2.step008",
+      "khop 5 (co tay 2) _ Servo assembly 1-6_4. intermidiate servo holder- independent-1.step"
+    ],
+    "link_5": [
+      "1. Disk 1 (edited)-10.step",
+      "1. cylinder-1.step",
+      "1. cylinder-2.step",
+      "8. gear link holder-1.step",
+      "8. gear link holder-2.step",
+      "8. gear link holder-3.step",
+      "9. gripper_new_base 2-1.step",
+      "Flange 2-1.step",
+      "khop 6 (kim kep) _ Servo 3-3.step",
+      "khop 6 (kim kep) _ Servo 3-3.step001",
+      "khop 6 (kim kep) _ Servo 3-3.step002",
+      "khop 6 (kim kep) _ Servo 3-3.step003",
+      "khop 6 (kim kep) _ Servo 3-3.step004",
+      "khop 6 (kim kep) _ Servo 3-3.step005",
+      "khop 6 (kim kep) _ Servo 3-3.step006",
+      "khop 6 (kim kep) _ Servo 3-3.step007",
+      "khop 6 (kim kep) _ Servo 3-3.step008"
+    ],
+    "link_6": [
+      "1. Disk 1 (edited)-11.step",
+      "3. gear_link-2.step",
+      "4. gear link smal hole-2.step",
+      "5. holder-1.step",
+      "5. holder-2.step",
+      "6. link1-1.step",
+      "6. link1-2.step"
+    ]
+  },
+  "khop": [
+    {
+      "ten": "joint_1",
+      "cha": "base_link",
+      "con": "link_1",
+      "diem_mm": [
+        -0.5349,
+        -1.251,
+        89.6953
+      ],
+      "huong": [
+        0.0,
+        -0.0,
+        1.0
+      ]
+    },
+    {
+      "ten": "joint_2",
+      "cha": "link_1",
+      "con": "link_2",
+      "diem_mm": [
+        10.0893,
+        13.5025,
+        92.3971
+      ],
+      "huong": [
+        3.2e-05,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "ten": "joint_3",
+      "cha": "link_2",
+      "con": "link_3",
+      "diem_mm": [
+        10.1137,
+        11.3617,
+        170.1834
+      ],
+      "huong": [
+        -0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "ten": "joint_4",
+      "cha": "link_3",
+      "con": "link_4",
+      "diem_mm": [
+        10.1137,
+        7.1244,
+        272.1834
+      ],
+      "huong": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "ten": "joint_5",
+      "cha": "link_4",
+      "con": "link_5",
+      "diem_mm": [
+        37.4079,
+        15.3116,
+        340.6476
+      ],
+      "huong": [
+        -0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "ten": "joint_6",
+      "cha": "link_5",
+      "con": "link_6",
+      "diem_mm": [
+        32.6858,
+        2.2398,
+        343.3698
+      ],
+      "huong": [
+        -1.0,
+        -0.0,
+        0.0
+      ]
+    }
+  ],
+  "tcp_mm": [
+    33.7329,
+    18.0113,
+    428.5443
+  ],
+  "tcp_link": "link_6",
+  "quan_tinh": {
+    "base_link": {
+      "khoi_luong_kg": 0.147873,
+      "tam_khoi_mm": [
+        -22.7066,
+        -0.0779,
+        26.3926
+      ],
+      "I_kg_m2": [
+        [
+          0.000131402776,
+          -7.30944e-07,
+          -2.1919886e-05
+        ],
+        [
+          -7.30944e-07,
+          0.000124110362,
+          -1.164128e-06
+        ],
+        [
+          -2.1919886e-05,
+          -1.164128e-06,
+          0.000128515316
+        ]
+      ]
+    },
+    "link_1": {
+      "khoi_luong_kg": 0.052505,
+      "tam_khoi_mm": [
+        0.2789,
+        5.289,
+        89.6953
+      ],
+      "I_kg_m2": [
+        [
+          1.0719575e-05,
+          -1.21866e-07,
+          -4.6001e-08
+        ],
+        [
+          -1.21866e-07,
+          1.1795217e-05,
+          -5.35114e-07
+        ],
+        [
+          -4.6001e-08,
+          -5.35114e-07,
+          1.6608121e-05
+        ]
+      ]
+    },
+    "link_2": {
+      "khoi_luong_kg": 0.082695,
+      "tam_khoi_mm": [
+        12.032,
+        13.5024,
+        158.4062
+      ],
+      "I_kg_m2": [
+        [
+          0.000110071457,
+          -2.82492e-07,
+          -2.478659e-06
+        ],
+        [
+          -2.82492e-07,
+          9.0965109e-05,
+          -2.39227e-06
+        ],
+        [
+          -2.478659e-06,
+          -2.39227e-06,
+          2.8576216e-05
+        ]
+      ]
+    },
+    "link_3": {
+      "khoi_luong_kg": 0.04889,
+      "tam_khoi_mm": [
+        10.1137,
+        11.3617,
+        218.0665
+      ],
+      "I_kg_m2": [
+        [
+          7.7274529e-05,
+          -0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          5.0180777e-05,
+          -2.89872e-06
+        ],
+        [
+          0.0,
+          -2.89872e-06,
+          3.2093821e-05
+        ]
+      ]
+    },
+    "link_4": {
+      "khoi_luong_kg": 0.102521,
+      "tam_khoi_mm": [
+        23.3631,
+        7.1244,
+        275.0984
+      ],
+      "I_kg_m2": [
+        [
+          5.1736692e-05,
+          2.262062e-06,
+          -1.5193288e-05
+        ],
+        [
+          2.262062e-06,
+          5.1743472e-05,
+          1.044821e-06
+        ],
+        [
+          -1.5193288e-05,
+          1.044821e-06,
+          3.8175224e-05
+        ]
+      ]
+    },
+    "link_5": {
+      "khoi_luong_kg": 0.051639,
+      "tam_khoi_mm": [
+        51.5799,
+        -2.0533,
+        340.6476
+      ],
+      "I_kg_m2": [
+        [
+          1.8711837e-05,
+          4.091787e-06,
+          -1.978593e-06
+        ],
+        [
+          4.091787e-06,
+          1.5203087e-05,
+          2.443957e-06
+        ],
+        [
+          -1.978593e-06,
+          2.443957e-06,
+          2.1663158e-05
+        ]
+      ]
+    },
+    "link_6": {
+      "khoi_luong_kg": 0.019126,
+      "tam_khoi_mm": [
+        32.6858,
+        15.2569,
+        370.0509
+      ],
+      "I_kg_m2": [
+        [
+          1.7618525e-05,
+          6.3684e-08,
+          -3.2644e-07
+        ],
+        [
+          6.3684e-08,
+          1.4479858e-05,
+          -1.459497e-06
+        ],
+        [
+          -3.2644e-07,
+          -1.459497e-06,
+          3.227071e-06
+        ]
+      ]
+    }
+  },
+  "bbox_mm": {
+    "base_link": [
+      -70.0,
+      -45.4989,
+      0.0,
+      20.4651,
+      44.5011,
+      78.25
+    ],
+    "link_1": [
+      -29.8753,
+      -15.1841,
+      75.25,
+      31.0887,
+      34.0663,
+      103.75
+    ],
+    "link_2": [
+      -2.7401,
+      -21.5339,
+      78.383,
+      25.7608,
+      37.6109,
+      210.1475
+    ],
+    "link_3": [
+      -2.3863,
+      -15.9222,
+      156.1834,
+      22.6137,
+      43.1778,
+      286.1834
+    ],
+    "link_4": [
+      -1.2392,
+      -24.6524,
+      232.2194,
+      48.7608,
+      39.0778,
+      316.3698
+    ],
+    "link_5": [
+      26.9079,
+      -34.6884,
+      313.3698,
+      77.1079,
+      35.3116,
+      367.3698
+    ],
+    "link_6": [
+      30.1079,
+      -10.2602,
+      328.9427,
+      35.8579,
+      41.8116,
+      429.6738
+    ]
+  },
+  "do_lech_mm": 0.8,
+  "tam_giac": {
+    "base_link": 76072,
+    "link_1": 49024,
+    "link_2": 61808,
+    "link_3": 16728,
+    "link_4": 97064,
+    "link_5": 47068,
+    "link_6": 16240
+  }
+}

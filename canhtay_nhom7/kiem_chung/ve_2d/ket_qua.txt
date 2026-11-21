@@ -1,0 +1,1 @@
+KET QUA: kiem_ve_2d=0 gazebo_chet=0

@@ -12,8 +12,12 @@ import os
 
 import yaml
 
-# realpath: colcon --symlink-install tro ve cay nguon -> ../config/thong_so.yaml van dung
-THONG_SO = os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', 'config', 'thong_so.yaml')
+# realpath: colcon --symlink-install tro ve cay nguon -> ../config/thong_so.yaml van dung. colcon build thuong (goi
+# gui thay 07/11/2026): module o install/xe_mecanum/lib/pythonX/site-packages/xe_mecanum, file o share/xe_mecanum/config
+_GOI = os.path.dirname(os.path.realpath(__file__))
+_NGUON = os.path.join(_GOI, '..', 'config', 'thong_so.yaml')
+_SHARE = os.path.join(_GOI, '..', '..', '..', '..', 'share', 'xe_mecanum', 'config', 'thong_so.yaml')
+THONG_SO = _NGUON if os.path.isfile(_NGUON) or not os.path.isfile(_SHARE) else os.path.normpath(_SHARE)
 # so banh -> (ten, dau x, dau y)
 BANH = {
     1: ('truoc_trai', 1, 1),
@@ -110,6 +114,23 @@ def goc_lidar(ts):
     return (kich_thuoc_mica_tren(ts)[0] / 2 - ts['lidar']['doc_x'] / 2, 0.0, z_mica_tren(ts)[1])
 
 
+def goc_mat_quet(ts):
+    """Goc khung lidar_quet trong base_link (mm) = goc lidar nang len cao_mat_quet: tam mat phang quet, frame
+    cua LaserScan (Gazebo va xe that)."""
+    x, y, z = goc_lidar(ts)
+    return (x, y, z + ts['lidar']['cao_mat_quet'])
+
+
+def quet_lidar(ts):
+    """Thong so quet RPLIDAR C1 theo don vi SI cho Gazebo gpu_lidar. goc_max = pi - 1 buoc: 500 tia chia deu 360 do,
+    khong trung tia -pi / pi."""
+    li = ts['lidar']
+    n = int(li['diem_moi_vong'])
+    return {'tan_so_hz': float(li['quet_hz']), 'so_diem': n, 'goc_min': -math.pi,
+            'goc_max': math.pi - 2 * math.pi / n, 'tam_gan_m': li['tam_gan'] / 1000.0,
+            'tam_xa_m': li['tam_xa'] / 1000.0, 'nhieu_m': li['nhieu'] / 1000.0}
+
+
 def khe_ho(ts):
     """Khe ho (mm) giua cac khoi theo cach lap trong kich_thuoc.md - phai > 0 het.
     Motor dong tam banh (JGA25 truc o giua), hop so ap mat trong chan dung ke L.
@@ -191,6 +212,16 @@ def l_cong_w_m(ts):
 def phi_toi_da_rad_s(ts):
     """Toc do goc banh (rad/s) ung voi xung PWM = +-1, tuc cmd_vel / phi = +-1."""
     return float(ts['gioi_han']['phi_toi_da_rad_s'])
+
+
+def xung_dan_duong(ts):
+    """Xung lon nhat (0..1) node doi_xung gui khi Nav2 / teleop dieu khien xe."""
+    return float(ts['gioi_han']['xung_dan_duong'])
+
+
+def xung_phim(ts):
+    """{mac_dinh, buoc, thap, cao} xung (0..1) khi lai bang phim trong app_xe."""
+    return {k: float(v) for k, v in ts['gioi_han']['xung_phim'].items()}
 
 
 def momen_ket_n_m(ts):

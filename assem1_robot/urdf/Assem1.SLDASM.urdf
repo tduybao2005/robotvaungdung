@@ -1,0 +1,256 @@
+
+<!-- This URDF was automatically created by SolidWorks to URDF Exporter! -->
+<robot name="Assem1.SLDASM">
+  
+  <!-- BASE LINK -->
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.00614784546617297 0.00103201328600822 0.0299691650172254" rpy="0 0 0" />
+      <mass value="0.0964845179213141" />
+      <inertia ixx="4.95876387261574E-05" ixy="7.41364728792401E-08" ixz="8.99881650573363E-08" iyy="3.24190278222196E-05" iyz="-2.54033562204286E-07" izz="5.26808586039027E-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://assem1_robot/meshes/base_link.STL" /></geometry>
+      <material name=""><color rgba="0.50196 0.50196 0.50196 1" /></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://assem1_robot/meshes/base_link.STL" /></geometry>
+    </collision>
+  </link>
+
+  <!-- LINK 1 -->
+  <link name="Link_1">
+    <inertial>
+      <origin xyz="-0.00182888662823522 0.00560960274152 -0.0024188760207573" rpy="0 0 0" />
+      <mass value="0.0525175717909656" />
+      <inertia ixx="8.6558114195787E-06" ixy="1.10702945467339E-07" ixz="4.03305927298858E-08" iyy="1.06330465922849E-05" iyz="2.48476033363803E-07" izz="1.5272352877106E-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://assem1_robot/meshes/Link_1.STL" /></geometry>
+      <material name=""><color rgba="0.63921 0.66666 0.67843 1" /></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://assem1_robot/meshes/Link_1.STL" /></geometry>
+    </collision>
+  </link>
+
+  <joint name="Joint_1" type="revolute">
+    <origin xyz="0 0 0.088134" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="Link_1" />
+    <axis xyz="0 0 1" />
+    <limit lower="-3.14" upper="3.14" effort="10.0" velocity="1.0" />
+  </joint>
+
+  <!-- LINK 2 -->
+  <link name="Link_2">
+    <inertial>
+      <origin xyz="-0.00018495115974404 0.0502823244919004 -0.0127753139631164" rpy="0 0 0" />
+      <mass value="0.0509481061028127" />
+      <inertia ixx="4.59596413779305E-05" ixy="1.21463749865861E-07" ixz="4.24944810173257E-20" iyy="2.84679679555623E-05" iyz="2.89765090890082E-19" izz="2.26184105957915E-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://assem1_robot/meshes/Link_2.STL" /></geometry>
+      <material name=""><color rgba="0.63921 0.66666 0.67843 1" /></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://assem1_robot/meshes/Link_2.STL" /></geometry>
+    </collision>
+  </link>
+
+  <joint name="Joint_2" type="revolute">
+    <origin xyz="-0.012 0 0" rpy="1.5709 0.0054591 -0.016831" />
+    <parent link="Link_1" />
+    <child link="Link_2" />
+    <axis xyz="0 0 -1" />
+    <limit lower="3.14" upper="-3.14" effort="10.0" velocity="1.0" />
+  </joint>
+
+  <!-- LINK 3 -->
+  <link name="Link_3">
+    <inertial>
+      <origin xyz="0.00102643569383098 -0.0282621061901613 -0.0111761018910368" rpy="0 0 0" />
+      <mass value="0.0824696440090167" />
+      <inertia ixx="3.93863173319412E-05" ixy="-3.75947981982821E-07" ixz="2.49760602758493E-07" iyy="2.3646056002507E-05" iyz="7.60433612459323E-08" izz="2.33637791159127E-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://assem1_robot/meshes/Link_3.STL" /></geometry>
+      <material name=""><color rgba="0.79215 0.81960 0.93333 1" /></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://assem1_robot/meshes/Link_3.STL" /></geometry>
+    </collision>
+  </link>
+
+  <joint name="Joint_3" type="revolute">
+    <origin xyz="-0.00061141 0.112 0" rpy="0 0 1.5475" />
+    <parent link="Link_2" />
+    <child link="Link_3" />
+    <axis xyz="0 0 1" />
+    <limit lower="-3.14" upper="3.14" effort="10.0" velocity="1.0" />
+  </joint>
+
+  <!-- LINK 4 -->
+  <link name="Link_4">
+    <inertial>
+      <origin xyz="0.0094505962761875 0.010535106421611 0.00225050523568693" rpy="0 0 0" />
+      <mass value="0.0525175717933769" />
+      <inertia ixx="8.65420150843612E-06" ixy="-4.65279541696404E-08" ixz="-1.55152335120111E-07" iyy="1.07723829150563E-05" iyz="2.50252037433708E-07" izz="1.51346264732093E-05" />
+    </inertial>
+    <visual>
+      <!-- Bù góc xoay -90 độ cho riêng 3D mesh của Link_4 -->
+      <origin xyz="0 0 0" rpy="-1.5708 0 0" />
+      <geometry><mesh filename="package://assem1_robot/meshes/Link_4.STL" /></geometry>
+      <material name=""><color rgba="0.79215 0.81960 0.93333 1" /></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="-1.5708 0 0" />
+      <geometry><mesh filename="package://assem1_robot/meshes/Link_4.STL" /></geometry>
+    </collision>
+  </link>
+
+  <!-- Joint_4: Đã xoay góc Roll thêm +90 độ theo trục X (chuyển Roll từ -1.5708 sang 0) -->
+  <joint name="Joint_4" type="revolute">
+    <origin xyz="-0.00206975677311161 -0.10208706962054 -0.00171648570955596" rpy="0 0.0168317575363329 -1.54208064922148" />
+    <parent link="Link_3" />
+    <child link="Link_4" />
+    <axis xyz="0 0 1" />
+    <limit lower="-3.14" upper="3.14" effort="10.0" velocity="1.0" />
+  </joint>
+
+  <!-- LINK 5 -->
+  <link name="Link_5">
+    <inertial>
+      <origin xyz="-0.00864656917516937 0.0140879459890797 -0.013143252965125" rpy="0 0 0" />
+      <mass value="0.029825060521277" />
+      <inertia ixx="8.25499720507184E-06" ixy="2.49790941187682E-07" ixz="2.38429867871781E-20" iyy="1.26882359911952E-05" iyz="-2.49790941187626E-07" izz="8.25499720507173E-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://assem1_robot/meshes/Link_5.STL" /></geometry>
+      <material name=""><color rgba="0.50196 0.50196 0.50196 1" /></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://assem1_robot/meshes/Link_5.STL" /></geometry>
+    </collision>
+  </link>
+
+  <!-- Joint_5: FIXED và được triệt tiêu góc Roll từ 1.57085 về 0 để giữ thẳng các khâu phía sau -->
+  <joint name="Joint_5" type="fixed">
+    <origin xyz="0.0250000000000001 0 0" rpy="0 -0.0245754265159446 -0.0168164485083165" />
+    <parent link="Link_4" />
+    <child link="Link_5" />
+  </joint>
+
+  <!-- LINK 6 -->
+  <link name="Link_6">
+    <inertial>
+      <origin xyz="-0.000664040044787928 0.00657895640549699 0.00796534130436055" rpy="0 0 0" />
+      <mass value="0.0376050415313717" />
+      <inertia ixx="8.79439771866253E-06" ixy="-5.07177991653327E-16" ixz="9.02262910016849E-16" iyy="5.43206375910914E-06" iyz="7.60059617024008E-08" izz="5.73563421382332E-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://assem1_robot/meshes/Link_6.STL" /></geometry>
+      <material name=""><color rgba="0.79215 0.81960 0.93333 1" /></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://assem1_robot/meshes/Link_6.STL" /></geometry>
+    </collision>
+  </link>
+
+  <joint name="Joint_6" type="revolute">
+    <origin xyz="0.00041605 0.027997 -0.016179" rpy="1.5708 0 1.5708" />
+    <parent link="Link_5" />
+    <child link="Link_6" />
+    <axis xyz="0 0 1" />
+    <limit lower="3.14" upper="-3.14" effort="10.0" velocity="1.0" />
+  </joint>
+
+  <!-- LINK 7 -->
+  <link name="Link_7">
+    <inertial>
+      <origin xyz="0.00672690691356537 -0.00992751382345047 -0.0702352415443117" rpy="0 0 0" />
+      <mass value="0.13967605924561" />
+      <inertia ixx="3.6825377758557E-05" ixy="-1.15274556889777E-06" ixz="-6.72875107741966E-08" iyy="2.38408518955615E-05" iyz="-7.17059517480105E-07" izz="2.20284547787483E-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://assem1_robot/meshes/Link_7.STL" /></geometry>
+      <material name=""><color rgba="1 0.94901 0.90980 1" /></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://assem1_robot/meshes/Link_7.STL" /></geometry>
+    </collision>
+  </link>
+
+<joint
+    name="Joint_7"
+    type="fixed">
+    <origin
+      xyz="-0.0034399 -0.002354 0.13994"
+      rpy="0 0 0" />
+    <parent
+      link="Link_6" />
+    <child
+      link="Link_7" />
+  </joint>
+<!-- 1. Cấu hình Gazebo cho các khâu/khớp -->
+  <gazebo>
+    <plugin name="gazebo_ros2_control" filename="libgazebo_ros2_control.so">
+      <parameters>$(find assem1_robot)/config/ros2_controllers.yaml</parameters>
+    </plugin>
+  </gazebo>
+
+  <!-- 2. Thêm Transmission cho các khớp chuyển động để Gazebo nhận dạng động cơ -->
+  <transmission name="trans_Joint_1">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="Joint_1">
+      <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="motor_Joint_1">
+      <mechanicalReduction>1</mechanicalReduction>
+    </actuator>
+  </transmission>
+
+  <transmission name="trans_Joint_2">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="Joint_2">
+      <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="motor_Joint_2">
+      <mechanicalReduction>1</mechanicalReduction>
+    </actuator>
+  </transmission>
+
+  <transmission name="trans_Joint_3">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="Joint_3">
+      <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="motor_Joint_3">
+      <mechanicalReduction>1</mechanicalReduction>
+    </actuator>
+  </transmission>
+
+  <transmission name="trans_Joint_4">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="Joint_4">
+      <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="motor_Joint_4">
+      <mechanicalReduction>1</mechanicalReduction>
+    </actuator>
+  </transmission>
+</robot>

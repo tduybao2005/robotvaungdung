@@ -1,0 +1,22 @@
+OK   co /tcp_pose va cong lenh dang nghe
+OK   trang web http://127.0.0.1:8081 co nut Luot moi, o nhac but, thang mau
+OK   q = 0 tren cao (z = 428.2 mm), --duoi duoi mat (z = -92.9 mm)
+t0 = 0.82910, t_tren = 0.79752, t_duoi = 0.86215, t_lech = 0.83736, nguong = 10.00 mm
+OK   dau tay tren mat -> co net
+OK   service /ve_2d/xoa xoa het, con 1 diem (cho dang nhac but) (da xoa - phien e61e50c2-2)
+OK   nut web (POST /xoa) xoa het
+OK   da di ca z = -20 (min -20.0) lan z = +20 (max 20.1 mm)
+OK   co diem trong dai viet: 940
+OK   (a) moi diem trong dai viet trung 1 mau /tcp_pose (x, y, z)
+OK   (b) khong bo sot mau trong dai viet nao
+OK   co diem xuyen qua: 896
+OK   (a) moi diem xuyen qua trung 1 mau /tcp_pose (x, y, z)
+OK   (b) khong bo sot mau xuyen qua nao
+OK   co diem nhac but: 1468
+OK   (a) moi diem nhac but trung 1 mau /tcp_pose (x, y, z)
+OK   (b) khong bo sot mau nhac but nao
+OK   (c) net 1 nam o z ~ 0: 269 diem, lech toi da 0.10 mm
+OK   (c) net 2 nam o z ~ -5: 270 diem, lech toi da 0.00 mm
+OK   (d) cho nhac but khong co net (0 diem lot vao khe), 3 net
+OK   (e) sau nhat z = -20.0 mm (~ -20)
+KET QUA: DAT

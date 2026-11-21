@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Fast DDS (RMW mac dinh Jazzy) cho node tren Pi: chi gui toi dia chi CUNG MANG CON voi Pi (netmask_filter).
+     Laptop khai ca dia chi Docker (172.x) va Tailscale (100.x) -> khong loc thi Pi gui moi lan quet 3 lan, 2 lan
+     vo ich; Wi-Fi truong nghen, ping Pi 2-6 s, laptop khong nhan duoc lan quet (do bang tcpdump tren Pi 29/10/2026).
+     launch/lidar.launch.py va launch/xe_that.launch.py dat FASTRTPS_DEFAULT_PROFILES_FILE toi file nay. -->
+<dds xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+    <profiles>
+        <participant profile_name="pi_chi_cung_mang" is_default_profile="true">
+            <rtps>
+                <netmask_filter>ON</netmask_filter>
+                <!-- Fast DDS 2.14 bat buoc khi netmask_filter ON ma khong co allowlist (thieu: node khong tao duoc) -->
+                <ignore_non_matching_locators>true</ignore_non_matching_locators>
+            </rtps>
+        </participant>
+        <!-- writer / reader cung phai bat (thieu: "Failed to create writer -> Invalid netmask filter configuration") -->
+        <data_writer profile_name="writer_pi" is_default_profile="true">
+            <ignore_non_matching_locators>true</ignore_non_matching_locators>
+        </data_writer>
+        <data_reader profile_name="reader_pi" is_default_profile="true">
+            <ignore_non_matching_locators>true</ignore_non_matching_locators>
+        </data_reader>
+    </profiles>
+</dds>

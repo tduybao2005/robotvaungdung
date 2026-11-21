@@ -1,0 +1,130 @@
+transforms:
+- header:
+    stamp:
+      sec: 15
+      nanosec: 32000000
+    frame_id: ct3_robot_1
+  child_frame_id: ct3_robot_1/tcp
+  transform:
+    translation:
+      x: 0.03374164076550766
+      y: 0.01801094015830256
+      z: 0.4285432690642106
+    rotation:
+      x: 8.424445813705214e-10
+      y: 1.5459636194184023e-05
+      z: 3.0489577448581595e-05
+      w: 0.9999999994156926
+- header:
+    stamp:
+      sec: 15
+      nanosec: 32000000
+    frame_id: ct3_robot_1
+  child_frame_id: ct3_robot_1/link_6
+  transform:
+    translation:
+      x: 0.03269216269706141
+      y: 0.0022389405588091205
+      z: 0.34336828309856954
+    rotation:
+      x: 3.6711986888111235e-10
+      y: 1.5866089442388077e-05
+      z: -9.1133272070956e-07
+      w: 0.9999999998737183
+- header:
+    stamp:
+      sec: 15
+      nanosec: 32000000
+    frame_id: ct3_robot_1
+  child_frame_id: ct3_robot_1/link_5
+  transform:
+    translation:
+      x: 0.03741410014556809
+      y: 0.015310931954240596
+      z: 0.34064613326982107
+    rotation:
+      x: 3.674923040381612e-10
+      y: 1.5866089442387738e-05
+      z: -9.113327207154691e-07
+      w: 0.9999999998737183
+- header:
+    stamp:
+      sec: 15
+      nanosec: 32000000
+    frame_id: ct3_robot_1
+  child_frame_id: ct3_robot_1/link_4
+  transform:
+    translation:
+      x: 0.010117913005382083
+      y: 0.00712398082062808
+      z: 0.27218299939659124
+    rotation:
+      x: 3.677637016278764e-10
+      y: 1.5866089442381453e-05
+      z: -8.942272083164349e-07
+      w: 0.9999999998737338
+- header:
+    stamp:
+      sec: 15
+      nanosec: 32000000
+    frame_id: ct3_robot_1
+  child_frame_id: ct3_robot_1/link_3
+  transform:
+    translation:
+      x: 0.01011474150897462
+      y: 0.011360980898436398
+      z: 0.17018299944912912
+    rotation:
+      x: 3.675111781899088e-10
+      y: 1.5583696516318403e-05
+      z: -8.94227208420253e-07
+      w: 0.9999999998781743
+- header:
+    stamp:
+      sec: 15
+      nanosec: 32000000
+    frame_id: ct3_robot_1
+  child_frame_id: ct3_robot_1/link_2
+  transform:
+    translation:
+      x: 0.010089027522662462
+      y: 0.013501980180211405
+      z: 0.09239699999999999
+    rotation:
+      x: 3.7953963979495745e-10
+      y: 1.1524675741764834e-05
+      z: -9.327825170367056e-07
+      w: 0.9999999999331559
+- header:
+    stamp:
+      sec: 15
+      nanosec: 32000000
+    frame_id: ct3_robot_1
+  child_frame_id: ct3_robot_1/link_1
+  transform:
+    translation:
+      x: -0.000535
+      y: -0.001251
+      z: 0.089695
+    rotation:
+      x: 0.0
+      y: 0.0
+      z: -2.834431171595993e-07
+      w: 0.9999999999999598
+- header:
+    stamp:
+      sec: 15
+      nanosec: 32000000
+    frame_id: ct3_robot_1
+  child_frame_id: ct3_robot_1/base_link
+  transform:
+    translation:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+    rotation:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+      w: 1.0
+---

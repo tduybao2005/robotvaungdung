@@ -10,3 +10,5 @@ kiem_chung/pgid_*
 kiem_chung/domain
 # dang nhap Pi (user 20/10/2026: giu file, khong bao gio commit)
 a.md
+# goi ben ngoai tai bang vcs import (ros2/ben_ngoai.repos)
+ros2/ben_ngoai/

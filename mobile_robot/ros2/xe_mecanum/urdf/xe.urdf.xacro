@@ -179,6 +179,14 @@
     <parent link="base_link"/><child link="lidar"/>
     <origin xyz="${mt_x / 2 - li_x / 2} 0 ${z_mt}" rpy="0 0 0"/>
   </joint>
+  <!-- Khung lidar_quet = tam mat phang quet RPLIDAR C1 (hinh_hoc.goc_mat_quet): frame cua LaserScan /<ten>/scan ca
+       Gazebo (node lidar_xe doi frame) lan xe that (sllidar_ros2). Khong khoi luong -> SDF chi la frame. -->
+  <xacro:property name="li_quet" value="${li['cao_mat_quet'] * mm}"/>
+  <link name="lidar_quet"/>
+  <joint name="khop_lidar_quet" type="fixed">
+    <parent link="lidar"/><child link="lidar_quet"/>
+    <origin xyz="0 0 ${li_quet}" rpy="0 0 0"/>
+  </joint>
 
   <!-- Phan chi dung khi chay Gazebo (use_gazebo:=true). Sinh bang lenh CO SAN cua ros_gz_sim (gz_spawn_model,
        file urdf/xe_mecanum.sdf sinh tu file nay); ten model = entity_name. Moi plugin de topic MAC DINH, Gazebo tu
@@ -194,6 +202,39 @@
         <joint_name>khop_banh_${so}</joint_name>
       </plugin>
     </xacro:macro>
+
+    <!-- RPLIDAR C1 quet THAT (user 20/10/2026): gpu_lidar, so lay tu thong_so.yaml muc lidar (datasheet C1).
+         sdformat gop link lidar vao base_link nen cam bien nam o base_link, pose = goc_mat_quet. Topic MAC DINH
+         /world/<w>/model/<ten>/link/base_link/sensor/lidar_c1/scan (co ten model -> moi xe mot topic); can world
+         co gz-sim-sensors-system (ogre2). 500 tia chia deu 360 do: max_angle = pi - 1 buoc. -->
+    <gazebo reference="lidar">
+      <sensor name="lidar_c1" type="gpu_lidar">
+        <pose>0 0 ${li_quet} 0 0 0</pose>
+        <update_rate>${li['quet_hz']}</update_rate>
+        <always_on>1</always_on>
+        <visualize>true</visualize>
+        <lidar>
+          <scan>
+            <horizontal>
+              <samples>${li['diem_moi_vong']}</samples>
+              <resolution>1</resolution>
+              <min_angle>${-pi}</min_angle>
+              <max_angle>${pi - 2 * pi / li['diem_moi_vong']}</max_angle>
+            </horizontal>
+          </scan>
+          <range>
+            <min>${li['tam_gan'] * mm}</min>
+            <max>${li['tam_xa'] * mm}</max>
+            <resolution>0.01</resolution>
+          </range>
+          <noise>
+            <type>gaussian</type>
+            <mean>0</mean>
+            <stddev>${li['nhieu'] * mm}</stddev>
+          </noise>
+        </lidar>
+      </sensor>
+    </gazebo>
 
     <gazebo>
       <xacro:momen_banh so="1"/>

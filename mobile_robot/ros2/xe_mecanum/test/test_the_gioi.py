@@ -62,3 +62,82 @@ def test_khong_con_xe_ten_dinh_san():
     a = {x.name: x for x in _nap('cau_xe.launch.py').get_launch_arguments()}
     assert a['ten'].default_value is None
     assert not os.path.exists(os.path.join(_share(), 'launch', 'gazebo.launch.py'))
+
+
+def _the_gioi(file):
+    return ET.parse(os.path.join(_share(), 'worlds', file)).getroot().find('world')
+
+
+@pytest.mark.parametrize('file', ['world.sdf', 'phong_thu.sdf'])
+def test_the_gioi_chay_cam_bien_lidar(file):
+    # gpu_lidar cua xe (RPLIDAR C1) chi chay khi world co he Sensors, render bang ogre2
+    p = {e.get('filename'): e for e in _the_gioi(file).findall('plugin')}
+    assert p['gz-sim-sensors-system'].find('render_engine').text == 'ogre2'
+    assert {'gz-sim-physics-system', 'gz-sim-user-commands-system', 'gz-sim-scene-broadcaster-system'} <= set(p)
+
+
+def test_headless_van_render_duoc_lidar():
+    # server-only khong co cua so -> phai --headless-rendering (EGL) thi gpu_lidar moi co hinh
+    from launch import LaunchContext
+    from launch.actions import IncludeLaunchDescription
+    from launch.utilities import perform_substitutions
+    inc = next(e for e in _nap('the_gioi.launch.py').entities if isinstance(e, IncludeLaunchDescription))
+    for headless, co in (('true', True), ('false', False)):
+        ctx = LaunchContext()
+        ctx.launch_configurations.update({'headless': headless, 'the_gioi': 'w.sdf'})
+        gz_args = perform_substitutions(ctx, dict(inc.launch_arguments)['gz_args'])
+        assert ('--headless-rendering' in gz_args) == co and ('-s' in gz_args.split()) == co
+        assert gz_args.split()[-1] == 'w.sdf' and '-r' in gz_args.split()
+
+
+def _vat(w):
+    """Moi model tinh tru san -> (ten, cx, cy, nua_x, nua_y): hop chu nhat bao quanh (yaw 0) tren mat san."""
+    ds = []
+    for m in w.findall('model'):
+        if m.get('name') == 'san':
+            continue
+        assert m.find('static').text == 'true', m.get('name')
+        x, y, _, ro, pi, ya = [float(v) for v in m.find('pose').text.split()]
+        assert (ro, pi, ya) == (0.0, 0.0, 0.0), m.get('name')
+        g = m.find('link/collision/geometry')
+        if g.find('box') is not None:
+            sx, sy, _ = [float(v) for v in g.find('box/size').text.split()]
+            ds.append((m.get('name'), x, y, sx / 2, sy / 2))
+        else:
+            r = float(g.find('cylinder/radius').text)
+            ds.append((m.get('name'), x, y, r, r))
+    return ds
+
+
+def _tia(vat, goc):
+    """Khoang cach tu (0, 0) theo goc `goc` toi vat gan nhat (phuong phap slab), khong cham -> inf."""
+    import math
+    dx, dy = math.cos(goc), math.sin(goc)
+    gan = math.inf
+    for _, cx, cy, hx, hy in vat:
+        t0, t1 = 0.0, math.inf
+        for o, d, lo, hi in ((0.0, dx, cx - hx, cx + hx), (0.0, dy, cy - hy, cy + hy)):
+            if abs(d) < 1e-12:
+                if not lo <= o <= hi:
+                    t0, t1 = 1.0, 0.0
+                continue
+            a, b = sorted(((lo - o) / d, (hi - o) / d))
+            t0, t1 = max(t0, a), min(t1, b)
+        if t0 <= t1:
+            gan = min(gan, t0)
+    return gan
+
+
+def test_phong_thu_kin_co_vat_can_cho_slam():
+    # phong thu SLAM / Nav2 (user 20/10/2026: lam tren mo phong truoc): kin 4 phia, them vat can de quet co
+    # dac diem; cho sinh xe (0, 0) trong
+    import math
+    w = _the_gioi('phong_thu.sdf')
+    assert w.get('name') == 'phong_thu'
+    assert float(w.find("model[@name='san']/link/collision/surface/friction/ode/mu").text) >= 1.0
+    vat = _vat(w)
+    tuong = [v for v in vat if v[0].startswith('tuong_')]
+    assert len(tuong) == 4 and len(vat) - len(tuong) >= 3
+    xa = [_tia(vat, 2 * math.pi * k / 72) for k in range(72)]
+    assert max(xa) < 3.0                                       # tia nao cung cham: phong kin, lidar 12 m thay het
+    assert min(xa) > 0.4                                       # cho sinh xe (0, 0) trong

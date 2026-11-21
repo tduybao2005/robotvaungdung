@@ -1,0 +1,12 @@
+Dinh vi TOAN CUC luc xe dung yen (dat xe cho bat ky, khong cho vi tri ban dau) - Gazebo phong_thu, 27/10/2026.
+Moi lan: dich xe toi cho (gz set_pose), khong lai xe; so voi vi tri that /xe1/pose. DUNG = lech < 0.15 m va < 10 do.
+
+1) AMCL co san (Nav2): /reinitialize_global_localization roi /request_nomotion_update 20-30 lan
+   max_particles 2000 (nav2.yaml):   DUNG 2/6  (lan sai: lech 3.48 m 178 do; 1.72 m 87 do; 0.30 m; 0.49 m)
+   max_particles 50000:              DUNG 5/6  (sai: 1.64 m 180 do - nham phia doi xung); sd x van 0.4-1.5 m
+                                     (dam hat chua gom, may man lay trung cum dung)
+2) Do toan ban do (xe_mecanum/tu_dinh_vi.py, luoi 10 cm x 3 do roi tim min 1 cm / 0.25 do), lan quet Gazebo that:
+   DUNG 6/6, lech 0.033-0.041 m, 0.1-0.9 do, 99-100 % diem quet trung tuong, 2.3-2.7 s moi lan
+   that ( 1.50  0.90 -114.6) -> tim ( 1.53  0.90 -115.2)   (AMCL 2000 hat: (-1.50 -0.86 63.2) - nham 180 do)
+   that ( 0.40  0.80  171.9) -> tim ( 0.43  0.81  171.5)   (AMCL 50000 hat: ( 0.02 -0.80 -8.5) - nham 180 do)
+Script: scratchpad phien 7ebcd3f2 (gz/thu_amcl.py, gz/thu_do.py), ROS_DOMAIN_ID 47, GZ_PARTITION claude_dinhvi.

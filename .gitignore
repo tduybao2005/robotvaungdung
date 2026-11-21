@@ -33,3 +33,14 @@ canhtay_nhom7/mo_hinh/*.FCBak
 canhtay_moi/ros2/build/
 canhtay_moi/ros2/install/
 canhtay_moi/ros2/log/
+
+# CT3: zip sinh ra + log khi chay chung minh tren Gazebo
+ct3_robot/goi_gui_thay.zip
+ct3_robot/goi_gui_thay/gui_sinh_vien/*.zip
+ct3_robot/do_dac/chung_minh/*/gazebo.log
+ct3_robot/do_dac/chung_minh/*/*.err
+
+# canhtay_kit_v2: workspace rieng (ten goi trung canhtay_kit cua ros2_ws)
+canhtay_kit_v2/ws/build/
+canhtay_kit_v2/ws/install/
+canhtay_kit_v2/ws/log/

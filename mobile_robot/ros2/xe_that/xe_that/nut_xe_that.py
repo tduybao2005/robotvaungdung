@@ -56,6 +56,8 @@ V_100 = 0.024 * 41.67
 W_100 = V_100 / (0.049 + 0.08525)
 phi_d = [0.0, 0.0, 0.0, 0.0]                             # test.py viet san; o day = gia tri publish vao cmd_vel
 nut = None
+het_han_s = 0.0      # tham so: > 0 thi mat lenh qua het_han_s giay -> dung (Nav2 lai qua Wi-Fi); 0 = giu lenh mai
+t_lenh = 0.0         # time.monotonic() luc nhan lenh hop le cuoi
 
 
 def control(phi1, phi2, phi3, phi4):
@@ -123,26 +125,37 @@ def van_toc_robot(phi1, phi2, phi3, phi4):
 
 def nhan_phi(msg):
     """Gia tri publish vao cmd_vel -> phi_d. Ngoai -1..1 thi bo, bao loi, giu phi_d cu."""
-    global phi_d
+    global phi_d, t_lenh
     phi = [float(v) for v in msg.data]
     if not phi_hop_le(phi):
         nut.get_logger().error('LOI %s %s: can dung 4 so, moi so trong -1..1; lenh KHONG duoc gui, xe giu lenh cu'
                                % (LENH, phi), throttle_duration_sec=1.0)
         return
-    phi_d = phi
+    phi_d, t_lenh = phi, time.monotonic()
+
+
+def kiem_het_han(bay_gio):
+    """het_han_s > 0 va lenh cuoi cu hon het_han_s giay -> phi_d = 0 (Wi-Fi rot luc Nav2 dang lai thi xe dung)."""
+    global phi_d
+    if het_han_s > 0 and any(phi_d) and bay_gio - t_lenh > het_han_s:
+        phi_d = [0.0] * 4
+        nut.get_logger().warn('mat lenh %s qua %.1f s -> DUNG xe' % (LENH, het_han_s))
 
 
 def main():
-    global nut
+    global nut, het_han_s
     rclpy.init()
     nut = rclpy.create_node('nut_xe_that')
+    het_han_s = float(nut.declare_parameter('het_han_s', 0.0).value)
     pub_phi = nut.create_publisher(Float64MultiArray, PHI, 10)
     pub_vr = nut.create_publisher(Float64MultiArray, VEL_ROBOT, 10)
     nut.create_subscription(Float64MultiArray, LENH, nhan_phi, 10)
-    nut.get_logger().info('xe that san sang: %s | gia_lap=%s' % (LENH, PWMLED is PWMGia))
+    nut.get_logger().info('xe that san sang: %s | gia_lap=%s | het_han_s=%s' % (
+        LENH, PWMLED is PWMGia, het_han_s if het_han_s > 0 else 'tat (giu lenh mai)'))
     try:
         while rclpy.ok():
             rclpy.spin_once(nut, timeout_sec=0.05)            # nhan gia tri publish -> phi_d
+            kiem_het_han(time.monotonic())
             control(phi_d[0], phi_d[1], phi_d[2], phi_d[3])
             pub_phi.publish(Float64MultiArray(data=list(phi_d)))
             pub_vr.publish(Float64MultiArray(data=van_toc_robot(phi_d[0], phi_d[1], phi_d[2], phi_d[3])))

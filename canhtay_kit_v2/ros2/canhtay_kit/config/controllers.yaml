@@ -1,0 +1,32 @@
+# Controller cho ban MESH (canhtay.urdf.xacro). Tach rieng khoi controllers.yaml de
+# doi ban nay khong anh huong ban hinh khoi cu.
+#
+# gain: xem giai thich day du trong controllers.yaml - gz_ros2_control dieu khien vi tri
+# bang P-control ra van toc, tu gain ~3 tro len vong P mat on dinh. Giu 1.0.
+gz_ros_control:
+  ros__parameters:
+    position_proportional_gain: 1.0
+
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+# Khop 5 va 6: user chot KHONG dung (xem thong_so_motor.md). Van nam trong danh sach
+# joints (bat buoc - da kiem chung that tren Gazebo 23/09/2026: bo khoi day lam khop
+# TROI vi tri vi khong con ai giu chu dong). Khoa bang QUY UOC: moi lenh gui toi topic
+# nay phai neu DU 6 ten, va joint_5/joint_6 luon dat 0.0 - xem bang_khop.py: gui() luon
+# gui ca 6 gia tri, khong bao gio doi joint_5/6 khoi 0.
+arm_controller:
+  ros__parameters:
+    joints: [joint_1, joint_2, joint_3, joint_4, joint_5, joint_6]
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+    allow_partial_joints_goal: false
+    open_loop_control: false
+    constraints:
+      goal_time: 0.0
+      stopped_velocity_tolerance: 0.05

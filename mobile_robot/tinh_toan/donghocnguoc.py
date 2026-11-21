@@ -71,7 +71,7 @@ J2 = [[r * np.cos(gamma[i]) for i in range(4)]] * np.eye(4)
 print(f"J2 = {J2}")
 
 # Vi
-Vi = [[1], [0], [0]]
+Vi = [[0], [0], [1]]
 
 # phi_d
 phi_d = np.linalg.inv(J2) @ J1 @ Vi

@@ -3,6 +3,7 @@
     ros2 launch canhtay_nhom7 gazebo.launch.py                  # co cua so Gazebo
     ros2 launch canhtay_nhom7 gazebo.launch.py headless:=true   # server-only
     ros2 launch canhtay_nhom7 gazebo.launch.py tcp_pose:=false  # khong chay node tcp_gazebo
+    ros2 launch canhtay_nhom7 gazebo.launch.py ve_2d:=false     # khong mo trang ve 2D
 
 Bac cau /model/canhtay_nhom7/pose (gz.msgs.Pose_V cua PosePublisher) sang tf2_msgs/msg/TFMessage
 (giu ten link) - node tcp_gazebo loc link "tcp" phat /tcp_pose.
@@ -10,6 +11,10 @@ Bac cau /model/canhtay_nhom7/pose (gz.msgs.Pose_V cua PosePublisher) sang tf2_ms
 Lenh khop di qua node cong_lenh (canhtay_nhom7/cong_lenh.py): moi nguoi van gui vao
 /arm_controller/joint_trajectory, con arm_controller nghe TOPIC_RA. Gazebo nhan URDF NOI RONG
 gioi han (noi_rong_gioi_han) - robot_state_publisher / ros2_control / cong_lenh giu URDF goc.
+
+Trang ve 2D (canhtay_nhom7/ve_2d.py): http://<IP may robot>:<8000 + ROS_DOMAIN_ID>/ - duong dau tay
+nhin tu tren; dai viet |z| <= nguong_z_mm (mac dinh 10 mm) to theo z, tim = xuyen qua, xam = nhac but;
+nut "Luot moi" xoa het cho nguoi sau.
 """
 import os
 
@@ -64,10 +69,20 @@ def generate_launch_description():
                 output='screen')
     tcp = Node(package=TEN, executable='tcp_gazebo', parameters=[{'use_sim_time': True}],
                output='screen', condition=IfCondition(LaunchConfiguration('tcp_pose')))
+    # tam voi TCP tren mat |z| <= 10 mm: 342 mm (FK URDF, 8 trieu tu the, 06/10/2026)
+    ve = Node(package=TEN, executable='ve_2d', output='screen',
+              parameters=[{'ten': TEN, 'cong': LaunchConfiguration('cong_ve'),
+                           'nguong_z_mm': LaunchConfiguration('nguong_z_mm'), 'tam_voi_mm': 345.0}],
+              condition=IfCondition(LaunchConfiguration('ve_2d')))
     return LaunchDescription([
         DeclareLaunchArgument('headless', default_value='false', description='Gazebo server-only'),
         DeclareLaunchArgument('tcp_pose', default_value='true', description='chay node tcp_gazebo'),
+        DeclareLaunchArgument('ve_2d', default_value='true', description='trang web ve 2D duong dau tay'),
+        DeclareLaunchArgument('cong_ve', default_value='0',
+                              description='cong trang ve 2D, 0 = 8000 + ROS_DOMAIN_ID'),
+        DeclareLaunchArgument('nguong_z_mm', default_value='10.0',
+                              description='dai viet: |z| <= nguong (mm) quanh mat z = 0'),
         dat_duong, gz, rsp, bridge, spawn,
         RegisterEventHandler(OnProcessExit(target_action=spawn, on_exit=[jsb])),
-        RegisterEventHandler(OnProcessExit(target_action=jsb, on_exit=[arm, cong, tcp])),
+        RegisterEventHandler(OnProcessExit(target_action=jsb, on_exit=[arm, cong, tcp, ve])),
     ])

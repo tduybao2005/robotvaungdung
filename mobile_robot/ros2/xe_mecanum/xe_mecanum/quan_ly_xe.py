@@ -59,12 +59,20 @@ def dung_nhom(procs, cho=DUNG_CHO):
 
 
 def ten_model(ra):
-    """Dau ra `gz model --list` -> tap ten model."""
-    return set(re.findall(r'^\s*-\s+(\S+)\s*$', ra, re.MULTILINE))
+    """Dau ra `gz model --list` -> tap ten model; dich vu Gazebo qua han (van exit 0, khong in danh sach) -> None
+    = KHONG BIET, khong phai "het xe" (tin rong la tat roi bat lai node moi xe, gap 20/10/2026)."""
+    if 'Available models:' in ra:
+        return set(re.findall(r'^\s*-\s+(\S+)\s*$', ra, re.MULTILINE))
+    if 'No models in world' in ra:
+        return set()
+    return None
 
 
 def la_xe_mecanum(ra):
-    """Dau ra `gz model -m <ten>` -> True neu model co du 4 khop banh cua xe mecanum."""
+    """Dau ra `gz model -m <ten>` -> True neu model co du 4 khop banh cua xe mecanum; qua han (khong co Model:)
+    -> None (hoi lai lan sau)."""
+    if 'Model:' not in ra:
+        return None
     return all(re.search(r'\bkhop_banh_%d\b' % i, ra) for i in range(1, 5))
 
 
@@ -105,6 +113,8 @@ class QuanLyXe(Node):
             models = ten_model(self._gz('model', '--list'))
         except subprocess.TimeoutExpired:
             return
+        if models is None:
+            return
         for ten, p in list(self.xe.items()):
             if p.poll() is not None:
                 self.xe.pop(ten)
@@ -115,8 +125,10 @@ class QuanLyXe(Node):
             self.get_logger().info('%s: da xoa khoi Gazebo -> tat node ROS cua xe' % ten)
         for ten in bat:
             try:
-                xe = TEN_HOP_LE.fullmatch(ten) and la_xe_mecanum(self._gz('model', '-m', ten))
+                xe = bool(TEN_HOP_LE.fullmatch(ten)) and la_xe_mecanum(self._gz('model', '-m', ten))
             except subprocess.TimeoutExpired:
+                continue
+            if xe is None:
                 continue
             if not xe:
                 self.khong_phai_xe.add(ten)

@@ -18,6 +18,9 @@ ghep phep quay ra hai ma tran KHAC NHAU (R1.R2 != R2.R1 noi chung). Da kiem lai 
 xoay xuoi (khop1 truoc, do lai truc) cho goc khop 3 lech toi ~100mm so voi dong_hoc.py;
 xoay nguoc (khop 6 truoc, truc goc, khong do lai) khop dung 0.02mm.
 
+Xoay xong moi goi chinh_oc.chinh_oc(doc): dua oc vit ve dung lo (loi co san trong STEP + loi
+long den bi xoay theo khau khac oc). Test: kiem_tra_oc.py.
+
 CHAY TU GOC REPO:
     KIT_MAIN=1 freecad.cmd canhtay_moi/script/tu_the_base.py
   -> canhtay_moi/mo_hinh/canhtay_tu_the_base.FCStd
@@ -51,10 +54,8 @@ def xoay_quanh_truc(obj, diem, huong, goc_do):
     obj.Placement = App.Placement(App.Vector(0, 0, 0), r, diem).multiply(obj.Placement)
 
 
-def main():
-    doc = App.openDocument(os.path.abspath(FILE_VAO))
-    import dong_gripper as dgr
-    dgr.dong_kim(doc)          # kim dong - giong het mesh xuat cho Gazebo
+def xoay_ve_base(doc):
+    """Xoay 6 khop cua doc (dang o tu the CAD goc) ve tu the base, sua Placement tai cho."""
     link_mon = xr.chia_link(doc)
     truc = xr.truc_khop(doc)          # do CA 6 KHOP MOT LAN, tren tu the CAD goc - KHONG do lai
     for i in range(6, 0, -1):         # NGUOC: khop 6 truoc, khop 1 sau cung
@@ -66,6 +67,16 @@ def main():
         print('da xoay khop %d: %+7.2f do  quanh truc goc qua (%7.2f,%7.2f,%7.2f) mm  '
               'huong (%6.3f,%6.3f,%6.3f)'
               % (i, goc, p.x, p.y, p.z, a.x, a.y, a.z))
+
+
+def main():
+    doc = App.openDocument(os.path.abspath(FILE_VAO))
+    import chinh_oc as co
+    import dong_gripper as dgr
+    dgr.dong_kim(doc)          # kim dong - giong het mesh xuat cho Gazebo
+    xoay_ve_base(doc)
+    bc = co.chinh_oc(doc)      # oc vit ve dung lo, SAU khi xoay (xem chinh_oc.py)
+    print('CHINH OC: %s' % bc)
     doc.saveAs(os.path.abspath(FILE_RA))
     print('DA LUU %s (%.1f MB)' % (FILE_RA, os.path.getsize(FILE_RA) / 1048576))
     sys.stdout.flush()

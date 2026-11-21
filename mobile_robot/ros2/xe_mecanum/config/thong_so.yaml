@@ -31,6 +31,13 @@ lidar:                    # RPLIDAR C1 (user 20/10/2026) tren mica tren: MEP TRU
   de_cao: 26.0            # SO TAM - de vuong; phan con lai la dau tron
   dau_dk: 47.0            # SO TAM - duong kinh dau tron
   bo_goc: 6.0             # SO TAM - bo tron 4 canh dung cua de
+  # Quet (user 20/10/2026: lidar phai co chuc nang) - Gazebo gpu_lidar dung dung cac so nay
+  cao_mat_quet: 32.0      # SO TAM - mat tren mica tren -> mat phang quet (giua cua so dau tron), khung lidar_quet
+  quet_hz: 10.0           # datasheet C1: tan so quet dien hinh 10 Hz
+  diem_moi_vong: 500      # datasheet C1: 5000 mau/s chia 10 Hz -> 500 diem, buoc 0.72 do
+  tam_gan: 50.0           # datasheet C1: 0.05 m
+  tam_xa: 12000.0         # datasheet C1: 12 m (vat trang; vat den chi ~6 m)
+  nhieu: 10.0             # SO TAM - do lech chuan khoang cach (mm); xe that dung yen truoc tuong -> do std
 dau_motor_lo_ra: 8.75     # kich_thuoc.md: mep mica -> mep trong banh 0.875 cm
 khe_hai_banh_x: 50.0      # kich_thuoc.md: khoang giua banh truoc va banh sau (nhin tu hong) 5 cm
 # So TONG do tren xe - chi de KIEM CHEO (hinh_hoc.kiem_cheo): sua 1 so ben tren ma quen so
@@ -67,6 +74,8 @@ khoi_luong_g:             # tang tren CONG THEM vao xe duoi (user 20/10/2026); v
 gioi_han:                 # LENH gui vao xe chi nam trong -1..1 (user 14/10/2026: xe that dung xung PWM -1..1)
   phi_toi_da_rad_s: 41.67 # SO TAM - toc do goc banh (rad/s) khi xung PWM = +-1 (cmd_vel = +-1);
                           # = 1 m/s chia r (0.024 m). Do rpm motor that roi sua: rpm * 2 pi / 60
+  xung_dan_duong: 0.2     # xung lon nhat node doi_xung (Nav2 / teleop) duoc gui; user 17/10/2026: thu chi xung 0.2
+  xung_phim: {mac_dinh: 0.2, buoc: 0.05, thap: 0.15, cao: 0.5}  # lai bang phim (app_xe); Nav2 van co dinh xung_dan_duong
   momen_ket_n_m: 1.0      # SO TAM - mo-men truc banh luc DUNG YEN khi xung = +-1 (stall torque JGA25-370).
                           # Mo phong banh nhu motor DC (user 17/10/2026: 1 banh quay thi xe phai chay):
                           # tau = momen_ket * xung - (momen_ket / phi_toi_da) * phi_dot -> chay khong tai

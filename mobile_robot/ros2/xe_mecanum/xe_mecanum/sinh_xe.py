@@ -6,9 +6,12 @@ Moi xe ten <ten> (= entity_name luc sinh): model Gazebo <ten>, namespace ROS /<t
   cau ros_gz_bridge      topic MAC DINH cua plugin Gazebo (co ten model) <-> ten ROS quen thuoc:
                          ROS -> Gazebo: 4 lenh mo-men /model/<ten>/joint/khop_banh_N/cmd_force
                          Gazebo -> ROS: /model/<ten>/odometry -> /<ten>/odom, /world/<w>/model/<ten>/joint_state ->
-                         /<ten>/joint_states, /model/<ten>/pose (PosePublisher, giu ten)
+                         /<ten>/joint_states, /model/<ten>/pose (PosePublisher, giu ten), quet lidar C1
+                         /world/<w>/model/<ten>/link/base_link/sensor/lidar_c1/scan -> /<ten>/scan_gz
   nut_xe                 lenh cmd_vel (4 banh) -> Gazebo; phat phi / vel_robot / vel_global
   pose_xe                /<ten>/pose = [x, y, theta] = Pose cua model <ten> so voi world; TF world -> <ten>/base_link
+                         (tat bang tham so tf_that khi SLAM / Nav2 dinh vi bang lidar)
+  lidar_xe               /<ten>/scan_gz (frame '<ten>::base_link::lidar_c1') -> /<ten>/scan, frame <ten>/lidar_quet
 """
 import math
 import os
@@ -48,13 +51,20 @@ def cau_topic(ten, the_gioi):
     return (['/model/%s/joint/%s/cmd_force@std_msgs/msg/Float64]gz.msgs.Double' % (ten, k) for k in KHOP]
             + ['/world/%s/model/%s/joint_state@sensor_msgs/msg/JointState[gz.msgs.Model' % (the_gioi, ten),
                '/model/%s/odometry@nav_msgs/msg/Odometry[gz.msgs.Odometry' % ten,
-               '%s@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V' % topic_gazebo(ten)])
+               '%s@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V' % topic_gazebo(ten),
+               '%s@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan' % topic_quet_gazebo(ten, the_gioi)])
+
+
+def topic_quet_gazebo(ten, the_gioi):
+    """Topic mac dinh cua gpu_lidar lidar_c1 (sdformat gop link lidar vao base_link)."""
+    return '/world/%s/model/%s/link/base_link/sensor/lidar_c1/scan' % (the_gioi, ten)
 
 
 def doi_ten_topic(ten, the_gioi):
     """Topic Gazebo -> ten ROS cu (/<ten>/odom, /<ten>/joint_states) ma nut_xe, kiem_gazebo, ban be dang dung."""
     return [('/model/%s/odometry' % ten, '/%s/odom' % ten),
-            ('/world/%s/model/%s/joint_state' % (the_gioi, ten), '/%s/joint_states' % ten)]
+            ('/world/%s/model/%s/joint_state' % (the_gioi, ten), '/%s/joint_states' % ten),
+            (topic_quet_gazebo(ten, the_gioi), '/%s/scan_gz' % ten)]
 
 
 def cac_node_xe(ten, the_gioi):
@@ -72,4 +82,6 @@ def cac_node_xe(ten, the_gioi):
                parameters=[{'ten': ten}, gio])
     tu_the = Node(package=GOI, executable='pose_xe', namespace=ten, output='screen',
                   parameters=[{'ten': ten}, gio])
-    return [rsp, cau, nut, tu_the]
+    quet = Node(package=GOI, executable='lidar_xe', namespace=ten, output='screen',
+                parameters=[{'ten': ten}, gio])
+    return [rsp, cau, nut, tu_the, quet]

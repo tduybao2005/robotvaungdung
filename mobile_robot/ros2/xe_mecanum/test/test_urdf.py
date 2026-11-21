@@ -61,6 +61,9 @@ def test_khoi_luong_tong_gom_tang_tren_va_quan_tinh_duong():
     tong = 0.0
     for l in _urdf().findall('link'):
         i = l.find('inertial')
+        if i is None:                                       # khung quet lidar: chi la frame, khong khoi luong
+            assert l.get('name') == 'lidar_quet'
+            continue
         tong += float(i.find('mass').get('value'))
         q = i.find('inertia')
         for k in ('ixx', 'iyy', 'izz'):
@@ -87,6 +90,17 @@ def test_tang_tren_la_2_link_gan_cung_vao_than():
         assert e.get('type') == 'fixed'
         assert e.find('parent').get('link') == 'base_link' and e.find('child').get('link') == ten
         assert _so(e.find('origin').get('xyz')) == pytest.approx([v / 1000 for v in goc])
+
+
+def test_khung_quet_lidar_gan_vao_lidar_khong_khoi_luong():
+    # frame cua LaserScan (Gazebo va xe that): <ten>/lidar_quet, goc = hinh_hoc.goc_mat_quet trong base_link
+    j = {e.get('name'): e for e in _urdf().findall('joint')}
+    e = j['khop_lidar_quet']
+    assert e.get('type') == 'fixed'
+    assert e.find('parent').get('link') == 'lidar' and e.find('child').get('link') == 'lidar_quet'
+    goc = [a + b for a, b in zip(_so(j['khop_lidar'].find('origin').get('xyz')), _so(e.find('origin').get('xyz')))]
+    assert goc == pytest.approx([v / 1000 for v in hh.goc_mat_quet(TS)])
+    assert _links()['lidar_quet'].find('inertial') is None
 
 
 def test_tang_tren_dung_mesh_freecad():
@@ -168,7 +182,7 @@ def test_khong_con_tam_xe():
     # user 17/10/2026: bo tam xe; toa do doc ve = Pose cua model (bam xe1 tren Entity Tree)
     r = _urdf(gz=True)
     assert [l.get('name') for l in r.findall('link')] == (
-        ['base_link'] + ['banh_%d' % i for i in range(1, 5)] + ['mica_tren', 'lidar'])
+        ['base_link'] + ['banh_%d' % i for i in range(1, 5)] + ['mica_tren', 'lidar', 'lidar_quet'])
     assert not [e for e in r.findall('gazebo') if e.get('reference') == 'khop_tam_xe']
 
 

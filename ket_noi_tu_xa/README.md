@@ -2,7 +2,7 @@
 
 | Cánh tay | `ROS_DOMAIN_ID` |
 |---|---|
-| `canhtay_moi` (gói `canhtay_kit`) | **1** |
+| `canhtay_kit_v2` (gói `canhtay_kit`) | **1** |
 | `canhtay_nhom7` | **2** |
 
 **Bạn bè chỉ cần vào tailnet rồi `export ROS_DOMAIN_ID=...`**, không cài script, không sửa `.bashrc`.
@@ -30,9 +30,9 @@ Máy bạn bè không bị đổi gì, nên dùng Tailscale của người khác
 một khối. Đang chạy rồi thì Ctrl+C rồi chạy lại.
 
 ```bash
-# Terminal 1 - canhtay_moi (ROS_DOMAIN_ID=1)
-export ROS_DOMAIN_ID=1 GZ_PARTITION=canhtay_moi
-source /opt/ros/jazzy/setup.bash && source /home/ncd/learnspaces/robot/ros2_ws/install/setup.bash
+# Terminal 1 - canhtay_kit_v2 (ROS_DOMAIN_ID=1)
+export ROS_DOMAIN_ID=1 GZ_PARTITION=canhtay_kit_v2
+source /opt/ros/jazzy/setup.bash && source /home/ncd/learnspaces/robot/canhtay_kit_v2/ws/install/setup.bash
 source /home/ncd/learnspaces/robot/ket_noi_tu_xa/mo_cho_ban.sh
 ros2 launch canhtay_kit gazebo.launch.py bang:=false
 ```
@@ -52,8 +52,13 @@ ros2 launch canhtay_nhom7 gazebo.launch.py
   vào. Tắt: Ctrl+C trong từng terminal.
 - **Phải có `GZ_PARTITION` khác nhau**: thiếu nó thì 2 Gazebo trên cùng máy thả nhầm robot vào thế
   giới của nhau (terminal kia báo đỏ `Could not contact service /controller_manager/...`).
-- `bang:=false`: không mở bảng chỉnh khớp của `canhtay_moi`, để không ai ở máy robot vô tình gửi lệnh
+- `bang:=false`: không mở bảng chỉnh khớp của `canhtay_kit_v2`, để không ai ở máy robot vô tình gửi lệnh
   đè lên lệnh của bạn bè.
+- Trang vẽ 2D tự chạy kèm Gazebo ở cổng `8000 + ROS_DOMAIN_ID` (8001, 8002). Không cần thì thêm
+  `ve_2d:=false`. Đổi dải viết bằng `nguong_z_mm:=5.0` (mặc định 10). Bật `ufw` thì
+  `sudo ufw allow in on tailscale0` đã mở cho Tailscale. Bạn cùng LAN cần thêm `sudo ufw allow 8001:8002/tcp`.
+- Terminal 1 chỉ source `canhtay_kit_v2/ws`, **không** source thêm `ros2_ws`: hai workspace cùng có gói
+  tên `canhtay_kit`, source sau sẽ đè source trước.
 - Dùng terminal mới, chưa gõ `ros2-multi-on`.
 
 Không muốn tự mở terminal thì dùng script, đã kèm sẵn `mo_cho_ban.sh`:
@@ -70,12 +75,15 @@ Cần ROS 2 **Humble** hoặc **Jazzy**.
 1. Cài ROS 2 và Tailscale. Nhận lời mời rồi `sudo tailscale up`, đăng nhập đúng tài khoản được mời,
    chọn tailnet `t.dbao.ron@gmail.com`, đợi chủ máy duyệt. Kiểm tra:
    `tailscale ping 100.114.191.108` phải ra `pong from ncd`.
+   - **Máy Windows chạy ROS trong WSL2 hoặc máy ảo:** cài Tailscale **bên trong Ubuntu đó**
+     (`curl -fsSL https://tailscale.com/install.sh | sh` rồi `sudo tailscale up`), không chỉ trên Windows.
+     Tailscale trên Windows nhận gói nhưng không chuyển vào WSL2/máy ảo. Ubuntu đó sẽ có IP 100.x riêng.
 2. Nhắn chủ máy chạy lại 2 terminal Gazebo (để máy robot biết IP của mình).
 
 **Mỗi terminal:**
 ```bash
 source /opt/ros/humble/setup.bash       # hoac jazzy; bo qua neu .bashrc da co dong nay
-export ROS_DOMAIN_ID=2                  # 2 = canhtay_nhom7, 1 = canhtay_moi
+export ROS_DOMAIN_ID=2                  # 2 = canhtay_nhom7, 1 = canhtay_kit_v2
 ros2 topic list
 ```
 
@@ -93,6 +101,46 @@ ros2 topic pub --once /arm_controller/joint_trajectory trajectory_msgs/msg/Joint
 Mọi lệnh điều khiển gửi đủ 6 tên khớp, khớp 5 và 6 luôn 0. Thêm lệnh: `canhtay_nhom7/command_check_topic.md`.
 Nhiều người cùng một ID là **cùng điều khiển một cánh tay**, lệnh người sau đè lệnh người trước.
 
+### Xem nét chữ trên mặt z = 0 (trang web, không cần cài gì)
+
+Mở trình duyệt (máy nào cũng được, kể cả Windows khi ROS chạy trong máy ảo):
+
+| Cánh tay | Trang vẽ 2D |
+|---|---|
+| `canhtay_kit_v2` (ID 1) | http://100.114.191.108:8001/ |
+| `canhtay_nhom7` (ID 2) | http://100.114.191.108:8002/ |
+
+Cùng LAN với máy robot thì thay `100.114.191.108` bằng IP LAN của máy robot.
+
+Trang vẽ đường đi của đầu tay (`/tcp_pose`), nhìn từ trên xuống: x sang phải, y lên trên, đơn vị mm,
+gốc (0, 0) là tâm đế.
+
+- **Đang viết:** đầu tay cách mặt z = 0 không quá 10 mm, lên hay xuống đều được (cho phép sai số
+  tổng 2 cm). Nét được tô theo độ cao, thang màu ở đầu trang:
+  - **đen**: đúng mặt;
+  - **xanh dương**, đậm tới nhạt: cao hơn mặt, tới +10 mm;
+  - **cam rồi đỏ thẫm**: thấp hơn mặt, tới −10 mm.
+
+  Dòng trạng thái ghi z thấp nhất và cao nhất trong nét.
+- **Tím:** đầu tay xuống dưới mặt **quá 10 mm**, thường do DH lệch. Dòng trạng thái ghi z sâu nhất.
+- **Xám nét đứt:** nhấc bút (cao hơn mặt quá 10 mm). Bỏ tick "Hiện đường nhấc bút" để ẩn.
+- Vòng tròn rỗng là vị trí đầu tay **hiện tại**, không phải nét vẽ.
+- **Xem / phóng to:** mở ra là thấy trọn vùng tay với tới (đĩa nét đứt ≈ 345 mm cho nhom7, ≈ 400 mm
+  cho kit_v2). Lăn chuột (điện thoại: chụm 2 ngón) để phóng to/thu nhỏ quanh chỗ trỏ, kéo để dời,
+  nhấp đúp để phóng ×2. Nút **Toàn mặt** về lại toàn vùng, **Vừa nét** tự bám theo nét đang viết.
+- **Tới lượt mình viết:** bấm **Lượt mới (xoá hết)** hai lần. Lần đầu nút đỏ lên để tránh xoá nhầm nét
+  của người đang viết. Hoặc gõ lệnh: `ros2 service call /ve_2d/xoa std_srvs/srv/Trigger`.
+- Trang báo đỏ "Mất kết nối…": Gazebo trên máy robot đang tắt hoặc vừa khởi động lại. Trang tự nối lại.
+
+**ID 1 đổi từ `canhtay_moi` sang `canhtay_kit_v2` (04/10/2026). Lệnh gửi giữ nguyên**: cùng tên topic
+và kiểu message, cùng tên khớp, cùng giới hạn khớp. Cùng một bộ góc thì ra cùng tư thế: điểm cuối trên
+Gazebo lệch bản cũ ~1e-9 mm. Chỉ khác 2 chỗ:
+- **Không còn thớt/sàn.** Lệnh đưa đầu tay xuống dưới mặt đế thì tay đi hết, `/tcp_pose` ra z âm. Bản
+  cũ dừng tay cách mặt thớt ~2 mm. Lệnh vượt giới hạn khớp vẫn chỉ quay tới đúng giới hạn, như cũ.
+- **Hướng các khung `link_1`…`link_6`** trên `/tf` và `/model/canhtay_kit/pose` đổi, để hộp trắng khi
+  bấm vào link trong Gazebo ôm theo thân link. Gốc các khung không đổi. `/tcp_pose` và `/joint_states`
+  không đổi gì.
+
 ## Không thấy topic hoặc bị treo, kiểm theo thứ tự
 
 1. Gõ lại `ros2 topic list` sau 3–5 giây.
@@ -108,14 +156,25 @@ Nhiều người cùng một ID là **cùng điều khiển một cánh tay**, l
    - `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST` hoặc `OFF`
 
    Có dòng nào thì `unset` nó trong terminal, hoặc comment dòng đó trong `~/.bashrc`. Ai từng dán
-   `source ~/ket_noi_robot.sh ...` (cách cũ) vào `.bashrc` thì xoá dòng đó.
+   `source ~/ket_noi_robot.sh ...` (cách cũ) vào `.bashrc` thì xoá dòng đó. Gặp thật 28/09/2026: máy
+   `tt-robot` có `export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp` trong `.bashrc`, ping thông mà chỉ thấy
+   `/parameter_events` và `/rosout`. `unset RMW_IMPLEMENTATION` rồi `pkill -9 -f ros2cli.daemon` là thấy.
 5. `ros2 topic list` bị treo: daemon nền của `ros2` còn sót, sinh ra từ cấu hình khác (vd CycloneDDS
    cũ) hoặc từ trước khi bật Tailscale. Chạy `pkill -9 -f ros2cli.daemon` rồi gõ lại. Gặp thật
    27/09/2026: daemon CycloneDDS cũ làm `ros2 topic list` treo, và cả `ros2 daemon stop` cũng treo.
 6. Ping được mà vẫn không thấy: chạy `sudo ufw allow in on tailscale0` trên máy robot, và trên máy bạn
    nếu có bật ufw. Lệnh này chỉ mở phía Tailscale, không đụng LAN.
-7. Máy bạn dùng WSL2 trên Windows: chế độ mạng mặc định (NAT) chặn gói từ máy robot đi vào. Cần WSL2
-   chế độ "mirrored" hoặc Ubuntu cài thẳng.
+7. Máy bạn là Windows, ROS chạy trong WSL2 hoặc máy ảo, còn Tailscale chỉ cài trên Windows: gói tới
+   Windows nhưng không vào được Ubuntu. Cài Tailscale ngay trong Ubuntu đó (xem "Làm một lần"), chủ máy
+   duyệt máy mới rồi chạy lại terminal Gazebo. WSL2 chưa bật systemd thì chạy `sudo tailscaled &` trước
+   `sudo tailscale up`. Dấu hiệu phía máy robot: trong `tailscale status`, máy đó có `tx` hàng MB mà
+   `rx` chỉ vài KB (gặp thật 28/09/2026 với máy `desktop-apj5qgj`).
+
+**`ros2 topic list` thấy đủ topic nhưng `echo` treo, không ra dữ liệu** (cả máy robot lẫn máy bạn):
+Gazebo trên máy robot có thể đã tắt. Daemon nền của `ros2` vẫn nhớ danh sách topic cũ nên `topic list`
+vẫn hiện. Kiểm trên máy robot bằng `ros2 topic list --no-daemon --spin-time 3` (không qua daemon) và
+`pgrep -af "ros2 launch"`. Không còn thì xem cuối log terminal Gazebo vì sao tắt, rồi chạy lại terminal
+đó. Gặp thật 28/09/2026.
 
 Humble nối với máy robot Jazzy thỉnh thoảng in `sequence size exceeds remaining buffer`. Cảnh báo này
 vô hại, dữ liệu vẫn về đủ.

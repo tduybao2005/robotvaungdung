@@ -1,0 +1,30 @@
+  OK   Gazebo + cong_lenh + /tcp_pose san sang (6 khop)
+SO LIEU base: q do = [-0.0, 0.001, 0.001, 0.0, -0.0, 0.0] do  /tcp_pose = [0.03374, 0.01801, 0.42854] m  dap an = [0.03374, 0.01801, 0.42854] m  lech = 0.001 mm
+  OK   base: /tcp_pose trung dap an tu so do STEP (lech 0.001 mm <= 0.1 mm)
+  OK   A: joint_1 = 3.0 rad (171.9 do) -> dung DUNG gioi han 90.0 do (doc 90.00 do)
+  OK   A: joint_2 = 0.4 rad trong tam -> toi dung dich (doc 0.4001 rad)
+  OK   A: cac khop con lai giu 0
+  OK   A -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   B moi khop = +3.0 rad: MOI khop dung DUNG +90 do (doc [90.0, 90.0, 90.0, 90.0, 90.0, 90.0] do)
+SO LIEU B moi khop = +3.0 rad: q do = [90.0, 90.0, 90.0, 90.0, 90.0, 90.0] do  /tcp_pose = [-0.01343, 0.03175, -0.05444] m  dap an = [-0.01343, 0.03174, -0.05444] m  lech = 0.001 mm
+  OK   B moi khop = +3.0 rad: /tcp_pose trung dap an tu so do STEP (lech 0.001 mm <= 0.1 mm)
+SO LIEU B moi khop = +3.0 rad: dau tay z = -54.4 mm (DUOI mat de)
+  OK   C: gui lai 3 lan -> tay dung yen o gioi han (xe dich 0.000 do)
+  OK   C: Gazebo van chay (sim tang 18.0 s)
+  OK   C: lenh binh thuong ngay sau van chay (joint_1 = 0.3000 rad)
+  OK   B moi khop = +3.0 rad -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   B moi khop = -3.0 rad: MOI khop dung DUNG -90 do (doc [-90.0, -90.0, -90.0, -90.0, -90.0, -90.0] do)
+SO LIEU B moi khop = -3.0 rad: q do = [-90.0, -90.0, -90.0, -90.0, -90.0, -90.0] do  /tcp_pose = [0.0197, -0.02105, 0.06137] m  dap an = [0.0197, -0.02105, 0.06137] m  lech = 0.001 mm
+  OK   B moi khop = -3.0 rad: /tcp_pose trung dap an tu so do STEP (lech 0.001 mm <= 0.1 mm)
+SO LIEU B moi khop = -3.0 rad: dau tay z = 61.4 mm (tren mat de)
+  OK   C: gui lai 3 lan -> tay dung yen o gioi han (xe dich 0.000 do)
+  OK   C: Gazebo van chay (sim tang 18.0 s)
+  OK   C: lenh binh thuong ngay sau van chay (joint_1 = 0.3000 rad)
+  OK   B moi khop = -3.0 rad -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   D: lenh trong tam dua dau tay duoi mat de -> cong KHONG sua lenh
+  OK   D: tay di HET toi dich [0.0, 1.3, 1.3, 1.3, 0.0, 0.0] (lech 0.000 do)
+SO LIEU D duoi mat de: q do = [-0.0, 74.485, 74.485, 74.485, -0.0, -0.0] do  /tcp_pose = [0.01294, 0.01802, -0.07148] m  dap an = [0.01294, 0.01802, -0.07148] m  lech = 0.001 mm
+  OK   D duoi mat de: /tcp_pose trung dap an tu so do STEP (lech 0.001 mm <= 0.1 mm)
+  OK   D: /tcp_pose z = -71.5 mm < -50 mm (duoi mat de, khong bi chan)
+  OK   D -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+TAT CA DAT.

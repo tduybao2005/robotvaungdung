@@ -120,6 +120,23 @@ def test_lidar_mep_truoc_trung_mep_truoc_mica_tren(ts):
     assert x + ts['lidar']['doc_x'] / 2 == pytest.approx(hh.kich_thuoc_mica_tren(ts)[0] / 2)
 
 
+def test_mat_quet_lidar_nam_tren_goc_lidar(ts):
+    # khung lidar_quet (frame cua LaserScan) = goc lidar nang len cao_mat_quet; nam trong than lidar
+    x, y, z = hh.goc_lidar(ts)
+    assert hh.goc_mat_quet(ts) == pytest.approx((x, y, z + ts['lidar']['cao_mat_quet']))
+    assert ts['lidar']['de_cao'] < ts['lidar']['cao_mat_quet'] < ts['lidar']['cao']
+
+
+def test_quet_rplidar_c1_theo_datasheet(ts):
+    # user 20/10/2026: lidar that la RPLIDAR C1 - 10 Hz, 5000 mau/s -> 500 diem / vong (0.72 do), tam 0.05 - 12 m
+    q = hh.quet_lidar(ts)
+    assert q['tan_so_hz'] == 10.0 and q['so_diem'] == 500
+    assert (q['tam_gan_m'], q['tam_xa_m']) == pytest.approx((0.05, 12.0))
+    assert q['goc_min'] == pytest.approx(-math.pi)
+    assert q['goc_max'] - q['goc_min'] == pytest.approx(2 * math.pi * 499 / 500)    # khong trung tia -pi / pi
+    assert 0 < q['nhieu_m'] < 0.05
+
+
 def test_kiem_cheo_bat_lidar_lon_hon_mica_tren(ts):
     ts2 = copy.deepcopy(ts)
     ts2['lidar']['ngang_y'] = 95.0          # rong hon mica tren 91.5
@@ -139,3 +156,24 @@ def test_hang_so_dong_hoc(ts):
     assert hh.ban_kinh_m(ts) == pytest.approx(0.024)
     assert hh.l_cong_w_m(ts) == pytest.approx(0.13425)
 
+
+
+def test_thong_so_tim_duoc_khi_cai_khong_symlink(tmp_path):
+    # goi gui thay build KHONG symlink (07/11/2026): module nam o install/<goi>/lib/pythonX/site-packages/xe_mecanum,
+    # thong_so.yaml chi co o install/<goi>/share/xe_mecanum/config -> doi_xung chet vi khong thay file
+    import importlib.util
+    import os
+    import shutil
+    goc = os.path.join(os.path.dirname(os.path.realpath(__file__)), '..')
+    cai = tmp_path / 'install' / 'xe_mecanum'
+    mod = cai / 'lib' / 'python3.12' / 'site-packages' / 'xe_mecanum'
+    cfg = cai / 'share' / 'xe_mecanum' / 'config'
+    mod.mkdir(parents=True)
+    cfg.mkdir(parents=True)
+    shutil.copy(os.path.join(goc, 'xe_mecanum', 'hinh_hoc.py'), mod)
+    shutil.copy(os.path.join(goc, 'config', 'thong_so.yaml'), cfg)
+    spec = importlib.util.spec_from_file_location('hinh_hoc_cai', str(mod / 'hinh_hoc.py'))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    assert os.path.samefile(m.THONG_SO, cfg / 'thong_so.yaml')
+    assert m.doc() == hh.doc()

@@ -49,3 +49,38 @@ def test_topic_gazebo_mac_dinh_cua_pose_publisher():
 
 def test_topic_pose_tuong_doi():
     assert doc_topic(TOPIC)['do']['pose'] == 'pose'
+
+
+def test_tat_tf_that_khi_dinh_vi_bang_lidar():
+    # SLAM / Nav2: rf2o phat <ten>/odom -> <ten>/base_link, ma base_link chi duoc 1 khung cha -> pose_xe thoi phat
+    # world -> base_link khi tf_that = false (doi luc dang chay: ros2 param set). /<ten>/pose (so that) van phat.
+    import types
+    import rclpy
+    from rclpy.parameter import Parameter
+    try:
+        from ament_index_python.packages import get_package_share_directory
+        get_package_share_directory('xe_mecanum')
+    except Exception:
+        pytest.skip('chua colcon build xe_mecanum')
+    from xe_mecanum.pose_xe import PoseXe
+
+    def tin():
+        return TFMessage(transforms=[_tf('phong_thu', 'xe1', 1.0, 2.0, 0.0, 0.5)])
+    rclpy.init(args=['--ros-args', '-p', 'ten:=xe1'], domain_id=213)    # khong lan vao domain 5 / 6
+    try:
+        n = PoseXe()
+        gui, pose = [], []
+        n.tf = types.SimpleNamespace(sendTransform=gui.append)
+        n.pub = types.SimpleNamespace(publish=lambda m: pose.append(list(m.data)))
+        assert n.get_parameter('tf_that').value is True
+        n._nhan(tin())
+        assert [(t.header.frame_id, t.child_frame_id) for t in gui] == [('world', 'xe1/base_link')]
+        assert n.set_parameters([Parameter('tf_that', value=False)])[0].successful
+        n._nhan(tin())
+        assert len(gui) == 1 and pose == [pytest.approx([1.0, 2.0, 0.5])] * 2
+        assert n.set_parameters([Parameter('tf_that', value=True)])[0].successful
+        n._nhan(tin())
+        assert len(gui) == 2
+        n.destroy_node()
+    finally:
+        rclpy.try_shutdown()

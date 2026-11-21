@@ -110,6 +110,28 @@ def test_sdf_gop_tang_tren_vao_base_link():
     r, g, bl = mau['ong_dong.stl'][:3]
     assert r > g > bl + 0.3                                                 # mau dong
 
+def test_lidar_c1_la_cam_bien_quet_that_tren_base_link():
+    # user 20/10/2026: lidar phai co chuc nang (RPLIDAR C1). sdformat gop link lidar vao base_link -> cam bien
+    # nam o base_link, pose = goc_mat_quet; topic de MAC DINH (co ten model) de moi xe mot topic
+    import math
+    b = _links(urdf_sang_sdf(_urdf()))['base_link']
+    (s,) = b.findall('sensor')
+    assert (s.get('name'), s.get('type')) == ('lidar_c1', 'gpu_lidar')
+    assert [float(v) for v in s.find('pose').text.split()] == pytest.approx(
+        [v / 1000 for v in hh.goc_mat_quet(TS)] + [0, 0, 0])
+    assert s.find('topic') is None or s.find('topic').text == '__default__'
+    q = hh.quet_lidar(TS)
+    assert float(s.find('update_rate').text) == q['tan_so_hz']
+    h = s.find('lidar/scan/horizontal')
+    assert int(h.find('samples').text) == q['so_diem']
+    assert float(h.find('min_angle').text) == pytest.approx(-math.pi)
+    assert float(h.find('max_angle').text) == pytest.approx(q['goc_max'])
+    r = s.find('lidar/range')
+    assert (float(r.find('min').text), float(r.find('max').text)) == pytest.approx((0.05, 12.0))
+    n = s.find('lidar/noise')
+    assert n.find('type').text == 'gaussian' and float(n.find('stddev').text) == pytest.approx(q['nhieu_m'])
+
+
 def test_file_sdf_cua_goi_khop_urdf_hien_tai():
     # Lenh sinh co san (ros_gz_sim gz_spawn_model.launch.py file:=...) doc file nay. URDF khong mang duoc
     # gz:expressed_in (sdformat bo khi doc URDF, thu 17/10/2026) nen phai la SDF sinh tu URDF.

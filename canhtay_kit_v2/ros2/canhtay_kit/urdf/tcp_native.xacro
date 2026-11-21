@@ -1,0 +1,70 @@
+<?xml version="1.0"?>
+<!--
+  Toa do diem cuoi (dau ngon kim that) do CHINH GAZEBO tu phat, khong qua code
+  tinh toan nao cua project (khac tcp_pose.py - noi do qua dong_hoc.py, co DH).
+
+  Cach lam: 1 link "tcp" gan CUNG vao link_6 bang 1 khop (offset la 1 con so
+  tinh san, khai bao TINH trong file nay, khong phai code chay luc runtime -
+  giong het cach khai bao vi tri link_2 so voi link_1 trong canhtay.urdf.xacro,
+  khong ai goi do la "tinh dong hoc"). Roi gan plugin GOC cua Gazebo
+
+  BAY: khop type="fixed" bi bo chuyen URDF->SDF cua Gazebo tu dong "lump" (gop)
+  vao link cha - kiem chung bang `gz sdf -p` thay ten sinh ra
+  `link_6_fixed_joint_lump__tcp_visual_1` va link "tcp" bien thanh <frame> (khong
+  phai <link> that), nen PosePublisher (chi doc link) khong thay no, DU CO khai
+  bao <inertial>. Sua bang doi type="fixed" -> type="revolute" voi <limit
+  lower="0" upper="0"/> - khong lump duoc (lumping chi ap dung cho fixed), khop
+  dung yen tuyet doi vi bien do = 0, khong servo/actuator nao dieu khien no.
+  (gz-sim-pose-publisher-system, xem vi du chinh hang tai
+  <ros_distro>/opt/gz_sim_vendor/share/gz/gz-sim8/worlds/pose_publisher.sdf) de
+  Gazebo tu doc vi tri cac link trong luc mo phong va publish ra, khong phai
+  project tinh.
+
+  Topic ket qua: /model/canhtay_kit/pose (gz.msgs.Pose_V - MANG toa do TAT CA
+  link cua model, moi phan tu co truong "name"). Loc phan tu co name == "tcp" de
+  lay dung diem cuoi. Xem cach doc trong gazebo_ros2/CHUNG_MINH_TOPIC.md.
+
+  Khac canhtay.urdf.xacro: file nay KHONG bi xuat_ros2.py sinh lai / ghi de, sua
+  thoai mai. Duoc include tu canhtay.urdf.xacro khi use_gazebo=true.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <link name="tcp">
+    <visual>
+      <geometry><sphere radius="0.006"/></geometry>
+      <material name="do_tcp"><color rgba="1 0 0 1"/></material>
+    </visual>
+    <!-- Can 1 khoi luong du nho de bo giai vat ly KHONG gop link nay vao link_6
+         (toi uu fixed-joint reduction) - neu gop thi PosePublisher mat dau vet
+         cua no. Gia tri khong anh huong dong luc hoc (nho hon link nhe nhat
+         ~4000 lan). -->
+    <inertial>
+      <mass value="0.000001"/>
+      <inertia ixx="1e-12" ixy="0" ixz="0" iyy="1e-12" iyz="0" izz="1e-12"/>
+    </inertial>
+  </link>
+
+  <joint name="tcp_joint" type="revolute">
+    <parent link="link_6"/>
+    <child link="tcp"/>
+    <!-- = DIEM_TCP trong canhtay_kit/dong_hoc.py, he truc link_6 - so tinh san,
+         khai bao tinh, khong phai cong thuc chay luc runtime -->
+    <origin xyz="-0.085046819610 -0.016443318185 0.001746871867" rpy="-0.050578034867 0.117986525336 1.815677272393"/>
+    <!-- Truc bat ky (khop khong bao gio duoc dieu khien) - bien do 0 nen dung
+         yen tuyet doi, chi de TRANH bi lump vi type != "fixed". -->
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="0" effort="0" velocity="0"/>
+  </joint>
+
+  <gazebo>
+    <plugin filename="gz-sim-pose-publisher-system"
+            name="gz::sim::systems::PosePublisher">
+      <publish_link_pose>true</publish_link_pose>
+      <publish_collision_pose>false</publish_collision_pose>
+      <publish_visual_pose>false</publish_visual_pose>
+      <publish_nested_model_pose>false</publish_nested_model_pose>
+      <use_pose_vector_msg>true</use_pose_vector_msg>
+    </plugin>
+  </gazebo>
+
+</robot>

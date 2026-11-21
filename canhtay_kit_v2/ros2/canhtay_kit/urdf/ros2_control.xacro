@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<!--
+  ros2_control cho ban MESH (canhtay.urdf.xacro). Ca 6 khop deu la khop THAT,
+  khac ban hinh khoi: o do co 5 mimic joint cho co cau ngon kim, con o day cum ngon
+  dang gop thanh 1 khoi cung trong link_6 nen khong co mimic nao.
+
+  Khop 5, 6: user chot KHONG dung (xem thong_so_motor.md), nhung VAN giu du
+  command_interface nhu 4 khop kia - da THU bo command_interface cua chung (chi con
+  state_interface) de "khoa that" o tang topic, nhung kiem chung tren Gazebo that
+  (23/09/2026) cho thay khop TROI vi tri (khong con ai giu chu dong, roi theo dong luc
+  hoc/trong luc). Phai tra lai command_interface: Gazebo CAN mot controller claim +
+  lien tuc dieu khien vi tri thi khop moi dung yen - khong co each nao khac de "khoa"
+  ma khong dieu khien chu dong trong mo phong vat ly.
+
+  Khoa THAT chi con o tang topic (controllers.yaml: arm_controller.joints van chua ca
+  6, allow_partial_joints_goal=true) - khong ai (code cua project) gui lenh cho joint_5/6
+  nua nen chung dung yen o initial_value, nhung ve mat ky thuat CLI van co the gui lenh
+  cho chung neu co tinh nham dich danh - day la danh doi CHAP NHAN duoc, khong the "khoa
+  cung tuyet doi tai topic" ma khong lam khop troi trong sim.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <ros2_control name="GazeboSimSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <xacro:macro name="khop_ctrl" params="name">
+      <joint name="${name}">
+        <command_interface name="position"/>
+        <state_interface name="position"><param name="initial_value">0.0</param></state_interface>
+        <state_interface name="velocity"/>
+      </joint>
+    </xacro:macro>
+    <xacro:khop_ctrl name="joint_1"/>
+    <xacro:khop_ctrl name="joint_2"/>
+    <xacro:khop_ctrl name="joint_3"/>
+    <xacro:khop_ctrl name="joint_4"/>
+    <xacro:khop_ctrl name="joint_5"/>
+    <xacro:khop_ctrl name="joint_6"/>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(find canhtay_kit)/config/controllers.yaml</parameters>
+    </plugin>
+  </gazebo>
+</robot>

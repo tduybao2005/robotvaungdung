@@ -1,0 +1,70 @@
+{
+ "canh_tay": "canhtay_moi",
+ "goi": "canhtay_kit",
+ "ROS_DOMAIN_ID": 1,
+ "share": "/tmp/claude-1000/-home-ncd-learnspaces-robot-canhtay-moi/17772b70-a529-47d9-b623-60fd38fa5f63/scratchpad/ws_thu/install/canhtay_kit/share/canhtay_kit",
+ "gioi_han_do": {
+  "joint_1": [
+   -69.0,
+   101.4
+  ],
+  "joint_2": [
+   -21.1,
+   130.0
+  ],
+  "joint_3": [
+   -178.9,
+   1.0
+  ],
+  "joint_4": [
+   -53.1,
+   114.2
+  ]
+ },
+ "buoc_luoi_do": 5.0,
+ "so_tu_the_quet": 1491840,
+ "so_tu_the_toi_duoc": 1095785,
+ "so_o_10mm": 108273,
+ "x_mm": [
+  -358.2,
+  401.9
+ ],
+ "y_mm": [
+  -381.8,
+  401.9
+ ],
+ "z_mm": [
+  -31.2,
+  505.0
+ ],
+ "ban_kinh_ngang_mm": [
+  13.4,
+  402.0
+ ],
+ "doi_chieu_ham_goc": {
+  "khoang_ho_lech_m": 5.551115123125783e-17,
+  "tcp_lech_m": 1.1102230246251565e-16
+ },
+ "cong_lenh_py": "/tmp/claude-1000/-home-ncd-learnspaces-robot-canhtay-moi/17772b70-a529-47d9-b623-60fd38fa5f63/scratchpad/ws_thu/install/canhtay_kit/lib/python3.12/site-packages/canhtay_kit/cong_lenh.py",
+ "van_tay": "3ac97b7a5395",
+ "bien_san_mm": 2.0,
+ "vat_can": [
+  [
+   "mat",
+   -0.0345
+  ],
+  [
+   "tru",
+   -0.02522,
+   0.00075,
+   0.0,
+   0.13225
+  ]
+ ],
+ "j4_tam_cad_do": null,
+ "trung_ban_repo": {
+  "tcp_lech_m": 1.9497181646954687e-12,
+  "khoang_ho_lech_m": 3.082174931945403e-09,
+  "repo": "/home/ncd/learnspaces/robot/canhtay_moi/ros2/canhtay_kit"
+ }
+}

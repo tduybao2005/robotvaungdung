@@ -32,6 +32,9 @@ setup(
             'kiem_gazebo = canhtay_nhom7.kiem_gazebo:main',
             'cong_lenh = canhtay_nhom7.cong_lenh:main',
             'kiem_cong_lenh = canhtay_nhom7.kiem_cong_lenh:main',
+            'kiem_gioi_han = canhtay_nhom7.kiem_gioi_han:main',
+            've_2d = canhtay_nhom7.ve_2d:main',
+            'kiem_ve_2d = canhtay_nhom7.kiem_ve_2d:main',
         ],
     },
 )

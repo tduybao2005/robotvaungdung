@@ -178,6 +178,39 @@
           </friction>
         </surface>
       </collision>
+      <sensor name="lidar_c1" type="gpu_lidar">
+        <pose>0.041000000000000002 0 0.128 0 0 0</pose>
+        <topic>__default__</topic>
+        <update_rate>10</update_rate>
+        <enable_metrics>false</enable_metrics>
+        <lidar>
+          <scan>
+            <horizontal>
+              <samples>500</samples>
+              <resolution>1</resolution>
+              <min_angle>-3.1415926535897931</min_angle>
+              <max_angle>3.1290262829754338</max_angle>
+            </horizontal>
+            <vertical>
+              <samples>1</samples>
+              <min_angle>0</min_angle>
+              <max_angle>0</max_angle>
+              <resolution>1</resolution>
+            </vertical>
+          </scan>
+          <range>
+            <min>0.050000000000000003</min>
+            <max>12</max>
+            <resolution>0.01</resolution>
+          </range>
+          <noise>
+            <type>gaussian</type>
+            <mean>0</mean>
+            <stddev>0.01</stddev>
+          </noise>
+          <visibility_mask>4294967295</visibility_mask>
+        </lidar>
+      </sensor>
       <visual name="base_link_visual">
         <pose>0 0 0 0 0 0</pose>
         <geometry>
@@ -627,6 +660,12 @@
       <use_pose_vector_msg>true</use_pose_vector_msg>
       <update_frequency>50</update_frequency>
     </plugin>
+    <frame name="khop_lidar_quet" attached_to="lidar">
+      <pose>0 0 0.032000000000000001 0 0 0</pose>
+    </frame>
+    <frame name="lidar_quet" attached_to="khop_lidar_quet">
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
     <frame name="khop_lidar" attached_to="base_link">
       <pose>0.041000000000000009 0 0.096000000000000002 0 0 0</pose>
     </frame>

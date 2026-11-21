@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
-# Bat/tat 2 canh tay tren Gazebo de ban be noi vao tu xa (qua Tailscale) hoac cung LAN.
+# Bat/tat 3 phien Gazebo (kit_v2 + 2 nhom7) de ban be noi vao tu xa (qua Tailscale) hoac cung LAN.
 #
 #   ./chay_may_robot.sh bat              # chay nen, khong cua so 3D (mac dinh)
 #   ./chay_may_robot.sh bat co_cua_so    # co cua so Gazebo de minh xem
-#   ./chay_may_robot.sh mo_terminal      # mo 2 cua so terminal that + Gazebo co cua so (Ctrl+C de tat)
+#   ./chay_may_robot.sh mo_terminal      # mo 3 cua so terminal that + Gazebo co cua so (Ctrl+C de tat)
 #   ./chay_may_robot.sh trang_thai       # con song khong + dem topic moi canh tay
 #   ./chay_may_robot.sh tat
 #
-# ID mac dinh: canhtay_moi = 1, canhtay_nhom7 = 2 (doi bang ID_MOI=.. ID_NHOM7=.. truoc lenh).
+# ID mac dinh: canhtay_kit_v2 = 1, canhtay_nhom7 = 2, canhtay_nhom7_b = 12 (doi bang ID_MOI=.. ID_NHOM7=.. ID_NHOM7_B=..).
+# Trang ve 2D TAT (ve_2d:=false) - script nay chi de kiem truyen nhan topic.
+# ID 1 chay canhtay_kit_v2 thay canhtay_moi tu 04/10/2026 (cung topic/ten khop; workspace rieng
+# canhtay_kit_v2/ws vi trung ten goi canhtay_kit voi ros2_ws).
 # Moi canh tay 1 ROS_DOMAIN_ID + 1 GZ_PARTITION rieng: thieu GZ_PARTITION thi 2 Gazebo cung may
 # tha nham robot sang the gioi cua nhau (da gap 27/09/2026).
 # May nay giu RMW mac dinh (Fast DDS) + SUBNET: ban cung LAN thay qua multicast; ban o xa thay nho
@@ -19,13 +22,23 @@ GOC=/home/ncd/learnspaces/robot
 THU_MUC=${THU_MUC:-/tmp/canhtay_may_robot}
 ID_MOI=${ID_MOI:-1}
 ID_NHOM7=${ID_NHOM7:-2}
+ID_NHOM7_B=${ID_NHOM7_B:-12}
 MO_CHO_BAN="$GOC/ket_noi_tu_xa/mo_cho_ban.sh"   # gui discovery thang toi moi may trong tailnet
 mkdir -p "$THU_MUC"
 
 # ten | ROS_DOMAIN_ID | workspace da colcon build | lenh launch (khong co headless)
 danh_sach() {
-    echo "canhtay_moi|$ID_MOI|$GOC/ros2_ws|ros2 launch canhtay_kit gazebo.launch.py bang:=false"
-    echo "canhtay_nhom7|$ID_NHOM7|$GOC/canhtay_nhom7/ros2|ros2 launch canhtay_nhom7 gazebo.launch.py"
+    echo "canhtay_kit_v2|$ID_MOI|$GOC/canhtay_kit_v2/ws|ros2 launch canhtay_kit gazebo.launch.py bang:=false ve_2d:=false"
+    echo "canhtay_nhom7|$ID_NHOM7|$GOC/canhtay_nhom7/ros2|ros2 launch canhtay_nhom7 gazebo.launch.py ve_2d:=false"
+    echo "canhtay_nhom7_b|$ID_NHOM7_B|$GOC/canhtay_nhom7/ros2|ros2 launch canhtay_nhom7 gazebo.launch.py ve_2d:=false"
+}
+
+trung_launch() {   # $1 = "goi file", $2 = ROS_DOMAIN_ID: co launch khac DANG chay dung goi + dung ID nay khong
+    local p
+    for p in $(pgrep -f "^/usr/bin/python3 /opt/ros/jazzy/bin/ros2 launch $1"); do
+        tr '\0' '\n' < "/proc/$p/environ" 2>/dev/null | grep -qx "ROS_DOMAIN_ID=$2" && return 0
+    done
+    return 1
 }
 
 con_song() {   # $1 = file pid (= pgid vi setsid)
@@ -43,7 +56,7 @@ bat() {
         fi
         local goi_file
         goi_file=$(awk '{print $3, $4}' <<< "$lenh")          # vd "canhtay_kit gazebo.launch.py"
-        if pgrep -f "^/usr/bin/python3 /opt/ros/jazzy/bin/ros2 launch $goi_file" >/dev/null; then
+        if trung_launch "$goi_file" "$id"; then
             echo "$ten: CANH BAO - co terminal khac dang chay '${lenh}'; neu cung ID $id thi 2 ban se tranh nhau, tat terminal kia truoc"
         fi
         # setsid: moi canh tay 1 nhom tien trinh rieng -> 'tat' giet dung nhom do, khong dung Gazebo khac
@@ -66,7 +79,7 @@ mo_terminal() {
         fi
         local goi_file
         goi_file=$(awk '{print $3, $4}' <<< "$lenh")
-        if pgrep -f "^/usr/bin/python3 /opt/ros/jazzy/bin/ros2 launch $goi_file" >/dev/null; then
+        if trung_launch "$goi_file" "$id"; then
             echo "$ten: CANH BAO - dang co terminal khac chay '$goi_file'; neu cung ID $id thi 2 ban se tranh nhau"
         fi
         local trong="printf '\\033]0;%s\\007' '$ten - ROS_DOMAIN_ID=$id'

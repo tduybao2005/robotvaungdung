@@ -1,8 +1,7 @@
 <?xml version="1.0"?>
 <!--
-  The gioi Gazebo cho canh tay: mat ban trang (mat tren tai z = -0.040 = day thot go),
-  4 chan ban, san nha xam. Goc the gioi = goc base_link = MAT TREN thot go tron.
-  Thot go day 40 mm nam tren mat ban -> moi thu duoi goc toa do tut xuong them 0.040.
+  The gioi Gazebo KHONG co model nao (user chot 04/10/2026, giong CT3): khong san, khong thot.
+  Goc the gioi = goc base_link; tay di toi dung goc da kep, ke ca xuong duoi z = 0.
 -->
 <sdf version="1.9">
   <world name="ban_ve">
@@ -138,62 +137,5 @@
       <specular>0.2 0.2 0.2 1</specular>
       <direction>-0.3 0.4 -0.9</direction>
     </light>
-
-    <!-- San nha: ngay duoi day thot go (thot day 34.5 mm nen san o z = -0.0345). -->
-    <model name="san_nha">
-      <static>true</static>
-      <link name="link">
-        <collision name="collision">
-          <geometry><plane><normal>0 0 1</normal><size>10 10</size></plane></geometry>
-        </collision>
-        <visual name="visual">
-          <geometry><plane><normal>0 0 1</normal><size>10 10</size></plane></geometry>
-          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.55 0.55 0.55 1</diffuse></material>
-        </visual>
-      </link>
-      <pose>0 0 -0.0345 0 0 0</pose>
-    </model>
-
-    <!-- THOT GO TRON - user do 19/09/2026: duong kinh 26.4 "gan 26.5" cm, day 3.4 "gan
-         3.5" cm. Lay diem giua: O 264.5 x day 34.5 mm.
-         Da BO han cai ban 4 chan, tam mica va thanh nhom - ngoai doi khong con nhung thu
-         do nua, canh tay bat thang len thot.
-         MAT TREN THOT = z = 0 = goc he base_link cua robot. Moi so do trong he robot deu
-         neo vao day nen KHONG duoc dich robot; muon doi thi dich THOT.
-         ROBOT KHONG DUNG TAM THOT. User do 4 khoang tu mep de toi mep thot (19/09/2026):
-             +X (phia tay chia ra) 89.5 | -X 83.0 | +Y 85.0 | -Y 85.0 mm
-         Khop binh phuong toi thieu ca bon -> tam thot (-25.22, +0.75) mm. Rieng TAM thi
-         bon so do rat an khop nhau: du sai chi +-1.4 mm, va vi tri tam KHONG doi du ghim
-         ban kinh o gia tri nao.
-         Dich THOT chu khong dich robot: goc the gioi = goc base_link, moi so do trong he
-         robot deu neo vao do.
-
-         CON VENH - chua giai quyet: bon so do tren ngu y thot chi O257.2, trong khi user
-         do thang duong kinh duoc 264.5. Lech 7.3 mm. Giu O264.5 vi do la phep do TRUC
-         TIEP, va do duong kinh bang thuoc chi co the ra NHO hon that (do khong di qua
-         tam) chu khong the ra lon hon - nen 264.5 la can duoi.
-         Nghi can: be rong TAM DE trong CAD nho hon ngoai doi. De khop duoc ca bon so do
-         voi O264.5 thi de phai rong 92.0 mm theo X va 94.5 mm theo Y, trong khi CAD cho
-         81.97 x 90.00. Do lai tam de bang thuoc cap la biet ngay.
-         Ban kinh thot 132.25 mm, ma dau kim o base da vuon toi 297.7 mm - tay chia HAN ra
-         ngoai mep thot, dung nhu thuc te. -->
-    <model name="thot_go">
-      <static>true</static>
-      <pose>0 0 0 0 0 0</pose>
-      <link name="thot">
-        <pose>-0.02522 0.00075 -0.01725 0 0 0</pose>
-        <collision name="collision">
-          <geometry><cylinder><radius>0.13225</radius><length>0.0345</length></cylinder></geometry>
-        </collision>
-        <visual name="visual">
-          <geometry><cylinder><radius>0.13225</radius><length>0.0345</length></cylinder></geometry>
-          <material>
-            <ambient>0.42 0.29 0.16 1</ambient>
-            <diffuse>0.66 0.46 0.26 1</diffuse>
-            <specular>0.12 0.10 0.08 1</specular>
-          </material>
-        </visual>
-      </link>
-    </model>
   </world>
 </sdf>

@@ -1,0 +1,66 @@
+transforms:
+- header:
+    stamp:
+      sec: 20
+      nanosec: 419000000
+    frame_id: base_link
+  child_frame_id: link_1
+  transform:
+    translation:
+      x: -0.1
+      y: 0.0
+      z: 0.063683
+    rotation:
+      x: 0.0
+      y: 0.0
+      z: 9.11062479346964e-09
+      w: 1.0
+- header:
+    stamp:
+      sec: 20
+      nanosec: 419000000
+    frame_id: link_1
+  child_frame_id: link_2
+  transform:
+    translation:
+      x: 0.0678
+      y: 0.0
+      z: 0.075447
+    rotation:
+      x: 0.0
+      y: 0.0
+      z: 3.980696620996272e-12
+      w: 1.0
+- header:
+    stamp:
+      sec: 20
+      nanosec: 419000000
+    frame_id: link_2
+  child_frame_id: link_3
+  transform:
+    translation:
+      x: 0.0
+      y: -0.000286
+      z: 0.06727
+    rotation:
+      x: 0.0
+      y: 1.2609503138766175e-10
+      z: 0.0
+      w: 1.0
+- header:
+    stamp:
+      sec: 20
+      nanosec: 419000000
+    frame_id: link_3
+  child_frame_id: link_4
+  transform:
+    translation:
+      x: 0.155513
+      y: -0.015713
+      z: 0.044721
+    rotation:
+      x: 0.0
+      y: 1.0951792845609455e-12
+      z: 0.0
+      w: 1.0
+---

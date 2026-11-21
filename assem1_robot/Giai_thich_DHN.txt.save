@@ -1,0 +1,72 @@
+#Giải thích ĐỘng học ngược:
+
+#def inverse_kinematics(self, target_pos, q_init=None, max_steps=500, tol=1e-3):
+
+target_pos: Mảng $[X, Y, Z]$ tọa độ mục tiêu bạn nhập từ bàn phím.
+max_steps=500: Giới hạn tối đa 500 vòng lặp (tránh vòng lặp vô tận nếu điểm vượt quá tầm vươn).
+tol=1e-3: Ngưỡng sai số dừng ($0.001\text{ cm} = 0.01\text{ mm}$).
+
+#if q_init is None:
+      q = np.radians(
+          [self.q1_deg, self.q2_deg, self.q3_deg, self.q4_deg, self.q7_deg]
+      )
+    else:
+      q = np.array(q_init, dtype=float)
+
+Lấy vị trí góc hiện tại của robot làm điểm xuất phát cho thuật toán lặp và chuyển toàn bộ đơn vị từ Độ sang Radian (np.radians).
+
+#delta_q_step = 1e-5
+
+Lượng nhích góc cực nhỏ ($\delta = 0.00001\text{ rad}$) dùng để tính đạo hàm số xấp xỉ cho ma trận Jacobian.
+
+#min_limits = np.radians([-90.0, -90.0, -10.0, -90.0, -90.0])
+#max_limits = np.radians([ 90.0,  90.0,  90.0,  90.0,  90.0])
+
+Thiết lập mảng giới hạn góc nhỏ nhất (min_limits) và lớn nhất (max_limits) cho 5 khớp $[q_1, q_2, q_3, q_4, q_7]$.
+Giá trị -10.0 ở chỉ số thứ 2 chính là giới hạn an toàn cho Khớp 3 ($q_3 \ge -10^\circ$).
+
+#for step in range(max_steps):
+
+Bắt đầu vòng lặp tối đa 500 bước để điều chỉnh góc khớp đưa ngàm kẹp tiến về vị trí mục tiêu.
+
+#current_pos = self.forward_kinematics(q)
+#error = target_pos - current_pos
+
+current_pos: Gọi hàm Động học thuận forward_kinematics(q) để xem với góc $q$ hiện tại, ngàm kẹp đang ở đâu.
+error: Tính khoảng cách lệch giữa điểm mong muốn và điểm thực tế ($\Delta X, \Delta Y, \Delta Z$).
+
+#if np.linalg.norm(error) < tol:
+   return np.degrees(q), True, step
+
+np.linalg.norm(error): Tính độ dài vector sai số. Nếu khoảng cách lệch nhỏ hơn $0.01\text{ mm}$ (tol), coi như đã đến đúng đích $\rightarrow$ Đổi $q$ sang Độ (np.degrees) và thoát hàm.
+
+Tính Ma trận Jacobian ($J$)
+
+#J = np.zeros((3, 5))
+        for i in range(5):
+          q_temp = np.copy(q)
+          q_temp[i] += delta_q_step
+          pos_perturbed = self.forward_kinematics(q_temp)
+          J[:, i] = (pos_perturbed - current_pos) / delta_q_step
+
+J = np.zeros((3, 5)): Tạo ma trận rỗng kích thước $3 \times 5$ (3 tọa độ $X,Y,Z$ tương ứng với 5 khớp quay).
+Vòng lặp for i in range(5):
+Thử nhích riêng góc của khớp thứ $i$ lên một lượng delta_q_step ($0.00001\text{ rad}$).
+Tính tọa độ mới pos_perturbed.
+Lấy độ chênh lệch vị trí chia cho delta_q_step để ra tốc độ thay đổi vị trí theo góc xoay (chính là đạo hàm cột thứ $i$ của ma trận $J$).
+
+#J_pinv = np.linalg.pinv(J)
+np.linalg.pinv(J): Tính ma trận Giả nghịch đảo Moore-Penrose $J^+$ (kích thước $5 \times 3$) vì $J$ không phải ma trận vuông.
+
+#q_step = np.dot(J_pinv, error)
+        q += q_step * 0.5
+
+np.dot(J_pinv, error): Nhân ma trận $J^+$ với vector sai số để tính ra góc cần bù $\Delta q$.
+q += q_step * 0.5: Cập nhật góc mới. Nhân thêm hệ số $0.5$ để góc chuyển động mượt mà, không bị vọt hằng số góc.
+
+#q = np.clip(q, min_limits, max_limits)
+
+Dòng cốt lõi chặn góc $q_3$: Hàm np.clip so sánh bộ góc $q$ mới tính được với mảng min_limits. Nếu $q_3$ bị đẩy xuống dưới $-10^\circ$, hàm sẽ giữ nguyên $q_3 = -10^\circ$, ép các khớp khác tự điều chỉnh góc để bù lại vị trí.
+
+#return np.degrees(q), False, max_steps
+Nếu chạy hết 500 bước lặp mà vẫn không chạm ngưỡng sai số tol, hàm trả về bộ góc tốt nhất tìm được cùng cờ False (báo hiệu điểm nằm ngoài không gian hoạt động).

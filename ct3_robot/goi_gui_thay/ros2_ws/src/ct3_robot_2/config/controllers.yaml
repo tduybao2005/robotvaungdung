@@ -1,0 +1,26 @@
+# SINH TU DONG boi ct3_robot/script/tao_goi.py - dung sua tay.
+# gain: gz_ros2_control dieu khien vi tri bang P ra van toc; tu ~3 tro len mat on dinh
+# (do o canhtay_moi). Giu 1.0.
+gz_ros_control:
+  ros__parameters:
+    position_proportional_gain: 1.0
+
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+# MOI lenh phai neu du ten moi khop; allow_partial_joints_goal=false: thieu ten bi TU CHOI ca lenh.
+arm_controller:
+  ros__parameters:
+    joints: [joint_1, joint_2, joint_3, joint_4]
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+    allow_partial_joints_goal: false
+    open_loop_control: false
+    constraints:
+      goal_time: 0.0
+      stopped_velocity_tolerance: 0.05

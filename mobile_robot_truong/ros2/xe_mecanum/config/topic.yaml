@@ -1,0 +1,28 @@
+# Ten topic cua MOI xe - TUONG DOI, tu nam trong namespace /<ten xe> (vd /xe1/cmd_vel).
+# Gop y cua thay 14/10/2026: topic dang <tenxe>/cmd_vel; CHI gui toc do 4 banh (lenh van toc robot cuc bo /
+# toan cuc tam bo, se lam lai khi user bao). Doi ten o DAY roi colcon build: nut_xe va
+# kiem_gazebo deu doc file nay. /<ten>/odom va /<ten>/joint_states la ten chuan, khong doi o day.
+# Dau phi theo note.md: duong = banh quay nguoc kim dong ho khi nhin tu NGOAI vao banh.
+lenh:                           # GUI vao Gazebo (dieu khien xe)
+  phi: cmd_vel                  # std_msgs/Float64MultiArray [u1..u4] xung PWM -1..1 (x phi_toi_da_rad_s = rad/s)
+do:                             # NHAN tu Gazebo - gia tri THAT trong mo phong
+  phi: phi                      # std_msgs/Float64MultiArray toc do 4 khop banh do duoc, chuan hoa -1..1 nhu cmd_vel
+  vel_robot: vel_robot          # std_msgs/Float64MultiArray [x_dot_R, y_dot_R, theta_dot] van toc Gazebo DO, he xe, m/s m/s rad/s
+  vel_global: vel_global        # std_msgs/Float64MultiArray [x_dot_I, y_dot_I, theta_dot] van toc Gazebo DO, he toan cuc, m/s m/s rad/s
+  # Doi ra % xung (1 = 100%): chia cho van toc 100% xung cua tung truc = [1.00008 m/s, 1.00008 m/s, 7.4494 rad/s]
+  # (dong_hoc.DongHoc.vr_100: x, y = r * phi_toi_da_rad_s; theta = r * phi_toi_da_rad_s / (l_x + l_y))
+  pose: pose                    # std_msgs/Float64MultiArray [x, y, theta] = Pose cua model <ten> so voi world (dung so
+                                # Gazebo hien khi bam xe tren Entity Tree); node pose_xe doc PosePublisher /model/<ten>/pose
+dan_duong:                      # lop noi SLAM / Nav2 (user 20/10/2026) - cmd_vel o tren VAN la xung 4 banh
+  vel_lenh: cmd_vel_robot       # geometry_msgs/Twist [x_dot_R, y_dot_R, theta_dot] m/s m/s rad/s he xe (Nav2, teleop)
+                                # -> node doi_xung doi ra xung 4 banh bang dong hoc nguoc -> cmd_vel
+  vrobot: vrobot                # std_msgs/Float64MultiArray [x_dot_R, y_dot_R, theta_dot] HE XE (cung dinh dang vel_robot)
+                                # - lenh cua ban be (user 07/11/2026) -> doi_xung: kep moi so trong -1..1, doi THANG ra
+                                # xung bang dong hoc nguoc (khong ep xung 0.2 nhu Nav2); chung duong xung voi Nav2: ai dang
+                                # giu lenh thi nguoi do lai; sai so phan tu / NaN / inf thi bo ca lenh
+  quet: scan                    # sensor_msgs/LaserScan RPLIDAR C1 (Gazebo: node lidar_xe; xe that: sllidar_ros2),
+                                # khung TF <ten>/lidar_quet
+  pose_ban_do: pose_ban_do      # std_msgs/Float64MultiArray [x, y, theta] m, m, rad toa do xe tren ban do (node toa_do_xe,
+                                # tu TF <ten>/map -> <ten>/base_link), 10 Hz; lidar dut thi ngung phat
+  nhan_toa_do: nhan_toa_do      # visualization_msgs/Marker chu "x .. y .. theta .." noi tren xe trong RViz (node toa_do_xe,
+                                # khung <ten>/map, 10 Hz, display "Toa do xe" cua rviz/xe.rviz); mat TF thi "x - y - theta -"

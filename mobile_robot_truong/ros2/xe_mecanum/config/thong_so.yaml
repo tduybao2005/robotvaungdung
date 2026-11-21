@@ -1,0 +1,82 @@
+# Thong so xe mecanum - DON VI mm, gram. NGUON SO DUY NHAT cho:
+#   - FreeCAD:  mobile_robot/cad/dung_xe.py (qua xe_mecanum/hinh_hoc.py)
+#   - URDF:     urdf/xe.urdf.xacro (xacro.load_yaml)
+#   - Dong hoc: xe_mecanum/dong_hoc.py (r, l, alpha, beta, gamma deu tinh tu day)
+# So DO lay tu mobile_robot/yeu_cau/kich_thuoc.md (13/10/2026). Dong ghi "SO TAM" la uoc luong:
+# do/can xe that roi sua O DAY, chay lai FreeCAD (dung_xe.py) + colcon build.
+banh:
+  duong_kinh: 48.0        # kich_thuoc.md: duong kinh 48 mm
+  day: 24.5               # kich_thuoc.md: chieu cao (do day) banh 24.5 mm
+  so_con_lan: 9           # SO TAM - dem tren banh that
+  con_lan_dk: 9.0         # SO TAM - duong kinh lon nhat cua con lan
+mica:
+  doc_x: 177.0            # kich_thuoc.md: 17.7 cm (cung la chieu doc ca xe)
+  ngang_y: 128.5          # kich_thuoc.md: 12.85 cm
+  day: 5.0                # kich_thuoc.md: 0.5 cm
+  z_duoi: 44.0            # kich_thuoc.md: san -> mep duoi mica 4.4 cm
+  bo_goc: 10.0            # SO TAM - ban kinh bo tron CA 4 goc (user 13/10/2026: "bo 4 goc lan")
+mica_tren:                # tang tren de dat lidar (kich_thuoc.md, 20/10/2026) - cung tam, cung huong mica duoi
+  le_doc_x: 21.0          # kich_thuoc.md: mep mica tren lui vao so voi mep mica duoi, MOI BEN theo x 2.1 cm
+  le_ngang_y: 18.5        # kich_thuoc.md: ... MOI BEN theo y 1.85 cm
+  cao_tren_mica_duoi: 47.0  # kich_thuoc.md: mep tren mica duoi -> mep tren mica tren 4.7 cm (4 ong dong)
+  day: 5.0                # user 20/10/2026: day 5 mm nhu mica duoi
+  bo_goc: 10.0            # SO TAM - bo tron 4 goc nhu mica duoi
+ong_dong:                 # 4 ong luc giac dong do mica tren - TOAN BO LA SO TAM (chi anh huong hinh dang)
+  luc_giac: 5.0           # khoang cach 2 mat song song (ong M3)
+  cach_mep: 6.0           # tam ong cach mep x va mep y cua mica tren
+lidar:                    # RPLIDAR C1 (user 20/10/2026) tren mica tren: MEP TRUOC trung mep truoc mica tren, giua theo y
+  doc_x: 53.0             # kich_thuoc.md: 5.3 cm
+  ngang_y: 53.0           # kich_thuoc.md: 5.3 cm
+  cao: 42.0               # user 20/10/2026: 4.2 cm, tu mat tren mica tren toi dinh lidar
+  de_cao: 26.0            # SO TAM - de vuong; phan con lai la dau tron
+  dau_dk: 47.0            # SO TAM - duong kinh dau tron
+  bo_goc: 6.0             # SO TAM - bo tron 4 canh dung cua de
+  # Quet (user 20/10/2026: lidar phai co chuc nang) - Gazebo gpu_lidar dung dung cac so nay
+  cao_mat_quet: 32.0      # SO TAM - mat tren mica tren -> mat phang quet (giua cua so dau tron), khung lidar_quet
+  quet_hz: 10.0           # datasheet C1: tan so quet dien hinh 10 Hz
+  diem_moi_vong: 500      # datasheet C1: 5000 mau/s chia 10 Hz -> 500 diem, buoc 0.72 do
+  tam_gan: 50.0           # datasheet C1: 0.05 m
+  tam_xa: 12000.0         # datasheet C1: 12 m (vat trang; vat den chi ~6 m)
+  nhieu: 10.0             # SO TAM - do lech chuan khoang cach (mm); xe that dung yen truoc tuong -> do std
+dau_motor_lo_ra: 8.75     # kich_thuoc.md: mep mica -> mep trong banh 0.875 cm
+khe_hai_banh_x: 50.0      # kich_thuoc.md: khoang giua banh truoc va banh sau (nhin tu hong) 5 cm
+# So TONG do tren xe - chi de KIEM CHEO (hinh_hoc.kiem_cheo): sua 1 so ben tren ma quen so
+# lien quan thi test do.
+kiem_cheo:
+  ngang_ngoai_banh_y: 195.0   # mep ngoai banh trai -> mep ngoai banh phai 19.5 cm
+  doc_ngoai_banh_x: 146.0     # mep ngoai banh truoc -> mep ngoai banh sau 14.6 cm
+  z_tren_mica: 49.0           # san -> mep tren mica 4.9 cm
+# Loai banh theo so banh 1, 2, 3, 4 (1 truoc-trai, 2 truoc-phai, 3 sau-phai, 4 sau-trai).
+# A: con lan DANG CHAM SAN co truc doc (1, -1) trong he base_link; B: doc (1, 1).
+# Con lan chi lan tu do VUONG GOC truc cua no -> huong co ma sat (fdir1 trong Gazebo) = truc con lan
+# cham san. Bo tieu chuan [A, B, A, B]: nhin tu TREN xuong, con lan o DINH 4 banh tao thanh chu X
+# (con lan dinh moi banh chi ve phia tam xe). Doi chieu xe that voi mobile_robot/cad/anh/tren.png.
+# Xe that ra chu O (hinh thoi) -> sua thanh [B, A, B, A]; dong_hoc.py tu tinh lai J.
+loai_banh: [A, B, A, B]
+motor:                    # JGA25-370 - TOAN BO LA SO TAM
+  hop_so_dk: 25.0
+  hop_so_dai: 21.0
+  than_dk: 24.4
+  than_dai: 31.0
+  truc_dk: 4.0
+ke_L:                     # ke goc chu L giu motor - TOAN BO LA SO TAM
+  day: 2.0
+  rong_x: 30.0
+  chan_ngang: 25.0        # chan ap mat duoi mica, tinh tu mep mica vao trong
+  chan_dung: 35.0         # chan dam xuong san, tinh tu mat duoi mica
+khoi_luong_g:             # tang tren CONG THEM vao xe duoi (user 20/10/2026); van toc xe KHONG doi theo khoi
+                          # luong: chay deu thi banh = xung x phi_toi_da (motor DC, xem gioi_han)
+  xe_duoi: 400.0          # SO TAM - user uoc 13/10/2026 "khoang 400 gram" (xe CHUA co tang tren)
+  moi_banh: 25.0          # SO TAM - phan con lai cua xe_duoi (400 - 4 x 25) don vao base_link
+  mica_tren: 73.0         # SO TAM - mica 1.19 g/cm3 x the tich mica tren 61.3 cm3 (135 x 91.5 x 5 mm, bo 4 goc)
+  moi_ong_dong: 6.0       # SO TAM - ong dong luc giac M3 dai 42 mm
+  lidar: 110.0            # SO TAM - RPLIDAR C1 (user 20/10/2026) theo datasheet; can that roi sua
+gioi_han:                 # LENH gui vao xe chi nam trong -1..1 (user 14/10/2026: xe that dung xung PWM -1..1)
+  phi_toi_da_rad_s: 41.67 # SO TAM - toc do goc banh (rad/s) khi xung PWM = +-1 (cmd_vel = +-1);
+                          # = 1 m/s chia r (0.024 m). Do rpm motor that roi sua: rpm * 2 pi / 60
+  xung_dan_duong: 0.2     # xung lon nhat node doi_xung (Nav2 / teleop) duoc gui; user 17/10/2026: thu chi xung 0.2
+  xung_phim: {mac_dinh: 0.2, buoc: 0.05, thap: 0.15, cao: 0.5}  # lai bang phim (app_xe); Nav2 van co dinh xung_dan_duong
+  momen_ket_n_m: 1.0      # SO TAM - mo-men truc banh luc DUNG YEN khi xung = +-1 (stall torque JGA25-370).
+                          # Mo phong banh nhu motor DC (user 17/10/2026: 1 banh quay thi xe phai chay):
+                          # tau = momen_ket * xung - (momen_ket / phi_toi_da) * phi_dot -> chay khong tai
+                          # dat dung xung * phi_toi_da; xung 0 = ham (L298N 2 chan IN cung thap). Lay o datasheet.

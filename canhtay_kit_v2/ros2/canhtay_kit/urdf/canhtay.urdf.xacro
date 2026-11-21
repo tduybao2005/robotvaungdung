@@ -1,0 +1,102 @@
+<?xml version="1.0"?>
+<!--
+  Canh tay 6 DOF dung TU FILE CAD THAT cua kit (canhtay_moi/mo_hinh/canhtay.FCStd).
+  Sinh tu dong boi canhtay_moi/script/xuat_ros2.py - DUNG SUA TAY, chay lai script.
+
+  Khac canhtay.urdf.xacro: file kia dung hinh khoi co ban sinh tu bang DH; file nay
+  dung MESH tu chinh file CAD cua nha san xuat, nen hinh dang dung y that.
+
+  He truc: goc moi link nam TREN TRUC KHOP dan dong no. Moi joint la 1 phep TINH TIEN
+  cong 1 phep QUAY SAN bang goc base (xuat_ros2.GOC_BASE), nen q = 0 cho ra dung
+  DIEM BASE cua robot that chu khong phai tu the gap luu trong file CAD.
+  Day KHONG phai bang DH - chuyen sang DH lam sau.
+
+  CHUA MO HINH HOA: co cau ngon kim (hinh binh hanh 4 khau) dang gop chung thanh 1
+  khoi cung trong link_6, nen q6 xoay ca cum ngon quanh truc servo 6 - chi dung tai q6 = 0.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="canhtay_kit">
+
+  <xacro:arg name="use_gazebo" default="false"/>
+  <xacro:property name="mesh" value="package://canhtay_kit/meshes"/>
+  <!-- gioi han khop = tam THAT do tren robot, xem GIOI_HAN_KHOP trong xuat_ros2.py -->
+
+  <xacro:macro name="than" params="ten mau_r mau_g mau_b m cx cy cz ixx ixy ixz iyy iyz izz">
+    <link name="${ten}">
+      <visual>
+        <geometry><mesh filename="${mesh}/${ten}.stl" scale="0.001 0.001 0.001"/></geometry>
+        <material name="mau_${ten}"><color rgba="${mau_r} ${mau_g} ${mau_b} 1"/></material>
+      </visual>
+      <collision>
+        <geometry><mesh filename="${mesh}/${ten}.stl" scale="0.001 0.001 0.001"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="${m}"/><origin xyz="${cx} ${cy} ${cz}"/>
+        <inertia ixx="${ixx}" ixy="${ixy}" ixz="${ixz}" iyy="${iyy}" iyz="${iyz}" izz="${izz}"/>
+      </inertial>
+    </link>
+  </xacro:macro>
+
+  <link name="world"/>
+  <joint name="world_fixed" type="fixed"><parent link="world"/><child link="base_link"/></joint>
+
+  <xacro:than ten="base_link" mau_r="0.55" mau_g="0.57" mau_b="0.6" m="0.15255" cx="-0.021321" cy="0.000608" cz="0.028121" ixx="0.000135856" ixy="0.000000299" ixz="-0.000026722" iyy="0.000152898" iyz="0.000000697" izz="0.000153605"/>
+  <xacro:than ten="link_1" mau_r="0.78" mau_g="0.8" mau_b="0.83" m="0.05745" cx="-0.00817566584932" cy="0.00292168922378" cz="0.013908" ixx="1.78480277348e-05" ixy="1.018460644e-06" ixz="6.38270818052e-07" iyy="1.33079722652e-05" iyz="-2.11696393034e-07" izz="2.5205e-05"/>
+  <xacro:than ten="link_2" mau_r="0.9" mau_g="0.45" mau_b="0.1" m="0.05637" cx="0.000371329331804" cy="0.0511689071963" cz="0.0249551279674" ixx="0.000101706542157" ixy="-2.48055964599e-06" ixz="3.50678172719e-08" iyy="4.09957048439e-05" iyz="-7.15513652635e-06" izz="9.37817529993e-05"/>
+  <xacro:than ten="link_3" mau_r="0.78" mau_g="0.8" mau_b="0.83" m="0.14597" cx="-0.0567727573864" cy="-0.00211976916696" cz="-0.0276971924826" ixx="4.90043344862e-05" ixy="-3.17509822732e-06" ixz="2.83440720531e-06" iyy="0.000544861768262" iyz="1.26979612734e-06" izz="0.000548857897252"/>
+  <xacro:than ten="link_4" mau_r="0.9" mau_g="0.45" mau_b="0.1" m="0.06090" cx="-0.0325684640927" cy="0.000105878124623" cz="-0.0246367543006" ixx="2.38941208193e-05" ixy="-1.095032127e-06" ixz="-3.25823056639e-06" iyy="4.90769818756e-05" iyz="3.41357980932e-07" izz="3.19238973051e-05"/>
+  <xacro:than ten="link_5" mau_r="0.78" mau_g="0.8" mau_b="0.83" m="0.05479" cx="0.0194212208862" cy="0.00935584871094" cz="0.0256047686025" ixx="1.95084090965e-05" ixy="-2.60220413624e-06" ixz="-4.69367157358e-06" iyy="2.84866150267e-05" iyz="-7.08159940811e-07" izz="2.80139758768e-05"/>
+  <xacro:than ten="link_6" mau_r="0.2" mau_g="0.55" mau_b="0.85" m="0.02165" cx="-0.0287011728039" cy="-0.0143489463887" cz="0.00131573523723" ixx="4.30395920076e-06" ixy="-2.35747533781e-06" ixz="-5.25063351233e-07" iyy="1.58624370773e-05" iyz="9.51689721125e-08" izz="1.98496037219e-05"/>
+
+  <!-- khop 1 (xoay than): link_1   (rpy = quay san -75.53 do ve DIEM BASE) -->
+  <joint name="joint_1" type="revolute">
+    <parent link="base_link"/><child link="link_1"/>
+    <origin xyz="0.000000000000 0.000000000000 0.077200000000" rpy="0.000000000000 -0.000000000000 1.610066234965"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.204277" upper="1.769764" effort="5" velocity="2"/>
+  </joint>
+
+  <!-- khop 2 (vai): link_2   (rpy = quay san 43.20 do ve DIEM BASE) -->
+  <joint name="joint_2" type="revolute">
+    <parent link="link_1"/><child link="link_2"/>
+    <origin xyz="-0.036866805848 0.012271601018 0.015397000000" rpy="1.570796182969 -0.004363323135 1.531494492338"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.368264" upper="2.268928" effort="5" velocity="2"/>
+  </joint>
+
+  <!-- khop 3 (khuyu): link_3   (rpy = quay san -11.42 do ve DIEM BASE) -->
+  <joint name="joint_3" type="revolute">
+    <parent link="link_2"/><child link="link_3"/>
+    <origin xyz="0.000442024888 0.101985549495 0.049500218406" rpy="0.000000031811 0.000000026541 -0.047996554431"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.122394" upper="0.017453" effort="5" velocity="2"/>
+  </joint>
+
+  <!-- khop 4 (co tay 1): link_4   (rpy = quay san -31.37 do ve DIEM BASE) -->
+  <joint name="joint_4" type="revolute">
+    <parent link="link_3"/><child link="link_4"/>
+    <origin xyz="-0.130506722956 0.001145716556 -0.000002443929" rpy="-0.033004007971 -0.000790415459 -0.026190811481"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.926770" upper="1.993166" effort="5" velocity="2"/>
+  </joint>
+
+  <!-- khop 5 (co tay 2): link_5   (rpy = quay san 5.55 do ve DIEM BASE) -->
+  <joint name="joint_5" type="revolute">
+    <parent link="link_4"/><child link="link_5"/>
+    <origin xyz="-0.066499866586 -0.000026058337 -0.034442500809" rpy="1.570799262214 1.420538973475 -1.570394459709"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.141593" upper="3.141593" effort="5" velocity="2"/>
+  </joint>
+
+  <!-- khop 6 (kim kep): link_6   (rpy = quay san 0.00 do ve DIEM BASE) -->
+  <joint name="joint_6" type="revolute">
+    <parent link="link_5"/><child link="link_6"/>
+    <origin xyz="0.012249533534 -0.005631470538 0.028250524310" rpy="-1.570812792631 1.562902808819 2.957977140436"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.141593" upper="3.141593" effort="5" velocity="2"/>
+  </joint>
+
+  <xacro:if value="$(arg use_gazebo)">
+    <xacro:include filename="$(find canhtay_kit)/urdf/ros2_control.xacro"/>
+    <xacro:include filename="$(find canhtay_kit)/urdf/tcp_native.xacro"/>
+  </xacro:if>
+</robot>

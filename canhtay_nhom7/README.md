@@ -7,6 +7,9 @@ Thư mục có **hai bản**:
 | **Bản H** (mới, 26/09/2026) | `mo_hinh/canhtay_nhom7_h.FCStd` | bỏ ống nối motor 3–4, nối bằng **chữ H thật** → khớp 4 quay được; lật motor 2, 3; tay dựng thẳng; **có URDF + Gazebo** (`ros2/canhtay_nhom7/`) và gói gửi bạn (`goi_gui_ban/`) |
 | v1 (25/09/2026) | `mo_hinh/canhtay_nhom7.FCStd` | motor 5 treo dưới motor 4, khớp 4 chết — giữ nguyên làm nguồn cho bản H, mô tả ở phần [Bản v1](#bản-v1-mo_hinhcanhtay_nhom7fcstd) |
 
+**04/10/2026:** bỏ thớt/sàn theo yêu cầu user. World Gazebo không còn model nào, cổng lệnh chỉ kẹp
+giới hạn khớp. Chi tiết ở mục [ROS 2 / Gazebo](#ros-2--gazebo-ros2canhtay_nhom7-gói-ament_python).
+
 ---
 
 ## Bản H (`mo_hinh/canhtay_nhom7_h.FCStd`)
@@ -78,20 +81,61 @@ bracket-3 0.25.
   `script/xuat_ros2_nhom7.py` (đừng sửa tay). 7 link, khối lượng tổng 0.541 kg (xấp xỉ hộp bao).
 - `arm_controller` quản lý **đủ 6 khớp**; mọi lệnh gửi đủ 6 tên, `joint_5`, `joint_6` luôn `0.0`;
   lệnh thiếu tên bị từ chối cả lệnh.
-- **Cổng lệnh** (`cong_lenh`, 27/09/2026): mọi lệnh vào `/arm_controller/joint_trajectory` đi qua
-  node này trước khi tới `arm_controller` (controller nghe topic ẩn `/arm_controller/_lenh_da_loc`).
-  Góc vượt ±90° → **kẹp về đúng giới hạn**; lệnh làm tay đâm thớt/sàn → **dừng cách mặt 2 mm** trên
-  đường đi; đang nằm sát sàn mà lệnh có đích an toàn thì luôn chạy hết. Kiểm trên Gazebo thật:
-  `ros2 run canhtay_nhom7 kiem_cong_lenh` (SO LIEU dung san: q = [48.14, -52.51, -54.4, -55.57, 0.0, -0.0] do  tcp = [-0.1584, -0.1491, -0.0314] m).
-- Vì sao cần: DART 6.13 (Jazzy) **bỏ lệnh servo khi khớp nằm trên giới hạn** → trọng lực đè khớp
-  dính luôn (khớp 4 lên +90° rồi kẹt; khớp 2, 3, 5 cũng vậy). Nên Gazebo nhận URDF **nới giới hạn 5°**
-  (chỉ lúc spawn, `noi_rong_gioi_han`), lệnh bị kẹp ở ±90° nên không bao giờ chạm chặn vật lý. Mesh đâm
-  thớt làm bộ giải Dantzig **abort Gazebo** (exit 134) → world dùng bộ giải **PGS** làm lớp dự phòng.
+- **Cổng lệnh** (`cong_lenh`, 27/09/2026; bỏ sàn 04/10/2026): mọi lệnh vào
+  `/arm_controller/joint_trajectory` đi qua node này trước khi tới `arm_controller` (controller nghe
+  topic ẩn `/arm_controller/_lenh_da_loc`). Cổng **chỉ còn 2 việc**, giống CT3:
+  - góc vượt ±90° → **kẹp về đúng giới hạn**; quỹ đạo nhiều điểm được kẹp từng điểm;
+  - lệnh có `NaN`/`inf` → bỏ, tay đứng yên.
+
+  **Không còn thớt/sàn** (world không có model nào, user chốt 04/10/2026). Tay đi tới đúng góc đã gửi,
+  kể cả khi đầu tay xuống **dưới mặt đế** (z âm) và khi các khâu xuyên qua nhau (Gazebo không kiểm va
+  chạm giữa các khâu). Bản 27/09 cắt lệnh cách mặt 2 mm và có lỗi xuyên sàn; bản đó đã bỏ hẳn.
+  `cong_lenh.py` và `kiem_cong_lenh.py` **y hệt từng byte** bản của `canhtay_kit_v2`
+  (`test_hai_ban_sao_y_het` chặn lệch).
+- Vì sao vẫn cần kẹp: DART 6.13 (Jazzy) **bỏ lệnh servo khi khớp nằm trên giới hạn** → trọng lực đè
+  khớp dính luôn (vụ "xoay xong đứng yên luôn": khớp 4 lên +90° rồi kẹt; khớp 2, 3, 5 cũng vậy). Nên
+  Gazebo nhận URDF **nới giới hạn 5°** (chỉ lúc spawn, `noi_rong_gioi_han`), lệnh bị kẹp ở ±90° nên
+  không bao giờ chạm chặn vật lý. World giữ bộ giải **PGS** (Dantzig từng abort Gazebo, exit 134).
+- **Kiểm trên Gazebo thật** (04/10/2026, headless, domain 89, RTF 1.00): `ros2 run canhtay_nhom7
+  kiem_cong_lenh` rồi `ros2 run canhtay_nhom7 kiem_gioi_han`. Kết quả: `kiem_cong_lenh=0
+  kiem_gioi_han=0`, Gazebo không chết, 44 + 104 OK, 0 FAIL. Log ở `kiem_chung/`.
+  - Vượt giới hạn: từng khớp ±(90° + 0.5 rad) dừng đúng ±90.00°, về 0 được. Mọi khớp +3 rad dừng đúng
+    +90° (đầu tay z = −54.6 mm), −3 rad dừng đúng −90°. Gửi lại 3 lần thì tay đứng yên, Gazebo vẫn
+    chạy, lệnh sau vẫn tới đích.
+  - Dưới mặt đế: lệnh `[0, 70, 70, 0, 0, 0]°` đi hết, `/tcp_pose` z = **−92.9 mm**, lệch đáp án tính
+    độc lập từ `khop.json` 0.001 mm.
+  - Kiểm lại vụ "đứng yên luôn": khớp 2, 3, 4, 5 lần lượt **giữ 10 s ở từng giới hạn** dưới tải trọng
+    lực, 2 vòng (16 lần). Cả 16 lần đọc đúng ±90.00°, về 0 được (xa nhất 0.001°) và lệnh tiếp theo
+    vẫn chạy.
 - Điểm cuối: link `tcp` + plugin `gz-sim-pose-publisher-system` → `/model/canhtay_nhom7/pose`
   (bắc cầu thành `tf2_msgs/TFMessage`, giữ tên link) → node `tcp_gazebo` → **`/tcp_pose`**
   (`PointStamped`, `base_link`). Không qua động học.
 - Đã chạy thật (26/09/2026, `kiem_gazebo`): `/tcp_pose` tại base lệch CAD 0.00 mm; khớp 4 tới
   −0.5 rad; khớp 5, 6 giữ 0; lệnh 4 tên bị từ chối.
+- **Trang vẽ 2D** (`ve_2d`, 06/10/2026): node chạy kèm `gazebo.launch.py`, đọc `/tcp_pose` và vẽ đường
+  đầu tay nhìn từ trên xuống lên trang web `http://<IP máy robot>:<8000 + ROS_DOMAIN_ID>/` (ID 2 → 8002).
+  - Dải viết |z| ≤ `nguong_z_mm` (mặc định 10 mm) là nét, tô theo z, 21 bậc: đen = đúng mặt, xanh
+    dương = cao hơn, cam → đỏ thẫm = thấp hơn. z < −10 mm tô **tím** (xuyên quá), z > +10 mm **xám đứt**
+    (nhấc bút, ẩn được). Đầu trang có thang màu.
+  - Nút **Lượt mới (xoá hết)** bấm 2 lần, hoặc `ros2 service call /ve_2d/xoa std_srvs/srv/Trigger`.
+  - **Xem / phóng to:** mở ra là thấy trọn vùng tay với tới (đĩa nét đứt ≈ 345 mm). Lăn chuột (điện
+    thoại: chụm 2 ngón) để phóng to/thu nhỏ quanh chỗ trỏ, kéo để dời, nhấp đúp để phóng ×2. Nút
+    **Toàn mặt** về lại toàn vùng, **Vừa nét** tự bám theo nét đang viết.
+  - Launch arg: `ve_2d:=false` (tắt), `cong_ve:=…` (0 = 8000 + ID), `nguong_z_mm:=…`. Launch đặt
+    `tam_voi_mm = 345.0`: tầm với đo được **342 mm** (FK từ URDF, 8 triệu tư thế ngẫu nhiên trong giới
+    hạn khớp, giữ điểm có |z| ≤ 10 mm: x −316…341, y −337…335 mm).
+  - `ve_2d.py`, `kiem_ve_2d.py` **y hệt từng byte** bản `canhtay_kit_v2/ghi_de/canhtay_kit/`
+    (`test_hai_ban_sao_y_het`). `test/test_ve_2d.py` có 20 test; cả gói **58 passed**.
+  - **Kiểm trên Gazebo thật** (06/10/2026, headless, domain 81, RTF 0.58): `ros2 run canhtay_nhom7
+    kiem_ve_2d --duoi 70 70` → `KET QUA: DAT`, 20 OK, 0 FAIL, `gazebo_chet=0`, còn 0 tiến trình sót.
+    Log ở `kiem_chung/ve_2d/`.
+    - Chia đôi hệ số t (nhân với góc `--duoi`) cho z = 0 / +20 / −20 / −5 mm: t = 0.82910 / 0.79752 /
+      0.86215 / 0.83736.
+    - Điểm ghi trên trang: 940 trong dải viết, 896 xuyên quá, 1468 nhấc bút. Mọi điểm trùng một mẫu
+      `/tcp_pose` thật (x, y, z), không sót mẫu nào ở cả 3 mức.
+    - Nét 1 (z ≈ 0): 269 điểm, lệch tối đa 0.10 mm. Nét 2 (z ≈ −5): 270 điểm, lệch tối đa 0.00 mm. Chỗ
+      nhấc bút: 0 điểm lọt vào. Đếm được 3 nét (nét thứ 3: lúc đi từ z = −20 lên +20, đầu tay băng qua
+      dải viết). z sâu nhất −20.0 mm.
 
 ### Chạy lại (từ gốc repo)
 

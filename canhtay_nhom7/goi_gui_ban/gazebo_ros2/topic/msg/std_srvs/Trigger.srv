@@ -1,0 +1,4 @@
+# std_srvs/srv/Trigger - goi /ve_2d/xoa de xoa trang ve 2D (request rong)
+---
+bool success    # true = da xoa
+string message  # vd "da xoa - phien 3f2a9c1d-2"

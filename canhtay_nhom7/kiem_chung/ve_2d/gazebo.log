@@ -1,0 +1,168 @@
+[INFO] [launch]: All log files can be found below /home/ncd/.ros/log/2026-10-06-11-02-07-896099-ncd-76822
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [gazebo-1]: process started with pid [76839]
+[INFO] [robot_state_publisher-2]: process started with pid [76840]
+[INFO] [parameter_bridge-3]: process started with pid [76842]
+[INFO] [create-4]: process started with pid [76843]
+[robot_state_publisher-2] [INFO] [1791259329.775995018] [robot_state_publisher]: Robot initialized
+[create-4] [INFO] [1791259329.805478862] [ros_gz_sim]: Requesting list of world names.
+[parameter_bridge-3] [INFO] [1791259329.875140056] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/clock (gz.msgs.Clock) -> /clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1791259329.879967534] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/model/canhtay_nhom7/pose (gz.msgs.Pose_V) -> /model/canhtay_nhom7/pose (tf2_msgs/msg/TFMessage)] (Lazy 0)
+[create-4] [INFO] [1791259331.142582879] [ros_gz_sim]: Entity creation successful.
+[INFO] [create-4]: process has finished cleanly [pid 76843]
+[INFO] [spawner-5]: process started with pid [76914]
+[gazebo-1] [INFO] [1791259332.580436662] [gz_ros_control]: [gz_ros2_control] Fixed joint ['world_fixed'] (Entity='30') is skipped.
+[gazebo-1] [INFO] [1791259332.583050595] [gz_ros_control]: Loading controller_manager
+[gazebo-1] [INFO] [1791259332.634155472] [controller_manager]: Using ROS clock for triggering controller manager cycles.
+[gazebo-1] [WARN] [1791259332.634237845] [controller_manager]: The resource manager is not yet initialized, will wait for the robot description to initialize it..
+[gazebo-1] [INFO] [1791259332.664225791] [controller_manager]: Subscribing to '/robot_description' topic for robot description.
+[gazebo-1] [WARN] [1791259332.664426728] [gz_ros_control]: Waiting RM to load and initialize hardware...
+[gazebo-1] [INFO] [1791259332.675457454] [controller_manager]: Received robot description from topic.
+[gazebo-1] [INFO] [1791259332.675617929] [controller_manager]: Enforcing command limits is disabled. Command limits from URDF will be ignored.
+[gazebo-1] [INFO] [1791259332.693918256] [gz_ros_control]: The position_proportional_gain has been set to: 1
+[gazebo-1] [INFO] [1791259332.694172551] [gz_ros_control]: Loading joint: joint_1
+[gazebo-1] [INFO] [1791259332.694216147] [gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1791259332.694242944] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1791259332.694300647] [gz_ros_control]: 			 found initial value: 0.000000
+[gazebo-1] [INFO] [1791259332.694341951] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1791259332.694381479] [gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1791259332.694400232] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1791259332.696066735] [gz_ros_control]: Loading joint: joint_2
+[gazebo-1] [INFO] [1791259332.696174802] [gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1791259332.696194736] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1791259332.696221886] [gz_ros_control]: 			 found initial value: 0.000000
+[gazebo-1] [INFO] [1791259332.696249209] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1791259332.696264916] [gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1791259332.696279840] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1791259332.696325584] [gz_ros_control]: Loading joint: joint_3
+[gazebo-1] [INFO] [1791259332.696346362] [gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1791259332.696360862] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1791259332.696377700] [gz_ros_control]: 			 found initial value: 0.000000
+[gazebo-1] [INFO] [1791259332.696431503] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1791259332.696446683] [gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1791259332.696461965] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1791259332.696498124] [gz_ros_control]: Loading joint: joint_4
+[gazebo-1] [INFO] [1791259332.696516734] [gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1791259332.696532001] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1791259332.696545559] [gz_ros_control]: 			 found initial value: 0.000000
+[gazebo-1] [INFO] [1791259332.696560077] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1791259332.696574098] [gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1791259332.696587297] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1791259332.696618021] [gz_ros_control]: Loading joint: joint_5
+[gazebo-1] [INFO] [1791259332.696634128] [gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1791259332.696649356] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1791259332.696684925] [gz_ros_control]: 			 found initial value: 0.000000
+[gazebo-1] [INFO] [1791259332.696704164] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1791259332.696720328] [gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1791259332.696735057] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1791259332.696770149] [gz_ros_control]: Loading joint: joint_6
+[gazebo-1] [INFO] [1791259332.696790086] [gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1791259332.696805435] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1791259332.696819091] [gz_ros_control]: 			 found initial value: 0.000000
+[gazebo-1] [INFO] [1791259332.696835799] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1791259332.696850153] [gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1791259332.696864483] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1791259332.698007090] [controller_manager]: Initialize hardware 'GazeboSimSystem' 
+[gazebo-1] [WARN] [1791259332.698247788] [controller_manager.hardware_component.system.GazeboSimSystem]: Executor is not available during hardware component initialization for 'GazeboSimSystem'. Skipping node creation!
+[gazebo-1] [INFO] [1791259332.704788236] [controller_manager]: Successful initialization of hardware 'GazeboSimSystem'
+[gazebo-1] [INFO] [1791259332.705729513] [controller_manager]: Activating component 'GazeboSimSystem'.
+[gazebo-1] [INFO] [1791259332.706038573] [resource_manager]: 'configure' hardware 'GazeboSimSystem' 
+[gazebo-1] [INFO] [1791259332.706084827] [gz_ros_control]: System Successfully configured!
+[gazebo-1] [INFO] [1791259332.706132424] [resource_manager]: Successful 'configure' of hardware 'GazeboSimSystem'
+[gazebo-1] [INFO] [1791259332.706168541] [resource_manager]: 'activate' hardware 'GazeboSimSystem' 
+[gazebo-1] [INFO] [1791259332.706255917] [resource_manager]: Successful 'activate' of hardware 'GazeboSimSystem'
+[gazebo-1] [WARN] [1791259332.710199877] [controller_manager]: Component 'GazeboSimSystem' does not have read or write statistics initialized, skipping registration.
+[gazebo-1] [INFO] [1791259332.710299885] [controller_manager]: Resource Manager has been successfully initialized. Starting Controller Manager services...
+[gazebo-1] [INFO] [1791259332.832931156] [controller_manager]: Loading controller : 'joint_state_broadcaster' of type 'joint_state_broadcaster/JointStateBroadcaster'
+[gazebo-1] [INFO] [1791259332.833055295] [controller_manager]: Loading controller 'joint_state_broadcaster'
+[gazebo-1] [INFO] [1791259332.847997153] [controller_manager]: Controller 'joint_state_broadcaster' node arguments: --ros-args --params-file /home/ncd/learnspaces/robot/canhtay_nhom7/ros2/install/canhtay_nhom7/share/canhtay_nhom7/config/controllers.yaml -p use_sim_time:=true --param use_sim_time:=true 
+[spawner-5] [INFO] [1791259332.948840769] [spawner_joint_state_broadcaster]: Loaded joint_state_broadcaster
+[gazebo-1] [INFO] [1791259333.037904909] [controller_manager]: Configuring controller: 'joint_state_broadcaster'
+[gazebo-1] [INFO] [1791259333.038621306] [joint_state_broadcaster]: 'joints' or 'interfaces' parameter is empty. All available state interfaces will be published
+[gazebo-1] [INFO] [1791259333.080434681] [controller_manager]: Activating controllers: [ joint_state_broadcaster ]
+[gazebo-1] [WARN] [1791259337.004046918] [gz_ros_control]:  Desired controller update period (0.01 s) is slower than the gazebo simulation period (0.001 s).
+[gazebo-1] [INFO] [1791259337.018909977] [controller_manager]: Successfully switched controllers!
+[spawner-5] [INFO] [1791259337.036342075] [spawner_joint_state_broadcaster]: Configured and activated joint_state_broadcaster
+[INFO] [spawner-5]: process has finished cleanly [pid 76914]
+[INFO] [spawner-6]: process started with pid [77050]
+[INFO] [cong_lenh-7]: process started with pid [77051]
+[INFO] [tcp_gazebo-8]: process started with pid [77052]
+[INFO] [ve_2d-9]: process started with pid [77053]
+[cong_lenh-7] [INFO] [1791259339.082397111] [cong_lenh]: /arm_controller/joint_trajectory -> /arm_controller/_lenh_da_loc | 6 khop, chi kep gioi han (khong san) | doi arm_controller...
+[ve_2d-9] [INFO] [1791259339.327492182] [ve_2d]: trang ve 2D: http://<IP may nay>:8081/  (dai viet |z| <= 10.00 mm, tam voi 345 mm)
+[spawner-6] [INFO] [1791259339.626341215] [spawner_arm_controller]: Setting controller param "node_options_args" to "['-r', '/arm_controller/joint_trajectory:=/arm_controller/_lenh_da_loc']" for arm_controller
+[gazebo-1] [INFO] [1791259339.640207842] [controller_manager]: Loading controller : 'arm_controller' of type 'joint_trajectory_controller/JointTrajectoryController'
+[gazebo-1] [INFO] [1791259339.640394637] [controller_manager]: Loading controller 'arm_controller'
+[gazebo-1] [INFO] [1791259339.666050500] [controller_manager]: Controller 'arm_controller' node arguments: --ros-args --params-file /home/ncd/learnspaces/robot/canhtay_nhom7/ros2/install/canhtay_nhom7/share/canhtay_nhom7/config/controllers.yaml -p use_sim_time:=true --param use_sim_time:=true --ros-args -r /arm_controller/joint_trajectory:=/arm_controller/_lenh_da_loc 
+[spawner-6] [INFO] [1791259339.821471058] [spawner_arm_controller]: Loaded arm_controller
+[gazebo-1] [INFO] [1791259339.828270110] [controller_manager]: Configuring controller: 'arm_controller'
+[gazebo-1] [INFO] [1791259339.829028316] [arm_controller]: No specific joint names are used for command interfaces. Using 'joints' parameter.
+[gazebo-1] [INFO] [1791259339.829135564] [arm_controller]: Command interfaces are [position] and state interfaces are [position velocity].
+[gazebo-1] [INFO] [1791259339.829225948] [arm_controller]: Using 'splines' interpolation method.
+[gazebo-1] [INFO] [1791259339.846678252] [arm_controller]: Action status changes will be monitored at 20.00 Hz.
+[cong_lenh-7] [INFO] [1791259339.857229221] [cong_lenh]: da noi arm_controller - nhan lenh o /arm_controller/joint_trajectory
+[gazebo-1] [INFO] [1791259339.900877054] [arm_controller]: Setting initial scaling factor to 1.000000
+[gazebo-1] [INFO] [1791259339.901103974] [arm_controller]: No scaling interface set. This controller will not read speed scaling from the hardware.
+[gazebo-1] [INFO] [1791259339.925795099] [controller_manager]: Activating controllers: [ arm_controller ]
+[gazebo-1] [INFO] [1791259339.937298072] [controller_manager]: Successfully switched controllers!
+[spawner-6] [INFO] [1791259339.957420883] [spawner_arm_controller]: Configured and activated arm_controller
+[INFO] [spawner-6]: process has finished cleanly [pid 77050]
+[robot_state_publisher-2] [INFO] [1791259546.858322329] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-3] [INFO] [1791259546.858710679] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-3] Failed to delete datawriter, at ./src/publisher.cpp:45 during '__function__'
+[gazebo-1] [INFO] [1791259546.953528086] [controller_manager.pal_statistics]: Async messages lost 0
+[gazebo-1] [INFO] [1791259546.953627620] [controller_manager.pal_statistics]: publish_async_failures_ 0
+[gazebo-1] [INFO] [1791259546.956490836] [controller_manager.pal_statistics]: Async messages lost 0
+[gazebo-1] [INFO] [1791259546.956541574] [controller_manager.pal_statistics]: publish_async_failures_ 39
+[tcp_gazebo-8] Traceback (most recent call last):
+[tcp_gazebo-8]   File "/home/ncd/learnspaces/robot/canhtay_nhom7/ros2/build/canhtay_nhom7/canhtay_nhom7/tcp_gazebo.py", line 59, in main
+[tcp_gazebo-8]     rclpy.spin(node)
+[tcp_gazebo-8]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[tcp_gazebo-8]     executor.spin_once()
+[tcp_gazebo-8]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in spin_once
+[tcp_gazebo-8]     self._spin_once_impl(timeout_sec)
+[tcp_gazebo-8]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 907, in _spin_once_impl
+[tcp_gazebo-8]     handler, entity, node = self.wait_for_ready_callbacks(
+[tcp_gazebo-8]                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[tcp_gazebo-8]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 877, in wait_for_ready_callbacks
+[tcp_gazebo-8]     return next(self._cb_iter)
+[tcp_gazebo-8]            ^^^^^^^^^^^^^^^^^^^
+[tcp_gazebo-8]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 757, in _wait_for_ready_callbacks
+[tcp_gazebo-8]     wait_set = _rclpy.WaitSet(
+[tcp_gazebo-8]                ^^^^^^^^^^^^^^^
+[tcp_gazebo-8] rclpy._rclpy_pybind11.RCLError: failed to initialize wait set: the given context is not valid, either rcl_init() was not called or rcl_shutdown() was called., at ./src/rcl/wait.c:130
+[tcp_gazebo-8] 
+[tcp_gazebo-8] During handling of the above exception, another exception occurred:
+[tcp_gazebo-8] 
+[tcp_gazebo-8] Traceback (most recent call last):
+[tcp_gazebo-8]   File "/home/ncd/learnspaces/robot/canhtay_nhom7/ros2/install/canhtay_nhom7/lib/canhtay_nhom7/tcp_gazebo", line 33, in <module>
+[tcp_gazebo-8]     sys.exit(load_entry_point('canhtay-nhom7', 'console_scripts', 'tcp_gazebo')())
+[tcp_gazebo-8]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[tcp_gazebo-8]   File "/home/ncd/learnspaces/robot/canhtay_nhom7/ros2/build/canhtay_nhom7/canhtay_nhom7/tcp_gazebo.py", line 62, in main
+[tcp_gazebo-8]     rclpy.shutdown()
+[tcp_gazebo-8]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 134, in shutdown
+[tcp_gazebo-8]     _shutdown(context=context)
+[tcp_gazebo-8]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/utilities.py", line 82, in shutdown
+[tcp_gazebo-8]     context.shutdown()
+[tcp_gazebo-8]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py", line 129, in shutdown
+[tcp_gazebo-8]     self.__context.shutdown()
+[tcp_gazebo-8] rclpy._rclpy_pybind11.RCLError: failed to shutdown: rcl_shutdown already called on the given context, at ./src/rcl/init.c:333
+[cong_lenh-7] Traceback (most recent call last):
+[cong_lenh-7]   File "/home/ncd/learnspaces/robot/canhtay_nhom7/ros2/install/canhtay_nhom7/lib/canhtay_nhom7/cong_lenh", line 33, in <module>
+[cong_lenh-7]     sys.exit(load_entry_point('canhtay-nhom7', 'console_scripts', 'cong_lenh')())
+[cong_lenh-7]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[cong_lenh-7]   File "/home/ncd/learnspaces/robot/canhtay_nhom7/ros2/build/canhtay_nhom7/canhtay_nhom7/cong_lenh.py", line 154, in main
+[cong_lenh-7]     rclpy.shutdown()
+[cong_lenh-7]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 134, in shutdown
+[cong_lenh-7]     _shutdown(context=context)
+[cong_lenh-7]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/utilities.py", line 82, in shutdown
+[cong_lenh-7]     context.shutdown()
+[cong_lenh-7]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py", line 129, in shutdown
+[cong_lenh-7]     self.__context.shutdown()
+[cong_lenh-7] rclpy._rclpy_pybind11.RCLError: failed to shutdown: rcl_shutdown already called on the given context, at ./src/rcl/init.c:333
+[INFO] [parameter_bridge-3]: process has finished cleanly [pid 76842]
+[INFO] [robot_state_publisher-2]: process has finished cleanly [pid 76840]
+[INFO] [gazebo-1]: process has finished cleanly [pid 76839]
+[ERROR] [cong_lenh-7]: process has died [pid 77051, exit code 1, cmd '/home/ncd/learnspaces/robot/canhtay_nhom7/ros2/install/canhtay_nhom7/lib/canhtay_nhom7/cong_lenh --ros-args --params-file /tmp/launch_params_7enfyco7'].
+[ERROR] [tcp_gazebo-8]: process has died [pid 77052, exit code 1, cmd '/home/ncd/learnspaces/robot/canhtay_nhom7/ros2/install/canhtay_nhom7/lib/canhtay_nhom7/tcp_gazebo --ros-args --params-file /tmp/launch_params_v89rlre7'].
+[INFO] [ve_2d-9]: process has finished cleanly [pid 77053]

@@ -7,9 +7,13 @@ Pose): goc model = goc base_link = diem tren MAT SAN ngay duoi tam xe -> x, y = 
 Phat gon thanh /<ten>/pose (ten: config/topic.yaml, muc do.pose):
     Float64MultiArray [x, y, theta]   m, m, rad; theta trong (-pi, pi], nguoc kim dong ho la duong
 Cung phat TF world -> <ten>/base_link (cho RViz; robot_state_publisher noi tiep <ten>/base_link -> <ten>/banh_N).
+Tham so tf_that (mac dinh true): SLAM / Nav2 dinh vi CHI bang lidar (rf2o phat <ten>/odom -> <ten>/base_link) thi
+base_link khong duoc co 2 khung cha -> ban_do.launch.py / dan_duong.launch.py dat tf_that = false luc dang chay
+(ros2 param set /<ten>/pose_xe tf_that false). /<ten>/pose van phat so that de so sanh.
 
 Chay tay: ros2 run xe_mecanum pose_xe --ros-args -r __ns:=/<ten> -p ten:=<ten>
 """
+from rcl_interfaces.msg import SetParametersResult
 import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
@@ -49,7 +53,17 @@ class PoseXe(Node):
         self.pub = self.create_publisher(Float64MultiArray, doc_topic()['do']['pose'], 10)
         self.create_subscription(TFMessage, topic_gazebo(self.ten), self._nhan, 10)
         self.tf = TransformBroadcaster(self)
+        self.tf_that = self.declare_parameter('tf_that', True).value
+        self.add_on_set_parameters_callback(self._doi_tham_so)
         self._da_bao = False
+
+    def _doi_tham_so(self, ds):
+        for p in ds:
+            if p.name == 'tf_that':
+                self.tf_that = bool(p.value)
+                self.get_logger().info('tf_that = %s: %s' % (self.tf_that, 'phat TF world -> %s/base_link' % self.ten
+                                       if self.tf_that else 'KHONG phat TF (lidar dinh vi)'))
+        return SetParametersResult(successful=True)
 
     def _nhan(self, msg):
         kq = tu_the(msg, self.ten)
@@ -60,6 +74,8 @@ class PoseXe(Node):
                 self._da_bao = True
             return
         self.pub.publish(Float64MultiArray(data=kq))
+        if not self.tf_that:
+            return
         t = tim_model(msg, self.ten)
         t.header.frame_id, t.child_frame_id = 'world', self.ten + '/base_link'
         self.tf.sendTransform(t)

@@ -1,0 +1,18 @@
+{
+ "matplotlib_canhtay_moi": {
+  "ms_khung": 464.44025870005134,
+  "so_diem": 52407
+ },
+ "matplotlib_canhtay_nhom7": {
+  "ms_khung": 371.0701619000247,
+  "so_diem": 39989
+ },
+ "vtk_canhtay_kit_v2": {
+  "ms_khung": 16.342432166660124,
+  "so_tam_giac": 488976
+ },
+ "vtk_canhtay_nhom7": {
+  "ms_khung": 16.303878166672803,
+  "so_tam_giac": 330108
+ }
+}

@@ -1,0 +1,48 @@
+# 20/10/2026 - RPLIDAR C1 gia lap (gpu_lidar) + rf2o (odometry CHI tu lidar), Gazebo headless, world phong_thu.
+# Script: kiem_lidar.py (quet | rf2o). rf2o ghim commit trong ros2/ben_ngoai.repos. doi_xung xung toi da 0.2.
+
+== QUET /xe1/scan: 10.00 Hz (mong 10), frame xe1/lidar_quet, 500 diem (mong 500), goc -3.1416 .. 3.1290 buoc 0.01257 rad, tam 0.05 .. 12.0 m
+  xe tai (-0.00, +0.00, +0.00 rad): 500 tia | lech do - tinh: TB -0.0013 m, std 0.0399 m, trung vi +0.0007 m, |lech| < 3 cm: 99.4 % | tia mat (tinh cham ma do inf): 0
+  xe tai (-1.00, -0.30, +1.20 rad): 500 tia | lech do - tinh: TB -0.0020 m, std 0.0370 m, trung vi +0.0002 m, |lech| < 3 cm: 98.6 % | tia mat (tinh cham ma do inf): 0
+  xe tai (+1.50, +0.90, -2.00 rad): 500 tia | lech do - tinh: TB +0.0025 m, std 0.0428 m, trung vi +0.0009 m, |lech| < 3 cm: 98.0 % | tia mat (tinh cham ma do inf): 0
+# vai % tia lech > 3 cm la tia sat goc / mep vat (1 buoc 0.72 do quet trung canh); nhieu dat 10 mm (SO TAM)
+
+== RF2O /xe1/odom_lidar (CHI lidar) so voi vi tri that Gazebo, tinh tu luc bat dau tai (-1.00, -0.50)
+  sau tien             that (+0.750, -0.000,   -0.0 do) | rf2o (+0.772, +0.013,   +0.6 do) | lech 0.025 m (3.4 % quang duong 0.75 m), goc +0.64 do
+  sau sang trai        that (+0.751, +0.600,   -0.0 do) | rf2o (+0.769, +0.637,   +1.0 do) | lech 0.041 m (3.1 % quang duong 1.35 m), goc +0.97 do
+  sau quay nguoc kim   that (+0.751, +0.600, +139.6 do) | rf2o (+0.693, +0.669, +137.6 do) | lech 0.090 m (6.7 % quang duong 1.35 m), goc -1.92 do
+  sau cheo             that (+0.629, +1.229, +139.7 do) | rf2o (+0.599, +1.314, +138.2 do) | lech 0.090 m (4.5 % quang duong 1.99 m), goc -1.45 do
+  sau vua di vua quay  that (+0.686, +1.647,  +24.7 do) | rf2o (+0.741, +1.712,  +22.2 do) | lech 0.085 m (3.5 % quang duong 2.41 m), goc -2.50 do
+  sau lui              that (+0.435, +1.575,  +16.5 do) | rf2o (+0.491, +1.646,  +14.0 do) | lech 0.090 m (3.4 % quang duong 2.67 m), goc -2.47 do
+# rf2o troi ~3-7 % quang duong, ~2.5 do sau 2.7 m: slam_toolbox so khop voi ban do de sua (ban_do / dan_duong)
+
+# ---- VE BAN DO: ban_do.launch.py ten:=xe1 (rf2o + slam_toolbox online_async, CHI lidar), xe bat dau (0, 0, 0) ->
+# khung ban do = world. kiem_lidar.py ban_do lai nhu nguoi cam teleop (bam diem theo vi tri that), xung <= 0.2.
+== VE BAN DO (xe1, rf2o + slam_toolbox, CHI lidar): lai qua 8 diem, sai so vi tri SLAM (map -> base_link) so voi that
+  toi (+1.4, +0.0): that (+1.363, -0.000,   +0.0 do) | SLAM (+1.347, -0.015,   -0.3 do) | lech 0.022 m, lon nhat tren doan 0.032 m
+  toi (+1.4, +1.0): that (+1.398, +0.961,  +87.4 do) | SLAM (+1.405, +0.938,  +87.0 do) | lech 0.025 m, lon nhat tren doan 0.183 m
+  toi (+1.4, +0.0): that (+1.399, +0.040,  -88.0 do) | SLAM (+1.404, +0.014,  -88.2 do) | lech 0.026 m, lon nhat tren doan 0.034 m
+  toi (+0.0, -0.9): that (+0.033, -0.878, -146.0 do) | SLAM (+0.031, -0.877, -146.2 do) | lech 0.002 m, lon nhat tren doan 0.033 m
+  toi (-1.2, -0.6): that (-1.163, -0.608, +167.4 do) | SLAM (-1.168, -0.611, +167.0 do) | lech 0.006 m, lon nhat tren doan 0.200 m
+  toi (-1.4, +0.4): that (-1.391, +0.362, +103.5 do) | SLAM (-1.393, +0.353, +104.0 do) | lech 0.009 m, lon nhat tren doan 0.049 m
+  toi (-0.2, +0.3): that (-0.238, +0.302,   -2.5 do) | SLAM (-0.246, +0.303,   -2.8 do) | lech 0.009 m, lon nhat tren doan 0.212 m
+  toi (+0.0, +0.0): that (-0.023, +0.029,  -48.3 do) | SLAM (-0.037, +0.039,  -48.7 do) | lech 0.017 m, lon nhat tren doan 0.024 m
+  lai het 75 s gio mo phong
+  ban do phong_thu.yaml: 478 o chiem cho, 4411 o trong, 195 o chua biet (o 0.05 m)
+  o chiem cho cach mat vat that: trung vi 0.026 m, 95 % < 0.033 m, lon nhat 0.074 m, < 0.05 m: 99.4 %
+  mat vat trong phong co o chiem cho trong 0.1 m: 91.3 % (388 / 425 diem, cach 5 cm)
+# "lon nhat tren doan" 0.18-0.21 m: chi luc DANG QUAY tai cho (rf2o troi goc, slam_toolbox sua o lan khop sau);
+# dung lai thi <= 2.6 cm. Ban do nay = ros2/xe_mecanum/ban_do/phong_thu.yaml (cai vao share cua goi).
+
+# ---- DAN DUONG: dan_duong.launch.py ten:=xe1 ban_do:=phong_thu.yaml (map_server + AMCL Omni + MPPI Omni + rf2o),
+# xe dat lai (0, 0, 0). kiem_lidar.py dan_duong gui diem dich bang action navigate_to_pose (nhu nut 2D Goal Pose).
+# Lan 1 (AMCL mac dinh cua nav2_params.yaml): diem 1 XONG lech that 0.161 m (AMCL lech 0.107 m); giua diem 2
+# quan_ly_xe FLAP (gz model --list qua han -> tuong xe bi xoa) -> node xe khoi dong lai, pose_xe bat lai TF that ->
+# base_link 2 khung cha, cay TF gay, 3 diem sau BO DO. Sua: quan_ly_xe bo qua lan kiem qua han; AMCL sigma_hit 0.05,
+# z_hit 0.9, z_rand 0.1, max_beams 120, likelihood 1.0 m, update_min_d 0.05; xy_goal_tolerance 0.05.
+== DAN DUONG (xe1, Nav2 + AMCL + rf2o, CHI lidar): gui diem dich nhu nut 2D Goal Pose, do vi tri THAT
+  sau vach ngan        dich (+1.40, +1.00,  +90 do): XONG sau 39.9 s, di 2.24 m | that (+1.460, +1.041,  +91.2 do) lech 0.073 m, +1.2 do | AMCL (+1.456, +1.017) lech that 0.024 m
+  goc tay-nam canh tu  dich (-1.10, -0.90, +180 do): XONG sau 80.8 s, di 3.80 m | that (-1.099, -0.867, -179.7 do) lech 0.033 m, +0.3 do | AMCL (-1.104, -0.852) lech that 0.016 m
+  canh hop             dich (-1.50, +0.90,   +0 do): XONG sau 54.3 s, di 2.21 m | that (-1.509, +0.936,   +6.6 do) lech 0.037 m, +6.6 do | AMCL (-1.519, +0.909) lech that 0.029 m
+  ve cho cu            dich (+0.00, +0.00,   +0 do): XONG sau 60.5 s, di 2.21 m | that (-0.003, +0.063,   +0.9 do) lech 0.063 m, +0.9 do | AMCL (+0.003, +0.046) lech that 0.018 m
+# quan_ly_xe: khong flap lan nao trong lan 2.

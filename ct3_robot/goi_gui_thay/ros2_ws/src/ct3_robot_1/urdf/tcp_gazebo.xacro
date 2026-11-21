@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<!-- Plugin GOC cua Gazebo tu doc vi tri moi link (ke ca link "tcp") trong luc mo phong, phat
+     /model/ct3_robot_1/pose (gz.msgs.Pose_V). Khong code project nao tinh toan. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <gazebo>
+    <plugin filename="gz-sim-pose-publisher-system" name="gz::sim::systems::PosePublisher">
+      <publish_link_pose>true</publish_link_pose>
+      <publish_collision_pose>false</publish_collision_pose>
+      <publish_visual_pose>false</publish_visual_pose>
+      <publish_nested_model_pose>false</publish_nested_model_pose>
+      <use_pose_vector_msg>true</use_pose_vector_msg>
+    </plugin>
+  </gazebo>
+</robot>

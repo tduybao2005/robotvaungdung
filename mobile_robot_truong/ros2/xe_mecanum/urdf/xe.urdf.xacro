@@ -1,0 +1,266 @@
+<?xml version="1.0"?>
+<!--
+  Xe mecanum 4 banh - file XE duy nhat (the gioi rieng o worlds/world.sdf). MOI SO lay tu
+  config/thong_so.yaml (mm, gram) - dung sua so o day. KHONG gan ten xe: ten = entity_name luc sinh (user 17/10/2026).
+  He base_link: goc tren MAT SAN duoi tam xe, x tien, y trai, z len (kich_thuoc.md).
+  Danh so banh (13/10/2026): 1 truoc-trai, 2 truoc-phai, 3 sau-phai, 4 sau-trai.
+  Truc khop: banh trai +y, banh phai -y -> khop duong = banh quay nguoc chieu kim dong ho khi nhin
+  tu NGOAI vao banh (note.md).
+  Va cham: than = hop mica (khong bo goc - lech toi da ~4 mm o 4 goc, khong cham gi), banh = QUA CAU
+  ban kinh banh (mau gz-sim8 mecanum_drive.sdf); tang tren = hop mica tren + 4 tru ong dong + hop lidar
+  (bao ca dau tron); khong dung mesh de va cham. RSP canh bao "root link base_link has an inertia" - chi
+  la canh bao, giu nguyen.
+  Tang tren (kich_thuoc.md 20/10/2026): link mica_tren + lidar gan khop FIXED; khi sinh SDF, sdformat GOP 2 link
+  vao base_link (khong preserveFixedJoint) -> Gazebo thay MOT than voi khoi luong / trong tam / quan tinh tong.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="xe_mecanum">
+
+  <xacro:arg name="use_gazebo" default="false"/>
+
+  <xacro:property name="file_thong_so" value="$(find xe_mecanum)/config/thong_so.yaml"/>
+  <xacro:property name="ts" value="${xacro.load_yaml(file_thong_so)}"/>
+  <xacro:property name="mesh" value="package://xe_mecanum/meshes"/>
+  <xacro:property name="mm" value="0.001"/>
+  <xacro:property name="r" value="${ts['banh']['duong_kinh'] / 2 * mm}"/>
+  <xacro:property name="day_banh" value="${ts['banh']['day'] * mm}"/>
+  <xacro:property name="x_banh" value="${(ts['khe_hai_banh_x'] / 2 + ts['banh']['duong_kinh'] / 2) * mm}"/>
+  <xacro:property name="y_banh" value="${(ts['mica']['ngang_y'] / 2 + ts['dau_motor_lo_ra'] + ts['banh']['day'] / 2) * mm}"/>
+  <xacro:property name="m_banh" value="${ts['khoi_luong_g']['moi_banh'] / 1000}"/>
+  <xacro:property name="m_than" value="${(ts['khoi_luong_g']['xe_duoi'] - 4 * ts['khoi_luong_g']['moi_banh']) / 1000}"/>
+  <!-- quan tinh than = hop dac phu mica, tu day hop so toi mat tren mica (SO TAM nhu khoi luong) -->
+  <xacro:property name="z_day_than" value="${(ts['banh']['duong_kinh'] / 2 - ts['motor']['hop_so_dk'] / 2) * mm}"/>
+  <xacro:property name="z_dinh_than" value="${(ts['mica']['z_duoi'] + ts['mica']['day']) * mm}"/>
+  <xacro:property name="lx" value="${ts['mica']['doc_x'] * mm}"/>
+  <xacro:property name="ly" value="${ts['mica']['ngang_y'] * mm}"/>
+  <xacro:property name="lz" value="${z_dinh_than - z_day_than}"/>
+
+  <link name="base_link">
+    <visual>
+      <geometry><mesh filename="${mesh}/base_link.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="than"><color rgba="0.75 0.88 1.0 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${(ts['mica']['z_duoi'] + ts['mica']['day'] / 2) * mm}"/>
+      <geometry><box size="${lx} ${ly} ${ts['mica']['day'] * mm}"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 ${(z_day_than + z_dinh_than) / 2}"/>
+      <mass value="${m_than}"/>
+      <inertia ixx="${m_than * (ly * ly + lz * lz) / 12}" ixy="0" ixz="0"
+               iyy="${m_than * (lx * lx + lz * lz) / 12}" iyz="0"
+               izz="${m_than * (lx * lx + ly * ly) / 12}"/>
+    </inertial>
+  </link>
+
+  <xacro:macro name="banh" params="so sx sy">
+    <xacro:property name="loai" value="${ts['loai_banh'][so - 1]}"/>
+    <link name="banh_${so}">
+      <visual>
+        <geometry><mesh filename="${mesh}/banh_${loai}.stl" scale="0.001 0.001 0.001"/></geometry>
+        <material name="banh"><color rgba="0.15 0.15 0.17 1"/></material>
+      </visual>
+      <collision><geometry><sphere radius="${r}"/></geometry></collision>
+      <inertial>
+        <mass value="${m_banh}"/>
+        <inertia ixx="${m_banh * (3 * r * r + day_banh * day_banh) / 12}" ixy="0" ixz="0"
+                 iyy="${m_banh * r * r / 2}" iyz="0"
+                 izz="${m_banh * (3 * r * r + day_banh * day_banh) / 12}"/>
+      </inertial>
+    </link>
+    <joint name="khop_banh_${so}" type="continuous">
+      <parent link="base_link"/><child link="banh_${so}"/>
+      <origin xyz="${sx * x_banh} ${sy * y_banh} ${r}" rpy="0 0 0"/>
+      <axis xyz="0 ${sy} 0"/>
+      <!-- motor DC (gioi_han trong thong_so.yaml): mo-men toi da = momen_ket; damping = back-EMF
+           momen_ket / phi_toi_da (DART tinh AN nen on dinh du banh nhe) -->
+      <limit effort="${ts['gioi_han']['momen_ket_n_m']}" velocity="${ts['gioi_han']['phi_toi_da_rad_s']}"/>
+      <dynamics damping="${ts['gioi_han']['momen_ket_n_m'] / ts['gioi_han']['phi_toi_da_rad_s']}" friction="0"/>
+    </joint>
+    <gazebo reference="banh_${so}">
+      <!-- ma sat lech huong: mu doc fdir1 = truc con lan cham san, mu2 = 0 theo phuong con lan lan
+           tu do. Khi spawn, xe_mecanum/sdf_gazebo.py gan them gz:expressed_in="base_link" de huong
+           nay KHONG quay theo banh (URDF khong khai duoc thuoc tinh do). -->
+      <mu1>1.0</mu1>
+      <mu2>0.0</mu2>
+      <fdir1>${'1 -1 0' if loai == 'A' else '1 1 0'}</fdir1>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:banh so="1" sx="1" sy="1"/>
+  <xacro:banh so="2" sx="1" sy="-1"/>
+  <xacro:banh so="3" sx="-1" sy="-1"/>
+  <xacro:banh so="4" sx="-1" sy="1"/>
+
+  <!-- Tang tren (kich_thuoc.md 20/10/2026), so lay qua hinh_hoc.py cung cong thuc: mica_tren lui vao le_doc_x /
+       le_ngang_y moi ben, mat tren cach mat tren mica duoi cao_tren_mica_duoi; goc link mica_tren = tam MAT TREN.
+       Ong dong (tam cach mep mica tren cach_mep) noi mat tren mica duoi -> mat duoi mica tren; va cham = tru ban
+       kinh luc_giac / 2. Lidar: goc link = tam MAT DAY, mep truoc trung mep truoc mica tren (phia banh 1, 2),
+       giua theo y. Khoi luong CONG THEM (khoi_luong_g). Quan tinh: hop dac / tru dac + dinh ly truc song song. -->
+  <xacro:property name="mt_x" value="${(ts['mica']['doc_x'] - 2 * ts['mica_tren']['le_doc_x']) * mm}"/>
+  <xacro:property name="mt_y" value="${(ts['mica']['ngang_y'] - 2 * ts['mica_tren']['le_ngang_y']) * mm}"/>
+  <xacro:property name="mt_z" value="${ts['mica_tren']['day'] * mm}"/>
+  <xacro:property name="z_mt" value="${z_dinh_than + ts['mica_tren']['cao_tren_mica_duoi'] * mm}"/>
+  <xacro:property name="ong_dai" value="${ts['mica_tren']['cao_tren_mica_duoi'] * mm - mt_z}"/>
+  <xacro:property name="ong_r" value="${ts['ong_dong']['luc_giac'] / 2 * mm}"/>
+  <xacro:property name="ong_x" value="${mt_x / 2 - ts['ong_dong']['cach_mep'] * mm}"/>
+  <xacro:property name="ong_y" value="${mt_y / 2 - ts['ong_dong']['cach_mep'] * mm}"/>
+  <xacro:property name="ong_z" value="${-mt_z - ong_dai / 2}"/>
+  <xacro:property name="m_mica_tren" value="${ts['khoi_luong_g']['mica_tren'] / 1000}"/>
+  <xacro:property name="m_ong" value="${ts['khoi_luong_g']['moi_ong_dong'] / 1000}"/>
+  <xacro:property name="m_mt" value="${m_mica_tren + 4 * m_ong}"/>
+  <xacro:property name="zc_mt" value="${(m_mica_tren * -mt_z / 2 + 4 * m_ong * ong_z) / m_mt}"/>
+  <xacro:property name="i_ong" value="${(3 * ong_r * ong_r + ong_dai * ong_dai) / 12}"/>
+  <xacro:property name="d_mica" value="${(-mt_z / 2 - zc_mt) ** 2}"/>
+  <xacro:property name="d_ong" value="${(ong_z - zc_mt) ** 2}"/>
+
+  <xacro:macro name="ong_dong" params="sx sy">
+    <collision>
+      <origin xyz="${sx * ong_x} ${sy * ong_y} ${ong_z}"/>
+      <geometry><cylinder radius="${ong_r}" length="${ong_dai}"/></geometry>
+    </collision>
+  </xacro:macro>
+
+  <link name="mica_tren">
+    <visual>
+      <geometry><mesh filename="${mesh}/mica_tren.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="than"><color rgba="0.75 0.88 1.0 1"/></material>
+    </visual>
+    <visual>
+      <geometry><mesh filename="${mesh}/ong_dong.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="ong_dong"><color rgba="0.85 0.65 0.25 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${-mt_z / 2}"/>
+      <geometry><box size="${mt_x} ${mt_y} ${mt_z}"/></geometry>
+    </collision>
+    <!-- thu tu nhu hinh_hoc.tam_ong_dong: 1 truoc-trai, 2 truoc-phai, 3 sau-phai, 4 sau-trai -->
+    <xacro:ong_dong sx="1" sy="1"/>
+    <xacro:ong_dong sx="1" sy="-1"/>
+    <xacro:ong_dong sx="-1" sy="-1"/>
+    <xacro:ong_dong sx="-1" sy="1"/>
+    <inertial>
+      <origin xyz="0 0 ${zc_mt}"/>
+      <mass value="${m_mt}"/>
+      <inertia ixx="${m_mica_tren * ((mt_y * mt_y + mt_z * mt_z) / 12 + d_mica) + 4 * m_ong * (i_ong + ong_y * ong_y + d_ong)}"
+               ixy="0" ixz="0"
+               iyy="${m_mica_tren * ((mt_x * mt_x + mt_z * mt_z) / 12 + d_mica) + 4 * m_ong * (i_ong + ong_x * ong_x + d_ong)}"
+               iyz="0"
+               izz="${m_mica_tren * (mt_x * mt_x + mt_y * mt_y) / 12 + 4 * m_ong * (ong_r * ong_r / 2 + ong_x * ong_x + ong_y * ong_y)}"/>
+    </inertial>
+  </link>
+  <joint name="khop_mica_tren" type="fixed">
+    <parent link="base_link"/><child link="mica_tren"/>
+    <origin xyz="0 0 ${z_mt}" rpy="0 0 0"/>
+  </joint>
+
+  <xacro:property name="li" value="${ts['lidar']}"/>
+  <xacro:property name="li_x" value="${li['doc_x'] * mm}"/>
+  <xacro:property name="li_y" value="${li['ngang_y'] * mm}"/>
+  <xacro:property name="li_z" value="${li['cao'] * mm}"/>
+  <xacro:property name="m_li" value="${ts['khoi_luong_g']['lidar'] / 1000}"/>
+  <link name="lidar">
+    <visual>
+      <geometry><mesh filename="${mesh}/lidar.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="lidar"><color rgba="0.08 0.08 0.09 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${li_z / 2}"/>
+      <geometry><box size="${li_x} ${li_y} ${li_z}"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 ${li_z / 2}"/>
+      <mass value="${m_li}"/>
+      <inertia ixx="${m_li * (li_y * li_y + li_z * li_z) / 12}" ixy="0" ixz="0"
+               iyy="${m_li * (li_x * li_x + li_z * li_z) / 12}" iyz="0"
+               izz="${m_li * (li_x * li_x + li_y * li_y) / 12}"/>
+    </inertial>
+  </link>
+  <joint name="khop_lidar" type="fixed">
+    <parent link="base_link"/><child link="lidar"/>
+    <origin xyz="${mt_x / 2 - li_x / 2} 0 ${z_mt}" rpy="0 0 0"/>
+  </joint>
+  <!-- Khung lidar_quet = tam mat phang quet RPLIDAR C1 (hinh_hoc.goc_mat_quet): frame cua LaserScan /<ten>/scan ca
+       Gazebo (node lidar_xe doi frame) lan xe that (sllidar_ros2). Khong khoi luong -> SDF chi la frame. -->
+  <xacro:property name="li_quet" value="${li['cao_mat_quet'] * mm}"/>
+  <link name="lidar_quet"/>
+  <joint name="khop_lidar_quet" type="fixed">
+    <parent link="lidar"/><child link="lidar_quet"/>
+    <origin xyz="0 0 ${li_quet}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Phan chi dung khi chay Gazebo (use_gazebo:=true). Sinh bang lenh CO SAN cua ros_gz_sim (gz_spawn_model,
+       file urdf/xe_mecanum.sdf sinh tu file nay); ten model = entity_name. Moi plugin de topic MAC DINH, Gazebo tu
+       gan ten model vao (/model/<ten>/..., /world/<w>/model/<ten>/...) -> MOT file cho moi ten xe, nhieu xe khong
+       dung nhau. Dung plugin goc cua Gazebo (gan theo model), KHONG dung gz_ros2_control. -->
+  <xacro:if value="$(arg use_gazebo)">
+    <xacro:macro name="momen_banh" params="so">
+      <!-- MO-MEN (N.m, gz.msgs.Double) tren topic mac dinh /model/<ten>/joint/khop_banh_<so>/cmd_force;
+           xe_mecanum/nut_xe.py gui momen_ket x xung qua ros_gz_bridge, damping cua khop lo phan back-EMF.
+           KHONG dung JointController che do van toc: no giu cung banh dung toc do lenh (ca 0 rad/s) ->
+           3 banh xung 0 bi khoa, 1 banh quay ma xe dung yen (user 17/10/2026: phi thuc te). -->
+      <plugin filename="gz-sim-apply-joint-force-system" name="gz::sim::systems::ApplyJointForce">
+        <joint_name>khop_banh_${so}</joint_name>
+      </plugin>
+    </xacro:macro>
+
+    <!-- RPLIDAR C1 quet THAT (user 20/10/2026): gpu_lidar, so lay tu thong_so.yaml muc lidar (datasheet C1).
+         sdformat gop link lidar vao base_link nen cam bien nam o base_link, pose = goc_mat_quet. Topic MAC DINH
+         /world/<w>/model/<ten>/link/base_link/sensor/lidar_c1/scan (co ten model -> moi xe mot topic); can world
+         co gz-sim-sensors-system (ogre2). 500 tia chia deu 360 do: max_angle = pi - 1 buoc. -->
+    <gazebo reference="lidar">
+      <sensor name="lidar_c1" type="gpu_lidar">
+        <pose>0 0 ${li_quet} 0 0 0</pose>
+        <update_rate>${li['quet_hz']}</update_rate>
+        <always_on>1</always_on>
+        <visualize>true</visualize>
+        <lidar>
+          <scan>
+            <horizontal>
+              <samples>${li['diem_moi_vong']}</samples>
+              <resolution>1</resolution>
+              <min_angle>${-pi}</min_angle>
+              <max_angle>${pi - 2 * pi / li['diem_moi_vong']}</max_angle>
+            </horizontal>
+          </scan>
+          <range>
+            <min>${li['tam_gan'] * mm}</min>
+            <max>${li['tam_xa'] * mm}</max>
+            <resolution>0.01</resolution>
+          </range>
+          <noise>
+            <type>gaussian</type>
+            <mean>0</mean>
+            <stddev>${li['nhieu'] * mm}</stddev>
+          </noise>
+        </lidar>
+      </sensor>
+    </gazebo>
+
+    <gazebo>
+      <xacro:momen_banh so="1"/>
+      <xacro:momen_banh so="2"/>
+      <xacro:momen_banh so="3"/>
+      <xacro:momen_banh so="4"/>
+      <!-- topic mac dinh /world/<w>/model/<ten>/joint_state -->
+      <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher"/>
+      <!-- Van toc THAT cua xe (twist theo HE XE, trung binh truot 10 mau) tren topic mac dinh /model/<ten>/odometry.
+           TF mac dinh cua plugin nay cung la /model/<ten>/pose = topic cua PosePublisher ben duoi -> dua TF ra mot
+           topic rieng khong ai dung (gz-sim8 khong co tuy chon tat TF); TF cho RViz do node pose_xe phat. -->
+      <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+        <tf_topic>/xe_mecanum/tf_odometry_khong_dung</tf_topic>
+        <dimensions>2</dimensions>
+        <odom_publish_frequency>50</odom_publish_frequency>
+      </plugin>
+      <!-- Toa do xe THAT: PosePublisher phat Pose cua MODEL <ten> so voi world len /model/<ten>/pose
+           (gz.msgs.Pose_V) - dung so Gazebo hien khi bam xe tren Entity Tree. Goc model = goc base_link = diem
+           tren mat san ngay duoi tam xe. Khong phat pose link (link so voi model, dung yen khi xe chay).
+           Node pose_xe doi ra /<ten>/pose = [x, y, theta]. -->
+      <plugin filename="gz-sim-pose-publisher-system" name="gz::sim::systems::PosePublisher">
+        <publish_link_pose>false</publish_link_pose>
+        <publish_model_pose>true</publish_model_pose>
+        <use_pose_vector_msg>true</use_pose_vector_msg>
+        <update_frequency>50</update_frequency>
+      </plugin>
+    </gazebo>
+  </xacro:if>
+</robot>

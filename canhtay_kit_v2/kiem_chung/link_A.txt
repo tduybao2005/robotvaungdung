@@ -1,0 +1,215 @@
+pose {
+  header {
+    stamp {
+      sec: 40
+      nsec: 64000000
+    }
+    data {
+      key: "frame_id"
+      value: "canhtay_kit"
+    }
+    data {
+      key: "child_frame_id"
+      value: "canhtay_kit::tcp"
+    }
+  }
+  name: "canhtay_kit::tcp"
+  position {
+    x: 0.29871656921370254
+    y: -0.019694507563363082
+    z: 0.21780009639265138
+  }
+  orientation {
+    x: 0.037898607027065691
+    y: 0.034541494597787013
+    z: -0.61549546345072248
+    w: 0.78647054312792386
+  }
+}
+pose {
+  header {
+    stamp {
+      sec: 40
+      nsec: 64000000
+    }
+    data {
+      key: "frame_id"
+      value: "canhtay_kit"
+    }
+    data {
+      key: "child_frame_id"
+      value: "canhtay_kit::link_6"
+    }
+  }
+  name: "canhtay_kit::link_6"
+  position {
+    x: 0.21385587575101847
+    y: -0.035397641437975635
+    z: 0.21015365063941083
+  }
+  orientation {
+    x: 0.037898507826147627
+    y: 0.034541623099033927
+    z: -0.615495468091101
+    w: 0.78647053863291561
+  }
+}
+pose {
+  header {
+    stamp {
+      sec: 40
+      nsec: 64000000
+    }
+    data {
+      key: "frame_id"
+      value: "canhtay_kit"
+    }
+    data {
+      key: "child_frame_id"
+      value: "canhtay_kit::link_5"
+    }
+  }
+  name: "canhtay_kit::link_5"
+  position {
+    x: 0.18591320597331329
+    y: -0.022304109529822012
+    z: 0.20489786488804243
+  }
+  orientation {
+    x: 0.037898507826230256
+    y: 0.034541623099038493
+    z: -0.615495468091817
+    w: 0.78647053863235228
+  }
+}
+pose {
+  header {
+    stamp {
+      sec: 40
+      nsec: 64000000
+    }
+    data {
+      key: "frame_id"
+      value: "canhtay_kit"
+    }
+    data {
+      key: "child_frame_id"
+      value: "canhtay_kit::link_4"
+    }
+  }
+  name: "canhtay_kit::link_4"
+  position {
+    x: 0.11952251705249489
+    y: 0.012173441733896739
+    z: 0.20142026794809126
+  }
+  orientation {
+    x: -3.8479088396492121e-05
+    y: 0.004677863797487105
+    z: -0.61908463513514589
+    w: 0.78531034034274261
+  }
+}
+pose {
+  header {
+    stamp {
+      sec: 40
+      nsec: 64000000
+    }
+    data {
+      key: "frame_id"
+      value: "canhtay_kit"
+    }
+    data {
+      key: "child_frame_id"
+      value: "canhtay_kit::link_3"
+    }
+  }
+  name: "canhtay_kit::link_3"
+  position {
+    x: -0.010810042837086109
+    y: 0.012180039549873393
+    z: 0.19458351447165367
+  }
+  orientation {
+    x: -0.16767065158013222
+    y: 0.21644690532008409
+    z: -0.58902265225715866
+    w: 0.760322040259254
+  }
+}
+pose {
+  header {
+    stamp {
+      sec: 40
+      nsec: 64000000
+    }
+    data {
+      key: "frame_id"
+      value: "canhtay_kit"
+    }
+    data {
+      key: "child_frame_id"
+      value: "canhtay_kit::link_2"
+    }
+  }
+  name: "canhtay_kit::link_2"
+  position {
+    x: -0.010814754703948251
+    y: -0.037320164063056147
+    z: 0.092597000000000013
+  }
+  orientation {
+    x: -0.2254395217086195
+    y: 0.29102103614118607
+    z: -0.56941748783286872
+    w: 0.73501530808902482
+  }
+}
+pose {
+  header {
+    stamp {
+      sec: 40
+      nsec: 64000000
+    }
+    data {
+      key: "frame_id"
+      value: "canhtay_kit"
+    }
+    data {
+      key: "child_frame_id"
+      value: "canhtay_kit::link_1"
+    }
+  }
+  name: "canhtay_kit::link_1"
+  position {
+    z: 0.0772
+  }
+  orientation {
+    z: -0.61242424679325325
+    w: 0.790529279622024
+  }
+}
+pose {
+  header {
+    stamp {
+      sec: 40
+      nsec: 64000000
+    }
+    data {
+      key: "frame_id"
+      value: "canhtay_kit"
+    }
+    data {
+      key: "child_frame_id"
+      value: "canhtay_kit::base_link"
+    }
+  }
+  name: "canhtay_kit::base_link"
+  position {
+  }
+  orientation {
+    w: 1
+  }
+}
+

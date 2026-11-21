@@ -58,6 +58,28 @@ def test_publish_vao_phi_d(monkeypatch):
     assert x.phi_d == [0.3, -0.3, -0.3, 0.3] and len(loi) == 1 and 'LOI' in loi[0]
 
 
+def test_het_han_chi_khi_bat(monkeypatch):
+    # het_han_s > 0 (chay Nav2 qua Wi-Fi): mat lenh qua het_han_s giay thi dung; 0 = giu lenh mai nhu cu
+    canh_bao = []
+    nut_gia = types.SimpleNamespace(get_logger=lambda: types.SimpleNamespace(
+        error=lambda m, **k: None, warn=lambda m, **k: canh_bao.append(m)))
+    monkeypatch.setattr(x, 'nut', nut_gia)
+    monkeypatch.setattr(x, 'phi_d', [0.0] * 4)
+    monkeypatch.setattr(x.time, 'monotonic', lambda: 10.0)
+    x.nhan_phi(Float64MultiArray(data=[0.2, -0.2, -0.2, 0.2]))
+    assert x.t_lenh == 10.0
+    monkeypatch.setattr(x, 'het_han_s', 0.0)
+    x.kiem_het_han(100.0)
+    assert x.phi_d == [0.2, -0.2, -0.2, 0.2] and not canh_bao       # mac dinh: giu lenh mai
+    monkeypatch.setattr(x, 'het_han_s', 0.5)
+    x.kiem_het_han(10.4)
+    assert x.phi_d == [0.2, -0.2, -0.2, 0.2]
+    x.kiem_het_han(10.6)
+    assert x.phi_d == [0.0] * 4 and len(canh_bao) == 1
+    x.kiem_het_han(20.0)
+    assert len(canh_bao) == 1                                       # da dung: khong bao lai
+
+
 class _Chan:
     """PWMLED gia: sau MOI lan ghi kiem ngay 2 chan cua banh do - khong duoc cung > 0."""
     CAP = {12: 13, 13: 12, 16: 26, 26: 16, 24: 23, 23: 24, 27: 17, 17: 27}

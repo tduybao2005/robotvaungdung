@@ -1,0 +1,128 @@
+  OK   Gazebo + cong_lenh + /tcp_pose san sang (6 khop)
+SO LIEU base: q do = [-0.0, 0.001, 0.0, 0.0, -0.0, 0.0] do  /tcp_pose = [0.03325, 0.01843, 0.42823] m  dap an = [0.03325, 0.01843, 0.42823] m  lech = 0.000 mm
+  OK   base: /tcp_pose trung dap an tu so do STEP (lech 0.000 mm <= 0.1 mm)
+  OK   A: joint_1 = 3.0 rad (171.9 do) -> dung DUNG gioi han 90.0 do (doc 90.00 do)
+  OK   A: joint_2 = 0.4 rad trong tam -> toi dung dich (doc 0.4001 rad)
+  OK   A: cac khop con lai giu 0
+SO LIEU A: q do = [90.0, 22.922, 0.001, 0.0, -0.0, 0.0] do  /tcp_pose = [-0.01842, 0.16218, 0.39292] m  dap an = [-0.01843, 0.16218, 0.39292] m  lech = 0.004 mm
+  OK   A: /tcp_pose trung dap an tu so do STEP (lech 0.004 mm <= 0.1 mm)
+  OK   A -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   B moi khop = +3.0 rad: MOI khop dung DUNG gioi han URDF [90.0, 90.0, 90.0, 90.0, 90.0, 90.0] do (doc [90.0, 90.0, 90.0, 90.0, 90.0, 90.0] do)
+SO LIEU B moi khop = +3.0 rad: q do = [90.0, 90.0, 90.0, 90.0, 90.0, 90.0] do  /tcp_pose = [-0.01292, 0.03349, -0.0546] m  dap an = [-0.01292, 0.0335, -0.0546] m  lech = 0.005 mm
+  OK   B moi khop = +3.0 rad: /tcp_pose trung dap an tu so do STEP (lech 0.005 mm <= 0.1 mm)
+SO LIEU B moi khop = +3.0 rad: dau tay z = -54.6 mm (DUOI mat de)
+  OK   C: gui lai 3 lan -> tay dung yen o gioi han (xe dich 0.000 do)
+  OK   C: Gazebo van chay (sim tang 18.0 s)
+  OK   C: lenh binh thuong ngay sau van chay (joint_1 = 0.3000 rad)
+  OK   B moi khop = +3.0 rad -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   B moi khop = -3.0 rad: MOI khop dung DUNG gioi han URDF [-90.0, -90.0, -90.0, -90.0, -90.0, -90.0] do (doc [-90.0, -90.0, -90.0, -90.0, -90.0, -90.0] do)
+SO LIEU B moi khop = -3.0 rad: q do = [-90.0, -90.0, -90.0, -90.0, -90.0, -90.0] do  /tcp_pose = [0.02388, -0.0193, 0.06162] m  dap an = [0.02388, -0.0193, 0.06162] m  lech = 0.005 mm
+  OK   B moi khop = -3.0 rad: /tcp_pose trung dap an tu so do STEP (lech 0.005 mm <= 0.1 mm)
+SO LIEU B moi khop = -3.0 rad: dau tay z = 61.6 mm (tren mat de)
+  OK   C: gui lai 3 lan -> tay dung yen o gioi han (xe dich 0.000 do)
+  OK   C: Gazebo van chay (sim tang 18.0 s)
+  OK   C: lenh binh thuong ngay sau van chay (joint_1 = 0.3000 rad)
+  OK   B moi khop = -3.0 rad -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   D: lenh trong tam dua dau tay duoi mat de -> cong KHONG sua lenh
+  OK   D: tay di HET toi dich [0.0, 70.0, 70.0, 0.0, 0.0, 0.0] do (lech 0.000 do)
+SO LIEU D duoi mat de: q do = [0.0, 70.0, 70.0, 0.0, -0.0, -0.0] do  /tcp_pose = [0.23244, 0.01843, -0.09294] m  dap an = [0.23244, 0.01843, -0.09294] m  lech = 0.001 mm
+  OK   D duoi mat de: /tcp_pose trung dap an tu so do STEP (lech 0.001 mm <= 0.1 mm)
+  OK   D: /tcp_pose z = -92.9 mm < -50 mm (duoi mat de, khong bi chan)
+  OK   D -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E1: joint_2 giu -90.0 do 10 s (doc -90.00 do)
+SO LIEU E1 joint_2=-90.0 do: q do = [-0.0, -90.003, -27.001, -0.0, 0.0, -0.0] do  /tcp_pose = [-0.30704, 0.01844, -0.0043] m  dap an = [-0.30704, 0.01843, -0.0043] m  lech = 0.007 mm
+  OK   E1 joint_2=-90.0 do: /tcp_pose trung dap an tu so do STEP (lech 0.007 mm <= 0.1 mm)
+  OK   E1 joint_2=-90.0 do -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E1: lenh tiep theo van chay sau joint_2
+  OK   E1 sau joint_2 -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E1: joint_2 giu 90.0 do 10 s (doc 90.00 do)
+SO LIEU E1 joint_2=+90.0 do: q do = [-0.0, 90.003, -26.999, 0.0, -0.0, 0.0] do  /tcp_pose = [0.3283, 0.01842, 0.18946] m  dap an = [0.3283, 0.01843, 0.18946] m  lech = 0.013 mm
+  OK   E1 joint_2=+90.0 do: /tcp_pose trung dap an tu so do STEP (lech 0.013 mm <= 0.1 mm)
+  OK   E1 joint_2=+90.0 do -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E1: lenh tiep theo van chay sau joint_2
+  OK   E1 sau joint_2 -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E1: joint_3 giu -90.0 do 10 s (doc -90.00 do)
+SO LIEU E1 joint_3=-90.0 do: q do = [0.0, -27.0, -90.0, -0.0, 0.0, -0.0] do  /tcp_pose = [-0.26433, 0.01843, 0.06488] m  dap an = [-0.26433, 0.01843, 0.06488] m  lech = 0.001 mm
+  OK   E1 joint_3=-90.0 do: /tcp_pose trung dap an tu so do STEP (lech 0.001 mm <= 0.1 mm)
+  OK   E1 joint_3=-90.0 do -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E1: lenh tiep theo van chay sau joint_3
+  OK   E1 sau joint_3 -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E1: joint_3 giu 90.0 do 10 s (doc 90.00 do)
+SO LIEU E1 joint_3=+90.0 do: q do = [-0.0, -27.0, 90.0, 0.0, 0.0, 0.0] do  /tcp_pose = [0.21544, 0.01843, 0.25918] m  dap an = [0.21544, 0.01843, 0.25918] m  lech = 0.002 mm
+  OK   E1 joint_3=+90.0 do: /tcp_pose trung dap an tu so do STEP (lech 0.002 mm <= 0.1 mm)
+  OK   E1 joint_3=+90.0 do -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E1: lenh tiep theo van chay sau joint_3
+  OK   E1 sau joint_3 -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E1: joint_4 giu -90.0 do 10 s (doc -90.00 do)
+SO LIEU E1 joint_4=-90.0 do: q do = [0.0, -0.002, -27.001, -90.0, 0.0, -0.0] do  /tcp_pose = [-0.18442, 0.01843, 0.21039] m  dap an = [-0.18442, 0.01843, 0.21039] m  lech = 0.001 mm
+  OK   E1 joint_4=-90.0 do: /tcp_pose trung dap an tu so do STEP (lech 0.001 mm <= 0.1 mm)
+  OK   E1 joint_4=-90.0 do -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E1: lenh tiep theo van chay sau joint_4
+  OK   E1 sau joint_4 -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E1: joint_4 giu 90.0 do 10 s (doc 90.00 do)
+SO LIEU E1 joint_4=+90.0 do: q do = [0.0, -0.0, -27.0, 90.0, -0.0, 0.0] do  /tcp_pose = [0.11362, 0.01843, 0.31211] m  dap an = [0.11361, 0.01843, 0.31211] m  lech = 0.001 mm
+  OK   E1 joint_4=+90.0 do: /tcp_pose trung dap an tu so do STEP (lech 0.001 mm <= 0.1 mm)
+  OK   E1 joint_4=+90.0 do -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E1: lenh tiep theo van chay sau joint_4
+  OK   E1 sau joint_4 -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E1: joint_5 giu -90.0 do 10 s (doc -90.00 do)
+SO LIEU E1 joint_5=-90.0 do: q do = [0.0, -0.001, -27.0, -0.0, -90.0, -0.0] do  /tcp_pose = [-0.07929, 0.02052, 0.41382] m  dap an = [-0.07929, 0.02052, 0.41382] m  lech = 0.004 mm
+  OK   E1 joint_5=-90.0 do: /tcp_pose trung dap an tu so do STEP (lech 0.004 mm <= 0.1 mm)
+  OK   E1 joint_5=-90.0 do -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E1: lenh tiep theo van chay sau joint_5
+  OK   E1 sau joint_5 -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E1: joint_5 giu 90.0 do 10 s (doc 90.00 do)
+SO LIEU E1 joint_5=+90.0 do: q do = [0.0, -0.001, -27.0, -0.0, 90.0, 0.0] do  /tcp_pose = [-0.0844, 0.01061, 0.41122] m  dap an = [-0.0844, 0.01061, 0.41121] m  lech = 0.004 mm
+  OK   E1 joint_5=+90.0 do: /tcp_pose trung dap an tu so do STEP (lech 0.004 mm <= 0.1 mm)
+  OK   E1 joint_5=+90.0 do -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E1: lenh tiep theo van chay sau joint_5
+  OK   E1 sau joint_5 -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E2: joint_2 giu -90.0 do 10 s (doc -90.00 do)
+SO LIEU E2 joint_2=-90.0 do: q do = [-0.0, -90.003, -27.001, -0.0, 0.0, -0.0] do  /tcp_pose = [-0.30704, 0.01844, -0.0043] m  dap an = [-0.30704, 0.01843, -0.0043] m  lech = 0.007 mm
+  OK   E2 joint_2=-90.0 do: /tcp_pose trung dap an tu so do STEP (lech 0.007 mm <= 0.1 mm)
+  OK   E2 joint_2=-90.0 do -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E2: lenh tiep theo van chay sau joint_2
+  OK   E2 sau joint_2 -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E2: joint_2 giu 90.0 do 10 s (doc 90.00 do)
+SO LIEU E2 joint_2=+90.0 do: q do = [-0.0, 90.003, -26.999, 0.0, -0.0, 0.0] do  /tcp_pose = [0.3283, 0.01842, 0.18946] m  dap an = [0.3283, 0.01843, 0.18946] m  lech = 0.013 mm
+  OK   E2 joint_2=+90.0 do: /tcp_pose trung dap an tu so do STEP (lech 0.013 mm <= 0.1 mm)
+  OK   E2 joint_2=+90.0 do -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E2: lenh tiep theo van chay sau joint_2
+  OK   E2 sau joint_2 -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E2: joint_3 giu -90.0 do 10 s (doc -90.00 do)
+SO LIEU E2 joint_3=-90.0 do: q do = [0.0, -27.0, -90.0, -0.0, 0.0, -0.0] do  /tcp_pose = [-0.26433, 0.01843, 0.06488] m  dap an = [-0.26433, 0.01843, 0.06488] m  lech = 0.001 mm
+  OK   E2 joint_3=-90.0 do: /tcp_pose trung dap an tu so do STEP (lech 0.001 mm <= 0.1 mm)
+  OK   E2 joint_3=-90.0 do -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E2: lenh tiep theo van chay sau joint_3
+  OK   E2 sau joint_3 -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E2: joint_3 giu 90.0 do 10 s (doc 90.00 do)
+SO LIEU E2 joint_3=+90.0 do: q do = [-0.0, -27.0, 90.0, 0.0, 0.0, 0.0] do  /tcp_pose = [0.21544, 0.01843, 0.25918] m  dap an = [0.21544, 0.01843, 0.25918] m  lech = 0.002 mm
+  OK   E2 joint_3=+90.0 do: /tcp_pose trung dap an tu so do STEP (lech 0.002 mm <= 0.1 mm)
+  OK   E2 joint_3=+90.0 do -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E2: lenh tiep theo van chay sau joint_3
+  OK   E2 sau joint_3 -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E2: joint_4 giu -90.0 do 10 s (doc -90.00 do)
+SO LIEU E2 joint_4=-90.0 do: q do = [0.0, -0.002, -27.001, -90.0, 0.0, -0.0] do  /tcp_pose = [-0.18442, 0.01843, 0.21039] m  dap an = [-0.18442, 0.01843, 0.21039] m  lech = 0.001 mm
+  OK   E2 joint_4=-90.0 do: /tcp_pose trung dap an tu so do STEP (lech 0.001 mm <= 0.1 mm)
+  OK   E2 joint_4=-90.0 do -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E2: lenh tiep theo van chay sau joint_4
+  OK   E2 sau joint_4 -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E2: joint_4 giu 90.0 do 10 s (doc 90.00 do)
+SO LIEU E2 joint_4=+90.0 do: q do = [0.0, -0.0, -27.0, 90.0, -0.0, 0.0] do  /tcp_pose = [0.11362, 0.01843, 0.31211] m  dap an = [0.11361, 0.01843, 0.31211] m  lech = 0.001 mm
+  OK   E2 joint_4=+90.0 do: /tcp_pose trung dap an tu so do STEP (lech 0.001 mm <= 0.1 mm)
+  OK   E2 joint_4=+90.0 do -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E2: lenh tiep theo van chay sau joint_4
+  OK   E2 sau joint_4 -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E2: joint_5 giu -90.0 do 10 s (doc -90.00 do)
+SO LIEU E2 joint_5=-90.0 do: q do = [0.0, -0.001, -27.0, -0.0, -90.0, -0.0] do  /tcp_pose = [-0.07929, 0.02052, 0.41382] m  dap an = [-0.07929, 0.02052, 0.41382] m  lech = 0.004 mm
+  OK   E2 joint_5=-90.0 do: /tcp_pose trung dap an tu so do STEP (lech 0.004 mm <= 0.1 mm)
+  OK   E2 joint_5=-90.0 do -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E2: lenh tiep theo van chay sau joint_5
+  OK   E2 sau joint_5 -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E2: joint_5 giu 90.0 do 10 s (doc 90.00 do)
+SO LIEU E2 joint_5=+90.0 do: q do = [0.0, -0.001, -27.0, -0.0, 90.0, 0.0] do  /tcp_pose = [-0.0844, 0.01061, 0.41122] m  dap an = [-0.0844, 0.01061, 0.41121] m  lech = 0.004 mm
+  OK   E2 joint_5=+90.0 do: /tcp_pose trung dap an tu so do STEP (lech 0.004 mm <= 0.1 mm)
+  OK   E2 joint_5=+90.0 do -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+  OK   E2: lenh tiep theo van chay sau joint_5
+  OK   E2 sau joint_5 -> ve 0 duoc, khong ket (xa nhat 0.001 do)
+TAT CA DAT.

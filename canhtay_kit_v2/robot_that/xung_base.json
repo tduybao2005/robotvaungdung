@@ -1,0 +1,44 @@
+{
+  "ghi_chu": "base_us = xung ung voi DIEM BASE cua khop do; tu 19/09/2026 base CHINH LA goc URDF q = 0. us_moi_do = so micro giay cho moi DO GOC URDF, CO DAU (am neu servo lap nguoc chieu truc URDF). da_do = false nghia la chua do he so, luc do phan mem hien 'chua do' thay vi bia so. co_dinh = true nghia la khop KHONG dung, luon giu nguyen o base - giao dien khoa lai, khong can he so us/do. LAT CHIEU 20/09/2026: khop 1 va 4 doi chieu duong, nen us_moi_do doi dau va tam goc doi cho hai dau. TRA LAI KHOP 1 ngay 22/09/2026 (user chot): mui ten Z khop 1 chia LEN nen goc DUONG = quay NGUOC chieu kim dong ho nhin tu tren (thuan tay phai), us_moi_do ve lai -11.7331 va tam goc ve lai -69.0..+101.4. Chi con khop 4 giu ban lat. base_us KHONG doi - tu the base la mot vi tri vat ly, khong phu thuoc quy uoc dau.",
+  "khop": {
+    "1": {
+      "base_us": 1690.0,
+      "us_moi_do": -11.7331,
+      "da_do": true
+    },
+    "2": {
+      "base_us": 2245.0,
+      "us_moi_do": 12.0807,
+      "da_do": true
+    },
+    "3": {
+      "base_us": 500.0,
+      "us_moi_do": 11.1778,
+      "da_do": true
+    },
+    "4": {
+      "base_us": 1135.0,
+      "us_moi_do": -11.9487,
+      "da_do": true
+    },
+    "5": {
+      "base_us": 1570.0,
+      "da_do": false,
+      "co_dinh": true
+    },
+    "6": {
+      "base_us": 1660.0,
+      "da_do": false,
+      "co_dinh": true
+    }
+  },
+  "cach_tinh": "Moi khop: NEO base_us vao so user do duoc, roi khop binh phuong toi thieu do doc qua diem do. KHONG de base lam an so: base la phep do TRUC TIEP (dat canh tay vao tu the base roi doc xung), con base suy tu cac cap (goc, xung) chi la ngoai suy tu vai so doc co nhieu - voi 3 diem thi con 1 bac tu do, khoang tin cay 95% cua no rong +-171 us (14 do), khong du de lat base do truc tiep. Sau do us_moi_do = s * doc, voi s = +1 neu goc URDF cung chieu goc user.",
+  "cach_suy_dau_s": "Quy uoc dau cua user nam trong canhtay/thongso.md: 'khop 2, 3, 4 - goc DUONG = nang tay LEN, goc AM = ha XUONG'; khop 1 thi canhtay/dong_hoc_v2.py DAU_KHOP[0] = +1 (quay thuan tay phai quanh +Z). Chieu cua goc URDF thi do bang chinh FK: nhich +10 do tung khop roi xem TCP len hay xuong - q2 +10 -> TCP LEN 51.6 mm, q3 +10 -> LEN 53.1 mm, q4 +10 -> XUONG 31.1 mm (truc khop 4 nguoc chieu truc khop 2/3 trong he the gioi, tich vo huong -0.9995).",
+  "nguon_so": {
+    "khop_1": "500us=+97do, 2500us=-77do, 610us=+90do; neo base 1690 -> doc -11.7331, du sai max 93us = 8.0 do. DA CHOT base = 1690: do y cua dau kim tai tu the base tren robot that ra -18.6 mm, trung du bao cua mo hinh. Do nhay 5.19 mm moi do khop 1 nen phep do nay tach bach han ba ung vien: 1622us du bao y = -48.5 mm, 1690us du bao -18.6, 1732us du bao 0. Vay fit tu do (cho base = 1621.8) la SAI - chinh ba so doc goc moi lech, khong phai base. Xem khop_3 de biet vi sao fit it diem hay keo base di. Con lai: du sai 8 do cua rieng cac so doc min/max van chua giai thich duoc, nen do doc -11.7331 chua chac dung; do lai hai dau do thi chot duoc. LAT CHIEU 20/09/2026 roi TRA LAI 22/09/2026: doc quay ve -11.7331, tam goc ve -69.0..+101.4, dung y quy uoc CU (goc DUONG = nguoc chieu kim dong ho nhin tu tren). Ba so doc 97/-77/+90 o tren doc THANG, khong phai doi dau nua.",
+    "khop_2": "675us=-130do, 2500us=+20do, 1160us=-90do; neo base 2245 -> doc +12.0807, du sai max 13us = 1.1 do. Bang do TOT NHAT trong bon khop, va la kieu mau nen theo: base duoc do trong cung phien voi min/max. Fit tu do cho base 2256us, chi lech 0.9 do so voi 2245. LUU Y trong file md user viet min la '130 do' nhung phai hieu la -130. s=+1: xung giam -> tay ha (dung thot go), ma FK cho q2 giam -> TCP xuong. SUA LOI: ban truoc luu -12.64 (NGUOC DAU).",
+    "khop_3": "500us=0do (base), 2500us=+180do, 1530us=+90do; neo base 500 -> doc +11.1778, du sai max 24us = 2.1 do. KHOP NAY LA MOC DOI CHIEU: base cua no la DAY TAM XUNG (500us) nen khong the sai duoc. Vay ma fit tu do van keo base ra 560us (lech 5.6 do). Dieu do chung minh: 'base suy tu bang do lech vai do' la DAC TINH CUA PHEP FIT it diem, khong phai bang chung base sai. Day la ly do giu nguyen base cua khop 1 va 4. s=+1.",
+    "khop_4": "1135us=0do (base), 500us=+60do, 2265us=-90do; neo base 1135 -> doc -11.9487 theo goc user, s=-1 nen us_moi_do=+11.9487. Du sai max 82us = 6.9 do - LON. Chi co 2 diem ngoai base nen fit tu do khop khit tuyet doi (base 1206us) nhung 0 bac tu do, tuc KHONG noi duoc gi ve sai so. CAN DO LAI. DA BO dong 'max (2500): -77 do' - rac copy tu motor 1. LAT CHIEU 20/09/2026: doc doi dau thanh -11.9487, tam goc thanh -114.2..+53.1. Het canh \"khop 4 nguoc dau voi so tay\": gio +10 do la NANG dau kim len, giong khop 2 va 3. So doc 60/-90 o tren viet theo quy uoc CU.",
+    "khop_5_6": "CO DINH, user chot khong dung: khop 5 la roll quanh truc dung cu (khoa no khong lam mat vi tri nao trong vung lam viec vi vi tri TCP doc lap voi q5), khop 6 la truc dong/mo kim. Chi can base: 1570 va 1660 xung. Khong do he so us/do lam gi. Hai bang deu khoa hai hang nay lai - o nhap va nut +/- xam di, xung luon la base_us. Van GIU chung la revolute trong URDF (khong doi thanh fixed) de sau nay muon mo/dong kim thi chi viec mo khoa, khong phai sinh lai mo hinh va sua lai controller."
+  }
+}

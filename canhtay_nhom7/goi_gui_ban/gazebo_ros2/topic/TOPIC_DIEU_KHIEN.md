@@ -13,6 +13,7 @@ của mình và tự truyền giá trị. Bản sao `.msg` (đã bỏ giá trị
 | `/tf` | `tf2_msgs/msg/TFMessage` | đọc — gốc từng link (không phải điểm cuối) |
 | `/tcp_pose` | `geometry_msgs/msg/PointStamped` | đọc — điểm cuối, **lấy thẳng từ plugin Gazebo** |
 | `/model/canhtay_nhom7/pose` | `tf2_msgs/msg/TFMessage` | đọc — dữ liệu thô của plugin: mọi link, có tên (`…tcp` là điểm cuối) |
+| `/ve_2d/xoa` | `std_srvs/srv/Trigger` | gọi — xoá trang vẽ 2D (lượt mới) |
 
 ## 1. Điều khiển khớp — `/arm_controller/joint_trajectory`
 
@@ -34,14 +35,14 @@ ros2 topic pub --once /arm_controller/joint_trajectory trajectory_msgs/msg/Joint
   points: [{positions: [0.3, 0.2, -0.3, -0.5, 0.0, 0.0], time_from_start: {sec: 2}}]}"
 ```
 
-### Lệnh vượt giới hạn / đâm thớt–sàn (từ 27/09/2026)
+### Lệnh vượt giới hạn / không còn thớt–sàn (từ 04/10/2026)
 
-- Góc **vượt giới hạn** của khớp → khớp chỉ tới **đúng giới hạn**, không báo lỗi.
-- Lệnh làm tay **đâm xuống thớt/sàn** → tay đi theo đường thẳng trong không gian khớp và **dừng
-  cách mặt ~2 mm**, không đi hết giá trị. `/joint_states` và toạ độ điểm cuối cho biết chỗ dừng thật.
-- Sau hai trường hợp trên, lệnh mới vẫn nhận **bình thường** — không kẹt.
-- Tay đang tì thớt/sàn mà lệnh **chỉ ép xuống thêm** → lệnh bị bỏ, tay đứng yên (cách mặt ≥ 1.5 mm).
-  Gửi lệnh nâng lên / đi chỗ khác thì chạy ngay.
+- Góc **vượt giới hạn** của khớp → khớp chỉ tới **đúng giới hạn**, không báo lỗi. Quỹ đạo nhiều điểm
+  thì từng điểm được kẹp riêng, giữ nguyên `time_from_start`.
+- Không còn thớt/sàn: tay đi tới đúng góc đã gửi (sau khi kẹp giới hạn), kể cả khi đầu tay xuống
+  **dưới mặt đế** (z âm, `/tcp_pose` vẫn đúng so với base) và khi các khâu **xuyên qua nhau** (Gazebo
+  không kiểm va chạm giữa các khâu).
+- Sau khi bị kẹp ở giới hạn (kể cả giữ ở đó lâu), lệnh mới vẫn nhận **bình thường** — không kẹt.
 - Lệnh có `NaN`/`inf` bị bỏ, tay đứng yên.
 
 ## 2. Đọc góc khớp — `/joint_states`
@@ -70,3 +71,18 @@ Tên thật đo trên Gazebo (26/09/2026): `header.frame_id = "canhtay_nhom7"`,
 Khác `canhtay_moi` (mảng `PoseArray` không tên, phải nhớ `poses[0]`).
 
 `/tf` chỉ phát từng cặp cha–con liền kề (`base_link→link_1→…→link_6`), không có điểm cuối.
+
+## 4. Xem nét chữ trên mặt z = 0 — trang web
+
+`http://<IP máy robot>:8002/` (ID 2). Trang vẽ đường mà **điểm cuối `/tcp_pose`** vạch ra, nhìn từ
+trên xuống (x sang phải, y lên trên, mm):
+- trong dải |z| ≤ 10 mm là nét chữ, tô theo z: đen = đúng mặt, xanh dương = cao hơn, cam→đỏ = thấp hơn;
+- tím: z < −10 mm;
+- xám đứt: z > +10 mm, tức nhấc bút.
+
+**Xem / phóng to:** mở ra là thấy trọn vùng tay với tới (đĩa nét đứt ≈ 345 mm cho nhom7, ≈ 400 mm cho
+kit_v2). Lăn chuột (điện thoại: chụm 2 ngón) để phóng to/thu nhỏ quanh chỗ trỏ, kéo để dời, nhấp đúp
+để phóng ×2. Nút **Toàn mặt** về lại toàn vùng, **Vừa nét** tự bám theo nét đang viết.
+
+Nút **Lượt mới (xoá hết)** (bấm 2 lần) hoặc `ros2 service call /ve_2d/xoa std_srvs/srv/Trigger` xoá
+hết cho người sau.

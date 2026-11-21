@@ -1,0 +1,52 @@
+# 1. Cấp quyền thực thi cho script Python
+chmod +x ~/ros2_ws/src/assem1_robot/assem1_robot/dh_kinematics.py
+chmod +x ~/ros2_ws/src/assem1_robot/assem1_robot/ik_kinematics_node.py
+chmod +x ~/ros2_ws/src/assem1_robot/assem1_robot/trajectory_planner_node.py
+chmod +x ~/ros2_ws/src/assem1_robot/assem1_robot/joint_space_trajectory_node.py
+
+# 2. Chuyển về thư mục workspace và colcon build
+cd ~/ros2_ws
+colcon build --packages-select assem1_robot
+source install/setup.bash
+
+cd ~/ros2_ws
+source install/setup.bash
+ros2 launch urdf_tutorial display.launch.py model:=$(pwd)/src/assem1_robot/urdf/Assem1.SLDASM.urdf
+
+#Động học thuận
+cd ~/ros2_ws
+source install/setup.bash
+ros2 run assem1_robot dh_kinematics.py
+
+#Động học ngược
+cd ~/ros2_ws
+source install/setup.bash
+ros2 run assem1_robot ik_kinematics_node.py
+
+#Quy hoạch quỷ đạo-1
+cd ~/ros2_ws
+source install/setup.bash
+ros2 run assem1_robot trajectory_planner_node.py
+
+#Quy hoạch quỷ đạo-2
+cd ~/ros2_ws
+source install/setup.bash
+ros2 run assem1_robot joint_space_trajectory_node.py
+
+sudo apt update
+sudo apt install ros-humble-gazebo-ros-pkgs ros-humble-gazebo-ros2-control
+
+ros2 launch assem1_robot gazebo.launch.py
+
+cấp quyền cổng 
+sudo chmod 666 /dev/ttyACM0
+
+#Thay vao file CMakeLists.txt 
+
+install(PROGRAMS
+  assem1_robot/dh_kinematics.py
+  assem1_robot/ik_kinematics_node.py
+  assem1_robot/trajectory_planner_node.py
+  assem1_robot/joint_space_trajectory_node.py
+  DESTINATION lib/${PROJECT_NAME}
+)

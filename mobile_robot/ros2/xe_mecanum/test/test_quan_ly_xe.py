@@ -13,11 +13,23 @@ def test_ten_model_tu_gz_model_list():
     assert ten_model('No models in world [kho]\n') == set()
 
 
+def test_gz_model_list_qua_han_la_khong_biet_chu_khong_phai_het_xe():
+    # ~7 % lan goi, gz model --list qua han ma VAN exit 0, khong in danh sach (do 20/10/2026). Tin do la "khong con
+    # xe nao" thi quan_ly_xe tat het node ROS cua moi xe roi 2 s sau bat lai: mat lenh, lidar ngat, pose_xe bat lai
+    # TF that -> gay cay TF cua SLAM / Nav2 (gap 20/10/2026). Phai tra None = bo qua lan kiem nay.
+    assert ten_model('\nService call to [/gazebo/worlds] timed out\n'
+                     'Command failed when trying to get the world name of the running simulation.\n') is None
+    assert ten_model('Requesting state for world [kho]...\nService call to [/world/kho/state] timed out\n') is None
+    assert ten_model('') is None
+
+
 def test_la_xe_mecanum_khi_co_du_4_khop_banh():
     co = 'Model: [12]\n  - Name: xe1\n' + ''.join('  - Joint [%d]\n    - Name: khop_banh_%d\n' % (i, i)
                                               for i in range(1, 5))
     assert la_xe_mecanum(co)
     assert not la_xe_mecanum('Model: [5]\n  - Name: vat_can\n  - Link [6]\n')
+    # qua han (khong in Model:) -> None = hoi lai lan sau, KHONG ghi nho 'khong phai xe' mai mai
+    assert la_xe_mecanum('Service call to [/world/kho/state] timed out\n') is None
 
 
 def test_thay_doi_bat_xe_moi_tat_xe_mat():

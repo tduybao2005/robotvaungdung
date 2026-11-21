@@ -5,6 +5,7 @@ gioi tu bat/tat node ROS cua tung xe (user 17/10/2026):
         file:=$(ros2 pkg prefix --share xe_mecanum)/urdf/xe_mecanum.sdf
     ros2 launch ros_gz_sim gz_remove_model.launch.py world:=san_phang entity_name:=xe1
 World khac (them vat can...): the_gioi:=<file .sdf>, lenh sinh/xoa chi doi world:=<ten world moi>.
+Phong co tuong cho SLAM / Nav2: the_gioi:=<share>/worlds/phong_thu.sdf, world:=phong_thu.
 
     ros2 launch xe_mecanum the_gioi.launch.py                  # co cua so Gazebo
     ros2 launch xe_mecanum the_gioi.launch.py headless:=true   # server-only
@@ -23,7 +24,9 @@ GOI = 'xe_mecanum'
 
 def generate_launch_description():
     pkg = get_package_share_directory(GOI)
-    co_gz = PythonExpression(["'-r -s ' if '", LaunchConfiguration('headless'), "' == 'true' else '-r '"])
+    # server-only khong co cua so: --headless-rendering (EGL) de gpu_lidar cua xe van render duoc
+    co_gz = PythonExpression(["'-r -s --headless-rendering ' if '", LaunchConfiguration('headless'),
+                              "' == 'true' else '-r '"])
     gz = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(
             get_package_share_directory('ros_gz_sim'), 'launch', 'gz_sim.launch.py')),

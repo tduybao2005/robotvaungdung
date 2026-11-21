@@ -24,6 +24,7 @@ gz-transport/Gazebo bên dưới.
 | `/tf` | `tf2_msgs/msg/TFMessage` | đọc — gốc từng link (không phải điểm cuối) |
 | `/tcp_pose` | `geometry_msgs/msg/PointStamped` | đọc — điểm cuối, **lấy thẳng từ plugin Gazebo** |
 | `/model/canhtay_nhom7/pose` | `tf2_msgs/msg/TFMessage` | đọc — dữ liệu thô của plugin: mọi link, có tên (`…tcp` là điểm cuối) |
+| `/ve_2d/xoa` | `std_srvs/srv/Trigger` | gọi — xoá trang vẽ 2D (lượt mới) |
 
 ⚠️ Lệnh lên `/arm_controller/joint_trajectory` thiếu tên (ví dụ chỉ `joint_1..joint_4`) bị
 controller **từ chối toàn bộ lệnh** (không phải bị bỏ qua âm thầm) — luôn gửi đủ 6 tên, hai vị trí

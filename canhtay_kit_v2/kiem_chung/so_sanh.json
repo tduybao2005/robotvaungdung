@@ -1,0 +1,459 @@
+{
+ "loi": [],
+ "A": {
+  "topic": [
+   "/arm_controller/controller_state [control_msgs/msg/JointTrajectoryControllerState]",
+   "/arm_controller/joint_trajectory [trajectory_msgs/msg/JointTrajectory]",
+   "/arm_controller/speed_scaling_input [control_msgs/msg/SpeedScalingFactor]",
+   "/arm_controller/transition_event [lifecycle_msgs/msg/TransitionEvent]",
+   "/clock [rosgraph_msgs/msg/Clock]",
+   "/controller_manager/activity [controller_manager_msgs/msg/ControllerManagerActivity]",
+   "/controller_manager/introspection_data/full [pal_statistics_msgs/msg/Statistics]",
+   "/controller_manager/introspection_data/names [pal_statistics_msgs/msg/StatisticsNames]",
+   "/controller_manager/introspection_data/values [pal_statistics_msgs/msg/StatisticsValues]",
+   "/controller_manager/statistics/full [pal_statistics_msgs/msg/Statistics]",
+   "/controller_manager/statistics/names [pal_statistics_msgs/msg/StatisticsNames]",
+   "/controller_manager/statistics/values [pal_statistics_msgs/msg/StatisticsValues]",
+   "/diagnostics [diagnostic_msgs/msg/DiagnosticArray]",
+   "/dynamic_joint_states [control_msgs/msg/DynamicJointState]",
+   "/joint_state_broadcaster/transition_event [lifecycle_msgs/msg/TransitionEvent]",
+   "/joint_states [sensor_msgs/msg/JointState]",
+   "/model/canhtay_kit/pose [geometry_msgs/msg/PoseArray]",
+   "/parameter_events [rcl_interfaces/msg/ParameterEvent]",
+   "/robot_description [std_msgs/msg/String]",
+   "/rosout [rcl_interfaces/msg/Log]",
+   "/tcp_pose [geometry_msgs/msg/PointStamped]",
+   "/tf [tf2_msgs/msg/TFMessage]",
+   "/tf_static [tf2_msgs/msg/TFMessage]"
+  ],
+  "khung": [
+   "base_link",
+   "link_1",
+   "link_2",
+   "link_3",
+   "link_4",
+   "link_5",
+   "link_6"
+  ],
+  "so_pose": 8,
+  "tu_the": [
+   {
+    "lenh": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "q": [
+     3.3284046622742153e-08,
+     1.4390568973583474e-06,
+     2.063436712912006e-06,
+     2.6240724220515867e-07,
+     2.418636227450769e-08,
+     5.672559230879897e-14
+    ],
+    "dung_yen": true,
+    "loi_vi_tri_mm": 1.3107715679659265e-12,
+    "loi_huong_do": 1.01019860158646e-05,
+    "loi_tcp_pose_mm": 0.0,
+    "pose_p": [
+     0.2987165692137026,
+     -0.019694507563363082,
+     0.2178000963926512
+    ]
+   },
+   {
+    "lenh": [
+     0.3,
+     -0.2,
+     -0.3,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "q": [
+     0.3000002459802059,
+     -0.19999701177736073,
+     -0.2999963022147199,
+     4.374244000027483e-07,
+     3.3998562020596756e-08,
+     4.4556572427673506e-13
+    ],
+    "dung_yen": true,
+    "loi_vi_tri_mm": 1.3253105708780714e-12,
+    "loi_huong_do": 0.011679554085257159,
+    "loi_tcp_pose_mm": 0.0,
+    "pose_p": [
+     0.22500558524107367,
+     0.04898947262742188,
+     0.36132029320278586
+    ]
+   },
+   {
+    "lenh": [
+     -0.5,
+     0.25,
+     -0.4,
+     0.4,
+     -0.3,
+     0.2
+    ],
+    "q": [
+     -0.4999999332110421,
+     0.25000528756037893,
+     -0.3999935876666153,
+     0.40000058177894304,
+     -0.30000003162054695,
+     0.20000000000022974
+    ],
+    "dung_yen": true,
+    "loi_vi_tri_mm": 2.6472766915523345e-12,
+    "loi_huong_do": 1.0799477313527668e-05,
+    "loi_tcp_pose_mm": 0.0,
+    "pose_p": [
+     0.2757497266732593,
+     -0.15087035568922547,
+     0.18424406487208778
+    ]
+   },
+   {
+    "lenh": [
+     0.8,
+     0.1,
+     -0.6,
+     -0.5,
+     0.6,
+     -0.4
+    ],
+    "q": [
+     0.8000003613500505,
+     0.10000554222840956,
+     -0.5999969389586702,
+     -0.49999924167471066,
+     0.6000003720081907,
+     -0.40000000000046304
+    ],
+    "dung_yen": true,
+    "loi_vi_tri_mm": 6.419943238212049e-12,
+    "loi_huong_do": 0.07264875236313947,
+    "loi_tcp_pose_mm": 1.0878132101377436e-11,
+    "pose_p": [
+     0.18454763636751215,
+     0.11208219463231381,
+     0.4118528971478896
+    ]
+   },
+   {
+    "lenh": [
+     0.0,
+     1.2,
+     -1.4,
+     0.6,
+     0.0,
+     0.0
+    ],
+    "q": [
+     6.676017585867699e-08,
+     1.2000675498116886,
+     -1.399965226380479,
+     0.6000024375816663,
+     5.233087379786542e-07,
+     -2.6293379040871846e-13
+    ],
+    "dung_yen": true,
+    "loi_vi_tri_mm": 7.79529142857272e-12,
+    "loi_huong_do": 0.12988321387003893,
+    "loi_tcp_pose_mm": 0.0,
+    "pose_p": [
+     0.38265150625954164,
+     -0.016293937569401225,
+     0.1074330926295434
+    ]
+   },
+   {
+    "lenh": [
+     -0.9,
+     0.4,
+     -0.2,
+     -0.8,
+     1.0,
+     0.5
+    ],
+    "q": [
+     -0.8999999782232452,
+     0.4000014515614834,
+     -0.19999946239746216,
+     -0.7999998560260199,
+     1.0000000684293793,
+     0.5000000000002416
+    ],
+    "dung_yen": true,
+    "loi_vi_tri_mm": 5.442075000660057e-12,
+    "loi_huong_do": 0.19785202764793466,
+    "loi_tcp_pose_mm": 0.0,
+    "pose_p": [
+     0.15687420998317364,
+     -0.20981571516256575,
+     0.296360488215697
+    ]
+   },
+   {
+    "lenh": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "q": [
+     3.3284046614318775e-08,
+     1.4390568969957322e-06,
+     2.0634367123921832e-06,
+     2.6240724213856954e-07,
+     2.418636226821855e-08,
+     5.6725529492835277e-14
+    ],
+    "dung_yen": true,
+    "loi_vi_tri_mm": 1.5916596011425065e-12,
+    "loi_huong_do": 0.23149639281406945,
+    "loi_tcp_pose_mm": 5.855045090355223e-13,
+    "pose_p": [
+     0.2987165692137025,
+     -0.019694507563363065,
+     0.21780009639265116
+    ]
+   }
+  ]
+ },
+ "B": {
+  "topic": [
+   "/arm_controller/controller_state [control_msgs/msg/JointTrajectoryControllerState]",
+   "/arm_controller/joint_trajectory [trajectory_msgs/msg/JointTrajectory]",
+   "/arm_controller/speed_scaling_input [control_msgs/msg/SpeedScalingFactor]",
+   "/arm_controller/transition_event [lifecycle_msgs/msg/TransitionEvent]",
+   "/clock [rosgraph_msgs/msg/Clock]",
+   "/controller_manager/activity [controller_manager_msgs/msg/ControllerManagerActivity]",
+   "/controller_manager/introspection_data/full [pal_statistics_msgs/msg/Statistics]",
+   "/controller_manager/introspection_data/names [pal_statistics_msgs/msg/StatisticsNames]",
+   "/controller_manager/introspection_data/values [pal_statistics_msgs/msg/StatisticsValues]",
+   "/controller_manager/statistics/full [pal_statistics_msgs/msg/Statistics]",
+   "/controller_manager/statistics/names [pal_statistics_msgs/msg/StatisticsNames]",
+   "/controller_manager/statistics/values [pal_statistics_msgs/msg/StatisticsValues]",
+   "/diagnostics [diagnostic_msgs/msg/DiagnosticArray]",
+   "/dynamic_joint_states [control_msgs/msg/DynamicJointState]",
+   "/joint_state_broadcaster/transition_event [lifecycle_msgs/msg/TransitionEvent]",
+   "/joint_states [sensor_msgs/msg/JointState]",
+   "/model/canhtay_kit/pose [geometry_msgs/msg/PoseArray]",
+   "/parameter_events [rcl_interfaces/msg/ParameterEvent]",
+   "/robot_description [std_msgs/msg/String]",
+   "/rosout [rcl_interfaces/msg/Log]",
+   "/tcp_pose [geometry_msgs/msg/PointStamped]",
+   "/tf [tf2_msgs/msg/TFMessage]",
+   "/tf_static [tf2_msgs/msg/TFMessage]"
+  ],
+  "khung": [
+   "base_link",
+   "link_1",
+   "link_2",
+   "link_3",
+   "link_4",
+   "link_5",
+   "link_6"
+  ],
+  "so_pose": 8,
+  "tu_the": [
+   {
+    "lenh": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "q": [
+     3.328404662262031e-08,
+     1.4390568973510716e-06,
+     2.0634367129016905e-06,
+     2.624072422012458e-07,
+     2.4186362276929602e-08,
+     5.672496257707203e-14
+    ],
+    "dung_yen": true,
+    "loi_vi_tri_mm": 1.5998768937468557e-09,
+    "loi_huong_do": 0.00018539277469558108,
+    "loi_tcp_pose_mm": 0.0,
+    "pose_p": [
+     0.2987165692144712,
+     -0.019694507563066004,
+     0.21780009639402378
+    ]
+   },
+   {
+    "lenh": [
+     0.3,
+     -0.2,
+     -0.3,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "q": [
+     0.30000024598020597,
+     -0.1999970117773607,
+     -0.2999963022147199,
+     4.3742440000443605e-07,
+     3.399856202638413e-08,
+     4.455646764766519e-13
+    ],
+    "dung_yen": true,
+    "loi_vi_tri_mm": 1.4390521571623261e-09,
+    "loi_huong_do": 0.0,
+    "loi_tcp_pose_mm": 0.0,
+    "pose_p": [
+     0.22500558524114145,
+     0.04898947262772618,
+     0.3613202932041918
+    ]
+   },
+   {
+    "lenh": [
+     -0.5,
+     0.25,
+     -0.4,
+     0.4,
+     -0.3,
+     0.2
+    ],
+    "q": [
+     -0.49999993321104214,
+     0.2500052875603758,
+     -0.39999358766661924,
+     0.40000058177894265,
+     -0.30000003162054706,
+     0.20000000000022983
+    ],
+    "dung_yen": true,
+    "loi_vi_tri_mm": 1.6389278162649208e-09,
+    "loi_huong_do": 0.013750595598323858,
+    "loi_tcp_pose_mm": 0.0,
+    "pose_p": [
+     0.2757497266742743,
+     -0.15087035568927187,
+     0.18424406487337427
+    ]
+   },
+   {
+    "lenh": [
+     0.8,
+     0.1,
+     -0.6,
+     -0.5,
+     0.6,
+     -0.4
+    ],
+    "q": [
+     0.8000003613500515,
+     0.10000554222842455,
+     -0.5999969389586621,
+     -0.4999992416747087,
+     0.6000003720081916,
+     -0.4000000000004631
+    ],
+    "dung_yen": true,
+    "loi_vi_tri_mm": 1.1252599428135534e-09,
+    "loi_huong_do": 0.0,
+    "loi_tcp_pose_mm": 0.0,
+    "pose_p": [
+     0.18454763636759364,
+     0.11208219463223718,
+     0.4118528971490088
+    ]
+   },
+   {
+    "lenh": [
+     0.0,
+     1.2,
+     -1.4,
+     0.6,
+     0.0,
+     0.0
+    ],
+    "q": [
+     6.676017586407141e-08,
+     1.2000675498116926,
+     -1.3999652263804774,
+     0.6000024375816666,
+     5.23308738026946e-07,
+     -2.6293385855082446e-13
+    ],
+    "dung_yen": true,
+    "loi_vi_tri_mm": 1.6506307909426363e-09,
+    "loi_huong_do": 0.0,
+    "loi_tcp_pose_mm": 0.0,
+    "pose_p": [
+     0.382651506260749,
+     -0.016293937569063704,
+     0.10743309263062359
+    ]
+   },
+   {
+    "lenh": [
+     -0.9,
+     0.4,
+     -0.2,
+     -0.8,
+     1.0,
+     0.5
+    ],
+    "q": [
+     -0.8999999782232452,
+     0.4000014515614899,
+     -0.1999994623974597,
+     -0.7999998560260196,
+     1.00000006842938,
+     0.5000000000002418
+    ],
+    "dung_yen": true,
+    "loi_vi_tri_mm": 9.568172605439035e-10,
+    "loi_huong_do": 0.0,
+    "loi_tcp_pose_mm": 0.0,
+    "pose_p": [
+     0.1568742099831198,
+     -0.20981571516292466,
+     0.2963604882165847
+    ]
+   },
+   {
+    "lenh": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "q": [
+     3.328404662125808e-08,
+     1.4390568972916406e-06,
+     2.0634367128164815e-06,
+     2.624072421904464e-07,
+     2.4186362275761114e-08,
+     5.672519832328199e-14
+    ],
+    "dung_yen": true,
+    "loi_vi_tri_mm": 1.5998740525383173e-09,
+    "loi_huong_do": 0.0,
+    "loi_tcp_pose_mm": 0.0,
+    "pose_p": [
+     0.29871656921447115,
+     -0.019694507563066004,
+     0.21780009639402387
+    ]
+   }
+  ]
+ }
+}

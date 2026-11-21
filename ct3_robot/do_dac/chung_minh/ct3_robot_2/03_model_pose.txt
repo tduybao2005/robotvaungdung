@@ -1,0 +1,98 @@
+transforms:
+- header:
+    stamp:
+      sec: 17
+      nanosec: 527000000
+    frame_id: ct3_robot_2
+  child_frame_id: ct3_robot_2/tcp
+  transform:
+    translation:
+      x: 0.258313000075107
+      y: -0.015998998324855136
+      z: 0.25112099999769766
+    rotation:
+      x: -1.835773940220682e-18
+      y: 4.554644133618372e-12
+      z: -3.983802052362742e-07
+      w: 0.9999999999999206
+- header:
+    stamp:
+      sec: 17
+      nanosec: 527000000
+    frame_id: ct3_robot_2
+  child_frame_id: ct3_robot_2/link_4
+  transform:
+    translation:
+      x: 0.12331300007510698
+      y: -0.015998998956007232
+      z: 0.2511209999989274
+    rotation:
+      x: -1.0646937745728402e-20
+      y: 4.554644133618742e-12
+      z: 2.3376003554572397e-09
+      w: 1.0
+- header:
+    stamp:
+      sec: 17
+      nanosec: 527000000
+    frame_id: ct3_robot_2
+  child_frame_id: ct3_robot_2/link_3
+  transform:
+    translation:
+      x: -0.0321999999986629
+      y: -0.0002859996830617215
+      z: 0.20639999999999997
+    rotation:
+      x: -8.06121822045922e-21
+      y: 3.4485014522007246e-12
+      z: 2.3376003554572397e-09
+      w: 1.0
+- header:
+    stamp:
+      sec: 17
+      nanosec: 527000000
+    frame_id: ct3_robot_2
+  child_frame_id: ct3_robot_2/link_2
+  transform:
+    translation:
+      x: -0.03220000000000439
+      y: 2.4366690251563127e-08
+      z: 0.13913
+    rotation:
+      x: 0.0
+      y: 0.0
+      z: -4.006591119179284e-07
+      w: 0.9999999999999197
+- header:
+    stamp:
+      sec: 17
+      nanosec: 527000000
+    frame_id: ct3_robot_2
+  child_frame_id: ct3_robot_2/link_1
+  transform:
+    translation:
+      x: -0.1
+      y: 0.0
+      z: 0.063683
+    rotation:
+      x: 0.0
+      y: 0.0
+      z: 1.796953558374891e-07
+      w: 0.9999999999999838
+- header:
+    stamp:
+      sec: 17
+      nanosec: 527000000
+    frame_id: ct3_robot_2
+  child_frame_id: ct3_robot_2/base_link
+  transform:
+    translation:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+    rotation:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+      w: 1.0
+---

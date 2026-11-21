@@ -1,0 +1,149 @@
+  OK   Gazebo + cong_lenh + /tcp_pose + PoseArray san sang (6 khop)
+SO LIEU base: q do = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0] do  /tcp_pose = [0.29872, -0.01969, 0.2178] m  gazebo poses[0] = [0.29872, -0.01969, 0.2178] m  dap an = [0.29872, -0.01969, 0.2178] m  lech tcp_pose 0.0000 mm, gazebo 0.0011 mm
+  OK   base: /tcp_pose trung dap an BANG_DH (lech 0.0000 mm <= 0.1 mm)
+  OK   base: diem cuoi GAZEBO trung dap an BANG_DH (lech 0.0011 mm <= 0.1 mm)
+  OK   A: joint_1 = 3.0 rad (171.9 do) -> dung DUNG gioi han 101.4 do (doc 101.40 do)
+  OK   A: joint_2 = 0.4 rad trong tam -> toi dung dich (doc 0.4000 rad)
+  OK   A: cac khop con lai giu 0
+SO LIEU A: q do = [101.4, 22.918, 0.0, 0.0, 0.0, -0.0] do  /tcp_pose = [-0.04454, 0.32056, 0.08738] m  gazebo poses[0] = [-0.04454, 0.32056, 0.08738] m  dap an = [-0.04454, 0.32056, 0.08738] m  lech tcp_pose 0.0000 mm, gazebo 0.0014 mm
+  OK   A: /tcp_pose trung dap an BANG_DH (lech 0.0000 mm <= 0.1 mm)
+  OK   A: diem cuoi GAZEBO trung dap an BANG_DH (lech 0.0014 mm <= 0.1 mm)
+  OK   A -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   B moi khop = +3.0 rad: MOI khop dung DUNG gioi han URDF [101.4, 130.0, 1.0, 114.2, 171.9, 171.9] do (doc [101.4, 130.0, 1.0, 114.2, 171.89, 171.89] do)
+SO LIEU B moi khop = +3.0 rad: q do = [101.4, 130.0, 1.0, 114.2, 171.887, 171.887] do  /tcp_pose = [0.00853, -0.00906, -0.06445] m  gazebo poses[0] = [0.00853, -0.00907, -0.06444] m  dap an = [0.00853, -0.00906, -0.06445] m  lech tcp_pose 0.0000 mm, gazebo 0.0035 mm
+  OK   B moi khop = +3.0 rad: /tcp_pose trung dap an BANG_DH (lech 0.0000 mm <= 0.1 mm)
+  OK   B moi khop = +3.0 rad: diem cuoi GAZEBO trung dap an BANG_DH (lech 0.0035 mm <= 0.1 mm)
+SO LIEU B moi khop = +3.0 rad: dau tay z = -64.4 mm (DUOI mat de)
+  OK   C: gui lai 3 lan -> tay dung yen o gioi han (xe dich 0.000 do)
+  OK   C: Gazebo van chay (sim tang 18.0 s)
+  OK   C: lenh binh thuong ngay sau van chay (joint_1 = 0.3000 rad)
+  OK   B moi khop = +3.0 rad -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   B moi khop = -3.0 rad: MOI khop dung DUNG gioi han URDF [-69.0, -21.1, -171.9, -53.1, -171.9, -171.9] do (doc [-69.0, -21.1, -171.89, -53.1, -171.89, -171.89] do)
+SO LIEU B moi khop = -3.0 rad: q do = [-69.0, -21.1, -171.887, -53.1, -171.887, -171.887] do  /tcp_pose = [-0.04653, 0.17262, 0.13991] m  gazebo poses[0] = [-0.04653, 0.17262, 0.13991] m  dap an = [-0.04653, 0.17262, 0.13991] m  lech tcp_pose 0.0000 mm, gazebo 0.0024 mm
+  OK   B moi khop = -3.0 rad: /tcp_pose trung dap an BANG_DH (lech 0.0000 mm <= 0.1 mm)
+  OK   B moi khop = -3.0 rad: diem cuoi GAZEBO trung dap an BANG_DH (lech 0.0024 mm <= 0.1 mm)
+SO LIEU B moi khop = -3.0 rad: dau tay z = 139.9 mm (tren mat de)
+  OK   C: gui lai 3 lan -> tay dung yen o gioi han (xe dich 0.000 do)
+  OK   C: Gazebo van chay (sim tang 18.0 s)
+  OK   C: lenh binh thuong ngay sau van chay (joint_1 = 0.3000 rad)
+  OK   B moi khop = -3.0 rad -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   D: lenh trong tam dua dau tay duoi mat de -> cong KHONG sua lenh
+  OK   D: tay di HET toi dich [0.0, 100.0, -60.0, 0.0, 0.0, 0.0] do (lech 0.002 do)
+SO LIEU D duoi mat de: q do = [-0.0, 100.002, -59.999, 0.0, 0.0, -0.0] do  /tcp_pose = [0.34165, -0.0197, -0.10631] m  gazebo poses[0] = [0.34165, -0.0197, -0.10631] m  dap an = [0.34165, -0.0197, -0.10631] m  lech tcp_pose 0.0000 mm, gazebo 0.0019 mm
+  OK   D duoi mat de: /tcp_pose trung dap an BANG_DH (lech 0.0000 mm <= 0.1 mm)
+  OK   D duoi mat de: diem cuoi GAZEBO trung dap an BANG_DH (lech 0.0019 mm <= 0.1 mm)
+  OK   D: diem cuoi GAZEBO z = -106.3 mm < -50 mm (duoi mat de, khong bi chan)
+  OK   D -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E1: joint_2 giu -21.1 do 10 s (doc -21.10 do)
+SO LIEU E1 joint_2=-21.1 do: q do = [-0.0, -21.102, -115.936, -0.0, 0.0, 0.0] do  /tcp_pose = [-0.28987, -0.01968, 0.3817] m  gazebo poses[0] = [-0.28987, -0.01968, 0.3817] m  dap an = [-0.28987, -0.01968, 0.3817] m  lech tcp_pose 0.0000 mm, gazebo 0.0006 mm
+  OK   E1 joint_2=-21.1 do: /tcp_pose trung dap an BANG_DH (lech 0.0000 mm <= 0.1 mm)
+  OK   E1 joint_2=-21.1 do: diem cuoi GAZEBO trung dap an BANG_DH (lech 0.0006 mm <= 0.1 mm)
+  OK   E1 joint_2=-21.1 do -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E1: lenh tiep theo van chay sau joint_2
+  OK   E1 sau joint_2 -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E1: joint_2 giu 130.0 do 10 s (doc 130.00 do)
+SO LIEU E1 joint_2=+130.0 do: q do = [-0.0, 130.002, -115.934, 0.0, -0.0, -0.0] do  /tcp_pose = [0.3732, -0.0197, -0.02568] m  gazebo poses[0] = [0.37319, -0.0197, -0.02568] m  dap an = [0.3732, -0.0197, -0.02568] m  lech tcp_pose 0.0000 mm, gazebo 0.0019 mm
+  OK   E1 joint_2=+130.0 do: /tcp_pose trung dap an BANG_DH (lech 0.0000 mm <= 0.1 mm)
+  OK   E1 joint_2=+130.0 do: diem cuoi GAZEBO trung dap an BANG_DH (lech 0.0019 mm <= 0.1 mm)
+  OK   E1 joint_2=+130.0 do -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E1: lenh tiep theo van chay sau joint_2
+  OK   E1 sau joint_2 -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E1: joint_3 giu -178.9 do 10 s (doc -178.90 do)
+SO LIEU E1 joint_3=-178.9 do: q do = [-0.0, 31.785, -178.9, -0.0, 0.0, 0.0] do  /tcp_pose = [-0.22963, -0.01968, 0.32785] m  gazebo poses[0] = [-0.22963, -0.01968, 0.32785] m  dap an = [-0.22963, -0.01968, 0.32785] m  lech tcp_pose 0.0000 mm, gazebo 0.0006 mm
+  OK   E1 joint_3=-178.9 do: /tcp_pose trung dap an BANG_DH (lech 0.0000 mm <= 0.1 mm)
+  OK   E1 joint_3=-178.9 do: diem cuoi GAZEBO trung dap an BANG_DH (lech 0.0006 mm <= 0.1 mm)
+  OK   E1 joint_3=-178.9 do -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E1: lenh tiep theo van chay sau joint_3
+  OK   E1 sau joint_3 -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E1: joint_3 giu 1.0 do 10 s (doc 1.00 do)
+SO LIEU E1 joint_3=+1.0 do: q do = [-0.0, 31.785, 1.0, 0.0, 0.0, -0.0] do  /tcp_pose = [0.3157, -0.01969, 0.0312] m  gazebo poses[0] = [0.3157, -0.0197, 0.0312] m  dap an = [0.3157, -0.01969, 0.0312] m  lech tcp_pose 0.0000 mm, gazebo 0.0014 mm
+  OK   E1 joint_3=+1.0 do: /tcp_pose trung dap an BANG_DH (lech 0.0000 mm <= 0.1 mm)
+  OK   E1 joint_3=+1.0 do: diem cuoi GAZEBO trung dap an BANG_DH (lech 0.0014 mm <= 0.1 mm)
+  OK   E1 joint_3=+1.0 do -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E1: lenh tiep theo van chay sau joint_3
+  OK   E1 sau joint_3 -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E1: joint_4 giu -53.1 do 10 s (doc -53.10 do)
+SO LIEU E1 joint_4=-53.1 do: q do = [-0.0, -0.001, -115.936, -53.1, 0.0, 0.0] do  /tcp_pose = [-0.25217, -0.0243, 0.32629] m  gazebo poses[0] = [-0.25217, -0.0243, 0.32629] m  dap an = [-0.25217, -0.0243, 0.32629] m  lech tcp_pose 0.0000 mm, gazebo 0.0006 mm
+  OK   E1 joint_4=-53.1 do: /tcp_pose trung dap an BANG_DH (lech 0.0000 mm <= 0.1 mm)
+  OK   E1 joint_4=-53.1 do: diem cuoi GAZEBO trung dap an BANG_DH (lech 0.0006 mm <= 0.1 mm)
+  OK   E1 joint_4=-53.1 do -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E1: lenh tiep theo van chay sau joint_4
+  OK   E1 sau joint_4 -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E1: joint_4 giu 114.2 do 10 s (doc 114.20 do)
+SO LIEU E1 joint_4=+114.2 do: q do = [-0.0, -0.0, -115.935, 114.2, -0.0, 0.0] do  /tcp_pose = [0.10541, -0.01385, 0.3321] m  gazebo poses[0] = [0.10541, -0.01385, 0.3321] m  dap an = [0.10541, -0.01385, 0.3321] m  lech tcp_pose 0.0000 mm, gazebo 0.0017 mm
+  OK   E1 joint_4=+114.2 do: /tcp_pose trung dap an BANG_DH (lech 0.0000 mm <= 0.1 mm)
+  OK   E1 joint_4=+114.2 do: diem cuoi GAZEBO trung dap an BANG_DH (lech 0.0017 mm <= 0.1 mm)
+  OK   E1 joint_4=+114.2 do -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E1: lenh tiep theo van chay sau joint_4
+  OK   E1 sau joint_4 -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E1: joint_5 giu -180.0 do 10 s (doc -180.00 do)
+SO LIEU E1 joint_5=-180.0 do: q do = [-0.0, -0.001, -115.936, -0.0, -180.0, 0.0] do  /tcp_pose = [-0.15832, -0.02508, 0.46781] m  gazebo poses[0] = [-0.15832, -0.02508, 0.46781] m  dap an = [-0.15832, -0.02508, 0.46781] m  lech tcp_pose 0.0000 mm, gazebo 0.0024 mm
+  OK   E1 joint_5=-180.0 do: /tcp_pose trung dap an BANG_DH (lech 0.0000 mm <= 0.1 mm)
+  OK   E1 joint_5=-180.0 do: diem cuoi GAZEBO trung dap an BANG_DH (lech 0.0024 mm <= 0.1 mm)
+  OK   E1 joint_5=-180.0 do -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E1: lenh tiep theo van chay sau joint_5
+  OK   E1 sau joint_5 -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E1: joint_5 giu 180.0 do 10 s (doc 180.00 do)
+SO LIEU E1 joint_5=+180.0 do: q do = [-0.0, -0.001, -115.936, -0.0, 180.0, 0.0] do  /tcp_pose = [-0.15832, -0.02508, 0.46781] m  gazebo poses[0] = [-0.15832, -0.02508, 0.46781] m  dap an = [-0.15832, -0.02508, 0.46781] m  lech tcp_pose 0.0000 mm, gazebo 0.0024 mm
+  OK   E1 joint_5=+180.0 do: /tcp_pose trung dap an BANG_DH (lech 0.0000 mm <= 0.1 mm)
+  OK   E1 joint_5=+180.0 do: diem cuoi GAZEBO trung dap an BANG_DH (lech 0.0024 mm <= 0.1 mm)
+  OK   E1 joint_5=+180.0 do -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E1: lenh tiep theo van chay sau joint_5
+  OK   E1 sau joint_5 -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E2: joint_2 giu -21.1 do 10 s (doc -21.10 do)
+SO LIEU E2 joint_2=-21.1 do: q do = [-0.0, -21.102, -115.936, -0.0, 0.0, 0.0] do  /tcp_pose = [-0.28987, -0.01968, 0.3817] m  gazebo poses[0] = [-0.28987, -0.01968, 0.3817] m  dap an = [-0.28987, -0.01968, 0.3817] m  lech tcp_pose 0.0000 mm, gazebo 0.0006 mm
+  OK   E2 joint_2=-21.1 do: /tcp_pose trung dap an BANG_DH (lech 0.0000 mm <= 0.1 mm)
+  OK   E2 joint_2=-21.1 do: diem cuoi GAZEBO trung dap an BANG_DH (lech 0.0006 mm <= 0.1 mm)
+  OK   E2 joint_2=-21.1 do -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E2: lenh tiep theo van chay sau joint_2
+  OK   E2 sau joint_2 -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E2: joint_2 giu 130.0 do 10 s (doc 130.00 do)
+SO LIEU E2 joint_2=+130.0 do: q do = [-0.0, 130.002, -115.934, 0.0, -0.0, -0.0] do  /tcp_pose = [0.3732, -0.0197, -0.02568] m  gazebo poses[0] = [0.37319, -0.0197, -0.02568] m  dap an = [0.3732, -0.0197, -0.02568] m  lech tcp_pose 0.0000 mm, gazebo 0.0019 mm
+  OK   E2 joint_2=+130.0 do: /tcp_pose trung dap an BANG_DH (lech 0.0000 mm <= 0.1 mm)
+  OK   E2 joint_2=+130.0 do: diem cuoi GAZEBO trung dap an BANG_DH (lech 0.0019 mm <= 0.1 mm)
+  OK   E2 joint_2=+130.0 do -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E2: lenh tiep theo van chay sau joint_2
+  OK   E2 sau joint_2 -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E2: joint_3 giu -178.9 do 10 s (doc -178.90 do)
+SO LIEU E2 joint_3=-178.9 do: q do = [-0.0, 31.785, -178.9, -0.0, 0.0, 0.0] do  /tcp_pose = [-0.22963, -0.01968, 0.32785] m  gazebo poses[0] = [-0.22963, -0.01968, 0.32785] m  dap an = [-0.22963, -0.01968, 0.32785] m  lech tcp_pose 0.0000 mm, gazebo 0.0006 mm
+  OK   E2 joint_3=-178.9 do: /tcp_pose trung dap an BANG_DH (lech 0.0000 mm <= 0.1 mm)
+  OK   E2 joint_3=-178.9 do: diem cuoi GAZEBO trung dap an BANG_DH (lech 0.0006 mm <= 0.1 mm)
+  OK   E2 joint_3=-178.9 do -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E2: lenh tiep theo van chay sau joint_3
+  OK   E2 sau joint_3 -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E2: joint_3 giu 1.0 do 10 s (doc 1.00 do)
+SO LIEU E2 joint_3=+1.0 do: q do = [-0.0, 31.785, 1.0, 0.0, 0.0, -0.0] do  /tcp_pose = [0.3157, -0.01969, 0.0312] m  gazebo poses[0] = [0.3157, -0.0197, 0.0312] m  dap an = [0.3157, -0.01969, 0.0312] m  lech tcp_pose 0.0000 mm, gazebo 0.0014 mm
+  OK   E2 joint_3=+1.0 do: /tcp_pose trung dap an BANG_DH (lech 0.0000 mm <= 0.1 mm)
+  OK   E2 joint_3=+1.0 do: diem cuoi GAZEBO trung dap an BANG_DH (lech 0.0014 mm <= 0.1 mm)
+  OK   E2 joint_3=+1.0 do -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E2: lenh tiep theo van chay sau joint_3
+  OK   E2 sau joint_3 -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E2: joint_4 giu -53.1 do 10 s (doc -53.10 do)
+SO LIEU E2 joint_4=-53.1 do: q do = [-0.0, -0.001, -115.936, -53.1, 0.0, 0.0] do  /tcp_pose = [-0.25217, -0.0243, 0.32629] m  gazebo poses[0] = [-0.25217, -0.0243, 0.32629] m  dap an = [-0.25217, -0.0243, 0.32629] m  lech tcp_pose 0.0000 mm, gazebo 0.0006 mm
+  OK   E2 joint_4=-53.1 do: /tcp_pose trung dap an BANG_DH (lech 0.0000 mm <= 0.1 mm)
+  OK   E2 joint_4=-53.1 do: diem cuoi GAZEBO trung dap an BANG_DH (lech 0.0006 mm <= 0.1 mm)
+  OK   E2 joint_4=-53.1 do -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E2: lenh tiep theo van chay sau joint_4
+  OK   E2 sau joint_4 -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E2: joint_4 giu 114.2 do 10 s (doc 114.20 do)
+SO LIEU E2 joint_4=+114.2 do: q do = [-0.0, -0.0, -115.935, 114.2, -0.0, 0.0] do  /tcp_pose = [0.10541, -0.01385, 0.3321] m  gazebo poses[0] = [0.10541, -0.01385, 0.3321] m  dap an = [0.10541, -0.01385, 0.3321] m  lech tcp_pose 0.0000 mm, gazebo 0.0017 mm
+  OK   E2 joint_4=+114.2 do: /tcp_pose trung dap an BANG_DH (lech 0.0000 mm <= 0.1 mm)
+  OK   E2 joint_4=+114.2 do: diem cuoi GAZEBO trung dap an BANG_DH (lech 0.0017 mm <= 0.1 mm)
+  OK   E2 joint_4=+114.2 do -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E2: lenh tiep theo van chay sau joint_4
+  OK   E2 sau joint_4 -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E2: joint_5 giu -180.0 do 10 s (doc -180.00 do)
+SO LIEU E2 joint_5=-180.0 do: q do = [-0.0, -0.001, -115.936, -0.0, -180.0, 0.0] do  /tcp_pose = [-0.15832, -0.02508, 0.46781] m  gazebo poses[0] = [-0.15832, -0.02508, 0.46781] m  dap an = [-0.15832, -0.02508, 0.46781] m  lech tcp_pose 0.0000 mm, gazebo 0.0024 mm
+  OK   E2 joint_5=-180.0 do: /tcp_pose trung dap an BANG_DH (lech 0.0000 mm <= 0.1 mm)
+  OK   E2 joint_5=-180.0 do: diem cuoi GAZEBO trung dap an BANG_DH (lech 0.0024 mm <= 0.1 mm)
+  OK   E2 joint_5=-180.0 do -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E2: lenh tiep theo van chay sau joint_5
+  OK   E2 sau joint_5 -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E2: joint_5 giu 180.0 do 10 s (doc 180.00 do)
+SO LIEU E2 joint_5=+180.0 do: q do = [-0.0, -0.001, -115.936, -0.0, 180.0, 0.0] do  /tcp_pose = [-0.15832, -0.02508, 0.46781] m  gazebo poses[0] = [-0.15832, -0.02508, 0.46781] m  dap an = [-0.15832, -0.02508, 0.46781] m  lech tcp_pose 0.0000 mm, gazebo 0.0024 mm
+  OK   E2 joint_5=+180.0 do: /tcp_pose trung dap an BANG_DH (lech 0.0000 mm <= 0.1 mm)
+  OK   E2 joint_5=+180.0 do: diem cuoi GAZEBO trung dap an BANG_DH (lech 0.0024 mm <= 0.1 mm)
+  OK   E2 joint_5=+180.0 do -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+  OK   E2: lenh tiep theo van chay sau joint_5
+  OK   E2 sau joint_5 -> ve 0 duoc, khong ket (xa nhat 0.000 do)
+TAT CA DAT.

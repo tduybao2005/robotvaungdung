@@ -7,7 +7,11 @@ Mô phỏng ở `ROS_DOMAIN_ID=5`, xe thật ở 6 (`xe_that.md`). Bạn bè ở
 ## Build
 
 ```bash
-cd ~/learnspaces/robot/mobile_robot/ros2 && source /opt/ros/jazzy/setup.bash && colcon build --symlink-install
+sudo apt install -y ros-jazzy-ros-gz ros-jazzy-slam-toolbox ros-jazzy-navigation2 ros-jazzy-nav2-bringup \
+    ros-jazzy-teleop-twist-keyboard                     # 1 lan
+cd ~/learnspaces/robot/mobile_robot/ros2
+mkdir -p ben_ngoai && vcs import ben_ngoai < ben_ngoai.repos      # 1 lan: rf2o (khong co tren apt)
+source /opt/ros/jazzy/setup.bash && colcon build --symlink-install
 source install/setup.bash
 ```
 
@@ -36,8 +40,9 @@ ros2 launch ros_gz_sim gz_remove_model.launch.py world:=san_phang entity_name:=x
 ```
 
 - Node `quan_ly_xe` (chạy cùng thế giới) đọc `gz model --list` mỗi 2 s: model mới có đủ `khop_banh_1..4` thì bật
-  node ROS của xe đó (`cau_xe.launch.py`: cầu ros_gz, `nut_xe`, `pose_xe`, `robot_state_publisher`), sau vài giây
-  có `/xe1/cmd_vel`, `/xe1/pose`...; model mất thì tắt.
+  node ROS của xe đó (`cau_xe.launch.py`: cầu ros_gz, `nut_xe`, `pose_xe`, `lidar_xe`, `robot_state_publisher`),
+  sau vài giây có `/xe1/cmd_vel`, `/xe1/pose`, `/xe1/scan`...; model mất thì tắt. Lần đọc nào Gazebo quá hạn (vẫn
+  exit 0 mà không in danh sách, ~7 % lần) thì bỏ qua, không coi là mất xe (sửa 20/10/2026).
 - Tên xe: chữ cái đầu rồi chữ/số/`_` (vd `an`, `binh2`). Gazebo host chỉ nghe localhost (`GZ_IP=127.0.0.1`), máy
   khác không sinh/xóa được.
 - Đổi world: terminal A thêm `the_gioi:=<file .sdf>`, lệnh sinh/xóa đổi `world:=<tên world trong file đó>`. World
@@ -59,10 +64,15 @@ Tên đổi được trong `config/topic.yaml`. Ví dụ `xe1`:
 | `/model/xe1/pose` | `tf2_msgs/TFMessage` | nhận | dữ liệu gốc của PosePublisher (nguồn của `pose`, có cả z, roll, pitch) |
 | `/xe1/odom` | `nav_msgs/Odometry` | nhận | tư thế + vận tốc thật (nguồn của `vel_robot`, `vel_global`) |
 | `/xe1/joint_states` | `sensor_msgs/JointState` | nhận | góc + vận tốc 4 khớp bánh |
+| `/xe1/scan` | `sensor_msgs/LaserScan` | nhận | RPLIDAR C1: 10 Hz, 500 điểm/vòng, 0.05–12 m, khung `xe1/lidar_quet` |
+| `/xe1/cmd_vel_robot` | `geometry_msgs/Twist` | gửi | `[ẋ_R, ẏ_R, θ̇]` m/s, rad/s hệ xe → node `doi_xung` đổi ra xung `cmd_vel` (chỉ khi chạy `ban_do` / `dan_duong`) |
+| `/xe1/odom_lidar` | `nav_msgs/Odometry` | nhận | odometry **chỉ từ lidar** (rf2o), chỉ khi chạy `ban_do` / `dan_duong` |
 
 - Thứ tự bánh: trước-trái, trước-phải, sau-phải, sau-trái. `cmd_vel` có số ngoài -1..1 thì **cả lệnh bị bỏ**, báo
   lỗi lên `/rosout`, xe giữ lệnh cũ. Lệnh mới nhất được giữ tới khi có lệnh khác; muốn dừng thì gửi toàn 0.
-- Cây TF: `world → <tenxe>/odom → <tenxe>/base_link → <tenxe>/banh_1..4`. RViz: Fixed Frame = `world`.
+- Cây TF: `world → <tenxe>/base_link → <tenxe>/banh_1..4, lidar, lidar_quet` (vị trí thật, node `pose_xe`). RViz:
+  Fixed Frame = `world`. Khi chạy `ban_do` / `dan_duong` thì TF thật tắt (`tf_that = false`), cây thành
+  `<tenxe>/map → <tenxe>/odom → <tenxe>/base_link` (mục dưới).
 - Gốc model = gốc `base_link` = điểm trên **mặt sàn ngay dưới tâm xe**. Bấm vào một link trên Entity Tree thì Gazebo
   hiện pose so với model, nên số đó đứng yên khi xe chạy.
 
@@ -105,7 +115,63 @@ Xe thật phát `vel_robot` cùng đơn vị, cùng hệ số.
   xung ≳ 0.4 thì trượt.
 - **Tầng trên** (20/10/2026): mica trên + 4 ống đồng + RPLIDAR C1 là 2 link `mica_tren`, `lidar` gắn khớp fixed;
   sdformat gộp vào `base_link` (khối lượng, trọng tâm, quán tính tổng). Va chạm: hộp mica trên, 4 trụ ống đồng, hộp
-  lidar. Cả xe 607 g (SỐ TẠM), trọng tâm lệch trước 7.4 mm (lidar), cao 54 mm. Lidar **chưa có cảm biến quét**.
+  lidar. Cả xe 607 g (SỐ TẠM), trọng tâm lệch trước 7.4 mm (lidar), cao 54 mm.
+- **Lidar** (20/10/2026): `gpu_lidar` theo datasheet RPLIDAR C1 (`thong_so.yaml` mục `lidar`), mặt quét cao 0.128 m.
+  World cần `gz-sim-sensors-system` (đã có trong `world.sdf`, `phong_thu.sdf`); `headless:=true` tự thêm
+  `--headless-rendering`.
+
+## Lidar: vẽ bản đồ và chỉ điểm cho xe đi (SLAM / Nav2, chỉ bằng lidar)
+
+Yêu cầu của thầy: vẽ bản đồ phòng **chỉ bằng lidar**, không encoder; có bản đồ rồi chỉ một điểm trên RViz thì xe đi
+tới. Dùng gói **có sẵn**, chỉ nối vào xe (user 20/10/2026):
+
+| Phần | Gói có sẵn | Nối vào xe |
+|---|---|---|
+| vị trí xe từ lidar (so khớp 2 lần quét) | `rf2o_laser_odometry` (`ros2/ben_ngoai.repos`) | `/xe1/scan` → TF `xe1/odom → xe1/base_link`, `/xe1/odom_lidar` |
+| vẽ bản đồ | `slam_toolbox` (`online_async_launch.py`) | `config/slam.yaml` |
+| định vị trên bản đồ + tìm đường + bám đường | Nav2 (`nav2_bringup` `localization_launch.py`, `navigation_launch.py`) | `config/nav2.yaml`: AMCL Omni, MPPI Omni |
+| lệnh ra bánh | — | node `doi_xung`: Twist → xung 4 bánh (động học ngược), bánh nhanh nhất ≤ 0.2 |
+
+`config/slam.yaml`, `config/nav2.yaml`, `rviz/xe.rviz` chép từ file mẫu của gói, dòng sửa ghi `SUA:`; `TEN` thay bằng
+tên xe lúc launch. Không chỗ nào dùng `/xe1/odom` của Gazebo hay bánh xe. Topic Nav2 ở namespace gốc (`/map`,
+`/goal_pose`...), nên **mỗi domain một xe** chạy Nav2.
+
+**1. Vẽ bản đồ.** Thế giới có tường (`phong_thu.sdf`: phòng 4 × 3 m + vách ngăn, tủ, hộp, cột), sinh `xe1` ở chỗ
+bắt đầu (bản đồ lấy chỗ này làm gốc):
+
+```bash
+ros2 launch xe_mecanum the_gioi.launch.py the_gioi:=$(ros2 pkg prefix --share xe_mecanum)/worlds/phong_thu.sdf
+ros2 launch ros_gz_sim gz_spawn_model.launch.py world:=phong_thu entity_name:=xe1 file:=$(ros2 pkg prefix --share xe_mecanum)/urdf/xe_mecanum.sdf
+ros2 launch xe_mecanum ban_do.launch.py ten:=xe1                       # rf2o + slam_toolbox + doi_xung + RViz
+ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r cmd_vel:=/xe1/cmd_vel_robot   # terminal khác
+```
+
+Lái bằng bàn phím trong terminal teleop (**giữ** phím; nhả > 1 s thì xe dừng). Phím `u i o j k l m , .` đi/quay,
+giữ **Shift** (`U I O J K L M < >`) thì đi ngang. Tốc độ mặc định 0.5 m/s bị `doi_xung` cắt về xung 0.2 (0.2 m/s).
+Đi khắp phòng, quay chậm cho lidar thấy hết góc, rồi lưu bản đồ (giữ `ban_do` đang chạy):
+
+```bash
+mkdir -p ~/ban_do && ros2 run nav2_map_server map_saver_cli -f ~/ban_do/phong_thu --ros-args -p use_sim_time:=true
+```
+
+Ctrl+C `ban_do` và teleop. Bản đồ mẫu đã vẽ sẵn (không cài vào share, chỉ để test):
+`ros2/xe_mecanum/test/du_lieu/phong_thu.yaml`.
+
+**2. Chỉ điểm cho xe đi.** Đặt xe về đúng chỗ bắt đầu lúc vẽ (xóa rồi sinh lại `xe1`, hoặc mở lại thế giới), rồi:
+
+```bash
+ros2 launch xe_mecanum dan_duong.launch.py ten:=xe1 ban_do:=$HOME/ban_do/phong_thu.yaml   # Nav2 + RViz
+```
+
+Trên RViz bấm **2D Goal Pose**, bấm vào điểm đích rồi kéo để chọn hướng → xe tự tìm đường (vòng qua vật cản) và đi
+tới. Xe đặt ở đâu cũng được: node `tu_dinh_vi` so lan quét với cả bản đồ rồi gửi vị trí cho AMCL (xe bị dời cũng
+tự tìm lại, `docs/xe_that.md` mục 7); biết trước chỗ xe thì thêm `x:= y:= yaw:=` (tọa độ bản đồ, m, rad).
+
+- Hai launch tự tắt TF thật của `pose_xe` (`xe1/base_link` chỉ được một khung cha); `/xe1/pose` vẫn phát số thật để so.
+  RViz cũ (Fixed Frame `world`) muốn thấy xe lại: `ros2 param set /xe1/pose_xe tf_that true`.
+- Kết quả trên Gazebo (`kiem_chung/ket_qua_lidar.txt`): bản đồ 99.4 % ô có vật cách mặt vật thật < 5 cm; 4 điểm đích
+  (có điểm sau vách ngăn) đều tới, xe dừng cách đích thật 3–7 cm.
+- Kiểm lại: `kiem_chung/kiem_lidar.py` (`quet`, `rf2o`, `ban_do`, `dan_duong`).
 
 ## Kiểm trên Gazebo thật
 
